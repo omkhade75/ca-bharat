@@ -13,7 +13,7 @@ import {
 import { formatINR } from '../../../utils/formatters'
 
 const MONETARY_KEY_RE =
-  /(salary|tds|tax|interest|dividend|deduction|allowance|gross|income|receipts|rent|amount|paid|payable|80c|80d|80ccd|17_1|16_ia|exempt|perquisite)/i
+  /(salary|tds|tax|interest|dividend|deduction|allowance|gross|income|receipts|rent|amount|paid|payable|80c|80d|80ccd|17_1|16_ia|exempt|perquisite|turnover|profit|stock|debtors|creditors|cash|cgst|sgst|igst|itc|credits|debits|balance|consideration|cost|purchases)/i
 
 function formatFieldLabel(key) {
   return String(key)
@@ -131,12 +131,18 @@ export default function ExtractedDataReviewPanel({
           const correctedMap = doc.correctedFields || {}
           const citations = doc.citations || doc.boundingCitations || []
 
-          // Separate scalar extracted fields from nested array schedules
+          const l2Verification = extracted?._layer2_verification || null
+
+          // Separate scalar extracted fields from nested array schedules & internal metadata
           const scalarEntries = Object.entries(extracted).filter(
-            ([, val]) => !Array.isArray(val) && (typeof val !== 'object' || val === null)
+            ([k, val]) =>
+              !k.startsWith('_') &&
+              k !== 'extraction_supported' &&
+              !Array.isArray(val) &&
+              (typeof val !== 'object' || val === null)
           )
           const arrayEntries = Object.entries(extracted).filter(
-            ([, val]) => Array.isArray(val) && val.length > 0
+            ([k, val]) => !k.startsWith('_') && Array.isArray(val) && val.length > 0
           )
 
           // Include any citations that don't correspond to an already shown scalar key
@@ -228,15 +234,41 @@ export default function ExtractedDataReviewPanel({
               </div>
 
               {/* Body */}
+              {l2Verification && doc.extractionSupported && (
+                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-slate-800 inline-flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      Layer 2 Python Cross-Check:
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                      {l2Verification.verified_fields ?? 0} Verified in Source
+                    </span>
+                    {l2Verification.hallucination_blocked > 0 ? (
+                      <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold">
+                        {l2Verification.hallucination_blocked} Hallucination(s) Blocked
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-medium">
+                        0 Hallucinations Detected
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono text-[10px] text-slate-500">
+                    L1: {l2Verification.layer1_engine || 'PYTHON_LAYOUT'} • L2: {l2Verification.layer2_engine || 'PYTHON_GUARD'}
+                  </span>
+                </div>
+              )}
+
               {!doc.extractionSupported ? (
                 <div className="p-4 bg-amber-50/60 flex items-start gap-2.5 text-xs text-amber-900">
                   <FileWarning className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">
-                      Automated extraction unavailable for category &ldquo;{doc.category}&rdquo;
+                      Automated extraction unavailable for &ldquo;{doc.name || doc.category}&rdquo;
                     </p>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Automated deterministic PDF parsing supports Form 16, Form 26AS, and AIS/TIS PDFs only. No fabricated extracted fields are generated; retain this file in private vault for manual CA review.
+                      Automated Layer 1 + Layer 2 parsing requires a readable text PDF/JSON. No fabricated fields are generated; retain this file in private vault for manual CA review.
                     </p>
                   </div>
                 </div>

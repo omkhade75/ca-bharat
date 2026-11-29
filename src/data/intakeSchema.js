@@ -155,269 +155,262 @@ export const DEFAULT_INTAKE_DISCOVERY = {
 }
 
 // DYNAMIC CHECKLIST GENERATOR ENGINE
-// Generates personalized checklist based on legal taxpayer category and discovery questionnaire answers
-export function generateDynamicChecklist(client, discovery = DEFAULT_INTAKE_DISCOVERY) {
+// Generates personalized CA checklist based on taxpayer entity, occupation (e.g. Salaried vs Kirana Store Sec 44AD),
+// discovery questionnaire, and actual uploaded documents in Vault.
+export function generateDynamicChecklist(client, discovery = DEFAULT_INTAKE_DISCOVERY, clientDocs = []) {
   const checklist = []
   const legalType = client?.legalType || 'INDIVIDUAL'
   const occupation = client?.occupationProfile || 'SALARIED'
+  const categoryText = String(client?.category || '').toLowerCase()
+  const isShopkeeper =
+    occupation === 'SHOPKEEPER_RETAIL' ||
+    categoryText.includes('shopkeeper') ||
+    categoryText.includes('kirana')
+  const isBusinessOnly =
+    isShopkeeper ||
+    ((occupation === 'BUSINESS_OWNER' || occupation === 'PROFESSIONAL') &&
+      discovery?.salary?.hasIncome !== 'YES')
 
-  // Mandatory for all taxpayers:
-  checklist.push({
-    id: 'chk-pan-aadhaar',
-    name: legalType === 'INDIVIDUAL' ? 'PAN & Aadhaar Card Verification' : `${legalType} PAN & Constitutional Documents`,
-    category: 'IDENTITY',
-    status: 'RECEIVED',
-    mandatory: true,
-    reason: 'Statutory verification requirement under Section 139A & CBDT Rules.',
-  })
+  const uploadedCats = new Set(
+    (clientDocs || []).map((d) => String(d.rawCategory || d.category || '').trim().toUpperCase())
+  )
+  const uploadedItemIds = new Set(
+    (clientDocs || []).flatMap((d) => (Array.isArray(d.checklistItemIds) ? d.checklistItemIds : []))
+  )
+  const docStatusFor = (itemId, categories = [], fallback = 'REQUIRED') => {
+    if (uploadedItemIds.has(itemId)) return 'RECEIVED'
+    if (categories.some((c) => uploadedCats.has(c))) return 'RECEIVED'
+    return fallback
+  }
 
+  // Tax Credit Statements — Always required
   checklist.push({
-    id: 'chk-26as-traces',
+    id: 'tax-26as-traces',
+    title: 'Form 26AS (TRACES Tax Credit Statement)',
     name: 'Form 26AS (TRACES Tax Credit Statement)',
     category: 'TAX_CREDITS',
-    status: 'RECEIVED',
+    uploadCategory: 'FORM_26AS',
+    head: 'Tax Credits',
+    status: docStatusFor('tax-26as-traces', ['FORM_26AS', 'FORM 26AS']),
     mandatory: true,
-    reason: 'Verification of tax deducted at source (TDS) and collected at source (TCS).',
+    whyNeeded: isShopkeeper
+      ? 'Verifies 194Q/206C TCS, buyer/platform TDS u/s 194C/194O & advance tax challans.'
+      : 'Verification of tax deducted at source (TDS) and collected at source (TCS).',
   })
 
   checklist.push({
-    id: 'chk-ais-tis',
-    name: 'Annual Information Statement (AIS) & Taxpayer Information Summary (TIS)',
+    id: 'tax-ais-tis',
+    title: 'Annual Information Statement (AIS) & TIS',
+    name: 'Annual Information Statement (AIS) & TIS',
     category: 'TAX_CREDITS',
-    status: 'RECEIVED',
+    uploadCategory: 'AIS',
+    head: 'SFT / Income Match',
+    status: docStatusFor('tax-ais-tis', ['AIS', 'TIS', 'AIS_TIS', 'AIS / TIS']),
     mandatory: true,
-    reason: 'Reconciliation of interest, dividends, SFT transactions, and securities trading.',
+    whyNeeded: isShopkeeper
+      ? 'Cross-checks annual cash deposits, UPI/GST turnover SFT entries & interest.'
+      : 'Reconciliation of interest, dividends, SFT transactions, and securities trading.',
   })
 
-  checklist.push({
-    id: 'chk-bank-statement',
-    name: 'Primary Bank Account Statement(s) (1st April to 31st March)',
-    category: 'BANKING',
-    status: 'RECEIVED',
-    mandatory: true,
-    reason: 'Validation of interest income, dividend credits, and large cash transactions.',
-  })
+  // Income Head 1: Salary (Skip completely for pure Shopkeepers/Businesses without salary!)
+  const hasSalary =
+    !isShopkeeper &&
+    (discovery?.salary?.hasIncome === 'YES' ||
+      (legalType === 'INDIVIDUAL' && (occupation === 'SALARIED' || occupation === 'PENSIONER' || occupation === 'MULTI_INCOME_UNSURE')))
 
-  // Entity-specific documents:
-  if (legalType === 'HUF') {
+  if (hasSalary) {
     checklist.push({
-      id: 'chk-huf-deed',
-      name: 'HUF Deed of Declaration & Karta PAN Copy',
-      category: 'ENTITY_LEGAL',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Mandatory proof of constitution of the Hindu Undivided Family.',
-    })
-  }
-
-  if (legalType === 'PARTNERSHIP_FIRM' || legalType === 'LLP') {
-    checklist.push({
-      id: 'chk-firm-deed',
-      name: 'Partnership Deed / LLP Agreement & ROC Incorporation Certificate',
-      category: 'ENTITY_LEGAL',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Governing agreement for partner remuneration ceiling u/s 40(b) and profit sharing.',
-    })
-    checklist.push({
-      id: 'chk-audited-financials',
-      name: 'Audited Financial Statements (Balance Sheet, P&L, Depreciation Schedule)',
-      category: 'FINANCIALS',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Mandatory schedule requirements for ITR-5 filing.',
-    })
-  }
-
-  if (legalType === 'COMPANY') {
-    checklist.push({
-      id: 'chk-company-roc',
-      name: 'MCA Certificate of Incorporation, Memorandum & Articles of Association',
-      category: 'ENTITY_LEGAL',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Statutory corporate constitution records.',
-    })
-    checklist.push({
-      id: 'chk-company-audit',
-      name: 'Statutory Audit Report & Form 3CA/3CD Tax Audit Report (if applicable)',
-      category: 'AUDIT',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Mandatory filing schedules for Corporate ITR-6.',
-    })
-  }
-
-  if (legalType === 'TRUST') {
-    checklist.push({
-      id: 'chk-trust-12ab',
-      name: 'Section 12AB / 80G Registration Order & Trust Deed',
-      category: 'ENTITY_LEGAL',
-      status: 'REQUIRED',
-      mandatory: true,
-      reason: 'Mandatory for claiming exemption u/s 11 and 12 in ITR-7.',
-    })
-  }
-
-  // Income Head 1: Salary
-  if (discovery.salary?.hasIncome === 'YES') {
-    checklist.push({
-      id: 'chk-form-16',
-      name: 'Form 16 Part A & Part B from Employer(s)',
+      id: 'salary-form16',
+      title: 'Form 16 (Part A & B) from Employer(s)',
+      name: 'Form 16 (Part A & B) from Employer(s)',
       category: 'SALARY',
-      status: 'RECEIVED',
+      uploadCategory: 'FORM_16',
+      head: 'Salary',
+      status: docStatusFor('salary-form16', ['FORM_16', 'FORM 16']),
       mandatory: true,
-      reason: 'Certificate under Section 203 for tax deducted on salary income.',
+      whyNeeded: 'Certificate u/s 203 for salary breakup, standard deduction & employer TDS u/s 192.',
     })
-    if (discovery.salary?.hasMultipleEmployers === 'YES' || discovery.salary?.hasJobChangeInYear === 'YES') {
+    if (discovery?.salary?.hasMultipleEmployers === 'YES' || discovery?.salary?.hasJobChangeInYear === 'YES') {
       checklist.push({
-        id: 'chk-multiple-form-16',
+        id: 'salary-form16-prev',
+        title: 'Form 16 / Salary Slips from Previous Employer(s)',
         name: 'Form 16 / Salary Slips from Previous Employer(s)',
         category: 'SALARY',
-        status: 'REQUESTED',
+        uploadCategory: 'FORM_16',
+        head: 'Salary',
+        status: docStatusFor('salary-form16-prev', ['FORM_16', 'FORM 16'], 'REQUESTED'),
         mandatory: true,
-        reason: 'Required to aggregate salary and prevent double basic slab exemption.',
+        whyNeeded: 'Required to aggregate multi-employer salary and recompute slab tax correctly.',
       })
     }
   }
 
+  // Shopkeeper / Retail / Business Specific Records (Sec 44AD)
+  if (isShopkeeper || isBusinessOnly || discovery?.businessProfession?.hasIncome === 'YES') {
+    const isRetail44AD =
+      isShopkeeper ||
+      occupation === 'BUSINESS_OWNER' ||
+      discovery?.businessProfession?.presumptiveElection === '44AD'
+
+    checklist.push({
+      id: 'biz-bank-statements',
+      title: '12-Month Business Current & Savings Bank Statements',
+      name: '12-Month Business Current & Savings Bank Statements',
+      category: 'BANKING',
+      uploadCategory: 'BANK_STATEMENT',
+      head: 'Banking (UPI vs Cash)',
+      status: docStatusFor('biz-bank-statements', ['BANK_STATEMENT', 'BANK STATEMENT']),
+      mandatory: true,
+      whyNeeded: isRetail44AD
+        ? 'Separates UPI/QR/POS digital receipts (6% deemed profit u/s 44AD) from cash deposits (8%).'
+        : 'Verification of business receipts, bank interest, and OLTAS payments.',
+    })
+
+    checklist.push({
+      id: 'biz-sales-stock',
+      title: isRetail44AD
+        ? 'Sales Register, UPI Summary & Closing Stock / Debtors / Creditors / Cash-in-Hand'
+        : 'Gross Receipts Ledger / P&L & Balance Sheet Summary',
+      name: isRetail44AD
+        ? 'Sales Register, UPI Summary & Closing Stock / Debtors / Creditors / Cash-in-Hand'
+        : 'Gross Receipts Ledger / P&L & Balance Sheet Summary',
+      category: 'BUSINESS',
+      uploadCategory: 'BUSINESS_RECORD',
+      head: 'Business (Sec 44AD/44ADA)',
+      status: docStatusFor('biz-sales-stock', ['BUSINESS_RECORD']),
+      mandatory: true,
+      whyNeeded: isRetail44AD
+        ? 'Required under ITR-4 to declare 6%/8% presumptive profit + mandatory 31-Mar balance sheet particulars.'
+        : 'Verification of turnover, professional receipts, and net taxable business profit.',
+    })
+
+    if (isRetail44AD || discovery?.businessProfession?.hasGstin === 'YES') {
+      checklist.push({
+        id: 'biz-gst-returns',
+        title: 'GST Returns (GSTR-3B / GSTR-1 / CMP-08 or Udyam Certificate)',
+        name: 'GST Returns (GSTR-3B / GSTR-1 / CMP-08 or Udyam Certificate)',
+        category: 'GST',
+        uploadCategory: 'GST_RETURN',
+        head: 'GST Turnover Match',
+        status: docStatusFor('biz-gst-returns', ['GST_RETURN']),
+        mandatory: discovery?.businessProfession?.hasGstin === 'YES',
+        whyNeeded: 'Reconciles annual GST outward taxable turnover against AIS & ITR declared turnover.',
+      })
+    }
+  } else {
+    checklist.push({
+      id: 'os-bank-interest',
+      title: 'Savings / FD Bank Passbook & Interest Certificate',
+      name: 'Savings / FD Bank Passbook & Interest Certificate',
+      category: 'BANKING',
+      uploadCategory: 'BANK_STATEMENT',
+      head: 'Other Sources',
+      status: docStatusFor('os-bank-interest', ['BANK_STATEMENT', 'BANK STATEMENT']),
+      mandatory: false,
+      whyNeeded: 'Confirms Section 80TTA/80TTB eligible savings & FD interest across banks.',
+    })
+  }
+
+  // Entity-specific documents
+  if (legalType === 'HUF') {
+    checklist.push({
+      id: 'chk-huf-deed',
+      title: 'HUF Deed of Declaration & Karta PAN Copy',
+      name: 'HUF Deed of Declaration & Karta PAN Copy',
+      category: 'ENTITY_LEGAL',
+      uploadCategory: 'OTHER_PROOF',
+      head: 'Entity Constitution',
+      status: docStatusFor('chk-huf-deed', ['OTHER_PROOF']),
+      mandatory: true,
+      whyNeeded: 'Mandatory proof of constitution of the Hindu Undivided Family.',
+    })
+  }
+  if (legalType === 'PARTNERSHIP_FIRM' || legalType === 'LLP') {
+    checklist.push({
+      id: 'chk-firm-deed',
+      title: 'Partnership Deed / LLP Agreement & Audited Financials',
+      name: 'Partnership Deed / LLP Agreement & Audited Financials',
+      category: 'ENTITY_LEGAL',
+      uploadCategory: 'BUSINESS_RECORD',
+      head: 'ITR-5 Statutory',
+      status: docStatusFor('chk-firm-deed', ['BUSINESS_RECORD', 'OTHER_PROOF']),
+      mandatory: true,
+      whyNeeded: 'Partner remuneration u/s 40(b), P&L and Balance Sheet schedules for ITR-5.',
+    })
+  }
+  if (legalType === 'COMPANY' || legalType === 'TRUST') {
+    checklist.push({
+      id: 'chk-entity-audit',
+      title: legalType === 'COMPANY' ? 'MCA Incorporation & Form 3CA/3CD Tax Audit Report' : 'Sec 12AB Registration & Form 10B/10BB Audit',
+      name: legalType === 'COMPANY' ? 'MCA Incorporation & Form 3CA/3CD Tax Audit Report' : 'Sec 12AB Registration & Form 10B/10BB Audit',
+      category: 'ENTITY_LEGAL',
+      uploadCategory: 'BUSINESS_RECORD',
+      head: 'Entity Statutory',
+      status: docStatusFor('chk-entity-audit', ['BUSINESS_RECORD', 'OTHER_PROOF']),
+      mandatory: true,
+      whyNeeded: 'Mandatory statutory audit and constitutional records for corporate/trust filing.',
+    })
+  }
+
   // Income Head 2: House Property
-  if (discovery.houseProperty?.hasIncome === 'YES') {
+  if (discovery?.houseProperty?.hasIncome === 'YES') {
     const hasLoan = discovery.houseProperty.properties?.some((p) => p.hasHousingLoan === 'YES')
     if (hasLoan) {
       checklist.push({
-        id: 'chk-housing-loan-cert',
-        name: 'Housing Loan Interest Certificate u/s 24(b) & Principal Statement u/s 80C',
+        id: 'hp-loan-cert',
+        title: 'Housing Loan Interest u/s 24(b) & Principal Certificate',
+        name: 'Housing Loan Interest u/s 24(b) & Principal Certificate',
         category: 'HOUSE_PROPERTY',
-        status: 'REQUESTED',
+        uploadCategory: 'PROPERTY_DOCUMENT',
+        head: 'House Property',
+        status: docStatusFor('hp-loan-cert', ['PROPERTY_DOCUMENT'], 'REQUESTED'),
         mandatory: true,
-        reason: 'Statutory proof of interest deduction up to ₹2,00,000 for self-occupied property.',
+        whyNeeded: 'Statutory proof of home loan interest deduction up to ₹2,00,000.',
       })
     }
     const hasLetOut = discovery.houseProperty.properties?.some((p) => p.propertyType === 'LET_OUT')
     if (hasLetOut) {
       checklist.push({
-        id: 'chk-rent-agreement',
-        name: 'Rent Agreement / Municipal Property Tax Paid Receipts',
+        id: 'hp-rent-agreement',
+        title: 'Rent Agreement & Municipal Property Tax Receipts',
+        name: 'Rent Agreement & Municipal Property Tax Receipts',
         category: 'HOUSE_PROPERTY',
-        status: 'REQUESTED',
-        mandatory: false,
-        reason: 'Verification of gross annual rent and municipal tax deductions.',
-      })
-    }
-  }
-
-  // Income Head 3: Business or Profession
-  if (discovery.businessProfession?.hasIncome === 'YES') {
-    checklist.push({
-      id: 'chk-business-books',
-      name: discovery.businessProfession?.presumptiveElection !== 'NONE'
-        ? 'Bank Statements & Gross Receipts / Turnover Summary (for Sec 44AD/44ADA)'
-        : 'Full Books of Account (P&L, Balance Sheet, Ledger Summaries)',
-      category: 'BUSINESS',
-      status: 'REQUESTED',
-      mandatory: true,
-      reason: 'Verification of business turnover, cash vs digital transactions, and net profit.',
-    })
-    if (discovery.businessProfession?.hasGstin === 'YES') {
-      checklist.push({
-        id: 'chk-gst-returns',
-        name: 'GSTR-1 & GSTR-9 Annual Turnover Reconciliation Statements',
-        category: 'BUSINESS',
-        status: 'REQUESTED',
+        uploadCategory: 'PROPERTY_DOCUMENT',
+        head: 'House Property',
+        status: docStatusFor('hp-rent-agreement', ['PROPERTY_DOCUMENT'], 'REQUESTED'),
         mandatory: true,
-        reason: 'Mandatory turnover cross-reconciliation with Income Tax portal.',
+        whyNeeded: 'Verification of annual rental income and municipal tax deductions.',
       })
     }
   }
 
   // Income Head 4: Capital Gains
-  if (discovery.capitalGains?.hasIncome === 'YES') {
+  if (discovery?.capitalGains?.hasIncome === 'YES' || occupation === 'TRADER_INVESTOR') {
     checklist.push({
-      id: 'chk-broker-pnl',
-      name: 'Consolidated Capital Gains Tax Statement (P&L) from Stock Brokers / Karvy / CAMS',
+      id: 'cg-broker-pnl',
+      title: 'Broker Tax P&L / Mutual Fund Capital Gains Statement (Zerodha / Groww / CAMS)',
+      name: 'Broker Tax P&L / Mutual Fund Capital Gains Statement',
       category: 'CAPITAL_GAINS',
-      status: 'REQUESTED',
+      uploadCategory: 'CAPITAL_GAINS_STATEMENT',
+      head: 'Capital Gains',
+      status: docStatusFor('cg-broker-pnl', ['CAPITAL_GAINS_STATEMENT'], 'REQUESTED'),
       mandatory: true,
-      reason: 'Required for Schedule CG (Equity STCG u/s 111A, LTCG u/s 112A, and ISIN reporting).',
-    })
-    if (discovery.capitalGains?.soldImmovableProperty === 'YES') {
-      checklist.push({
-        id: 'chk-property-sale-deed',
-        name: 'Registered Sale Deed, Purchase Deed & Section 54/54EC Capital Gains Exemption Proofs',
-        category: 'CAPITAL_GAINS',
-        status: 'REQUESTED',
-        mandatory: true,
-        reason: 'Verification of stamp duty valuation u/s 50C and indexed cost of acquisition.',
-      })
-    }
-  }
-
-  // Special Disclosures:
-  if (discovery.specialDisclosures?.hasForeignAssetsOrIncome === 'YES') {
-    checklist.push({
-      id: 'chk-schedule-fa',
-      name: 'Foreign Bank Account Statements, RSUs/ESOP vesting, & Overseas Tax Returns (TRC / Form 67)',
-      category: 'SPECIAL_DISCLOSURES',
-      status: 'REQUESTED',
-      mandatory: true,
-      reason: 'Mandatory for Schedule FA. Failure to disclose attracts Black Money Act penalties.',
+      whyNeeded: 'Required for Schedule CG (STCG 111A, LTCG 112A & ISIN reporting).',
     })
   }
 
-  if (discovery.specialDisclosures?.hasCryptoOrVDA === 'YES') {
+  // Chapter VI-A Investment Proofs (Supporting for Old Regime optimization)
+  if ((discovery?.deductions?.claimed80C > 0 || discovery?.deductions?.claimed80DHealth > 0) && !isShopkeeper) {
     checklist.push({
-      id: 'chk-crypto-vda',
-      name: 'Cryptocurrency / VDA Exchange Trading Statements (Section 115BBH)',
-      category: 'SPECIAL_DISCLOSURES',
-      status: 'REQUESTED',
-      mandatory: true,
-      reason: 'Flat 30% tax calculation with Schedule VDA transaction details.',
-    })
-  }
-
-  if (discovery.specialDisclosures?.hasAgriculturalIncome === 'YES' && discovery.specialDisclosures?.agriculturalIncomeAmount > 5000) {
-    checklist.push({
-      id: 'chk-agri-proof',
-      name: 'Agricultural Land Ownership Records (7/12 Extract / Khasra / Mandi Receipts)',
-      category: 'SPECIAL_DISCLOSURES',
-      status: 'REQUESTED',
-      mandatory: false,
-      reason: 'Required for Schedule EI reporting where agricultural income exceeds ₹5,000.',
-    })
-  }
-
-  // Deductions proofs:
-  if (discovery.deductions?.claimed80C > 0) {
-    checklist.push({
-      id: 'chk-80c-proofs',
-      name: 'Section 80C Investment Receipts (ELSS, PPF, LIC, EPF, Children School Tuition)',
+      id: 'ded-80c-receipts',
+      title: 'Chapter VI-A Proofs (LIC, PPF, ELSS 80C, 80D Mediclaim, NPS)',
+      name: 'Chapter VI-A Proofs (LIC, PPF, ELSS 80C, 80D Mediclaim)',
       category: 'DEDUCTIONS',
-      status: discovery.deductions.proof80CStatus || 'RECEIVED',
+      uploadCategory: 'INVESTMENT_PROOF',
+      head: 'Old Regime Deductions',
+      status: docStatusFor('ded-80c-receipts', ['INVESTMENT_PROOF']),
       mandatory: false,
-      reason: 'Supporting receipts required for Old Tax Regime claim audit defense.',
-    })
-  }
-
-  if (discovery.deductions?.claimed80DHealth > 0) {
-    checklist.push({
-      id: 'chk-80d-proofs',
-      name: 'Section 80D Health Insurance Premium Receipts & Preventive Health Check-up Proof',
-      category: 'DEDUCTIONS',
-      status: discovery.deductions.proof80DStatus || 'RECEIVED',
-      mandatory: false,
-      reason: 'Supporting receipts for medical insurance deduction.',
-    })
-  }
-
-  if (discovery.deductions?.claimed80CCD1B_NPS > 0) {
-    checklist.push({
-      id: 'chk-nps-tier1',
-      name: 'NPS Tier-1 Contribution Statement u/s 80CCD(1B)',
-      category: 'DEDUCTIONS',
-      status: discovery.deductions.proofNPSStatus || 'RECEIVED',
-      mandatory: false,
-      reason: 'Proof of additional ₹50,000 deduction for National Pension System.',
+      whyNeeded: 'Optional proofs required if opting into the Old Tax Regime over Sec 115BAC.',
     })
   }
 

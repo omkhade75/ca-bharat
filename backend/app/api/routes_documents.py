@@ -35,6 +35,7 @@ from ..services.case_manager import case_manager
 from ..parsers.form16_parser import Form16Parser
 from ..parsers.form26as_parser import Form26ASParser
 from ..parsers.ais_tis_parser import AISTISParser
+from ..parsers.hybrid_extractor import HybridTwoLayerExtractor
 from .auth_context import (
     ActorContext,
     require_authenticated_actor,
@@ -54,6 +55,17 @@ SUPPORTED_DETERMINISTIC_CATEGORIES = {
     DocumentCategoryEnum.AIS.value,
     DocumentCategoryEnum.TIS.value,
     "AIS_TIS",
+}
+
+# Business / banking / asset categories handled by Layer 1 (LLM / Python Layout) + Layer 2 Python Cross-Check
+HYBRID_SUPPORTING_CATEGORIES = {
+    DocumentCategoryEnum.BUSINESS_RECORD.value,
+    DocumentCategoryEnum.GST_RETURN.value,
+    DocumentCategoryEnum.BANK_STATEMENT.value,
+    DocumentCategoryEnum.CAPITAL_GAINS_STATEMENT.value,
+    DocumentCategoryEnum.PROPERTY_DOCUMENT.value,
+    DocumentCategoryEnum.INVESTMENT_PROOF.value,
+    DocumentCategoryEnum.OTHER_PROOF.value,
 }
 
 # Storage & sample data directories
@@ -194,24 +206,141 @@ def _sync_extracted_to_case_manager(pan: str, category: str, filename: str, doc_
         })
 
 
+def _build_client_unlock_passwords(client: Any, fallback_pan: str) -> List[str]:
+    passwords: List[str] = [fallback_pan] if fallback_pan else []
+    if client:
+        if getattr(client, "pan", None) and client.pan not in passwords:
+            passwords.append(client.pan)
+        if getattr(client, "dob_or_doi", None):
+            digits = "".join(ch for ch in str(client.dob_or_doi) if ch.isdigit())
+            if digits:
+                passwords.append(digits)
+    return passwords
+
+
+def _run_two_layer_extraction(
+    *,
+    cat_upper: str,
+    ext: str,
+    target_path: str,
+    filename: str,
+    unlock_passwords: List[str],
+    default_page_count: int = 1,
+    for_reextract: bool = False,
+) -> Dict[str, Any]:
+    """
+    Shared Layer 1 (Deterministic / Free-Tier LLM + Layout) + Layer 2 (Python Cross-Verification) pipeline.
+    Preserves strict distinction between verified extractable PDFs/JSONs and unparseable/unsupported files.
+    """
+    unsupported_status = (
+        DocumentProcessingStatusEnum.UPLOADED.value
+        if for_reextract
+        else DocumentProcessingStatusEnum.PARSED.value
+    )
+    unsupported_payload = {
+        "extracted_data": {
+            "_extraction_notice": (
+                f"Automated deterministic extraction requires a readable text PDF/JSON for '{cat_upper}' ({ext or 'unknown'}). "
+                "Manual CA review and field verification required."
+            ),
+            "extraction_supported": False,
+        },
+        "citations": [],
+        "extraction_engine": "UNSUPPORTED_TYPE",
+        "processing_status": unsupported_status,
+        "evidence_score": None,
+        "page_count": default_page_count,
+    }
+
+    if cat_upper in SUPPORTED_DETERMINISTIC_CATEGORIES:
+        if ext != ".pdf":
+            return unsupported_payload
+        try:
+            if cat_upper == DocumentCategoryEnum.FORM_16.value:
+                res = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+            elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
+                res = Form26ASParser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+            else:
+                res = AISTISParser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+
+            full_text, pages_text, pdf_doc, page_cnt = HybridTwoLayerExtractor.extract_text_from_file(
+                target_path, filename, passwords=unlock_passwords
+            )
+            try:
+                verified_data, citations, _ = HybridTwoLayerExtractor.cross_verify_extraction(
+                    category=cat_upper,
+                    extracted_data=res.extracted_data,
+                    pages_text=pages_text,
+                    pdf_doc=pdf_doc,
+                    filename=filename,
+                    existing_citations=list(res.citations),
+                    layer1_source=f"{cat_upper}_DETERMINISTIC_PARSER",
+                )
+            finally:
+                if pdf_doc is not None:
+                    pdf_doc.close()
+
+            citations_dicts = [c.model_dump() for c in citations]
+            return {
+                "extracted_data": verified_data,
+                "citations": citations_dicts,
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                "evidence_score": res.evidence_score,
+                "page_count": page_cnt or default_page_count,
+            }
+        except Exception as ex:
+            return {
+                "extracted_data": {"error": f"Extraction failed: {str(ex)}"},
+                "citations": [],
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
+                "evidence_score": 0.0,
+                "page_count": default_page_count,
+            }
+
+    # Supporting / Retail / GST / Bank / Capital Gains categories:
+    # Run Layer 1 + Layer 2 ONLY when file is a valid readable PDF/JSON with real text (>= 25 chars).
+    if cat_upper in HYBRID_SUPPORTING_CATEGORIES and ext in (".pdf", ".json"):
+        try:
+            full_text, _, pdf_doc_probe, page_cnt_probe = HybridTwoLayerExtractor.extract_text_from_file(
+                target_path, filename, passwords=unlock_passwords
+            )
+            if pdf_doc_probe is not None:
+                pdf_doc_probe.close()
+            if len((full_text or "").strip()) < 25:
+                return unsupported_payload
+
+            verified_data, citations, ev_score, page_cnt = HybridTwoLayerExtractor.extract_and_verify(
+                file_path=target_path,
+                filename=filename,
+                category=cat_upper,
+                passwords=unlock_passwords,
+            )
+            non_meta_fields = [
+                k for k in verified_data.keys() if not k.startswith("_") and k not in ("error", "extraction_supported")
+            ]
+            if not non_meta_fields:
+                return unsupported_payload
+
+            return {
+                "extracted_data": verified_data,
+                "citations": [c.model_dump() for c in citations],
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                "evidence_score": ev_score if citations else 0.75,
+                "page_count": page_cnt or page_cnt_probe or default_page_count,
+            }
+        except Exception:
+            return unsupported_payload
+
+    return unsupported_payload
+
+
 def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerRepository) -> DBUploadedDocument:
-    """Runs deterministic parser on stored PDF or explicitly marks unsupported types without fabrication."""
+    """Runs Layer 1 + Layer 2 extractor on stored PDF/JSON or marks unsupported types without fabrication."""
     cat_upper = (d.category or "").upper()
     _, ext = os.path.splitext((d.filename or "").lower())
-
-    if cat_upper not in SUPPORTED_DETERMINISTIC_CATEGORIES or ext != ".pdf":
-        notice = (
-            f"Automated deterministic extraction is not supported for category '{d.category}' ({ext or 'unknown'}). "
-            "Manual CA review and field verification required."
-        )
-        return repo.save_document_extraction(
-            doc_id=d.id,
-            extracted_data={"_extraction_notice": notice, "extraction_supported": False},
-            citations=[],
-            extraction_engine="UNSUPPORTED_TYPE",
-            processing_status=DocumentProcessingStatusEnum.UPLOADED.value,
-            evidence_score=None,
-        )
 
     target_path = d.storage_path
     if (not target_path or not os.path.exists(target_path)) and d.id in SEEDED_SAMPLE_FILES:
@@ -220,6 +349,15 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
             target_path = sample_candidate
 
     if not target_path or not os.path.exists(target_path):
+        if cat_upper not in SUPPORTED_DETERMINISTIC_CATEGORIES:
+            return repo.save_document_extraction(
+                doc_id=d.id,
+                extracted_data={"_extraction_notice": "Manual CA review required.", "extraction_supported": False},
+                citations=[],
+                extraction_engine="UNSUPPORTED_TYPE",
+                processing_status=DocumentProcessingStatusEnum.UPLOADED.value,
+                evidence_score=None,
+            )
         return repo.save_document_extraction(
             doc_id=d.id,
             extracted_data={"error": "Original file not found in private storage; cannot execute extraction."},
@@ -230,51 +368,34 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
         )
 
     client = case_manager.get_client_by_id(d.client_id) if d.client_id else case_manager.get_client(d.client_pan)
-    unlock_passwords: List[str] = []
-    if client:
-        unlock_passwords.append(client.pan)
-        if getattr(client, "dob_or_doi", None):
-            digits = "".join(ch for ch in str(client.dob_or_doi) if ch.isdigit())
-            if digits:
-                unlock_passwords.append(digits)
+    unlock_passwords = _build_client_unlock_passwords(client, d.client_pan)
+    outcome = _run_two_layer_extraction(
+        cat_upper=cat_upper,
+        ext=ext,
+        target_path=target_path,
+        filename=d.filename,
+        unlock_passwords=unlock_passwords,
+        default_page_count=d.page_count or 1,
+        for_reextract=True,
+    )
 
-    try:
-        if cat_upper == DocumentCategoryEnum.FORM_16.value:
-            res = Form16Parser().parse(target_path, file_name=d.filename, passwords=unlock_passwords)
-        elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
-            res = Form26ASParser().parse(target_path, file_name=d.filename, passwords=unlock_passwords)
-        else:
-            res = AISTISParser().parse(target_path, file_name=d.filename, passwords=unlock_passwords)
-
-        citations_dicts = [c.model_dump() for c in res.citations]
-        import fitz
-        page_cnt = d.page_count or 1
-        try:
-            with fitz.open(target_path) as pdf_doc:
-                page_cnt = len(pdf_doc)
-        except Exception:
-            pass
-
-        updated_doc = repo.save_document_extraction(
-            doc_id=d.id,
-            extracted_data=res.extracted_data,
-            citations=citations_dicts,
-            extraction_engine="DETERMINISTIC_PDF",
-            processing_status=DocumentProcessingStatusEnum.PARSED.value,
-            evidence_score=res.evidence_score,
-            page_count=page_cnt,
+    updated_doc = repo.save_document_extraction(
+        doc_id=d.id,
+        extracted_data=outcome["extracted_data"],
+        citations=outcome["citations"],
+        extraction_engine=outcome["extraction_engine"],
+        processing_status=outcome["processing_status"],
+        evidence_score=outcome["evidence_score"],
+        page_count=outcome["page_count"],
+    )
+    if (
+        outcome["extraction_engine"] == "DETERMINISTIC_PDF"
+        and outcome["processing_status"] == DocumentProcessingStatusEnum.PARSED.value
+    ):
+        _sync_extracted_to_case_manager(
+            d.client_pan, cat_upper, d.filename, d.id, outcome["extracted_data"]
         )
-        _sync_extracted_to_case_manager(d.client_pan, cat_upper, d.filename, d.id, res.extracted_data)
-        return updated_doc
-    except Exception as ex:
-        return repo.save_document_extraction(
-            doc_id=d.id,
-            extracted_data={"error": f"Extraction failed: {str(ex)}"},
-            citations=[],
-            extraction_engine="DETERMINISTIC_PDF",
-            processing_status=DocumentProcessingStatusEnum.PARSING_FAILED.value,
-            evidence_score=0.0,
-        )
+    return updated_doc
 
 
 # ==============================================================================
@@ -567,50 +688,21 @@ async def upload_document(
     if matched_cat not in valid_categories:
         matched_cat = DocumentCategoryEnum.OTHER_PROOF.value
 
-    extracted_data: Dict[str, Any] = {}
-    citations_data: List[Dict[str, Any]] = []
-    processing_status = DocumentProcessingStatusEnum.PARSED.value
-    extraction_engine = "UNSUPPORTED_TYPE"
-    evidence_score: Optional[float] = None
-    page_count = 1
-
-    if matched_cat in SUPPORTED_DETERMINISTIC_CATEGORIES and ext == ".pdf":
-        extraction_engine = "DETERMINISTIC_PDF"
-        unlock_passwords = [pan_upper]
-        if getattr(resolved_client, "dob_or_doi", None):
-            digits = "".join(ch for ch in str(resolved_client.dob_or_doi) if ch.isdigit())
-            if digits:
-                unlock_passwords.append(digits)
-        try:
-            if matched_cat == DocumentCategoryEnum.FORM_16.value:
-                res = Form16Parser().parse(storage_path, file_name=filename, passwords=unlock_passwords)
-            elif matched_cat == DocumentCategoryEnum.FORM_26AS.value:
-                res = Form26ASParser().parse(storage_path, file_name=filename, passwords=unlock_passwords)
-            else:
-                res = AISTISParser().parse(storage_path, file_name=filename, passwords=unlock_passwords)
-
-            extracted_data = res.extracted_data
-            citations_data = [c.model_dump() for c in res.citations]
-            evidence_score = res.evidence_score
-            import fitz
-            try:
-                with fitz.open(storage_path) as pdf_doc:
-                    page_count = len(pdf_doc)
-            except Exception:
-                pass
-        except Exception as ex:
-            processing_status = DocumentProcessingStatusEnum.PARSING_FAILED.value
-            extracted_data = {"error": f"PDF parsing failed: {str(ex)}"}
-            evidence_score = 0.0
-    else:
-        extraction_engine = "UNSUPPORTED_TYPE"
-        extracted_data = {
-            "_extraction_notice": (
-                f"Automated deterministic extraction is not implemented for '{matched_cat}' ({ext}). "
-                "Manual CA verification required."
-            ),
-            "extraction_supported": False,
-        }
+    unlock_passwords = _build_client_unlock_passwords(resolved_client, pan_upper)
+    outcome = _run_two_layer_extraction(
+        cat_upper=matched_cat,
+        ext=ext,
+        target_path=storage_path,
+        filename=filename,
+        unlock_passwords=unlock_passwords,
+        default_page_count=1,
+    )
+    extracted_data = outcome["extracted_data"]
+    citations_data = outcome["citations"]
+    processing_status = outcome["processing_status"]
+    extraction_engine = outcome["extraction_engine"]
+    evidence_score = outcome["evidence_score"]
+    page_count = outcome["page_count"]
 
     repo = TaxpayerRepository(db)
     db_doc = repo.save_document(

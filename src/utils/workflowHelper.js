@@ -233,56 +233,229 @@ export function getClientWorkflowStage(client, taxCase, clientDocs = [], isSimul
  *   Property Documents, Capital Gains Statements) are contextual: mandatory only when
  *   triggered by the taxpayer's Step 1 discovery profile, and optional supporting otherwise.
  */
-export function getClientDocumentBreakdown(client, clientDocs = []) {
-  const uploadedCategories = new Set(clientDocs.map((d) => normalizeDocumentCategory(d.category)))
-  const rawCategories = new Set(
-    clientDocs.map((d) => String(d.rawCategory || d.category || '').trim().toUpperCase())
-  )
+/**
+ * Build real-world, taxpayer-specific Document Vault upload dropzones.
+ * A pure salaried employee never sees business/GST dropzones; a Kirana store shopkeeper
+ * never sees Form 16 salary dropzones unless salary income is also reported.
+ */
+export function getAdaptiveVaultDropzones(client, clientDocs = []) {
   const discovery = client?.intakeDiscovery || {}
   const legalType = client?.legalType || 'INDIVIDUAL'
-  const isSalaried =
-    legalType === 'INDIVIDUAL' &&
-    (!client?.occupationProfile || client.occupationProfile === 'SALARIED' || discovery?.salary?.hasIncome === 'YES')
+  const occupation = client?.occupationProfile || 'SALARIED'
+  const catLower = String(client?.category || '').toLowerCase()
 
-  const hasTriggeredSupporting =
-    discovery?.capitalGains?.hasIncome === 'YES' ||
-    discovery?.businessProfession?.hasIncome === 'YES' ||
-    discovery?.houseProperty?.hasIncome === 'YES'
+  const isShopkeeper =
+    occupation === 'SHOPKEEPER_RETAIL' ||
+    catLower.includes('shopkeeper') ||
+    catLower.includes('kirana')
+  const isBusinessOwner =
+    isShopkeeper ||
+    occupation === 'BUSINESS_OWNER' ||
+    discovery?.businessProfession?.hasIncome === 'YES'
+  const isProfessional =
+    occupation === 'PROFESSIONAL' ||
+    catLower.includes('professional') ||
+    discovery?.businessProfession?.presumptiveElection === '44ADA'
+  const isTraderInvestor =
+    occupation === 'TRADER_INVESTOR' ||
+    catLower.includes('investor') ||
+    discovery?.capitalGains?.hasIncome === 'YES'
+  const hasHouseProperty =
+    discovery?.houseProperty?.hasIncome === 'YES' &&
+    discovery?.houseProperty?.properties?.length > 0
+  const hasSalary =
+    !isShopkeeper &&
+    (discovery?.salary?.hasIncome === 'YES' ||
+      (legalType === 'INDIVIDUAL' && (occupation === 'SALARIED' || occupation === 'PENSIONER' || occupation === 'MULTI_INCOME_UNSURE')))
 
-  const effectiveCategories = REQUIRED_DOCUMENT_CATEGORIES.map((cat) => {
-    let isMandatory = cat.isMandatory
-    let conditionNote = cat.description
+  const rawCats = new Set(
+    (clientDocs || []).map((d) => String(d.rawCategory || d.category || '').trim().toUpperCase())
+  )
+  const normCats = new Set((clientDocs || []).map((d) => normalizeDocumentCategory(d.category)))
 
-    if (cat.category === 'Form 16') {
-      isMandatory = isSalaried || discovery?.salary?.hasIncome === 'YES'
-      if (!isMandatory) {
-        conditionNote = 'Required only if salaried / Form 16A certificates issued.'
-      }
-    } else if (cat.category === 'Bank Statement / Certificate') {
-      isMandatory = hasTriggeredSupporting
-      conditionNote = isMandatory
-        ? 'Triggered by Step 1 Business / House Property / Capital Gains disclosures.'
-        : 'Supporting proof category (Bank Statements, 80C/80D Investment Proofs, P&L) — optional unless claiming exemptions or business/capital gains.'
-    }
+  const cards = []
 
-    const isUploaded =
-      uploadedCategories.has(cat.category) ||
-      (cat.category === 'Bank Statement / Certificate' &&
-        ['BANK_STATEMENT', 'INVESTMENT_PROOF', 'BUSINESS_RECORD', 'PROPERTY_DOCUMENT', 'CAPITAL_GAINS_STATEMENT'].some((k) =>
-          rawCategories.has(k)
-        ))
-    const matchingDocs = clientDocs.filter(
-      (d) => normalizeDocumentCategory(d.category) === cat.category
-    )
-    return {
-      ...cat,
-      description: conditionNote,
-      isMandatory,
-      isSupportingCategory: cat.category === 'Bank Statement / Certificate',
-      isUploaded,
-      matchingDocs,
-    }
+  // Case A: Shopkeeper / Kirana Store / Proprietary Retail Business (Sec 44AD)
+  if (isShopkeeper || (isBusinessOwner && !hasSalary)) {
+    cards.push({
+      id: 'slot-bank-upi',
+      category: 'BANK_STATEMENT',
+      checklistItemIds: ['biz-bank-statements'],
+      badge: 'Mandatory • Banking',
+      title: 'Business & Savings Bank Statements (12 Months)',
+      description: 'Current/OD & Savings statements to split UPI/digital receipts (6%) vs cash deposits (8%) u/s 44AD.',
+      isMandatory: true,
+      isPresent: rawCats.has('BANK_STATEMENT') || normCats.has('Bank Statement / Certificate'),
+    })
+    cards.push({
+      id: 'slot-kirana-sales',
+      category: 'BUSINESS_RECORD',
+      checklistItemIds: ['biz-sales-stock'],
+      badge: 'Mandatory • Sec 44AD',
+      title: 'Sales Register & Stock / Debtors / Creditors / Cash Summary',
+      description: 'Annual turnover summary plus mandatory 31-Mar Closing Stock, Sundry Debtors, Creditors & Cash-in-Hand.',
+      isMandatory: true,
+      isPresent: rawCats.has('BUSINESS_RECORD'),
+    })
+    cards.push({
+      id: 'slot-gst-return',
+      category: 'GST_RETURN',
+      checklistItemIds: ['biz-gst-returns'],
+      badge: discovery?.businessProfession?.hasGstin === 'YES' ? 'Mandatory • GST' : 'GST / Udyam',
+      title: 'GST Returns (GSTR-3B / GSTR-1 / CMP-08) or Udyam',
+      description: 'Annual outward taxable supply summary to reconcile declared retail turnover against GST portal.',
+      isMandatory: discovery?.businessProfession?.hasGstin === 'YES',
+      isPresent: rawCats.has('GST_RETURN'),
+    })
+    cards.push({
+      id: 'slot-26as',
+      category: 'FORM_26AS',
+      checklistItemIds: ['tax-26as-traces'],
+      badge: 'Tax Credit',
+      title: 'Form 26AS (TRACES)',
+      description: 'Verifies TDS u/s 194C/194O/194Q, TCS u/s 206C, and advance tax challan credits.',
+      isMandatory: true,
+      isPresent: rawCats.has('FORM_26AS') || normCats.has('Form 26AS'),
+    })
+    cards.push({
+      id: 'slot-ais',
+      category: 'AIS',
+      checklistItemIds: ['tax-ais-tis'],
+      badge: 'SFT & Interest',
+      title: 'AIS & TIS Statement',
+      description: 'Annual Information Statement checking SFT cash deposits, merchant settlements, and bank interest.',
+      isMandatory: true,
+      isPresent: rawCats.has('AIS') || rawCats.has('TIS') || rawCats.has('AIS_TIS') || normCats.has('AIS / TIS'),
+    })
+    return cards
+  }
+
+  // Case B: Salaried / Professional / Investor / Multi-Source
+  if (hasSalary) {
+    cards.push({
+      id: 'slot-form16',
+      category: 'FORM_16',
+      checklistItemIds: ['salary-form16', 'ded-80c-receipts'],
+      badge: 'Mandatory • Salary',
+      title: 'Form 16 (Part A & B)',
+      description: 'Employer TDS certificate, salary breakup u/s 17(1), standard deduction & Chapter VI-A claims.',
+      isMandatory: true,
+      isPresent: rawCats.has('FORM_16') || normCats.has('Form 16'),
+    })
+  } else if (isProfessional) {
+    cards.push({
+      id: 'slot-prof-receipts',
+      category: 'BUSINESS_RECORD',
+      checklistItemIds: ['biz-sales-stock'],
+      badge: 'Mandatory • Sec 44ADA',
+      title: 'Professional Fee Register / Form 16A Receipts',
+      description: 'Gross clinic/consulting receipts ledger & expense summary for Sec 44ADA (50% presumptive profit).',
+      isMandatory: true,
+      isPresent: rawCats.has('BUSINESS_RECORD'),
+    })
+  }
+
+  cards.push({
+    id: 'slot-26as',
+    category: 'FORM_26AS',
+    checklistItemIds: ['tax-26as-traces'],
+    badge: 'Mandatory • TRACES',
+    title: 'Form 26AS (TRACES)',
+    description: isProfessional
+      ? 'Annual Tax Credit Statement showing Sec 194J professional TDS & advance tax challans.'
+      : 'Annual Tax Credit Statement from TRACES: Employer TDS (192), FD/bank interest (194A), dividends.',
+    isMandatory: true,
+    isPresent: rawCats.has('FORM_26AS') || normCats.has('Form 26AS'),
   })
+
+  cards.push({
+    id: 'slot-ais',
+    category: 'AIS',
+    checklistItemIds: ['tax-ais-tis', 'os-bank-interest'],
+    badge: 'Mandatory • SFT',
+    title: 'AIS & TIS Statement',
+    description: 'Annual Information Statement tracking savings/FD interest, dividends & securities transactions.',
+    isMandatory: true,
+    isPresent: rawCats.has('AIS') || rawCats.has('TIS') || rawCats.has('AIS_TIS') || normCats.has('AIS / TIS'),
+  })
+
+  if (isTraderInvestor) {
+    cards.push({
+      id: 'slot-cg',
+      category: 'CAPITAL_GAINS_STATEMENT',
+      checklistItemIds: ['cg-broker-pnl'],
+      badge: 'Capital Gains',
+      title: 'Broker Tax P&L / Mutual Fund CG Statement',
+      description: 'Zerodha / Groww / CAMS realized STCG u/s 111A & LTCG u/s 112A report for Schedule CG.',
+      isMandatory: true,
+      isPresent: rawCats.has('CAPITAL_GAINS_STATEMENT'),
+    })
+  }
+
+  if (hasHouseProperty) {
+    cards.push({
+      id: 'slot-property',
+      category: 'PROPERTY_DOCUMENT',
+      checklistItemIds: ['hp-loan-cert', 'hp-rent-agreement'],
+      badge: 'House Property',
+      title: 'Home Loan 24(b) Interest & Rent Receipts',
+      description: 'Bank home loan interest certificate u/s 24(b), principal repayment, or rental/municipal tax receipts.',
+      isMandatory: false,
+      isPresent: rawCats.has('PROPERTY_DOCUMENT'),
+    })
+  }
+
+  if (!isTraderInvestor && !hasHouseProperty) {
+    cards.push({
+      id: 'slot-bank-supporting',
+      category: 'BANK_STATEMENT',
+      checklistItemIds: ['os-bank-interest', 'ded-80c-receipts'],
+      badge: 'Supporting',
+      title: 'Savings Bank Interest & Chapter VI-A Proofs',
+      description: 'Savings/FD interest certificates plus LIC, PPF, ELSS (80C) or 80D health insurance receipts if opting Old Regime.',
+      isMandatory: false,
+      isPresent:
+        rawCats.has('BANK_STATEMENT') ||
+        rawCats.has('INVESTMENT_PROOF') ||
+        rawCats.has('PROPERTY_DOCUMENT') ||
+        rawCats.has('CAPITAL_GAINS_STATEMENT'),
+    })
+  }
+
+  if (isBusinessOwner && hasSalary) {
+    cards.push({
+      id: 'slot-biz-extra',
+      category: 'BUSINESS_RECORD',
+      checklistItemIds: ['biz-sales-stock'],
+      badge: 'Business Side-Income',
+      title: 'Business Turnover / Sales Register (44AD)',
+      description: 'Turnover & profit summary for secondary proprietorship / retail trade alongside salary.',
+      isMandatory: true,
+      isPresent: rawCats.has('BUSINESS_RECORD'),
+    })
+  }
+
+  return cards
+}
+
+export function getClientDocumentBreakdown(client, clientDocs = []) {
+  const dropzones = getAdaptiveVaultDropzones(client, clientDocs)
+  const effectiveCategories = dropzones.map((dz) => ({
+    category: dz.category,
+    title: dz.title,
+    description: dz.description,
+    isMandatory: dz.isMandatory,
+    isSupportingCategory:
+      ['BANK_STATEMENT', 'INVESTMENT_PROOF', 'PROPERTY_DOCUMENT', 'CAPITAL_GAINS_STATEMENT', 'GST_RETURN'].includes(
+        dz.category
+      ) || !dz.isMandatory,
+    isUploaded: dz.isPresent,
+    matchingDocs: clientDocs.filter(
+      (d) =>
+        String(d.rawCategory || d.category || '').toUpperCase() === dz.category ||
+        normalizeDocumentCategory(d.category) === normalizeDocumentCategory(dz.category)
+    ),
+  }))
 
   const missingCategories = effectiveCategories.filter((c) => !c.isUploaded)
   const missingMandatoryCategories = effectiveCategories.filter((c) => c.isMandatory && !c.isUploaded)

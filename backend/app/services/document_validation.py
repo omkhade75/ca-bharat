@@ -22,6 +22,10 @@ CORE_RECONCILIATION_CATEGORIES = {
     "AIS",
     "TIS",
     "AIS_TIS",
+    "BUSINESS_RECORD",
+    "GST_RETURN",
+    "BANK_STATEMENT",
+    "CAPITAL_GAINS_STATEMENT",
 }
 
 
@@ -410,6 +414,12 @@ def resolve_client_documents_for_engine(
     f16_norm: Optional[Dict[str, Any]] = None
     f26as_norm: Optional[Dict[str, Any]] = None
     ais_norm: Optional[Dict[str, Any]] = None
+    business_data: Optional[Dict[str, Any]] = None
+    gst_data: Optional[Dict[str, Any]] = None
+    bank_data: Optional[Dict[str, Any]] = None
+    cg_data: Optional[Dict[str, Any]] = None
+    property_data: Optional[Dict[str, Any]] = None
+    investment_data: Optional[Dict[str, Any]] = None
     originals: Dict[str, Any] = {}
     all_citations: List[Dict[str, Any]] = []
     applied_corrections: List[Dict[str, Any]] = []
@@ -468,6 +478,24 @@ def resolve_client_documents_for_engine(
         elif cat_canon == "AIS_TIS" and ais_norm is None:
             ais_norm = normalize_ais_payload(eff_raw)
             originals["AIS_TIS"] = normalize_ais_payload(orig_raw)
+        elif cat_canon == "BUSINESS_RECORD" and business_data is None:
+            business_data = eff_raw
+            originals["BUSINESS_RECORD"] = orig_raw
+        elif cat_canon == "GST_RETURN" and gst_data is None:
+            gst_data = eff_raw
+            originals["GST_RETURN"] = orig_raw
+        elif cat_canon == "BANK_STATEMENT" and bank_data is None:
+            bank_data = eff_raw
+            originals["BANK_STATEMENT"] = orig_raw
+        elif cat_canon == "CAPITAL_GAINS_STATEMENT" and cg_data is None:
+            cg_data = eff_raw
+            originals["CAPITAL_GAINS_STATEMENT"] = orig_raw
+        elif cat_canon == "PROPERTY_DOCUMENT" and property_data is None:
+            property_data = eff_raw
+            originals["PROPERTY_DOCUMENT"] = orig_raw
+        elif cat_canon == "INVESTMENT_PROOF" and investment_data is None:
+            investment_data = eff_raw
+            originals["INVESTMENT_PROOF"] = orig_raw
 
     core_parsed_docs = [
         sd
@@ -479,6 +507,12 @@ def resolve_client_documents_for_engine(
         "f16_data": f16_norm,
         "f26as_data": f26as_norm,
         "ais_data": ais_norm,
+        "business_data": business_data,
+        "gst_data": gst_data,
+        "bank_data": bank_data,
+        "cg_data": cg_data,
+        "property_data": property_data,
+        "investment_data": investment_data,
         "originals": originals,
         "citations": all_citations,
         "applied_corrections": applied_corrections,
@@ -568,7 +602,7 @@ def derive_validated_tax_inputs_from_db(
     # TaxCalculator.compute_* expects gross salary before std_ded/prof_tax because TaxCalculator subtracts std_ded + prof_tax itself
     income_salaries = max(0.0, effective_gross_salary - exemptions_10)
 
-    # 2. Head 3: Business/Profession (44ADA 50% on 194J receipts if applicable)
+    # 2. Head 3: Business/Profession (44ADA 50% on 194J receipts OR 44AD Shopkeeper/Retail business)
     prof_receipts = 0.0
     for item in f26as.get("tds_non_salary_part_b") or []:
         if str(item.get("section", "")).upper() == "194J":
@@ -577,43 +611,94 @@ def derive_validated_tax_inputs_from_db(
         for item in ais.get("items") or []:
             if item.get("info_code") == "TDS-194J":
                 prof_receipts += _to_float(item.get("taxable_amount"))
+
+    biz_doc = bundle.get("business_data") or {}
+    gst_doc = bundle.get("gst_data") or {}
+    bank_doc = bundle.get("bank_data") or {}
+    cg_doc = bundle.get("cg_data") or {}
+    prop_doc = bundle.get("property_data") or {}
+    inv_doc = bundle.get("investment_data") or {}
+
+    biz_pgbp_profit = 0.0
+    if biz_doc:
+        biz_pgbp_profit = _to_float(
+            biz_doc.get("presumptive_income_44ad")
+            or biz_doc.get("net_profit")
+            or biz_doc.get("min_44ad_presumptive_income")
+        )
+        if biz_pgbp_profit == 0.0 and _to_float(biz_doc.get("gross_turnover")) > 0:
+            dig = _to_float(biz_doc.get("digital_upi_receipts"))
+            cash = _to_float(biz_doc.get("cash_receipts"))
+            if dig > 0 or cash > 0:
+                biz_pgbp_profit = round(dig * 0.06 + cash * 0.08, 2)
+            else:
+                biz_pgbp_profit = round(_to_float(biz_doc.get("gross_turnover")) * 0.08, 2)
+    elif gst_doc and _to_float(gst_doc.get("taxable_turnover")) > 0:
+        biz_pgbp_profit = round(_to_float(gst_doc.get("taxable_turnover")) * 0.08, 2)
+    elif (occupation_profile in ("SHOPKEEPER_RETAIL", "BUSINESS_OWNER")) and _to_float(bank_doc.get("total_credits")) > 0:
+        upi_c = _to_float(bank_doc.get("upi_digital_credits"))
+        tot_c = _to_float(bank_doc.get("total_credits"))
+        cash_c = max(0.0, tot_c - upi_c)
+        biz_pgbp_profit = round(upi_c * 0.06 + cash_c * 0.08, 2)
+
+    if "row-44ad-profit" in row_map and row_map["row-44ad-profit"]["is_resolved"]:
+        biz_pgbp_profit = row_map["row-44ad-profit"]["resolved_value"]
+
     income_pgbp = (
         round(prof_receipts * 0.50, 2)
         if prof_receipts > 0
-        else 0.0
+        else round(biz_pgbp_profit, 2)
     )
 
     # 3. Head 5: Other Sources (Savings Interest + Dividend)
-    savings_interest = 0.0
-    dividend_income = 0.0
+    savings_interest = _to_float(bank_doc.get("savings_interest_credited"))
+    dividend_income = _to_float(cg_doc.get("dividend_income"))
+    ais_sav = 0.0
+    ais_div = 0.0
     for item in ais.get("items") or []:
         code = item.get("info_code", "")
         cat = item.get("category", "")
         if code == "INT-SAV" or "Interest" in cat:
-            savings_interest += _to_float(item.get("taxable_amount"))
+            ais_sav += _to_float(item.get("taxable_amount"))
         elif code == "DIV-001" or "Dividend" in cat:
-            dividend_income += _to_float(item.get("taxable_amount"))
+            ais_div += _to_float(item.get("taxable_amount"))
+    if ais_sav > 0:
+        savings_interest = ais_sav
+    if ais_div > 0:
+        dividend_income = ais_div
 
     if "row-ais-savings-interest" in row_map and row_map["row-ais-savings-interest"]["is_resolved"]:
         savings_interest = row_map["row-ais-savings-interest"]["resolved_value"]
     if "row-ais-dividend" in row_map and row_map["row-ais-dividend"]["is_resolved"]:
         dividend_income = row_map["row-ais-dividend"]["resolved_value"]
 
-    # 4. Head 4: Capital Gains (AIS SFT-017)
-    stcg_111a = 0.0
+    # 4. Head 4: Capital Gains & Head 2: House Property
+    stcg_111a = _to_float(cg_doc.get("stcg_111a"))
+    ltcg_112a = _to_float(cg_doc.get("ltcg_112a"))
     for item in ais.get("items") or []:
         if item.get("info_code") == "SFT-017":
-            stcg_111a += _to_float(item.get("taxable_amount"))
+            stcg_111a = max(stcg_111a, _to_float(item.get("taxable_amount")))
     if "row-ais-capital-gains" in row_map and row_map["row-ais-capital-gains"]["is_resolved"]:
         stcg_111a = row_map["row-ais-capital-gains"]["resolved_value"]
 
-    total_other_sources = savings_interest + dividend_income
-    gross_total_income = income_salaries + income_pgbp + stcg_111a + total_other_sources
+    hp_income = 0.0
+    if prop_doc:
+        rent_rec = _to_float(prop_doc.get("annual_rent_received"))
+        muni_tax = _to_float(prop_doc.get("municipal_taxes_paid"))
+        loan_int = _to_float(prop_doc.get("housing_loan_interest_24b"))
+        if rent_rec > 0:
+            nav = max(0.0, rent_rec - muni_tax)
+            hp_income = round(nav * 0.70 - loan_int, 2)
+        elif loan_int > 0:
+            hp_income = -min(loan_int, 200000.0)
 
-    # 5. Chapter VI-A Deductions (from validated Form 16 Part B)
-    sec_80c = _to_float(part_b.get("deductions_80c"))
-    sec_80ccd = _to_float(part_b.get("deductions_80ccd_1b"))
-    sec_80d = _to_float(part_b.get("deductions_80d"))
+    total_other_sources = savings_interest + dividend_income
+    gross_total_income = income_salaries + hp_income + income_pgbp + stcg_111a + ltcg_112a + total_other_sources
+
+    # 5. Chapter VI-A Deductions (from validated Form 16 Part B + Investment Proofs)
+    sec_80c = max(_to_float(part_b.get("deductions_80c")), _to_float(inv_doc.get("sec_80c_amount")), _to_float(prop_doc.get("principal_repaid_80c")))
+    sec_80ccd = max(_to_float(part_b.get("deductions_80ccd_1b")), _to_float(inv_doc.get("sec_80ccd_1b_nps")))
+    sec_80d = max(_to_float(part_b.get("deductions_80d")), _to_float(inv_doc.get("sec_80d_amount")))
     sec_80tta = min(savings_interest, 10000.0) if savings_interest > 0 else 0.0
     for ch in part_b.get("chapter_via_deductions") or []:
         sec = str(ch.get("section", "")).upper()
@@ -679,11 +764,13 @@ def derive_validated_tax_inputs_from_db(
 
     income_model = IncomeHeadDetails(
         income_salaries=income_salaries,
+        income_house_property=hp_income,
         income_pgbp=income_pgbp,
         is_presumptive_44ada=bool(prof_receipts > 0),
         gross_professional_receipts=prof_receipts,
         stcg_111a=stcg_111a,
-        total_capital_gains=stcg_111a,
+        ltcg_112a=ltcg_112a,
+        total_capital_gains=stcg_111a + ltcg_112a,
         savings_interest=savings_interest,
         dividend_income=dividend_income,
         total_other_sources=total_other_sources,

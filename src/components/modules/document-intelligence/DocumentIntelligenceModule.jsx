@@ -37,6 +37,8 @@ import ExtractedDataReviewPanel from './ExtractedDataReviewPanel'
 import FieldCorrectionModal from './FieldCorrectionModal'
 import BackendAuthModal from '../../common/BackendAuthModal'
 import { resolveBackendCaseId } from '../../../utils/documentMapper'
+import { getAdaptiveVaultDropzones } from '../../../utils/workflowHelper'
+import { generateDynamicChecklist, DEFAULT_INTAKE_DISCOVERY } from '../../../data/intakeSchema'
 
 // Cleanly defined Document Categories
 export const DOCUMENT_CATEGORIES = {
@@ -48,7 +50,8 @@ export const DOCUMENT_CATEGORIES = {
   INVESTMENT_PROOF: { id: 'INVESTMENT_PROOF', label: 'Chapter VI-A Investment Proofs', icon: Receipt, color: 'emerald' },
   PROPERTY_DOCUMENT: { id: 'PROPERTY_DOCUMENT', label: 'Housing Loan & Property Proofs', icon: Home, color: 'rose' },
   CAPITAL_GAINS_STATEMENT: { id: 'CAPITAL_GAINS_STATEMENT', label: 'Broker P&L & Capital Gains Proofs', icon: TrendingUp, color: 'cyan' },
-  BUSINESS_RECORD: { id: 'BUSINESS_RECORD', label: 'Business Financials & Turnover Proofs', icon: Briefcase, color: 'orange' },
+  BUSINESS_RECORD: { id: 'BUSINESS_RECORD', label: 'Sales Register & Stock / Business Financials', icon: Briefcase, color: 'orange' },
+  GST_RETURN: { id: 'GST_RETURN', label: 'GST Returns (GSTR-3B / GSTR-1 / Udyam)', icon: Receipt, color: 'teal' },
   OTHER_PROOF: { id: 'OTHER_PROOF', label: 'Other Statutory Tax Documents', icon: FileText, color: 'slate' },
 }
 
@@ -76,6 +79,7 @@ export default function DocumentIntelligenceModule() {
     verifyDocumentField,
     ensureClientSynced,
     runClientReconciliation,
+    t,
   } = useApp()
 
   const [activeTab, setActiveTab] = useState('VAULT') // 'VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'HISTORY'
@@ -116,10 +120,27 @@ export default function DocumentIntelligenceModule() {
     activeAy ||
     'AY 2025-26'
 
-  // Dynamic checklist items for active client
-  const dynamicChecklist = activeClient?.dynamicChecklist || []
-  const requiredCount = dynamicChecklist.filter((i) => i.mandatory && i.status !== 'WAIVED').length || activeClient?.docsRequired || 4
-  const receivedCount = dynamicChecklist.filter((i) => i.status === 'RECEIVED').length || activeClientDocs.length
+  // Dynamic customer-specific checklist & upload slots (Salaried vs Kirana Store Sec 44AD vs Multi-Income)
+  const dynamicChecklist = React.useMemo(() => {
+    const generated = generateDynamicChecklist(
+      activeClient,
+      activeClient?.intakeDiscovery || DEFAULT_INTAKE_DISCOVERY,
+      activeClientDocs
+    )
+    if (!generated.length && Array.isArray(activeClient?.dynamicChecklist)) {
+      return activeClient.dynamicChecklist
+    }
+    return generated
+  }, [activeClient, activeClientDocs])
+
+  const adaptiveDropzones = React.useMemo(
+    () => getAdaptiveVaultDropzones(activeClient, activeClientDocs),
+    [activeClient, activeClientDocs]
+  )
+
+  const activeChecklistItems = dynamicChecklist.filter((i) => i.status !== 'WAIVED')
+  const requiredCount = activeChecklistItems.length || adaptiveDropzones.length || 1
+  const receivedCount = activeChecklistItems.filter((i) => i.status === 'RECEIVED').length
 
   // Simulation steps for layout parsing
   const extractionSteps = [
@@ -471,7 +492,7 @@ export default function DocumentIntelligenceModule() {
             <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
               Phase B • Step 05
             </span>
-            <h1 className="text-xl font-bold text-slate-900">Document Collection & Document Vault</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('vault_title')}</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             ICAI-compliant client document intake, dynamic checklist tracking, multi-document upload, and private storage preservation for{' '}
@@ -486,7 +507,7 @@ export default function DocumentIntelligenceModule() {
             className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5 text-blue-600" />
-            <span>Request Missing Docs</span>
+            <span>{t('request_missing_docs')}</span>
           </button>
 
           <button
@@ -494,7 +515,7 @@ export default function DocumentIntelligenceModule() {
             className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Intake Discovery</span>
+            <span>{t('intake_discovery')}</span>
           </button>
 
           <button
@@ -503,12 +524,12 @@ export default function DocumentIntelligenceModule() {
             className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs cursor-pointer ${
               isSimulatingExtraction || activeClientDocs.length === 0
                 ? 'bg-slate-400 cursor-not-allowed opacity-80'
-                : 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/20 active:scale-98'
+                : 'bg-slate-900 hover:bg-slate-800 active:scale-98'
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-amber-300'}`} />
             <span>
-              {isSimulatingExtraction ? 'Extracting Layout...' : 'Run Document Intelligence'}
+              {isSimulatingExtraction ? 'Extracting Layout...' : t('run_doc_intelligence')}
             </span>
           </button>
         </div>
@@ -674,7 +695,7 @@ export default function DocumentIntelligenceModule() {
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Upload Vault & Staging ({activeClientDocs.length} Files)</span>
+          <span>{t('tab_upload_vault')} ({activeClientDocs.length} Files)</span>
         </button>
 
         <button
@@ -686,7 +707,7 @@ export default function DocumentIntelligenceModule() {
           }`}
         >
           <FileCheck2 className="w-4 h-4" />
-          <span>Personalised Checklist ({dynamicChecklist.length} Items)</span>
+          <span>{t('tab_checklist')} ({dynamicChecklist.length} Items)</span>
         </button>
 
         <button
@@ -698,7 +719,7 @@ export default function DocumentIntelligenceModule() {
           }`}
         >
           <Sparkles className="w-4 h-4 text-amber-500" />
-          <span>Extracted Data & Evidence Citations</span>
+          <span>{t('tab_extracted_review')}</span>
         </button>
 
         <button
@@ -710,237 +731,130 @@ export default function DocumentIntelligenceModule() {
           }`}
         >
           <Clock className="w-4 h-4" />
-          <span>Audit & Ingestion Trail</span>
+          <span>{t('tab_history')}</span>
         </button>
       </div>
 
-      {/* TAB 1: SMART UPLOAD VAULT WITH ADAPTIVE DROPZONES */}
+      {/* TAB 1: SMART UPLOAD VAULT WITH ADAPTIVE CUSTOMER-SPECIFIC DROPZONES */}
       {activeTab === 'VAULT' && (
         <div className="space-y-6">
-          {/* Adaptive Upload Dropzones */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Dropzone 1: Form 16 Part A & B */}
-            {(() => {
-              const isPresent = activeClientDocs.some((d) => d.category === 'FORM_16' || d.category === 'Form 16')
+          {/* Customer-Specific Upload Dropzones */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {adaptiveDropzones.map((slot) => {
+              const IconComp = DOCUMENT_CATEGORIES[slot.category]?.icon || FileText
               return (
                 <div
-                  className={`bg-white rounded-xl border p-4 transition-colors flex flex-col justify-between group ${
-                    isPresent ? 'border-teal-300 bg-teal-50/10' : 'border-dashed border-slate-300 hover:border-teal-500'
+                  key={slot.id}
+                  data-testid={`dropzone-${slot.category}`}
+                  className={`bg-white rounded-xl border p-5 transition-all flex flex-col justify-between shadow-2xs ${
+                    slot.isPresent
+                      ? 'border-emerald-300 bg-emerald-50/15'
+                      : 'border-slate-200 hover:border-slate-400'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-3">
                       <span
                         className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                          isPresent
-                            ? 'bg-teal-100 text-teal-800 border-teal-300'
+                          slot.isPresent
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : slot.isMandatory
+                            ? 'bg-slate-900 text-white border-slate-900'
                             : 'bg-slate-100 text-slate-700 border-slate-200'
                         }`}
                       >
-                        {isPresent ? 'Present ✓' : 'Mandatory'}
+                        {slot.isPresent ? 'Present ✓' : slot.badge}
                       </span>
-                      <FileText
+                      <IconComp
                         className={`w-4 h-4 ${
-                          isPresent ? 'text-teal-600' : 'text-slate-400 group-hover:text-teal-600'
-                        } transition-colors`}
-                      />
-                    </div>
-                    <h3 className="text-xs font-bold text-slate-900">Form 16 (Part A & B)</h3>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Employer TDS certificate, salary breakup, standard deduction & Chapter VI-A.
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                    <button
-                      onClick={() => handleTriggerFileInput('FORM_16', ['salary-form16', 'ded-80c-receipts'])}
-                      disabled={isUploading}
-                      className="w-full py-1.5 px-2.5 rounded-lg font-semibold text-xs border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Real File</span>
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleSimulateDrop('FORM_16', 'Form16_PartAB.pdf', ['salary-form16', 'ded-80c-receipts'])
-                      }
-                      className="w-full py-1 px-2 rounded-lg font-medium text-[10px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
-                    >
-                      Quick Demo Fill
-                    </button>
-                  </div>
-                </div>
-              )
-            })()}
-
-            {/* Dropzone 2: Form 26AS */}
-            {(() => {
-              const isPresent = activeClientDocs.some((d) => d.category === 'FORM_26AS' || d.category === 'Form 26AS')
-              return (
-                <div
-                  className={`bg-white rounded-xl border p-4 transition-colors flex flex-col justify-between group ${
-                    isPresent ? 'border-blue-300 bg-blue-50/10' : 'border-dashed border-slate-300 hover:border-blue-500'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                          isPresent
-                            ? 'bg-blue-100 text-blue-800 border-blue-300'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                          slot.isPresent ? 'text-emerald-600' : 'text-slate-400'
                         }`}
-                      >
-                        {isPresent ? 'Present ✓' : 'Tax Credit'}
-                      </span>
-                      <FileCheck2
-                        className={`w-4 h-4 ${
-                          isPresent ? 'text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
-                        } transition-colors`}
                       />
                     </div>
-                    <h3 className="text-xs font-bold text-slate-900">Form 26AS (TRACES)</h3>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Annual Tax Credit Statement from TRACES. Employer TDS, 194A bank interest, dividend TDS.
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{slot.title}</h3>
+                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                      {slot.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                  <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
                     <button
-                      onClick={() => handleTriggerFileInput('FORM_26AS', ['tax-26as-traces'])}
+                      type="button"
+                      onClick={() => handleTriggerFileInput(slot.category, slot.checklistItemIds)}
                       disabled={isUploading}
-                      className="w-full py-1.5 px-2.5 rounded-lg font-semibold text-xs border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className={`w-full py-2 px-3 rounded-lg font-semibold text-xs border transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                        slot.isPresent
+                          ? 'border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800'
+                          : 'border-slate-300 bg-slate-900 hover:bg-slate-800 text-white'
+                      }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Real File</span>
+                      <span>{slot.isPresent ? 'Upload Replacement / Additional' : 'Upload File (.pdf / .json)'}</span>
                     </button>
-                    <button
-                      onClick={() =>
-                        handleSimulateDrop('FORM_26AS', 'Form26AS_AY2025-26.pdf', ['tax-26as-traces'])
-                      }
-                      className="w-full py-1 px-2 rounded-lg font-medium text-[10px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
-                    >
-                      Quick Demo Fill
-                    </button>
-                  </div>
-                </div>
-              )
-            })()}
-
-            {/* Dropzone 3: AIS & TIS Statement */}
-            {(() => {
-              const isPresent = activeClientDocs.some((d) => d.category === 'AIS' || d.category === 'TIS' || d.category === 'AIS / TIS')
-              return (
-                <div
-                  className={`bg-white rounded-xl border p-4 transition-colors flex flex-col justify-between group ${
-                    isPresent ? 'border-purple-300 bg-purple-50/10' : 'border-dashed border-slate-300 hover:border-purple-500'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                          isPresent
-                            ? 'bg-purple-100 text-purple-800 border-purple-300'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}
+                    {!authSession?.access_token && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSimulateDrop(slot.category, `${slot.category}.pdf`, slot.checklistItemIds)
+                        }
+                        className="w-full py-1 px-2 rounded-lg font-medium text-[11px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
                       >
-                        {isPresent ? 'Present ✓' : 'Comprehensive'}
-                      </span>
-                      <Sparkles
-                        className={`w-4 h-4 ${
-                          isPresent ? 'text-purple-600' : 'text-slate-400 group-hover:text-purple-600'
-                        } transition-colors`}
-                      />
-                    </div>
-                    <h3 className="text-xs font-bold text-slate-900">AIS & TIS Statement</h3>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Annual Information Statement. SFT bank savings interest, securities sales, dividends.
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                    <button
-                      onClick={() => handleTriggerFileInput('AIS', ['tax-ais-tis', 'os-bank-interest'])}
-                      disabled={isUploading}
-                      className="w-full py-1.5 px-2.5 rounded-lg font-semibold text-xs border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Real File</span>
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleSimulateDrop('AIS', 'AIS_TIS_Summary.pdf', ['tax-ais-tis', 'os-bank-interest'])
-                      }
-                      className="w-full py-1 px-2 rounded-lg font-medium text-[10px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
-                    >
-                      Quick Demo Fill
-                    </button>
+                        Quick Demo Fill
+                      </button>
+                    )}
                   </div>
                 </div>
               )
-            })()}
-
-            {/* Dropzone 4: Bank Statements & Investment Proofs */}
-            {(() => {
-              const isPresent = activeClientDocs.some(
-                (d) =>
-                  d.category === 'BANK_STATEMENT' ||
-                  d.category === 'INVESTMENT_PROOF' ||
-                  d.category === 'PROPERTY_DOCUMENT' ||
-                  d.category === 'CAPITAL_GAINS_STATEMENT'
-              )
-              return (
-                <div
-                  className={`bg-white rounded-xl border p-4 transition-colors flex flex-col justify-between group ${
-                    isPresent ? 'border-amber-300 bg-amber-50/10' : 'border-dashed border-slate-300 hover:border-amber-500'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                          isPresent
-                            ? 'bg-amber-100 text-amber-800 border-amber-300'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        {isPresent ? 'Present ✓' : 'Supporting'}
-                      </span>
-                      <KeyRound
-                        className={`w-4 h-4 ${
-                          isPresent ? 'text-amber-600' : 'text-slate-400 group-hover:text-amber-600'
-                        } transition-colors`}
-                      />
-                    </div>
-                    <h3 className="text-xs font-bold text-slate-900">Bank, P&L & Investment Proofs</h3>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Section 24(b) Home loan certificate, Zerodha/Groww P&L, 80D health insurance receipts.
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
-                    <button
-                      onClick={() => handleTriggerFileInput('BANK_STATEMENT', ['os-bank-interest', 'ded-80c-receipts'])}
-                      disabled={isUploading}
-                      className="w-full py-1.5 px-2.5 rounded-lg font-semibold text-xs border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Real File</span>
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleSimulateDrop('INVESTMENT_PROOF', 'ChapterVIA_Receipts.pdf', ['ded-80c-receipts', 'ded-80d-mediclaim'])
-                      }
-                      className="w-full py-1 px-2 rounded-lg font-medium text-[10px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
-                    >
-                      Quick Demo Fill
-                    </button>
-                  </div>
-                </div>
-              )
-            })()}
+            })}
           </div>
+
+          {/* Primary Next-Step CTA Bar after uploading documents */}
+          {activeClientDocs.length > 0 && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-slate-700">
+                <p className="font-bold text-slate-900">
+                  {activeClientDocs.length} document(s) staged in Vault for {activeClient.name}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Layer 1 Extraction & Layer 2 Python Hallucination Cross-Check verify every figure before tax computation.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (authSession?.access_token) {
+                      handleStartExtraction()
+                    } else {
+                      setActiveTab('EXTRACTED_REVIEW')
+                    }
+                  }}
+                  disabled={isSimulatingExtraction}
+                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Inspect Extracted & Python-Verified Data</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (authSession?.access_token && ensureClientSynced && runClientReconciliation) {
+                      const synced = await ensureClientSynced(activeClient).catch(() => null)
+                      const cid = synced?.clientId || activeClient.id
+                      const caseId = synced?.caseId || resolveEffectiveCaseId()
+                      const ayClean = String(effectiveAy || '2025-26').replace(/^AY\s*/i, '')
+                      await runClientReconciliation(cid, caseId, ayClean).catch(() => null)
+                    }
+                    navigate('/tax-reconciliation')
+                  }}
+                  className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <span>Proceed to Tax & 3-Way Reconciliation</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Active Client's Uploaded Files Table */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -1215,7 +1129,7 @@ export default function DocumentIntelligenceModule() {
                         <div className="inline-flex items-center gap-1.5">
                           {item.status !== 'RECEIVED' && (
                             <button
-                              onClick={() => handleTriggerFileInput('OTHER_PROOF', [item.id])}
+                              onClick={() => handleTriggerFileInput(item.uploadCategory || 'OTHER_PROOF', [item.id])}
                               className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-[11px] transition-colors cursor-pointer"
                             >
                               Upload

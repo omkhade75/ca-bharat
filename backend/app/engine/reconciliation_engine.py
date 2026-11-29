@@ -401,6 +401,85 @@ class ReconciliationEngine:
             )
 
         # ------------------------------------------------------------------
+        # 6B. Retail / Shopkeeper Business, GST & Bank Credit Cross-Checks (Sec 44AD)
+        # ------------------------------------------------------------------
+        biz_data = prov.get("business_data") or {}
+        gst_data = prov.get("gst_data") or {}
+        bank_data = prov.get("bank_data") or {}
+
+        biz_turnover = float(biz_data.get("gross_turnover") or 0.0) if biz_data else None
+        gst_turnover = float(gst_data.get("taxable_turnover") or 0.0) if gst_data else None
+        bank_credits = float(bank_data.get("total_credits") or 0.0) if bank_data else None
+
+        present_biz_vals = [v for v in (biz_turnover, gst_turnover, bank_credits) if v is not None and v > 0]
+        if present_biz_vals:
+            var_biz = round(max(present_biz_vals) - min(present_biz_vals), 2) if len(present_biz_vals) >= 2 else 0.0
+            matched_biz = var_biz <= max(1000.0, max(present_biz_vals) * 0.02)
+            rows.append(
+                ReconciliationRow(
+                    id="row-business-turnover",
+                    category="Business / Retail Turnover",
+                    field_label="Annual Sales / Turnover (Register vs GST vs Bank Credits)",
+                    form_16_value=biz_turnover,
+                    form_26as_value=gst_turnover,
+                    ais_value=bank_credits,
+                    variance=var_biz,
+                    match_status=MatchStatusEnum.MATCHED if matched_biz else MatchStatusEnum.MISMATCH_VARIANCE,
+                    notice_risk=NoticeRiskEnum.LOW if matched_biz else NoticeRiskEnum.MEDIUM,
+                    statutory_rule="Section 44AD Turnover Reconciliation (GSTR-3B vs Sales Register vs Bank Credits)",
+                    explanation=(
+                        "Business sales register aligns with GST outward turnover and annual bank deposits."
+                        if matched_biz
+                        else f"Turnover variance of ₹{var_biz:,.2f} observed between books/register, GST return, and bank credits — verify cash vs digital inflows."
+                    ),
+                    recommended_action=ResolutionActionEnum.NO_ACTION if matched_biz else ResolutionActionEnum.ACCEPT_CLIENT_DOCUMENT,
+                    is_resolved=matched_biz,
+                    resolved_value=max(present_biz_vals),
+                    source_citations=_select_citations(all_citations, ["turnover", "sales", "taxable", "credits", "upi"]),
+                    original_extracted_values={
+                        "business_register": biz_turnover,
+                        "gst_turnover": gst_turnover,
+                        "bank_credits": bank_credits,
+                    },
+                    ca_corrections_applied=[],
+                    source_doc_ids=doc_ids,
+                )
+            )
+
+        if biz_data and (biz_data.get("gross_turnover") or biz_data.get("presumptive_income_44ad")):
+            dig_r = float(biz_data.get("digital_upi_receipts") or 0.0)
+            cash_r = float(biz_data.get("cash_receipts") or 0.0)
+            declared_p = float(biz_data.get("net_profit") or biz_data.get("presumptive_income_44ad") or 0.0)
+            min_44ad = round(dig_r * 0.06 + cash_r * 0.08, 2) if (dig_r > 0 or cash_r > 0) else round(float(biz_data.get("gross_turnover") or 0.0) * 0.08, 2)
+            meets_floor = declared_p + 1.0 >= min_44ad
+            rows.append(
+                ReconciliationRow(
+                    id="row-44ad-profit",
+                    category="Presumptive Income u/s 44AD",
+                    field_label="Declared Profit vs Sec 44AD Statutory Floor (6% Digital / 8% Cash)",
+                    form_16_value=declared_p,
+                    form_26as_value=min_44ad,
+                    ais_value=None,
+                    variance=round(max(0.0, min_44ad - declared_p), 2),
+                    match_status=MatchStatusEnum.MATCHED if meets_floor else MatchStatusEnum.MISMATCH_VARIANCE,
+                    notice_risk=NoticeRiskEnum.LOW if meets_floor else NoticeRiskEnum.HIGH,
+                    statutory_rule="Section 44AD(1) Presumptive Retail Profit (6% Digital + 8% Cash)",
+                    explanation=(
+                        f"Declared profit ₹{declared_p:,.2f} satisfies the statutory Sec 44AD minimum floor of ₹{min_44ad:,.2f}."
+                        if meets_floor
+                        else f"Declared profit ₹{declared_p:,.2f} is below Sec 44AD minimum floor ₹{min_44ad:,.2f} — mandatory Tax Audit u/s 44AB may apply unless uplifted."
+                    ),
+                    recommended_action=ResolutionActionEnum.NO_ACTION if meets_floor else ResolutionActionEnum.CLAIM_PORTAL_SAFE,
+                    is_resolved=meets_floor,
+                    resolved_value=max(declared_p, min_44ad),
+                    source_citations=_select_citations(all_citations, ["profit", "44ad", "upi", "cash"]),
+                    original_extracted_values={"declared_profit": declared_p, "min_44ad_floor": min_44ad},
+                    ca_corrections_applied=[],
+                    source_doc_ids=doc_ids,
+                )
+            )
+
+        # ------------------------------------------------------------------
         # 7. Summary Metrics
         # ------------------------------------------------------------------
         total_items = len(rows)

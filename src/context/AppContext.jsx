@@ -23,6 +23,7 @@ import {
   INDIVIDUAL_OCCUPATION_PROFILES,
 } from '../data/statutoryTaxpayerTypes'
 import { DEFAULT_INTAKE_DISCOVERY, generateDynamicChecklist } from '../data/intakeSchema'
+import { translate } from '../i18n/translations'
 import apiClient, { ApiError } from '../services/apiClient'
 import {
   mapBackendDocumentToUi,
@@ -42,7 +43,24 @@ export function AppProvider({ children }) {
   const [documents, setDocuments] = useState(() => loadFromStorage(STORAGE_KEYS.DOCUMENTS, INITIAL_DOCUMENTS))
   const [taxCases, setTaxCases] = useState(() => loadFromStorage(STORAGE_KEYS.TAX_CASES, INITIAL_TAX_CASES))
   const [consents, setConsents] = useState(() => loadFromStorage(STORAGE_KEYS.CONSENTS, INITIAL_CONSENTS))
-  const [team, setTeam] = useState(() => loadFromStorage(STORAGE_KEYS.TEAM, INITIAL_TEAM))
+  const [team, setTeam] = useState(INITIAL_TEAM)
+  const [language, setLanguageState] = useState(() => {
+    try {
+      return window.localStorage.getItem('ca_bharat_language') || 'en'
+    } catch {
+      return 'en'
+    }
+  })
+  const setLanguage = (code) => {
+    const safeCode = code || 'en'
+    setLanguageState(safeCode)
+    try {
+      window.localStorage.setItem('ca_bharat_language', safeCode)
+    } catch {
+      // Ignore storage failures in test/private windows
+    }
+  }
+  const t = (key) => translate(language, key)
   const [auditLogs, setAuditLogs] = useState(() => {
     const raw = loadFromStorage(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS)
     const seen = new Set()
@@ -283,14 +301,59 @@ export function AppProvider({ children }) {
     }
   }
 
+  // Build tailored initial Tax Discovery defaults per taxpayer occupation/profile
+  const buildProfileInitialDiscovery = (legalType, occupationProfile, cleanName) => {
+    const base = JSON.parse(JSON.stringify(DEFAULT_INTAKE_DISCOVERY))
+    if (legalType !== 'INDIVIDUAL') {
+      base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
+      base.deductions = { ...base.deductions, claimed80C: 0, claimed80DHealth: 0, claimed80CCD1B_NPS: 0 }
+      return base
+    }
+    if (occupationProfile === 'SHOPKEEPER_RETAIL' || occupationProfile === 'BUSINESS_OWNER') {
+      base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
+      base.businessProfession = {
+        ...base.businessProfession,
+        hasIncome: 'YES',
+        businessName: cleanName || 'Retail Store / Proprietorship',
+        businessType: 'TRADING',
+        presumptiveElection: '44AD',
+        caPresumptiveValidated: true,
+      }
+      base.deductions = { ...base.deductions, claimed80C: 0, claimed80DHealth: 0, claimed80CCD1B_NPS: 0 }
+      return base
+    }
+    if (occupationProfile === 'PROFESSIONAL') {
+      base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
+      base.businessProfession = {
+        ...base.businessProfession,
+        hasIncome: 'YES',
+        businessName: cleanName || 'Professional Practice',
+        businessType: 'PROFESSION',
+        presumptiveElection: '44ADA',
+        caPresumptiveValidated: true,
+      }
+      return base
+    }
+    if (occupationProfile === 'TRADER_INVESTOR') {
+      base.capitalGains = {
+        ...base.capitalGains,
+        hasIncome: 'YES',
+        tradedEquitiesOrMutualFunds: 'YES',
+      }
+      return base
+    }
+    return base
+  }
+
   // Client Actions
   const addClient = async (clientData) => {
     const legalType = clientData.legalType || 'INDIVIDUAL'
     const occupationProfile = clientData.occupationProfile || 'SALARIED'
-    const intakeDiscovery = clientData.intakeDiscovery || DEFAULT_INTAKE_DISCOVERY
-    const recommendedItr = computeRecommendedItr(legalType, occupationProfile, intakeDiscovery)
     const panUpper = String(clientData.pan || '').trim().toUpperCase()
     const cleanName = String(clientData.name || '').trim()
+    const intakeDiscovery =
+      clientData.intakeDiscovery || buildProfileInitialDiscovery(legalType, occupationProfile, cleanName)
+    const recommendedItr = computeRecommendedItr(legalType, occupationProfile, intakeDiscovery)
 
     // Generate dynamic document checklist
     const initialChecklist = generateDynamicChecklist({ ...clientData, legalType, occupationProfile }, intakeDiscovery)
@@ -321,7 +384,7 @@ export function AppProvider({ children }) {
       dobOrDoi: clientData.dobOrDoi || '',
       category: clientData.category || (legalType === 'INDIVIDUAL' ? `Individual - ${occupationProfile}` : legalType),
       itrType: recommendedItr,
-      assignedTo: clientData.assignedStaff || 'Ananya Joshi (Senior Associate)',
+      assignedTo: clientData.assignedPartner || 'CA Rajesh Sharma (Partner)',
       assignedPartner: clientData.assignedPartner || 'CA Rajesh Sharma (Partner)',
       requestedService: clientData.requestedService || 'REGULAR_ITR',
       isExistingClient: clientData.isExistingClient || false,
@@ -1397,10 +1460,12 @@ export function AppProvider({ children }) {
       })
       const mappedMatrix = mapBackendReconciliationToUi(rawMatrix)
       setBackendReconciliation(mappedMatrix)
-      const rawTax = await apiClient
-        .runBackendTaxCalculation(clientId, { caseId, assessmentYear })
-        .catch(() => null)
+      const [rawTax, rawItr] = await Promise.all([
+        apiClient.runBackendTaxCalculation(clientId, { caseId, assessmentYear }).catch(() => null),
+        apiClient.getITRSelection(clientId, caseId).catch(() => null),
+      ])
       if (rawTax) setBackendTaxComparison(mapBackendTaxComparisonToUi(rawTax))
+      if (rawItr) setBackendItrSelection(mapBackendITRSelectionToUi(rawItr))
       addAuditLog(
         '3WAY_RECONCILIATION_EXECUTED',
         `Executed backend 3-way reconciliation for ${clientId}: ${mappedMatrix.totalDiscrepancies} discrepancy(ies).`,
@@ -1898,6 +1963,9 @@ export function AppProvider({ children }) {
         activeWorkflowMeta,
         activeDocBreakdown,
         getWorkflowStageForClient,
+        language,
+        setLanguage,
+        t,
       }}
     >
       {children}

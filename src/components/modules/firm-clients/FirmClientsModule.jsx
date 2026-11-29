@@ -48,13 +48,13 @@ export default function FirmClientsModule() {
     addClient,
     deleteClient,
     clearAllClients,
-    seedStatutoryTaxpayers,
     updateClient,
     grantConsent,
     getWorkflowStageForClient,
     team,
     consents,
     firmDetails,
+    t,
   } = useApp()
 
   const [activeTab, setActiveTab] = useState('CLIENTS') // 'CLIENTS', 'TEAM', 'CONSENT'
@@ -108,7 +108,7 @@ export default function FirmClientsModule() {
     isExistingClient: false,
     requestedService: 'REGULAR_ITR',
     assignedPartner: 'CA Rajesh Sharma (Partner)',
-    assignedStaff: 'Ananya Joshi (Senior Associate)',
+    assignedStaff: '',
     email: '',
     phone: '',
     tier: 'Gold',
@@ -183,7 +183,7 @@ export default function FirmClientsModule() {
         isExistingClient: false,
         requestedService: 'REGULAR_ITR',
         assignedPartner: 'CA Rajesh Sharma (Partner)',
-        assignedStaff: 'Ananya Joshi (Senior Associate)',
+        assignedStaff: '',
         email: '',
         phone: '',
         tier: 'Gold',
@@ -258,16 +258,16 @@ export default function FirmClientsModule() {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
               Module 1
             </span>
-            <h1 className="text-xl font-bold text-slate-900">Firm & Client Operations</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('firm_title')}</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Taxpayer directory, PAN master records, team RBAC, and consent workflow demonstration
+            {t('firm_subtitle')}
           </p>
         </div>
 
@@ -276,18 +276,10 @@ export default function FirmClientsModule() {
             <>
               <button
                 onClick={() => setIsAddClientOpen(true)}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-98"
+                className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Add Taxpayer Profile</span>
-              </button>
-              <button
-                onClick={() => seedStatutoryTaxpayers()}
-                title="Load 7 realistic statutory entities (Individual, HUF, Firm, LLP, Company, Trust)"
-                className="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Seed Statutory Entities (7)</span>
+                <span>{t('add_taxpayer_profile')}</span>
               </button>
               {clients.length > 0 && (
                 <button
@@ -300,19 +292,10 @@ export default function FirmClientsModule() {
                   className="px-3 py-2 text-xs font-medium rounded-lg text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Remove All Clients</span>
+                  <span>{t('remove_all_clients')}</span>
                 </button>
               )}
             </>
-          )}
-          {activeTab === 'TEAM' && (
-            <button
-              onClick={() => setIsAddTeamMemberOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Invite Staff</span>
-            </button>
           )}
         </div>
       </div>
@@ -323,36 +306,36 @@ export default function FirmClientsModule() {
           onClick={() => setActiveTab('CLIENTS')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === 'CLIENTS'
-              ? 'border-teal-600 text-teal-700'
+              ? 'border-slate-900 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>Taxpayer Directory ({clients.length})</span>
+          <span>{t('tab_taxpayer_directory')} ({clients.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('TEAM')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === 'TEAM'
-              ? 'border-teal-600 text-teal-700'
+              ? 'border-slate-900 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Building className="w-4 h-4" />
-          <span>Firm Team & RBAC ({team.length})</span>
+          <span>{t('tab_ca_partner')} ({team.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('CONSENT')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === 'CONSENT'
-              ? 'border-teal-600 text-teal-700'
+              ? 'border-slate-900 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Consent Workflow Demonstration ({consents.length})</span>
+          <span>{t('tab_consent')} ({consents.length})</span>
         </button>
       </div>
 
@@ -381,6 +364,7 @@ export default function FirmClientsModule() {
                 <option value="ALL">All Statutory Categories (15 Types)</option>
                 <optgroup label="Individuals (Sec 2(31)(i))">
                   <option value="Salaried">Salaried Individuals (ITR-1/2)</option>
+                  <option value="Shopkeeper">Shopkeeper / Kirana Store Sec 44AD (ITR-4)</option>
                   <option value="Professional">Professionals Sec 44ADA (ITR-4)</option>
                   <option value="Business">Small Business Sec 44AD (ITR-4)</option>
                   <option value="Capital Market">Capital Market Investors (ITR-2/3)</option>
@@ -468,17 +452,10 @@ export default function FirmClientsModule() {
               <div className="flex items-center justify-center gap-3 flex-wrap">
                 <button
                   onClick={() => setIsAddClientOpen(true)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>+ Onboard Taxpayer Profile</span>
-                </button>
-                <button
-                  onClick={() => seedStatutoryTaxpayers()}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Seed Statutory Demo Profiles (7 Entities)</span>
                 </button>
               </div>
             </div>
@@ -488,20 +465,18 @@ export default function FirmClientsModule() {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
-                      <th className="py-3 px-4">Client Name & PAN</th>
-                      <th className="py-3 px-3">Tax Category</th>
-                      <th className="py-3 px-3">Advisory Tier</th>
-                      <th className="py-3 px-3">Workflow Status</th>
-                      <th className="py-3 px-3">Consent</th>
-                      <th className="py-3 px-3">Docs Vault</th>
-                      <th className="py-3 px-3">Assigned Staff</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                      <th className="py-3 px-3">Client Name & PAN</th>
+                      <th className="py-3 px-2.5">Tax Category</th>
+                      <th className="py-3 px-2.5">Workflow Status</th>
+                      <th className="py-3 px-2.5">Consent</th>
+                      <th className="py-3 px-2.5">Docs Vault</th>
+                      <th className="py-3 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredClients.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-slate-500">
+                        <td colSpan={6} className="py-8 text-center text-slate-500">
                           <p className="font-semibold text-slate-700">No matching taxpayers found</p>
                           <p className="text-[11px] text-slate-400 mt-0.5">Try resetting the category filter or search query.</p>
                         </td>
@@ -516,54 +491,40 @@ export default function FirmClientsModule() {
                               isSelected ? 'bg-teal-50/30' : ''
                             }`}
                           >
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-3">
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2.5">
                                 <img
                                   src={client.avatar}
                                   alt=""
-                                  className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
+                                  className="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0"
                                 />
                                 <div>
                                   <p className="font-semibold text-slate-900 flex items-center gap-1.5">
                                     {client.name}
                                     {isSelected && (
                                       <span className="text-[9px] px-1.5 py-0.2 rounded bg-teal-100 text-teal-800 font-bold">
-                                        ACTIVE CONTEXT
+                                        ACTIVE
                                       </span>
                                     )}
                                   </p>
                                   <p className="text-[11px] text-slate-500 font-mono">
-                                    PAN: <span className="font-semibold text-slate-700">{client.pan}</span>
+                                    <span className="font-semibold text-slate-700">{client.pan}</span>
                                   </p>
                                 </div>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3">
-                              <div className="flex items-center gap-1.5">
+                            <td className="py-3 px-2.5">
+                              <div className="flex flex-wrap items-center gap-1">
                                 <span className="font-medium text-slate-700">{client.category}</span>
                                 <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono font-semibold border border-slate-200">
                                   {client.itrType || getRecommendedItr(client.category)}
                                 </span>
                               </div>
-                              <p className="text-[10px] text-slate-400 truncate max-w-xs">{client.employer || 'Self'}</p>
+                              <p className="text-[10px] text-slate-400 truncate max-w-[180px]">{client.employer || 'Self'}</p>
                             </td>
 
-                            <td className="py-3 px-3">
-                              <span
-                                className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                                  client.tier === 'Platinum'
-                                    ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                                    : client.tier === 'Gold'
-                                    ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                                    : 'bg-slate-100 text-slate-700 border border-slate-200'
-                                }`}
-                              >
-                                {client.tier}
-                              </span>
-                            </td>
-
-                            <td className="py-3 px-3">
+                            <td className="py-3 px-2.5">
                               {(() => {
                                 const stage = getWorkflowStageForClient ? getWorkflowStageForClient(client) : client.status
                                 const meta = WORKFLOW_STATUS_META[stage]
@@ -582,45 +543,32 @@ export default function FirmClientsModule() {
                               })()}
                             </td>
 
-                            <td className="py-3 px-3">
+                            <td className="py-3 px-2.5">
                               {client.consentStatus === 'Active' ? (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  Consent Active (Demo)
+                                  Active
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600">
                                   <Clock className="w-3.5 h-3.5" />
-                                  Pending Renewal
+                                  Pending
                                 </span>
                               )}
                             </td>
 
-                            <td className="py-3 px-3">
-                              <div className="flex items-center gap-1.5">
+                            <td className="py-3 px-2.5">
+                              <div className="flex items-center gap-1">
                                 <span className="font-semibold text-slate-800">{client.docsUploaded}</span>
                                 <span className="text-slate-400">/ {client.docsRequired}</span>
                                 {client.docsUploaded >= client.docsRequired ? (
                                   <CheckCircle2 className="w-3 h-3 text-teal-600" />
                                 ) : null}
-                                <Link
-                                  to="/document-intelligence"
-                                  onClick={() => setActiveClientId(client.id)}
-                                  title={`Upload documents for ${client.name}`}
-                                  className="ml-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-                                >
-                                  <Upload className="w-2.5 h-2.5" />
-                                  <span>Upload</span>
-                                </Link>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 text-slate-600">
-                              {client.assignedTo?.split(' (')[0]}
-                            </td>
-
-                            <td className="py-3 px-4 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
+                            <td className="py-3 px-3 text-right">
+                              <div className="flex items-center justify-end gap-1 flex-wrap">
                                 <Link
                                   to="/document-intelligence"
                                   onClick={() => setActiveClientId(client.id)}
@@ -700,13 +648,17 @@ export default function FirmClientsModule() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-2.5 py-1 rounded bg-teal-100 text-teal-800 font-semibold border border-teal-200">
-                Single-Firm Demo — Role & Permission Model
+              <span className="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                CA Partner + Customer Mode (Staff Empty)
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600">
+            Staff roles and multi-associate seats are currently left empty as requested — every client file is reviewed directly by the Chartered Accountant Partner.
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {team.map((member) => (
               <div key={member.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
                 <div>
@@ -1174,7 +1126,7 @@ export default function FirmClientsModule() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Requested Service</label>
               <select
@@ -1195,18 +1147,6 @@ export default function FirmClientsModule() {
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs cursor-pointer"
               >
                 <option value="CA Rajesh Sharma (Partner)">CA Rajesh Sharma (FCA #049281)</option>
-                <option value="CA Ananya Joshi (Partner)">CA Ananya Joshi (ACA #098124)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Staff In-Charge</label>
-              <select
-                value={formData.assignedStaff}
-                onChange={(e) => setFormData({ ...formData, assignedStaff: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs cursor-pointer"
-              >
-                <option value="Ananya Joshi (Senior Associate)">Ananya Joshi (Senior Associate)</option>
-                <option value="Vikram Joshi (Semi-Qualified)">Vikram Joshi (Semi-Qualified)</option>
               </select>
             </div>
           </div>

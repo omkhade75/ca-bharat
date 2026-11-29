@@ -13,7 +13,7 @@ import {
   Globe
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
-import { formatINR } from '../../utils/formatters'
+import { SUPPORTED_LANGUAGES } from '../../i18n/translations'
 import { LogoMark } from '../common/Logo'
 import apiClient from '../../services/apiClient'
 import BackendAuthModal from '../common/BackendAuthModal'
@@ -29,8 +29,9 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
     setNotifications,
     resetAllDataToDemo,
     authSession,
-    signOutBackendSession,
-    clients,
+    language,
+    setLanguage,
+    t,
   } = useApp()
 
   const [showNotifications, setShowNotifications] = useState(false)
@@ -92,7 +93,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   }
 
   return (
-    <header className="h-16 bg-white/95 backdrop-blur-md border-b border-rose-100/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-2xs">
+    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
       {/* Left: Mobile Toggle, Brand on Mobile, Global Search & FY Selector */}
       <div className="flex items-center gap-3 flex-1 max-w-xl">
         {/* Mobile menu button */}
@@ -115,10 +116,10 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search clients by name, PAN, mobile or case ID..."
+            placeholder={t('search_placeholder')}
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
-            className="w-full bg-slate-50/80 text-slate-800 text-xs rounded-lg pl-9 pr-4 py-2 border border-slate-200/90 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400 transition-all placeholder:text-slate-400"
+            className="w-full bg-slate-50 text-slate-800 text-xs rounded-lg pl-9 pr-4 py-2 border border-slate-200 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-slate-300 transition-all placeholder:text-slate-400"
           />
           {globalSearch && (
             <button
@@ -131,35 +132,38 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         </div>
 
         {/* Assessment Year Selector */}
-        <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100/80 rounded-lg p-1 border border-slate-200 shrink-0 transition-colors">
-          <Calendar className="w-3.5 h-3.5 text-rose-600 ml-1.5" />
+        <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 rounded-lg px-2 py-1 border border-slate-200 shrink-0 transition-colors">
+          <Calendar className="w-3.5 h-3.5 text-slate-500" />
           <select
             value={activeAy}
             onChange={(e) => setActiveAy(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-slate-700 pr-2 py-0.5 focus:outline-hidden cursor-pointer"
+            className="bg-transparent text-xs font-semibold text-slate-700 pr-1 py-0.5 focus:outline-hidden cursor-pointer"
           >
-            <option value="AY 2025-26">AY 2025-26 (FY 24-25)</option>
-            <option value="AY 2024-25">AY 2024-25 (FY 23-24)</option>
-            <option value="AY 2023-24">AY 2023-24 (FY 22-23)</option>
+            <option value="AY 2025-26">AY 2025-26</option>
+            <option value="AY 2024-25">AY 2024-25</option>
+            <option value="AY 2023-24">AY 2023-24</option>
           </select>
         </div>
       </div>
 
-      {/* Right: Quick Stats, Reset Demo, Notifications, Profile */}
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        {/* Prototype Demo Badge with delicate Rose accent */}
-        <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50/70 border border-rose-200/80 text-[10.5px] text-rose-900 font-semibold tracking-wide">
-          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-          <span>Prototype Demo • Simulated Data</span>
-        </div>
-
-        {/* Illustrative Refunds Stat Badge */}
-        <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800 font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Sample Refunds:</span>
-          <span className="font-bold text-emerald-900 font-mono">
-            {formatINR(clients.reduce((acc, c) => acc + (c.refundExpected || 0), 0), { compact: true })}
-          </span>
+      {/* Right: Language, Backend Status, Home Link, Auth, Reset, Notifications, Profile */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Regional Language Selector */}
+        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+          <select
+            aria-label={t('language_label')}
+            data-testid="language-switcher"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-hidden cursor-pointer pr-1"
+          >
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.nativeLabel}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Live Backend Connection Indicator */}
@@ -167,9 +171,9 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           title={
             backendStatus.online
               ? `FastAPI Backend connected (${backendStatus.latency}ms)`
-              : 'Connecting to Render FastAPI Python Backend...'
+              : 'Connecting to FastAPI Python Backend...'
           }
-          className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-semibold border transition-colors ${
+          className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
             backendStatus.online
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : backendStatus.checking
@@ -179,34 +183,28 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              backendStatus.online ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+              backendStatus.online ? 'bg-emerald-500' : 'bg-amber-500'
             }`}
           ></span>
           <span>
             {backendStatus.online
               ? 'Backend Live'
               : backendStatus.checking
-              ? 'Connecting API...'
+              ? 'Connecting...'
               : 'API Offline'}
           </span>
-          {backendStatus.online && backendStatus.latency && (
-            <span className="text-[9px] text-emerald-600 font-mono">
-              {backendStatus.latency}ms
-            </span>
-          )}
         </div>
 
         {/* Public Landing Page Link */}
         <Link
           to="/"
-          title="View Public Landing Page"
-          className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50/80 rounded-lg transition-colors border border-slate-200 hover:border-blue-300 cursor-pointer"
+          title={t('landing_page')}
+          className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
         >
-          <Globe className="w-3.5 h-3.5 text-blue-600" />
-          <span>Landing Page</span>
+          <span>{t('landing_page')}</span>
         </Link>
 
-        {/* Reset Demo Data Button */}
+        {/* Auth Session Button */}
         <button
           type="button"
           onClick={() => setShowAuthModal(true)}
@@ -219,18 +217,18 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         >
           <KeyRound className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">
-            {authSession?.access_token ? `${authSession.role}` : 'Sign In API'}
+            {authSession?.access_token ? `${authSession.role}` : t('sign_in_api')}
           </span>
         </button>
 
         {/* Reset Demo Data Button */}
         <button
           onClick={handleReset}
-          title="Reset sample data back to initial state"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+          title="Reset workspace data back to clean initial state"
+          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
         >
           <RotateCcw className={`w-3.5 h-3.5 text-slate-500 ${resetFeedback ? 'animate-spin text-blue-600' : ''}`} />
-          <span className="hidden sm:inline">{resetFeedback ? 'Resetting...' : 'Reset Demo'}</span>
+          <span>{resetFeedback ? t('resetting') : t('reset_demo')}</span>
         </button>
 
         {/* Notifications Popover */}

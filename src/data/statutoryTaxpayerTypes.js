@@ -88,9 +88,16 @@ export const INDIVIDUAL_OCCUPATION_PROFILES = [
     defaultRecommendedItr: 'ITR-3 / ITR-4 (Presumptive / Regular)',
   },
   {
+    id: 'SHOPKEEPER_RETAIL',
+    category: 'Shopkeeper / Retail Trade / Kirana Store (Sec 44AD)',
+    label: 'Shopkeeper / Retail / Kirana Store (Sec 44AD)',
+    description: 'Retail shop, kirana store, medical store, hardware, textile or local trader under Section 44AD (6% digital / 8% cash).',
+    defaultRecommendedItr: 'ITR-4 (Sugam) / ITR-3',
+  },
+  {
     id: 'BUSINESS_OWNER',
     label: 'Business Owner / Proprietor',
-    description: 'Trading, manufacturing, retail, or agency business under sole proprietorship.',
+    description: 'Trading, manufacturing, wholesale, or agency business under sole proprietorship.',
     defaultRecommendedItr: 'ITR-3 / ITR-4 (Presumptive / Regular)',
   },
   {
@@ -146,7 +153,10 @@ export function computeRecommendedItr(legalType, occupationProfile, intakeAnswer
   }
 
   // Legal Type is INDIVIDUAL:
-  const hasBusiness = intakeAnswers.businessProfession?.hasIncome === 'YES'
+  const hasBusiness =
+    intakeAnswers.businessProfession?.hasIncome === 'YES' ||
+    occupationProfile === 'SHOPKEEPER_RETAIL' ||
+    occupationProfile === 'BUSINESS_OWNER'
   const hasCapitalGains = intakeAnswers.capitalGains?.hasIncome === 'YES'
   const hasForeignAssets = intakeAnswers.specialDisclosures?.hasForeignAssetsOrIncome === 'YES'
   const hasDirectorship = intakeAnswers.specialDisclosures?.hasDirectorship === 'YES'
@@ -157,8 +167,11 @@ export function computeRecommendedItr(legalType, occupationProfile, intakeAnswer
   }
 
   if (hasBusiness) {
-    if (intakeAnswers.businessProfession?.presumptiveElection === '44AD' || 
-        intakeAnswers.businessProfession?.presumptiveElection === '44ADA') {
+    if (
+      intakeAnswers.businessProfession?.presumptiveElection === '44AD' ||
+      intakeAnswers.businessProfession?.presumptiveElection === '44ADA' ||
+      (occupationProfile === 'SHOPKEEPER_RETAIL' && !hasCapitalGains)
+    ) {
       return 'ITR-4 (Sugam)'
     }
     return 'ITR-3'
@@ -217,6 +230,21 @@ export const STATUTORY_TAXPAYER_CATEGORIES = [
     taxRegimeOptions: ['Section 115BAC (New Default)', 'Old Tax Regime'],
     governingRules: 'Notified professionals. Presumptive profit @ 50% subject to CA evaluation.',
     requiredDocs: ['Gross Professional Receipts Ledger', 'Form 26AS (Sec 194J TDS)', 'AIS / TIS', 'Bank Statements'],
+  },
+  {
+    id: 'IND_SHOPKEEPER',
+    category: 'Individual - Retail Shopkeeper / Kirana Store (Sec 44AD)',
+    groupId: 'INDIVIDUALS',
+    groupName: 'Individuals',
+    legalType: 'INDIVIDUAL',
+    occupationProfile: 'SHOPKEEPER_RETAIL',
+    statutorySection: 'Section 44AD read with Sec 2(31)(i)',
+    pan4thChar: 'P',
+    applicableItr: ['ITR-4 (Sugam)', 'ITR-3'],
+    recommendedItr: 'ITR-4 (Sugam)',
+    taxRegimeOptions: ['Section 115BAC (New Default)', 'Old Tax Regime'],
+    governingRules: 'Presumptive retail taxation u/s 44AD (6% UPI/digital + 8% cash). Mandatory closing stock, debtors, creditors & cash-in-hand.',
+    requiredDocs: ['12-Month Business Bank & UPI Statement', 'Sales Register & Year-End Stock/Debtors/Creditors', 'GST Return / Udyam', 'AIS / Form 26AS'],
   },
   {
     id: 'HUF_FAMILY',

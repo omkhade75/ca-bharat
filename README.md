@@ -61,6 +61,18 @@ flowchart LR
 - **Strict 10-Character PAN Validation:** Enforces statutory `[5 Letters][4 Digits][1 Letter]` validation cleanly during onboarding and profile edits.
 - **Multi-Source End-to-End Parity:** Verified full 8-stage pipeline from new multi-income client onboarding (`MULTI_INCOME_UNSURE` -> Rule 12 `ITR-3` selection) to document extraction, reconciliation, tax calculation, CA sign-off, and filing JSON export with zero hardcoded taxpayer leakage.
 
+### D. Two-Layer Extraction & Python Anti-Hallucination Cross-Verifier
+- **Layer 1 (Semantic / Layout Extraction):** Parses Form 16, Form 26AS, AIS/TIS, Shopkeeper Sales Registers, GST Returns (`GSTR-3B`/`GSTR-1`), Bank Statements, Broker Capital Gains, Property Proofs, and Chapter VI-A Proofs via PyMuPDF + `pdfplumber`, optionally calling configured free-tier LLM endpoints (`GEMINI_API_KEY` or `GROQ_API_KEY` in `backend/.env`, zero paid billing) with full offline Python fallback.
+- **Layer 2 (Deterministic Python Cross-Check):** Verifies every extracted rupee figure and identifier against raw PDF text and bounding-box coordinates (`SourceCitation`), executes statutory arithmetic checks (Sec 17 salary sums, TDS <= Gross, Sec 44AD `6% digital + 8% cash` floor, GSTIN syntax), and blocks/flags any ungrounded LLM hallucinated value.
+
+### E. Real-World Customer-Specific Checklists & Kirana Store (`44AD`) Support
+- **Salaried Assessees (`ITR-1`/`ITR-2`):** Form 16 (Part A & B), TRACES Form 26AS, AIS & TIS, Savings/FD Bank Interest & Chapter VI-A proofs — zero business/GST clutter.
+- **Kirana Stores & Retail Shopkeepers (`Sec 44AD` / `ITR-4`):** Automatically hides Form 16 and renders tailored cards for 12-Month Business Current & Savings Bank Statements (UPI vs Cash split), Annual Sales Register & 31-Mar Particulars (`Closing Stock`, `Sundry Debtors`, `Sundry Creditors`, `Cash-in-Hand`), GST Returns (`GSTR-3B`/`GSTR-1`/`Udyam`), Form 26AS, and AIS/TIS.
+
+### F. Regional Language Support (`i18n`), Clean CA-Only Mode & Resilient Auto-Reconciliation
+- **6 Languages Supported:** Live persistent language switcher supporting **English**, **Hindi (हिन्दी)**, **Marathi (मराठी)**, **Gujarati (ગુજરાતી)**, **Tamil (தமிழ்)**, and **Kannada (ಕನ್ನಡ)**.
+- **Streamlined Workspace & Cold-Start Resilience:** Staff seats paused cleanly (CA Partner + Taxpayer model), `Seed Statutory Entities (7)` sample clutter removed, automatic network retry protection added against API cold starts, and auto-reconciliation triggers smoothly when navigating to **Tax & Reconciliation**.
+
 ---
 
 ## 4. Testing & Demonstration Credentials
@@ -128,16 +140,16 @@ Pre-configured sample PDFs for **AY 2025-26** testing are located in the reposit
 npm run build
 npx vitest run
 ```
-- **Tests Passed:** 16 / 16 across 5 suites
-- **Build Status:** Clean production bundle (~342ms compile time)
+- **Tests Passed:** 19 / 19 across 6 suites
+- **Build Status:** Clean production bundle
 
 ### Backend Verification
 ```powershell
 $env:PYTHONPATH="backend"
 python -m pytest backend/tests -v
 ```
-- **Tests Passed:** 59 / 59 across 8 suites
-- **Coverage:** Auth, PAN validation, real-time onboarding sync, intake discovery, document extraction, 3-way reconciliation, Rule 12 ITR selection, tax computation, CA approval, and filing package generation.
+- **Tests Passed:** 61 / 61 across 9 suites
+- **Coverage:** Auth, PAN validation, 2-layer extraction & Layer 2 Python hallucination guard, Kirana store (`44AD`) & Salaried workflows, 3-way reconciliation, Rule 12 ITR selection, tax computation, CA approval, and filing package generation.
 
 ---
 

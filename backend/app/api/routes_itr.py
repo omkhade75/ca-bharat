@@ -73,16 +73,32 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
     effective_hp_count = max(hp_count_from_intake, 1 if inc.income_house_property != 0 else 0)
 
     has_business_intake = bp_info.get("hasIncome") == "YES"
-    bp_turnover = float(bp_info.get("grossTurnoverOrReceipts", 0.0) or 0.0)
+    bundle = derived.get("bundle") or {}
+    biz_doc = bundle.get("business_data") or {}
+    gst_doc = bundle.get("gst_data") or {}
+    occ_val = occ or ""
+    bp_turnover = float(
+        bp_info.get("grossTurnoverOrReceipts")
+        or biz_doc.get("gross_turnover")
+        or gst_doc.get("taxable_turnover")
+        or 0.0
+    )
     has_cg_intake = cg_info.get("hasIncome") == "YES"
+    inferred_presumptive = bp_info.get("presumptiveElection")
+    if inc.is_presumptive_44ada:
+        inferred_presumptive = "44ADA"
+    elif (not inferred_presumptive or inferred_presumptive == "NONE") and (
+        occ_val == "SHOPKEEPER_RETAIL" or (biz_doc and bp_turnover <= 30000000.0)
+    ):
+        inferred_presumptive = "44AD"
 
     incomes_dict = {
         "salary": inc.income_salaries,
         "house_property": inc.income_house_property,
         "house_property_count": effective_hp_count,
         "business_profession": inc.income_pgbp,
-        "has_business_profession": inc.income_pgbp > 0 or inc.is_presumptive_44ada or has_business_intake,
-        "presumptive_election": "44ADA" if inc.is_presumptive_44ada else bp_info.get("presumptiveElection"),
+        "has_business_profession": inc.income_pgbp > 0 or inc.is_presumptive_44ada or has_business_intake or bool(biz_doc) or bool(gst_doc) or occ_val == "SHOPKEEPER_RETAIL",
+        "presumptive_election": inferred_presumptive,
         "turnover": bp_turnover,
         "professional_receipts": inc.gross_professional_receipts or bp_turnover,
         "capital_gains_stcg": inc.stcg_111a + inc.stcg_slab,

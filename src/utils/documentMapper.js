@@ -16,8 +16,12 @@ export function normalizeDocumentCategory(category) {
   if (
     upper === 'BANK_STATEMENT' ||
     upper === 'INVESTMENT_PROOF' ||
+    upper === 'BUSINESS_RECORD' ||
     upper === 'BUSINESS_RECORDS' ||
+    upper === 'GST_RETURN' ||
+    upper === 'PROPERTY_DOCUMENT' ||
     upper === 'PROPERTY_DOCS' ||
+    upper === 'CAPITAL_GAINS_STATEMENT' ||
     upper === 'CAPITAL_GAINS' ||
     upper.includes('BANK STATEMENT') ||
     upper === 'SUPPORTING SCHEDULE'
@@ -464,12 +468,16 @@ export function mapBackendITRSelectionToUi(sel) {
     clientPan: sel.client_pan || '',
     recommendedForm: sel.recommended_form || 'ITR-1 (Sahaj)',
     formCode: sel.form_code || 'ITR-1',
-    taxpayerType: sel.taxpayer_type || 'INDIVIDUAL',
-    selectionReason: sel.selection_reason || '',
-    isEligible: Boolean(sel.is_eligible),
+    taxpayerType: sel.taxpayer_type || sel.taxpayer_entity || 'INDIVIDUAL',
+    selectionReason: sel.selection_reason || sel.selection_rationale || '',
+    isEligible: Boolean(sel.is_eligible ?? true),
     satisfiedConditions: Array.isArray(sel.satisfied_conditions) ? sel.satisfied_conditions : [],
     ineligibleForms: Array.isArray(sel.ineligible_forms) ? sel.ineligible_forms : [],
-    missingInformationFlags: Array.isArray(sel.missing_information_flags) ? sel.missing_information_flags : [],
+    missingInformationFlags: Array.isArray(sel.missing_information_flags)
+      ? sel.missing_information_flags
+      : Array.isArray(sel.ca_review_flags)
+      ? sel.ca_review_flags
+      : [],
     requiresCaConfirmation: Boolean(sel.requires_ca_confirmation),
     isCaConfirmed: Boolean(sel.is_ca_confirmed),
     confirmedForm: sel.confirmed_form || null,

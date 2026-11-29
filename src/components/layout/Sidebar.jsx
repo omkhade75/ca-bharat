@@ -18,33 +18,33 @@ import { useApp } from '../../context/AppContext'
 import Logo from '../common/Logo'
 
 export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {} }) {
-  const { clients, activeClient, setActiveClientId, firmDetails, activeWorkflowMeta } = useApp()
+  const { clients, activeClient, setActiveClientId, firmDetails, activeWorkflowMeta, t } = useApp()
 
   const navItems = [
     {
       to: '/firm-clients',
-      label: 'Firm & Clients',
+      label: t('nav_firm_clients'),
       icon: Users,
       badge: `${clients.length}`,
       badgeVariant: 'neutral',
     },
     {
       to: '/document-intelligence',
-      label: 'Document Vault',
+      label: t('nav_document_vault'),
       icon: FileCheck2,
-      badge: 'AI OCR',
-      badgeVariant: 'azure',
+      badge: null,
+      badgeVariant: 'neutral',
     },
     {
       to: '/tax-reconciliation',
-      label: 'Tax & Reconciliation',
+      label: t('nav_tax_recon'),
       icon: Scale,
-      badge: activeClient?.discrepancyCount > 0 ? `${activeClient.discrepancyCount} Flagged` : null,
+      badge: activeClient?.discrepancyCount > 0 ? `${activeClient.discrepancyCount}` : null,
       badgeVariant: 'warning',
     },
     {
       to: '/dashboard',
-      label: 'Mission Control',
+      label: t('nav_mission_control'),
       icon: LayoutDashboard,
       badge: null,
     },
@@ -53,7 +53,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
   const secondaryNavItems = [
     {
       to: '/',
-      label: 'Workflow Home',
+      label: t('nav_workflow_home'),
       icon: Globe,
     },
   ]
@@ -96,7 +96,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       {/* Active Client Selector Dropdown */}
       <div className="p-3 border-b border-slate-800/80 bg-slate-950/40">
         <label className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block mb-1">
-          Active Taxpayer Context
+          {t('active_taxpayer_context')}
         </label>
         <div className="relative">
           <select
@@ -133,7 +133,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       {/* Primary Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
         <div className="px-2 py-1 text-[10px] font-semibold text-slate-400 tracking-wider uppercase">
-          Core Workflows
+          {t('nav_core_workflows')}
         </div>
         {navItems.map((item) => {
           const Icon = item.icon
@@ -143,10 +143,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               to={item.to}
               onClick={handleNavClick}
               className={({ isActive }) =>
-                `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                `flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-sm shadow-blue-500/20 font-semibold border-l-2 border-amber-400'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-slate-800 text-white font-semibold border-l-2 border-teal-400'
+                    : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
                 }`
               }
             >
@@ -159,10 +159,6 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                   className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
                     item.badgeVariant === 'warning'
                       ? 'bg-rose-400/20 text-rose-300 border border-rose-400/30'
-                      : item.badgeVariant === 'gold'
-                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                      : item.badgeVariant === 'azure'
-                      ? 'bg-sky-400/20 text-sky-300 border border-sky-400/30'
                       : 'bg-slate-800 text-slate-300 border border-slate-700'
                   }`}
                 >
@@ -174,7 +170,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         })}
 
         <div className="pt-4 px-2 py-1 text-[10px] font-semibold text-slate-400 tracking-wider uppercase">
-          Administration
+          {t('nav_admin')}
         </div>
         {secondaryNavItems.map((item) => {
           const Icon = item.icon
@@ -186,8 +182,8 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               className={({ isActive }) =>
                 `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-700 to-indigo-700 text-white font-semibold border-l-2 border-amber-400'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-slate-800 text-white font-semibold border-l-2 border-teal-400'
+                    : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
                 }`
               }
             >

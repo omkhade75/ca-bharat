@@ -190,15 +190,18 @@ def _execute_reconciliation_for_client(
     f16_data = bundle.get("f16_data")
     f26as_data = bundle.get("f26as_data")
     ais_data = bundle.get("ais_data")
+    biz_data = bundle.get("business_data")
+    gst_data = bundle.get("gst_data")
+    bank_data = bundle.get("bank_data")
 
     # Fallback ONLY for legacy standalone test_api_routes where case_manager holds memory fixtures without DB
-    if not (f16_data or f26as_data or ais_data):
+    if not (f16_data or f26as_data or ais_data or biz_data or gst_data or bank_data):
         mem_docs = case_manager.documents.get(client_pan.upper(), [])
         f16_data = next((d["extracted_data"] for d in mem_docs if d["document_type"] == "FORM_16"), None)
         f26as_data = next((d["extracted_data"] for d in mem_docs if d["document_type"] == "FORM_26AS"), None)
         ais_data = next((d["extracted_data"] for d in mem_docs if d["document_type"] == "AIS_TIS"), None)
 
-    if not (f16_data or f26as_data or ais_data):
+    if not (f16_data or f26as_data or ais_data or biz_data or gst_data or bank_data):
         return ReconciliationMatrix(
             client_id=client_id,
             case_id=case_id,

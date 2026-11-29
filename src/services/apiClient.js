@@ -181,14 +181,31 @@ class ApiClient {
     }
 
     let response
-    try {
-      response = await fetch(url.toString(), {
-        method,
-        headers: requestHeaders,
-        body: requestBody,
-      })
-    } catch (networkErr) {
-      throw new ApiError(0, networkErr?.message || 'Unable to reach backend API server.')
+    const maxRetries = path === '/health' ? 0 : 2
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        response = await fetch(url.toString(), {
+          method,
+          headers: requestHeaders,
+          body: requestBody,
+        })
+        if ((response.status === 502 || response.status === 503 || response.status === 504) && attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, 700 * (attempt + 1)))
+          continue
+        }
+        break
+      } catch (networkErr) {
+        if (attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, 700 * (attempt + 1)))
+          continue
+        }
+        const rawMsg = networkErr?.message || ''
+        const friendlyMsg =
+          /failed to fetch|networkerror|load failed/i.test(rawMsg)
+            ? 'Backend API server is waking up or temporarily unreachable. Please wait a few seconds and click Retry.'
+            : rawMsg || 'Unable to reach backend API server.'
+        throw new ApiError(0, friendlyMsg)
+      }
     }
 
     if (!response.ok) {
