@@ -1,13 +1,20 @@
 """
 Database Seeding for CA Bharat AI
-Populates statutory personas compliant with Section 2(31) of Income-tax Act, 1961.
+Idempotently seeds Firm, Users (CA Partner, CA Staff, Clients), Statutory Personas (Sec 2(31)),
+Tax Cases, Case Assignments, Documents, Reconciliations, Tax Computations & DPDP Consents.
 """
 
 import json
+import os
 from datetime import datetime, timezone
+import bcrypt
 from sqlalchemy.orm import Session
 from .models import (
+    DBFirm,
+    DBUser,
     DBClientProfile,
+    DBTaxCase,
+    DBCaseAssignment,
     DBUploadedDocument,
     DBReconciliationItem,
     DBTaxComputation,
@@ -15,33 +22,201 @@ from .models import (
     DBAuditLog,
 )
 
+
+def _hash_seed_pw(raw: str) -> str:
+    return bcrypt.hashpw(raw.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
+
+
+def _ensure_default_firm_users_and_cases(db: Session) -> None:
+    """Idempotently ensures default firm, demo users, and case assignments exist even on migrated DBs."""
+    default_firm = db.query(DBFirm).filter(DBFirm.id == "firm-sharma-01").first()
+    if not default_firm:
+        default_firm = DBFirm(
+            id="firm-sharma-01",
+            name="Sharma & Co. Chartered Accountants (Demo)",
+            icai_frn="DEMO012984N",
+            pan="AADFS1234K",
+            head_office_address="Suite 408, Demo Financial Centre, Nariman Point, Mumbai - 400001",
+            is_active=True,
+        )
+        db.add(default_firm)
+        db.flush()
+
+    partner_secret = os.getenv("LEADERSHIP_DEMO_PARTNER_SECRET") or os.getenv("DEV_CA_PARTNER_SECRET", "DemoPartner!2026")
+    staff_secret = os.getenv("LEADERSHIP_DEMO_STAFF_SECRET") or os.getenv("DEV_CA_STAFF_SECRET", "DemoStaff!2026")
+    arun_secret = os.getenv("LEADERSHIP_DEMO_ARUN_SECRET") or os.getenv("DEV_CLIENT_ARUN_SECRET", "DemoArun!2026")
+    radhika_secret = os.getenv("LEADERSHIP_DEMO_RADHIKA_SECRET") or os.getenv("DEV_CLIENT_RADHIKA_SECRET", "DemoRadhika!2026")
+
+    seed_users = [
+        {
+            "id": "staff-partner-01",
+            "firm_id": "firm-sharma-01",
+            "email": "ca.partner@cabharat.demo",
+            "full_name": "CA Rajesh Sharma (Partner)",
+            "password": partner_secret,
+            "role": "CA_PARTNER",
+            "icai_membership_no": "FCA #DEMO049281",
+            "phone": "+91 90000 00010",
+            "linked_client_id": None,
+        },
+        {
+            "id": "staff-assoc-01",
+            "firm_id": "firm-sharma-01",
+            "email": "ca.staff@cabharat.demo",
+            "full_name": "Ananya Joshi (Senior Associate)",
+            "password": staff_secret,
+            "role": "CA_STAFF",
+            "icai_membership_no": "ACA #DEMO089124",
+            "phone": "+91 90000 00020",
+            "linked_client_id": None,
+        },
+        {
+            "id": "usr-client-arun-01",
+            "firm_id": "firm-sharma-01",
+            "email": "arun.verma@demo.in",
+            "full_name": "Arun Kumar Verma",
+            "password": arun_secret,
+            "role": "CLIENT",
+            "icai_membership_no": None,
+            "phone": "+91 98200 12345",
+            "linked_client_id": "client-arun-01",
+        },
+        {
+            "id": "usr-client-radhika-02",
+            "firm_id": "firm-sharma-01",
+            "email": "dr.radhika@senclinic.in",
+            "full_name": "Dr. Radhika Sen",
+            "password": radhika_secret,
+            "role": "CLIENT",
+            "icai_membership_no": None,
+            "phone": "+91 98450 67890",
+            "linked_client_id": "client-radhika-02",
+        },
+    ]
+
+    for su in seed_users:
+        if su["linked_client_id"] and not db.query(DBClientProfile).filter(DBClientProfile.id == su["linked_client_id"]).first():
+            continue
+        existing_u = db.query(DBUser).filter(DBUser.id == su["id"]).first() or db.query(DBUser).filter(DBUser.email == su["email"]).first()
+        if not existing_u:
+            db.add(
+                DBUser(
+                    id=su["id"],
+                    firm_id=su["firm_id"],
+                    email=su["email"],
+                    full_name=su["full_name"],
+                    password_hash=_hash_seed_pw(su["password"]),
+                    role=su["role"],
+                    icai_membership_no=su["icai_membership_no"],
+                    phone=su["phone"],
+                    linked_client_id=su["linked_client_id"],
+                    is_active=True,
+                )
+            )
+    db.flush()
+
+    # Seed Tax Cases & Staff Assignments for existing clients
+    default_cases = [
+        {
+            "id": "case-arun-ay2526",
+            "firm_id": "firm-sharma-01",
+            "client_id": "client-arun-01",
+            "client_pan": "ABCPA1092F",
+            "assessment_year": "2025-26",
+            "selected_itr_form": "ITR-1 (Sahaj)",
+            "workflow_status": "READY_FOR_CA_REVIEW",
+            "ca_review_status": "CA_APPROVED",
+        },
+        {
+            "id": "case-radhika-ay2526",
+            "firm_id": "firm-sharma-01",
+            "client_id": "client-radhika-02",
+            "client_pan": "ABCPR5491M",
+            "assessment_year": "2025-26",
+            "selected_itr_form": "ITR-4 (Sugam)",
+            "workflow_status": "DOCUMENTS_PENDING",
+            "ca_review_status": "PENDING_CA_REVIEW",
+        },
+    ]
+    for dc in default_cases:
+        if not db.query(DBClientProfile).filter(DBClientProfile.id == dc["client_id"]).first():
+            continue
+        existing_case = db.query(DBTaxCase).filter(DBTaxCase.id == dc["id"]).first()
+        if not existing_case:
+            db.add(
+                DBTaxCase(
+                    id=dc["id"],
+                    firm_id=dc["firm_id"],
+                    client_id=dc["client_id"],
+                    client_pan=dc["client_pan"],
+                    assessment_year=dc["assessment_year"],
+                    period_type="ASSESSMENT_YEAR",
+                    statutory_version_id="1961_AY2025_26",
+                    selected_itr_form=dc["selected_itr_form"],
+                    workflow_status=dc["workflow_status"],
+                    ca_review_status=dc["ca_review_status"],
+                    assigned_partner_id="staff-partner-01",
+                    assigned_staff_id="staff-assoc-01",
+                )
+            )
+            db.flush()
+
+        for uid, arole in (("staff-partner-01", "PARTNER"), ("staff-assoc-01", "STAFF")):
+            if db.query(DBUser).filter(DBUser.id == uid).first():
+                exists_assign = (
+                    db.query(DBCaseAssignment)
+                    .filter(DBCaseAssignment.case_id == dc["id"], DBCaseAssignment.user_id == uid)
+                    .first()
+                )
+                if not exists_assign:
+                    db.add(
+                        DBCaseAssignment(
+                            id=f"assign-{dc['id']}-{uid}",
+                            firm_id=dc["firm_id"],
+                            case_id=dc["id"],
+                            client_id=dc["client_id"],
+                            user_id=uid,
+                            assignment_role=arole,
+                            assigned_by="System Seed",
+                        )
+                    )
+
+
 def seed_initial_data(db: Session):
-    # Only seed if no taxpayer profiles exist
+    _ensure_default_firm_users_and_cases(db)
+
+    # Only seed taxpayer records if database has no taxpayers yet
     if db.query(DBClientProfile).count() > 0:
+        db.commit()
         return
 
     # 1. Taxpayer: Arun Kumar Verma (Salaried Individual)
     arun = DBClientProfile(
         id="client-arun-01",
+        firm_id="firm-sharma-01",
         pan="ABCPA1092F",
         name="Arun Kumar Verma",
+        legal_type="INDIVIDUAL",
+        occupation_profile="SALARIED",
+        residential_status="RESIDENT",
         category="Individual - Salaried",
-        tier="Silver",
-        recommended_itr="ITR-1",
-        email="arun.verma@example.com",
-        mobile="+91 98201 44819",
-        employer_or_trade_name="Tata Consultancy Services Ltd (TAN: MUMT01928B)",
-        tan="MUMT01928B",
-        bank_account_no="XXXXXXXX4419",
-        bank_ifsc="HDFC0000128",
-        bank_name="HDFC Bank Limited",
-        status="Reconciled",
+        tier="Gold",
+        recommended_itr="ITR-1 (Sahaj)",
+        email="arun.verma@demo.in",
+        mobile="+91 98200 12345",
+        employer_or_trade_name="Tata Consultancy Services Ltd",
+        tan="BLRT01928F",
+        bank_account_no="50100294819281",
+        bank_ifsc="HDFC0000060",
+        bank_name="HDFC Bank Ltd",
+        status="READY_FOR_CA_REVIEW",
     )
     db.add(arun)
 
     # Arun's Documents
     doc1 = DBUploadedDocument(
         id="doc-arun-f16",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         client_pan="ABCPA1092F",
         case_id="case-arun-ay2526",
@@ -75,6 +250,7 @@ def seed_initial_data(db: Session):
     )
     doc2 = DBUploadedDocument(
         id="doc-arun-26as",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         client_pan="ABCPA1092F",
         case_id="case-arun-ay2526",
@@ -102,6 +278,7 @@ def seed_initial_data(db: Session):
     )
     doc3 = DBUploadedDocument(
         id="doc-arun-ais",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         client_pan="ABCPA1092F",
         case_id="case-arun-ay2526",
@@ -131,6 +308,7 @@ def seed_initial_data(db: Session):
     # Arun's Reconciliation Items
     recon1 = DBReconciliationItem(
         id="recon-arun-1",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         case_id="case-arun-ay2526",
         row_key="row-tds-192",
@@ -155,6 +333,7 @@ def seed_initial_data(db: Session):
     )
     recon2 = DBReconciliationItem(
         id="recon-arun-2",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         case_id="case-arun-ay2526",
         row_key="row-ais-savings-interest",
@@ -182,6 +361,7 @@ def seed_initial_data(db: Session):
     # Arun's Tax Computation
     comp1 = DBTaxComputation(
         id="tax-arun-01",
+        firm_id="firm-sharma-01",
         client_id="client-arun-01",
         case_id="case-arun-ay2526",
         client_pan="ABCPA1092F",
@@ -201,6 +381,7 @@ def seed_initial_data(db: Session):
             "net_taxable_income_old": 1217650.0,
         }),
         is_ca_approved=True,
+        ca_approver="CA Rajesh Sharma (Partner) (CA_PARTNER)",
         ca_sign_off_hash="f292fd9e4e0b22269397a63e73f6a99bf3a99613",
         ca_notes="Assessee benefits by ₹10,390 under New Tax Regime (Section 115BAC) post Finance Act 2024 revisions. Return ready for ITR-1 e-filing.",
         approved_at=datetime.now(timezone.utc),
@@ -210,6 +391,9 @@ def seed_initial_data(db: Session):
     # Arun's DPDP Consent
     consent1 = DBDPDPConsent(
         id="dpdp-arun-01",
+        firm_id="firm-sharma-01",
+        client_id="client-arun-01",
+        case_id="case-arun-ay2526",
         pan="ABCPA1092F",
         client_name="Arun Kumar Verma",
         purpose="Direct Tax Return Preparation, TRACES/AIS Verification & Annual Advisory",
@@ -225,25 +409,35 @@ def seed_initial_data(db: Session):
     # 2. Taxpayer: Dr. Radhika Sen (Professional Sec 44ADA)
     radhika = DBClientProfile(
         id="client-radhika-02",
+        firm_id="firm-sharma-01",
         pan="ABCPR5491M",
         name="Dr. Radhika Sen",
+        legal_type="INDIVIDUAL",
+        occupation_profile="PROFESSIONAL",
+        residential_status="RESIDENT",
         category="Individual - Professional (Sec 44ADA)",
-        tier="Gold",
-        recommended_itr="ITR-4",
-        email="dr.radhika@healthcare.org",
-        mobile="+91 98112 90182",
-        employer_or_trade_name="Dr. Sen Clinical Diagnostics & Fortis Healthcare Consultant",
-        tan="DELF09281A",
-        bank_account_no="XXXXXXXX9018",
-        bank_ifsc="ICIC0000047",
-        bank_name="ICICI Bank Limited",
-        status="Reconciled",
+        tier="Platinum",
+        recommended_itr="ITR-4 (Sugam)",
+        email="dr.radhika@senclinic.in",
+        mobile="+91 98450 67890",
+        employer_or_trade_name="Sen Super Speciality Dental Clinic",
+        tan="DELF09281G",
+        bank_account_no="000201004912",
+        bank_ifsc="ICIC0000002",
+        bank_name="ICICI Bank Ltd",
+        status="DOCUMENTS_PENDING",
     )
     db.add(radhika)
+    db.flush()
+
+    # Now create users linked to Arun & Radhika plus cases & assignments
+    _ensure_default_firm_users_and_cases(db)
 
     # Audit Logs
     log1 = DBAuditLog(
         id="log-001",
+        firm_id="firm-sharma-01",
+        case_id="case-arun-ay2526",
         timestamp=datetime.now(timezone.utc),
         actor="CA Rajesh Sharma (Demo Partner)",
         action="CASE_APPROVAL",
@@ -255,12 +449,13 @@ def seed_initial_data(db: Session):
     )
     log2 = DBAuditLog(
         id="log-002",
+        firm_id="firm-sharma-01",
         timestamp=datetime.now(timezone.utc),
         actor="System (Deterministic Database)",
         action="DB_INITIALIZATION",
         client_name="Firm Master",
         pan=None,
-        details="Initialized relational schema and seeded statutory personas across Section 2(31) categories.",
+        details="Initialized canonical multi-firm relational schema and seeded statutory personas.",
         ip_address="127.0.0.1",
         category="System",
     )

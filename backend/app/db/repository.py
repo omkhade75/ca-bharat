@@ -6,9 +6,18 @@ Documents, Reconciliations, and Computations.
 
 from typing import List, Optional, Dict, Any
 import json
-from datetime import datetime, timezone
+import uuid
+import hashlib
+import secrets
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 from .models import (
+    DBFirm,
+    DBUser,
+    DBRevokedToken,
+    DBTaxCase,
+    DBCaseAssignment,
+    DBClientInvitation,
     DBClientProfile,
     DBUploadedDocument,
     DBReconciliationItem,
@@ -22,19 +31,38 @@ class TaxpayerRepository:
         self.db = db
 
     # --- Client Profile Operations ---
-    def get_all_clients(self) -> List[DBClientProfile]:
-        return self.db.query(DBClientProfile).order_by(DBClientProfile.name).all()
+    def get_all_clients(self, firm_id: Optional[str] = None, include_demo: bool = False) -> List[DBClientProfile]:
+        query = self.db.query(DBClientProfile)
+        if firm_id:
+            query = query.filter(DBClientProfile.firm_id == firm_id)
+        if not include_demo:
+            query = query.filter((DBClientProfile.is_synthetic_demo == False) | (DBClientProfile.is_synthetic_demo.is_(None)))
+        return query.order_by(DBClientProfile.name).all()
 
-    def get_client_by_pan(self, pan: str) -> Optional[DBClientProfile]:
-        return self.db.query(DBClientProfile).filter(DBClientProfile.pan == pan.upper()).first()
+    def get_demo_clients(self, firm_id: Optional[str] = None) -> List[DBClientProfile]:
+        query = self.db.query(DBClientProfile).filter(DBClientProfile.is_synthetic_demo == True)
+        if firm_id:
+            query = query.filter(DBClientProfile.firm_id == firm_id)
+        return query.order_by(DBClientProfile.synthetic_case_key, DBClientProfile.name).all()
 
-    def get_client_by_id(self, client_id: str) -> Optional[DBClientProfile]:
-        return self.db.query(DBClientProfile).filter(DBClientProfile.id == client_id).first()
+    def get_client_by_pan(self, pan: str, firm_id: Optional[str] = None) -> Optional[DBClientProfile]:
+        query = self.db.query(DBClientProfile).filter(DBClientProfile.pan == pan.upper())
+        if firm_id:
+            query = query.filter(DBClientProfile.firm_id == firm_id)
+        return query.first()
+
+    def get_client_by_id(self, client_id: str, firm_id: Optional[str] = None) -> Optional[DBClientProfile]:
+        query = self.db.query(DBClientProfile).filter(DBClientProfile.id == client_id)
+        if firm_id:
+            query = query.filter(DBClientProfile.firm_id == firm_id)
+        return query.first()
 
     def create_or_update_client(self, client_data: Dict[str, Any]) -> DBClientProfile:
         cleaned = dict(client_data)
         pan = str(cleaned.get("pan") or "").strip().upper()
         cleaned["pan"] = pan
+        firm_id = str(cleaned.get("firm_id") or "firm-sharma-01").strip()
+        cleaned["firm_id"] = firm_id
 
         # Normalize optional empty strings & column caps for strict PostgreSQL VARCHAR constraints
         for opt_pan_key in ("tan", "karta_pan", "responsible_person_pan"):
@@ -44,6 +72,7 @@ class TaxpayerRepository:
 
         cap_map = {
             "id": 64,
+            "firm_id": 64,
             "name": 128,
             "legal_type": 32,
             "occupation_profile": 32,
@@ -66,18 +95,20 @@ class TaxpayerRepository:
                 val = str(cleaned[col]).strip()
                 cleaned[col] = val[:max_len] if val else ("" if col in ("category", "name") else None)
 
-        existing = self.get_client_by_pan(pan) or (
-            self.get_client_by_id(cleaned["id"]) if cleaned.get("id") else None
+        existing = self.get_client_by_pan(pan, firm_id=firm_id) or (
+            self.get_client_by_id(cleaned["id"], firm_id=firm_id) if cleaned.get("id") else None
         )
         if existing:
             for k, v in cleaned.items():
-                if hasattr(existing, k) and k != "id" and v is not None:
+                if hasattr(existing, k) and k not in ("id", "firm_id") and v is not None:
                     setattr(existing, k, v)
             existing.updated_at = datetime.now(timezone.utc)
             self.db.commit()
             self.db.refresh(existing)
             return existing
         else:
+            if not cleaned.get("id"):
+                cleaned["id"] = f"cli-{uuid.uuid4().hex[:10]}"
             client = DBClientProfile(**cleaned)
             self.db.add(client)
             self.db.commit()
@@ -129,11 +160,29 @@ class TaxpayerRepository:
         ca_review_status: str = "PENDING_REVIEW",
         extraction_engine: str = "DETERMINISTIC_PDF",
         evidence_score: Optional[float] = None,
+        firm_id: Optional[str] = None,
+        storage_encrypted: bool = False,
+        retention_until: Optional[datetime] = None,
+        legal_hold: bool = False,
     ) -> DBUploadedDocument:
+        resolved_firm = firm_id
+        resolved_client_id = client_id
+        if not resolved_client_id or not resolved_firm:
+            cli = (
+                self.get_client_by_id(resolved_client_id, firm_id=resolved_firm)
+                if resolved_client_id
+                else self.get_client_by_pan(pan, firm_id=resolved_firm)
+            )
+            if cli:
+                resolved_client_id = resolved_client_id or cli.id
+                resolved_firm = resolved_firm or cli.firm_id
+        resolved_firm = resolved_firm or "firm-sharma-01"
+
         doc_id = f"doc-{pan.upper()}-{category.lower()}-{int(datetime.now(timezone.utc).timestamp()*1000)}"
         doc = DBUploadedDocument(
             id=doc_id,
-            client_id=client_id,
+            firm_id=resolved_firm,
+            client_id=resolved_client_id,
             client_pan=pan.upper(),
             case_id=case_id,
             assessment_year=assessment_year,
@@ -148,6 +197,9 @@ class TaxpayerRepository:
             file_size_bytes=file_size_bytes,
             file_type=file_type,
             storage_path=storage_path,
+            storage_encrypted=storage_encrypted,
+            retention_until=retention_until or __import__("app.services.storage_service", fromlist=["default_retention_until"]).default_retention_until(assessment_year=assessment_year, document_category=category),
+            legal_hold=legal_hold,
             extracted_data_json=json.dumps(extracted_data or {}),
             citations_json=json.dumps(citations or []),
             corrected_fields_json=json.dumps({}),
@@ -404,11 +456,13 @@ class TaxpayerRepository:
 
     # --- Reconciliation Operations ---
     def get_reconciliation_items_by_pan(
-        self, pan: str, case_id: Optional[str] = None
+        self, pan: str, case_id: Optional[str] = None, firm_id: Optional[str] = None
     ) -> List[DBReconciliationItem]:
         query = self.db.query(DBReconciliationItem).filter(
             DBReconciliationItem.client_pan == pan.upper()
         )
+        if firm_id:
+            query = query.filter(DBReconciliationItem.firm_id == firm_id)
         if case_id:
             query = query.filter(
                 (DBReconciliationItem.case_id == case_id)
@@ -417,11 +471,13 @@ class TaxpayerRepository:
         return query.all()
 
     def get_reconciliation_items_by_client_id(
-        self, client_id: str, case_id: Optional[str] = None
+        self, client_id: str, case_id: Optional[str] = None, firm_id: Optional[str] = None
     ) -> List[DBReconciliationItem]:
         query = self.db.query(DBReconciliationItem).filter(
             DBReconciliationItem.client_id == client_id
         )
+        if firm_id:
+            query = query.filter(DBReconciliationItem.firm_id == firm_id)
         if case_id:
             query = query.filter(
                 (DBReconciliationItem.case_id == case_id)
@@ -429,15 +485,25 @@ class TaxpayerRepository:
             )
         return query.all()
 
-    def set_reconciliation_items(self, pan: str, items: List[Dict[str, Any]]):
-        # Clear existing items for fresh reconciliation run
-        self.db.query(DBReconciliationItem).filter(DBReconciliationItem.client_pan == pan.upper()).delete()
+    def set_reconciliation_items(self, pan: str, items: List[Dict[str, Any]], firm_id: Optional[str] = None, case_id: Optional[str] = None):
+        resolved_firm = firm_id or (items[0].get("firm_id") if items else None)
+        if not resolved_firm:
+            cli = self.get_client_by_pan(pan)
+            resolved_firm = cli.firm_id if cli else "firm-sharma-01"
+        del_q = self.db.query(DBReconciliationItem).filter(
+            DBReconciliationItem.client_pan == pan.upper(),
+            DBReconciliationItem.firm_id == resolved_firm,
+        )
+        if case_id:
+            del_q = del_q.filter((DBReconciliationItem.case_id == case_id) | (DBReconciliationItem.case_id.is_(None)))
+        del_q.delete(synchronize_session=False)
         ts = int(datetime.now(timezone.utc).timestamp())
         for idx, item in enumerate(items):
             recon = DBReconciliationItem(
-                id=item.get("id") or f"recon-{pan.upper()}-{idx+1}-{ts}",
+                id=item.get("id") or f"recon-{resolved_firm}-{pan.upper()}-{idx+1}-{ts}",
+                firm_id=item.get("firm_id") or resolved_firm,
                 client_id=item.get("client_id"),
-                case_id=item.get("case_id"),
+                case_id=item.get("case_id") or case_id,
                 client_pan=pan.upper(),
                 row_key=item.get("row_key") or item.get("id"),
                 category=item.get("category"),
@@ -466,28 +532,55 @@ class TaxpayerRepository:
             self.db.add(recon)
         self.db.commit()
 
-    def save_reconciliation_matrix(self, matrix: Any) -> List[DBReconciliationItem]:
-        """Persists a full ReconciliationMatrix to database preserving client/case IDs and citations."""
+    def save_reconciliation_matrix(self, matrix: Any, firm_id: Optional[str] = None) -> List[DBReconciliationItem]:
+        """Persists a full ReconciliationMatrix to database preserving firm, client, case IDs and citations."""
         pan_upper = matrix.client_pan.upper()
-        self.db.query(DBReconciliationItem).filter(
-            DBReconciliationItem.client_pan == pan_upper
-        ).delete()
+        resolved_firm = firm_id or getattr(matrix, "firm_id", None)
+        if not resolved_firm and matrix.client_id:
+            cli = self.get_client_by_id(matrix.client_id)
+            resolved_firm = cli.firm_id if cli else None
+        if not resolved_firm:
+            cli = self.get_client_by_pan(pan_upper)
+            resolved_firm = cli.firm_id if cli else "firm-sharma-01"
+
+        del_q = self.db.query(DBReconciliationItem).filter(
+            DBReconciliationItem.firm_id == resolved_firm,
+        )
+        if matrix.client_id:
+            del_q = del_q.filter(DBReconciliationItem.client_id == matrix.client_id)
+        else:
+            del_q = del_q.filter(DBReconciliationItem.client_pan == pan_upper)
+        if matrix.case_id:
+            del_q = del_q.filter((DBReconciliationItem.case_id == matrix.case_id) | (DBReconciliationItem.case_id.is_(None)))
+        del_q.delete(synchronize_session=False)
 
         saved_rows: List[DBReconciliationItem] = []
         ts = int(datetime.now(timezone.utc).timestamp() * 1000)
         for row in matrix.rows:
-            status_str = "RESOLVED" if row.is_resolved else "MISMATCH"
+            status_str = "RESOLVED" if row.is_resolved else ("INFO_REQUESTED" if str(row.resolution_action or "") == "REQUEST_ADDITIONAL_INFO" else "MISMATCH")
             if row.match_status.value == "MATCHED" and row.is_resolved:
                 status_str = "MATCH"
+            meta_orig = dict(row.original_extracted_values or {})
+            meta_orig["_recon_meta"] = {
+                "source_a_label": row.source_a_label,
+                "source_b_label": row.source_b_label,
+                "signed_difference": row.signed_difference,
+                "absolute_difference": row.absolute_difference,
+                "followup_evidence_value": row.followup_evidence_value,
+                "followup_doc_id": row.followup_doc_id,
+                "followup_doc_name": row.followup_doc_name,
+                "classification_label": row.classification_label,
+            }
             item = DBReconciliationItem(
-                id=f"{pan_upper}-{row.id}-{ts}",
+                id=f"{resolved_firm[:12]}-{pan_upper}-{row.id}-{ts}",
+                firm_id=resolved_firm,
                 client_id=matrix.client_id,
                 case_id=matrix.case_id,
                 client_pan=pan_upper,
                 row_key=row.id,
                 category=row.category,
-                source_a="Form 16",
-                source_b="Form 26AS / AIS",
+                source_a=row.source_a_label or "Source A",
+                source_b=row.source_b_label or "Source B",
                 field_name=row.field_label,
                 amount_a=row.form_16_value,
                 amount_b=row.form_26as_value,
@@ -498,14 +591,14 @@ class TaxpayerRepository:
                 notice_risk=row.notice_risk.value,
                 statutory_rule=row.statutory_rule,
                 explanation=row.explanation,
-                resolution_action=(row.resolution_action.value if hasattr(row.resolution_action, "value") else str(row.resolution_action)),
+                resolution_action=(row.resolution_action or (row.recommended_action.value if hasattr(row.recommended_action, "value") else str(row.recommended_action))),
                 resolved_value=row.resolved_value,
                 ca_notes=row.ca_notes,
                 is_accepted=row.is_resolved,
                 resolved_by=row.resolved_by,
                 resolved_at=row.resolved_at,
                 source_citations_json=json.dumps(row.source_citations or []),
-                original_values_json=json.dumps(row.original_extracted_values or {}),
+                original_values_json=json.dumps(meta_orig),
                 corrections_applied_json=json.dumps(row.ca_corrections_applied or []),
             )
             self.db.add(item)
@@ -525,14 +618,23 @@ class TaxpayerRepository:
         resolved_by: str,
         resolved_value: Optional[float] = None,
         client_id: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBReconciliationItem]:
         query = self.db.query(DBReconciliationItem).filter(
             DBReconciliationItem.client_pan == pan.upper()
         )
+        if firm_id:
+            query = query.filter(DBReconciliationItem.firm_id == firm_id)
         if client_id:
             query = query.filter(
                 (DBReconciliationItem.client_id == client_id)
                 | (DBReconciliationItem.client_id.is_(None))
+            )
+        if case_id:
+            query = query.filter(
+                (DBReconciliationItem.case_id == case_id)
+                | (DBReconciliationItem.case_id.is_(None))
             )
         rows = query.all()
         target = next(
@@ -542,8 +644,9 @@ class TaxpayerRepository:
         if not target:
             return None
 
-        target.is_accepted = True
-        target.status = "RESOLVED"
+        is_info_request = action == "REQUEST_ADDITIONAL_INFO"
+        target.is_accepted = not is_info_request
+        target.status = "INFO_REQUESTED" if is_info_request else "RESOLVED"
         target.resolution_action = action
         target.ca_notes = ca_notes
         target.resolved_by = resolved_by
@@ -551,13 +654,24 @@ class TaxpayerRepository:
         if resolved_value is not None:
             target.resolved_value = float(resolved_value)
         elif action == "CLAIM_PORTAL_SAFE":
-            candidates = [v for v in (target.form_26as_value if hasattr(target, "form_26as_value") else target.amount_b, target.ais_value) if v is not None]
+            candidates = [v for v in (target.amount_b, target.ais_value) if v is not None]
             if candidates:
                 target.resolved_value = float(candidates[0])
         elif action == "ACCEPT_CLIENT_DOCUMENT" and target.amount_a is not None:
             target.resolved_value = float(target.amount_a)
         elif action == "ADD_TO_OTHER_SOURCES" and target.ais_value is not None:
             target.resolved_value = float(target.ais_value)
+        elif action in ("ACCEPT_SOURCE", "RESOLVE_ISSUE"):
+            try:
+                orig_meta = json.loads(target.original_values_json or "{}").get("_recon_meta") or {}
+            except Exception:
+                orig_meta = {}
+            if orig_meta.get("followup_evidence_value") is not None:
+                target.resolved_value = float(orig_meta["followup_evidence_value"])
+            elif target.amount_b is not None:
+                target.resolved_value = float(target.amount_b)
+            elif target.ais_value is not None:
+                target.resolved_value = float(target.ais_value)
 
         self.db.commit()
         self.db.refresh(target)
@@ -577,26 +691,38 @@ class TaxpayerRepository:
         return None
 
     # --- Tax Computation & Approval Operations ---
-    def get_tax_computation_by_pan(self, pan: str) -> Optional[DBTaxComputation]:
-        return (
-            self.db.query(DBTaxComputation)
-            .filter(DBTaxComputation.client_pan == pan.upper())
-            .order_by(DBTaxComputation.created_at.desc())
-            .first()
-        )
+    def get_tax_computation_by_pan(
+        self, pan: str, firm_id: Optional[str] = None, case_id: Optional[str] = None
+    ) -> Optional[DBTaxComputation]:
+        query = self.db.query(DBTaxComputation).filter(DBTaxComputation.client_pan == pan.upper())
+        if firm_id:
+            query = query.filter(DBTaxComputation.firm_id == firm_id)
+        if case_id:
+            query = query.filter((DBTaxComputation.case_id == case_id) | (DBTaxComputation.case_id.is_(None)))
+        return query.order_by(DBTaxComputation.created_at.desc()).first()
 
-    def get_tax_computation_by_client_id(self, client_id: str) -> Optional[DBTaxComputation]:
-        return (
-            self.db.query(DBTaxComputation)
-            .filter(DBTaxComputation.client_id == client_id)
-            .order_by(DBTaxComputation.created_at.desc())
-            .first()
-        )
+    def get_tax_computation_by_client_id(
+        self, client_id: str, firm_id: Optional[str] = None, case_id: Optional[str] = None
+    ) -> Optional[DBTaxComputation]:
+        query = self.db.query(DBTaxComputation).filter(DBTaxComputation.client_id == client_id)
+        if firm_id:
+            query = query.filter(DBTaxComputation.firm_id == firm_id)
+        if case_id:
+            query = query.filter((DBTaxComputation.case_id == case_id) | (DBTaxComputation.case_id.is_(None)))
+        return query.order_by(DBTaxComputation.created_at.desc()).first()
 
     def save_tax_computation(self, pan: str, computation_data: Dict[str, Any]) -> DBTaxComputation:
-        comp_id = f"tax-{pan.upper()}-{int(datetime.now(timezone.utc).timestamp()*1000)}"
+        resolved_firm = computation_data.get("firm_id")
+        if not resolved_firm and computation_data.get("client_id"):
+            cli = self.get_client_by_id(computation_data["client_id"])
+            resolved_firm = cli.firm_id if cli else None
+        if not resolved_firm:
+            cli = self.get_client_by_pan(pan)
+            resolved_firm = cli.firm_id if cli else "firm-sharma-01"
+        comp_id = f"tax-{pan.upper()}-{int(datetime.now(timezone.utc).timestamp()*1000)}-{uuid.uuid4().hex[:6]}"
         comp = DBTaxComputation(
             id=comp_id,
+            firm_id=resolved_firm,
             client_id=computation_data.get("client_id"),
             case_id=computation_data.get("case_id"),
             client_pan=pan.upper(),
@@ -636,10 +762,12 @@ class TaxpayerRepository:
         ca_notes: str,
         recommended_regime: Optional[str] = None,
         client_id: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBTaxComputation]:
-        comp = self.get_tax_computation_by_client_id(client_id) if client_id else None
+        comp = self.get_tax_computation_by_client_id(client_id, firm_id=firm_id, case_id=case_id) if client_id else None
         if not comp:
-            comp = self.get_tax_computation_by_pan(pan)
+            comp = self.get_tax_computation_by_pan(pan, firm_id=firm_id, case_id=case_id)
         if not comp:
             return None
         comp.is_ca_approved = True
@@ -662,15 +790,19 @@ class TaxpayerRepository:
         client_id: Optional[str] = None,
         ca_notes: Optional[str] = None,
         confirmed_by: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBTaxComputation]:
-        comp = self.get_tax_computation_by_client_id(client_id) if client_id else None
+        comp = self.get_tax_computation_by_client_id(client_id, firm_id=firm_id, case_id=case_id) if client_id else None
         if not comp:
-            comp = self.get_tax_computation_by_pan(pan)
+            comp = self.get_tax_computation_by_pan(pan, firm_id=firm_id, case_id=case_id)
         if not comp:
             comp = self.save_tax_computation(
                 pan=pan,
                 computation_data={
+                    "firm_id": firm_id,
                     "client_id": client_id,
+                    "case_id": case_id,
                     "selected_itr_form": selected_itr_form,
                     "itr_selection": itr_selection_data,
                     "details": {},
@@ -690,10 +822,12 @@ class TaxpayerRepository:
         ca_rejector: str,
         reason: str,
         client_id: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBTaxComputation]:
-        comp = self.get_tax_computation_by_client_id(client_id) if client_id else None
+        comp = self.get_tax_computation_by_client_id(client_id, firm_id=firm_id, case_id=case_id) if client_id else None
         if not comp:
-            comp = self.get_tax_computation_by_pan(pan)
+            comp = self.get_tax_computation_by_pan(pan, firm_id=firm_id, case_id=case_id)
         if not comp:
             return None
         comp.is_ca_approved = False
@@ -711,10 +845,12 @@ class TaxpayerRepository:
         ca_actor: str,
         reason: str,
         client_id: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBTaxComputation]:
-        comp = self.get_tax_computation_by_client_id(client_id) if client_id else None
+        comp = self.get_tax_computation_by_client_id(client_id, firm_id=firm_id, case_id=case_id) if client_id else None
         if not comp:
-            comp = self.get_tax_computation_by_pan(pan)
+            comp = self.get_tax_computation_by_pan(pan, firm_id=firm_id, case_id=case_id)
         if not comp:
             return None
         comp.is_ca_approved = False
@@ -731,15 +867,19 @@ class TaxpayerRepository:
         pan: str,
         filing_package_data: Dict[str, Any],
         client_id: Optional[str] = None,
+        firm_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Optional[DBTaxComputation]:
-        comp = self.get_tax_computation_by_client_id(client_id) if client_id else None
+        comp = self.get_tax_computation_by_client_id(client_id, firm_id=firm_id, case_id=case_id) if client_id else None
         if not comp:
-            comp = self.get_tax_computation_by_pan(pan)
+            comp = self.get_tax_computation_by_pan(pan, firm_id=firm_id, case_id=case_id)
         if not comp:
             comp = self.save_tax_computation(
                 pan=pan,
                 computation_data={
+                    "firm_id": firm_id,
                     "client_id": client_id,
+                    "case_id": case_id,
                     "selected_itr_form": filing_package_data.get("selected_itr_form", "ITR-1 (Sahaj)"),
                     "filing_package": filing_package_data,
                     "details": {},
@@ -761,10 +901,14 @@ class TaxpayerRepository:
         pan: Optional[str] = None,
         category: str = "Compliance",
         ip_address: str = "127.0.0.1",
+        firm_id: str = "firm-sharma-01",
+        case_id: Optional[str] = None,
     ) -> DBAuditLog:
-        log_id = f"log-{int(datetime.now(timezone.utc).timestamp()*1000)}"
+        log_id = f"log-{int(datetime.now(timezone.utc).timestamp()*1000)}-{uuid.uuid4().hex[:6]}"
         log = DBAuditLog(
             id=log_id,
+            firm_id=firm_id or "firm-sharma-01",
+            case_id=case_id,
             timestamp=datetime.now(timezone.utc),
             actor=actor,
             action=action,
@@ -779,5 +923,17 @@ class TaxpayerRepository:
         self.db.refresh(log)
         return log
 
-    def get_all_audit_logs(self, limit: int = 50) -> List[DBAuditLog]:
-        return self.db.query(DBAuditLog).order_by(DBAuditLog.timestamp.desc()).limit(limit).all()
+    def get_all_audit_logs(
+        self,
+        limit: int = 50,
+        firm_id: Optional[str] = None,
+        allowed_pans: Optional[List[str]] = None,
+    ) -> List[DBAuditLog]:
+        query = self.db.query(DBAuditLog)
+        if firm_id:
+            query = query.filter(DBAuditLog.firm_id == firm_id)
+        if allowed_pans is not None:
+            if not allowed_pans:
+                return []
+            query = query.filter(DBAuditLog.pan.in_([p.upper() for p in allowed_pans]))
+        return query.order_by(DBAuditLog.timestamp.desc()).limit(limit).all()

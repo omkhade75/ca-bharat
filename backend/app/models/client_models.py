@@ -21,11 +21,14 @@ class LegalTaxpayerTypeEnum(str, Enum):
 # 2. Individual Occupation & Employment Profiles
 class IndividualOccupationEnum(str, Enum):
     MULTI_INCOME_UNSURE = "MULTI_INCOME_UNSURE"
+    MULTI_INCOME = "MULTI_INCOME"
     SALARIED = "SALARIED"
     PROFESSIONAL = "PROFESSIONAL"
+    FREELANCER_PROFESSIONAL = "FREELANCER_PROFESSIONAL"
     SHOPKEEPER_RETAIL = "SHOPKEEPER_RETAIL"
     BUSINESS_OWNER = "BUSINESS_OWNER"
     TRADER_INVESTOR = "TRADER_INVESTOR"
+    STUDENT = "STUDENT"
     PENSIONER = "PENSIONER"
     OTHER = "OTHER"
 
@@ -109,6 +112,12 @@ class ClientProfile(BaseModel):
     consent: Optional[DPDPConsentRecord] = None
     advisory_tier: str = "Gold"
     workflow_status: str = "DOCUMENTS_PENDING"
+    active_case_id: Optional[str] = None
+    assessment_year: str = "2026-27"
+    discrepancy_count: int = 0
+    docs_uploaded: int = 0
+    is_synthetic_demo: bool = False
+    synthetic_case_key: Optional[str] = None
     created_at: str = "2026-06-01T10:00:00Z"
 
     @field_validator("pan")
@@ -118,3 +127,36 @@ class ClientProfile(BaseModel):
         if not re.match(r"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", clean):
             raise ValueError(f"Invalid Indian PAN format: {v}. Must follow 5 letters, 4 digits, 1 letter.")
         return clean
+
+
+class DemoClientProfileView(BaseModel):
+    """Serialized view strictly for isolated synthetic demo profiles (never accepted by /api/clients POST)."""
+    id: str
+    pan: str
+    name: str
+    legal_type: LegalTaxpayerTypeEnum = LegalTaxpayerTypeEnum.INDIVIDUAL
+    occupation_profile: Optional[IndividualOccupationEnum] = IndividualOccupationEnum.SALARIED
+    residential_status: ResidentialStatusEnum = ResidentialStatusEnum.RESIDENT
+    category: Optional[str] = "Individual - Salaried"
+    recommended_itr: str = "ITR-1"
+    selected_itr_form: Optional[str] = "ITR-1"
+    itr_form_type: Optional[str] = "ITR-1 (Sahaj)"
+    dob_or_doi: Optional[str] = None
+    email: Optional[str] = None
+    mobile: Optional[str] = None
+    employer_or_trade_name: Optional[str] = None
+    tan: Optional[str] = None
+    entity_reg_no: Optional[str] = None
+    registered_office_address: Optional[str] = None
+    intake_discovery: Optional[Dict[str, Any]] = None
+    bank_details: Optional[BankAccountDetails] = None
+    consent: Optional[DPDPConsentRecord] = None
+    advisory_tier: str = "Demo"
+    workflow_status: str = "DOCUMENTS_PENDING"
+    active_case_id: Optional[str] = None
+    assessment_year: str = "2026-27"
+    discrepancy_count: int = 0
+    docs_uploaded: int = 0
+    is_synthetic_demo: bool = True
+    synthetic_case_key: Optional[str] = None
+    created_at: str = "2026-06-01T10:00:00Z"

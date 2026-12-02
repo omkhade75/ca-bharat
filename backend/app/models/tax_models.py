@@ -10,6 +10,7 @@ from enum import Enum
 class TaxRegimeEnum(str, Enum):
     NEW_REGIME_115BAC = "NEW_REGIME_115BAC"
     OLD_REGIME = "OLD_REGIME"
+    CORPORATE_PENDING_CA_INPUT = "CORPORATE_PENDING_CA_INPUT"
 
 class IncomeHeadDetails(BaseModel):
     # Head 1: Salaries (Sec 15-17)
@@ -80,10 +81,12 @@ class RegimeComparisonResult(BaseModel):
     client_pan: str
     client_name: str
     assessment_year: str = "2025-26"
-    new_regime: TaxComputationResult
-    old_regime: TaxComputationResult
-    recommended_regime: TaxRegimeEnum
-    tax_savings: float
+    is_corporate_preview: bool = False
+    tax_liability_note: Optional[str] = None
+    new_regime: Optional[TaxComputationResult] = None
+    old_regime: Optional[TaxComputationResult] = None
+    recommended_regime: TaxRegimeEnum = TaxRegimeEnum.NEW_REGIME_115BAC
+    tax_savings: float = 0.0
     ca_sign_off_status: str = "PENDING_CA_REVIEW"  # PENDING_CA_REVIEW / CA_APPROVED
     ca_approver: Optional[str] = None
     ca_approval_timestamp: Optional[str] = None
@@ -94,6 +97,12 @@ class RegimeComparisonResult(BaseModel):
     validation_gate: Dict[str, Any] = Field(default_factory=dict)
     income_summary: Dict[str, Any] = Field(default_factory=dict)
     deductions_summary: Dict[str, Any] = Field(default_factory=dict)
+    taxes_paid: Dict[str, Any] = Field(default_factory=dict)
+    business_financials: Dict[str, Any] = Field(default_factory=dict)
+    balance_sheet_financials: Dict[str, Any] = Field(default_factory=dict)
+    house_property_details: Dict[str, Any] = Field(default_factory=dict)
+    classified_non_revenue_items: Dict[str, Any] = Field(default_factory=dict)
+    financial_validation: Dict[str, Any] = Field(default_factory=dict)
     selected_itr_form: str = "ITR-1 (Sahaj)"
     missing_information_flags: List[str] = Field(default_factory=list)
     ca_return_reason: Optional[str] = None

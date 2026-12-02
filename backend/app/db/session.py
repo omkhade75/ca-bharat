@@ -206,12 +206,14 @@ def _backup_database_if_sqlite():
 
 
 def init_db():
-    """Initializes all database tables, backs up SQLite file, runs migrations, and seeds if empty"""
+    """Initializes all database tables, backs up SQLite file, runs versioned migrations, and seeds if empty."""
     from . import models
+    from .migrations import run_versioned_migrations
+
     Base.metadata.create_all(bind=engine)
     try:
         _backup_database_if_sqlite()
-        _run_migrations(engine)
+        run_versioned_migrations(engine)
     except Exception as e:
         print(f"Warning during DB migrations: {e}")
     from .seed import seed_initial_data
