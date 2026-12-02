@@ -22,8 +22,10 @@ from ..models.tax_models import (
     TaxRegimeEnum,
 )
 from ..engine.tax_calculator import TaxCalculator
+from ..registry.statutory_versions import UnsupportedStatutoryPeriodError
 from ..services.case_manager import case_manager
 from ..services.document_validation import derive_validated_tax_inputs_from_db
+from ..services.tenant_resolver import resolve_authorized_client
 from .auth_context import (
     ActorContext,
     CA_PRIVILEGED_ROLES,
@@ -78,9 +80,13 @@ def _compute_and_persist_from_validated_db(
     occupation_profile: Optional[str] = None,
 ) -> RegimeComparisonResult:
     repo = TaxpayerRepository(db)
-    db_recon_rows = repo.get_reconciliation_items_by_client_id(client_id, case_id=case_id)
+    db_client = (
+        repo.get_client_by_id(client_id, firm_id=actor.firm_id)
+        or repo.get_client_by_pan(client_pan, firm_id=actor.firm_id)
+    )
+    db_recon_rows = repo.get_reconciliation_items_by_client_id(client_id, case_id=case_id, firm_id=actor.firm_id)
     if not db_recon_rows:
-        db_recon_rows = repo.get_reconciliation_items_by_pan(client_pan, case_id=case_id)
+        db_recon_rows = repo.get_reconciliation_items_by_pan(client_pan, case_id=case_id, firm_id=actor.firm_id)
 
     derived = derive_validated_tax_inputs_from_db(
         db=db,
@@ -92,15 +98,50 @@ def _compute_and_persist_from_validated_db(
         reconciled_rows=db_recon_rows,
     )
 
-    result = TaxCalculator.compare_and_optimize(
-        client_pan=client_pan,
-        client_name=client_name,
-        income=derived["income"],
-        deductions=derived["deductions"],
-        prepaid_tax=derived["prepaid_tax"],
-        advance_tax=derived["advance_tax"],
-        assessment_year=assessment_year,
+    is_corp = bool(
+        db_client and str(getattr(db_client, "legal_type", "")).upper() == "COMPANY"
     )
+    taxes_paid_summary = {
+        "tds_tcs_credit": float(derived.get("prepaid_tax") or 0.0),
+        "advance_tax": float(derived.get("advance_tax") or 0.0),
+        "total_taxes_paid": float((derived.get("prepaid_tax") or 0.0) + (derived.get("advance_tax") or 0.0)),
+    }
+
+    if is_corp:
+        result = RegimeComparisonResult(
+            client_id=client_id,
+            case_id=case_id,
+            client_pan=client_pan.upper(),
+            client_name=client_name,
+            assessment_year=assessment_year,
+            is_corporate_preview=True,
+            tax_liability_note=(
+                "ITR-6 Preview Mode: Profit & Loss revenue, expenses, and Balance Sheet are extracted and reconciled. "
+                "Corporate tax liability (Sec 115BAA / MAT u/s 115JB / Sec 32 depreciation) remains pending CA input."
+            ),
+            new_regime=None,
+            old_regime=None,
+            recommended_regime=TaxRegimeEnum.CORPORATE_PENDING_CA_INPUT,
+            tax_savings=0.0,
+            selected_itr_form="ITR-6 (Corporate Preview — Official Statutory Unsupported)",
+            regime_comparison_reason=(
+                "Corporate entity routed to ITR-6 Preview; individual New/Old regime slabs do not apply."
+            ),
+        )
+    else:
+        try:
+            result = TaxCalculator.compare_and_optimize(
+                client_pan=client_pan,
+                client_name=client_name,
+                income=derived["income"],
+                deductions=derived["deductions"],
+                prepaid_tax=derived["prepaid_tax"],
+                advance_tax=derived["advance_tax"],
+                assessment_year=assessment_year,
+            )
+        except UnsupportedStatutoryPeriodError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     result.client_id = client_id
     result.case_id = case_id
     result.data_source = "VALIDATED_BACKEND_DOCUMENTS"
@@ -108,11 +149,20 @@ def _compute_and_persist_from_validated_db(
     result.validation_gate = derived["validation_gate"]
     result.income_summary = derived["income_summary"]
     result.deductions_summary = derived["deductions_summary"]
+    result.taxes_paid = taxes_paid_summary
+    result.business_financials = derived.get("business_financials") or {}
+    result.balance_sheet_financials = derived.get("balance_sheet_financials") or {}
+    result.house_property_details = derived.get("house_property_details") or {}
+    result.classified_non_revenue_items = derived.get("classified_non_revenue_items") or {}
+    result.financial_validation = derived.get("financial_validation") or {}
 
     # Preserve existing CA sign-off metadata if DB already has approved record and validation hasn't regressed
-    existing_comp = repo.get_tax_computation_by_client_id(client_id) or repo.get_tax_computation_by_pan(client_pan)
+    existing_comp = (
+        repo.get_tax_computation_by_client_id(client_id, firm_id=actor.firm_id, case_id=case_id)
+        or repo.get_tax_computation_by_pan(client_pan, firm_id=actor.firm_id, case_id=case_id)
+    )
     if existing_comp:
-        if existing_comp.selected_itr_form:
+        if not is_corp and existing_comp.selected_itr_form:
             result.selected_itr_form = existing_comp.selected_itr_form
         if existing_comp.ca_review_status == "RETURNED_FOR_CORRECTION":
             result.ca_sign_off_status = "RETURNED_FOR_CORRECTION"
@@ -133,7 +183,11 @@ def _compute_and_persist_from_validated_db(
                 existing_comp.approved_at.isoformat() if existing_comp.approved_at else None
             )
         else:
-            chosen = result.new_regime if result.recommended_regime == TaxRegimeEnum.NEW_REGIME_115BAC else result.old_regime
+            chosen = (
+                None
+                if is_corp
+                else (result.new_regime if result.recommended_regime == TaxRegimeEnum.NEW_REGIME_115BAC else result.old_regime)
+            )
             preserved_itr = None
             if existing_comp.itr_selection_json:
                 try:
@@ -149,54 +203,67 @@ def _compute_and_persist_from_validated_db(
             repo.save_tax_computation(
                 pan=client_pan,
                 computation_data={
+                    "firm_id": actor.firm_id,
                     "client_id": client_id,
                     "case_id": case_id,
                     "ay": assessment_year,
                     "gross_total_income": derived["income"].gross_total_income,
-                    "old_regime_tax": result.old_regime.total_tax_liability,
-                    "new_regime_tax": result.new_regime.total_tax_liability,
+                    "old_regime_tax": result.old_regime.total_tax_liability if result.old_regime else 0.0,
+                    "new_regime_tax": result.new_regime.total_tax_liability if result.new_regime else 0.0,
                     "recommended_regime": result.recommended_regime.value,
                     "tds_credits": derived["prepaid_tax"] + derived["advance_tax"],
-                    "refund_due": chosen.refund_amount,
-                    "balance_payable": chosen.tax_due_amount,
+                    "refund_due": chosen.refund_amount if chosen else 0.0,
+                    "balance_payable": chosen.tax_due_amount if chosen else 0.0,
                     "data_source": "VALIDATED_BACKEND_DOCUMENTS",
                     "validation_status": derived["validation_status"],
                     "validation_gate": derived["validation_gate"],
-                    "selected_itr_form": existing_comp.selected_itr_form or "ITR-1",
+                    "selected_itr_form": result.selected_itr_form if is_corp else (existing_comp.selected_itr_form or "ITR-1"),
                     "itr_selection": preserved_itr,
                     "filing_package": preserved_pkg,
                     "details": {
+                        "is_corporate_preview": is_corp,
                         "income_summary": derived["income_summary"],
                         "deductions_summary": derived["deductions_summary"],
-                        "new_regime": result.new_regime.model_dump(),
-                        "old_regime": result.old_regime.model_dump(),
+                        "business_financials": result.business_financials,
+                        "balance_sheet_financials": result.balance_sheet_financials,
+                        "new_regime": result.new_regime.model_dump() if result.new_regime else None,
+                        "old_regime": result.old_regime.model_dump() if result.old_regime else None,
                     },
                     "is_ca_approved": False,
                 },
             )
     else:
-        chosen = result.new_regime if result.recommended_regime == TaxRegimeEnum.NEW_REGIME_115BAC else result.old_regime
+        chosen = (
+            None
+            if is_corp
+            else (result.new_regime if result.recommended_regime == TaxRegimeEnum.NEW_REGIME_115BAC else result.old_regime)
+        )
         repo.save_tax_computation(
             pan=client_pan,
             computation_data={
+                "firm_id": actor.firm_id,
                 "client_id": client_id,
                 "case_id": case_id,
                 "ay": assessment_year,
                 "gross_total_income": derived["income"].gross_total_income,
-                "old_regime_tax": result.old_regime.total_tax_liability,
-                "new_regime_tax": result.new_regime.total_tax_liability,
+                "old_regime_tax": result.old_regime.total_tax_liability if result.old_regime else 0.0,
+                "new_regime_tax": result.new_regime.total_tax_liability if result.new_regime else 0.0,
                 "recommended_regime": result.recommended_regime.value,
                 "tds_credits": derived["prepaid_tax"] + derived["advance_tax"],
-                "refund_due": chosen.refund_amount,
-                "balance_payable": chosen.tax_due_amount,
+                "refund_due": chosen.refund_amount if chosen else 0.0,
+                "balance_payable": chosen.tax_due_amount if chosen else 0.0,
                 "data_source": "VALIDATED_BACKEND_DOCUMENTS",
                 "validation_status": derived["validation_status"],
                 "validation_gate": derived["validation_gate"],
+                "selected_itr_form": result.selected_itr_form,
                 "details": {
+                    "is_corporate_preview": is_corp,
                     "income_summary": derived["income_summary"],
                     "deductions_summary": derived["deductions_summary"],
-                    "new_regime": result.new_regime.model_dump(),
-                    "old_regime": result.old_regime.model_dump(),
+                    "business_financials": result.business_financials,
+                    "balance_sheet_financials": result.balance_sheet_financials,
+                    "new_regime": result.new_regime.model_dump() if result.new_regime else None,
+                    "old_regime": result.old_regime.model_dump() if result.old_regime else None,
                 },
                 "is_ca_approved": False,
             },
@@ -208,6 +275,8 @@ def _compute_and_persist_from_validated_db(
         f"Recommended: {result.recommended_regime.value}, Tax savings: ₹{result.tax_savings:,.2f}."
     )
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=case_id,
         actor=f"{actor.actor_name} ({actor.role})",
         action="DETERMINISTIC_TAX_COMPUTED",
         details=details,
@@ -237,11 +306,11 @@ def calculate_client_tax(
 ):
     """Computes deterministic Old vs New tax comparison from validated backend documents."""
     case_id = req.case_id if req else None
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
         require_ca_role=True,
     )
     if not client:
@@ -270,11 +339,11 @@ def get_client_tax_calculation(
     db: Session = Depends(get_db),
 ):
     """Retrieves latest tax comparison built strictly from validated backend documents."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
         require_ca_role=False,
     )
     if not client:
@@ -301,13 +370,14 @@ def sign_off_client_case(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Authorised CA review sign-off gated on validated documents & resolved discrepancies."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=req.case_id,
+    """Authorised CA Partner sign-off gated on validated documents & resolved discrepancies."""
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=req.case_id,
         require_ca_role=True,
+        require_partner_role=True,
     )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
@@ -338,7 +408,9 @@ def sign_off_client_case(
         )
 
     ts = datetime.now(timezone.utc).isoformat()
-    digest_seed = f"{client.id}:{client.pan}:{req.chosen_regime.value}:{calc.new_regime.total_tax_liability}:{calc.old_regime.total_tax_liability}:{actor.actor_id}:{ts}"
+    new_liab = calc.new_regime.total_tax_liability if calc.new_regime else 0.0
+    old_liab = calc.old_regime.total_tax_liability if calc.old_regime else 0.0
+    digest_seed = f"{client.id}:{client.pan}:{req.chosen_regime.value}:{new_liab}:{old_liab}:{actor.actor_id}:{ts}"
     verification_hash = hashlib.sha256(digest_seed.encode("utf-8")).hexdigest()[:24]
     approver_label = f"{actor.actor_name} ({actor.role})"
 
@@ -350,7 +422,36 @@ def sign_off_client_case(
         ca_notes=req.verification_notes,
         recommended_regime=req.chosen_regime.value,
         client_id=client.id,
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
     )
+    from ..services.canonical_service import CanonicalTaxCaseService
+
+    resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
+        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=req.case_id
+    )
+    if resolved_tc and resolved_tc.id != req.case_id:
+        repo.approve_tax_computation(
+            pan=client.pan,
+            ca_approver=approver_label,
+            sign_off_hash=verification_hash,
+            ca_notes=req.verification_notes,
+            recommended_regime=req.chosen_regime.value,
+            client_id=client.id,
+            firm_id=actor.firm_id,
+            case_id=resolved_tc.id,
+        )
+    if resolved_tc:
+        CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            case_id=resolved_tc.id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            force_refresh_sources=True,
+        )
 
     calc.ca_sign_off_status = "CA_APPROVED"
     calc.ca_approver = approver_label
@@ -362,6 +463,8 @@ def sign_off_client_case(
 
     details = f"CA statutory sign-off approved under {req.chosen_regime.value}. Hash: {verification_hash}. Notes: {req.verification_notes}"
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
         actor=approver_label,
         action="CA_STATUTORY_SIGN_OFF",
         details=details,
@@ -396,16 +499,17 @@ def return_client_case_for_correction(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Authorised CA action to return case for correction with mandatory remarks."""
+    """Authorised CA Partner action to return case for correction with mandatory remarks."""
     if not req.reason or not req.reason.strip():
         raise HTTPException(status_code=400, detail="Mandatory reason required to return case for correction.")
 
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=req.case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=req.case_id,
         require_ca_role=True,
+        require_partner_role=True,
     )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
@@ -417,11 +521,15 @@ def return_client_case_for_correction(
         ca_actor=approver_label,
         reason=req.reason.strip(),
         client_id=client.id,
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
     )
 
     client.workflow_status = "RETURNED_FOR_CORRECTION"
     details = f"Case returned for correction by CA: {req.reason.strip()}"
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
         actor=approver_label,
         action="CA_RETURNED_FOR_CORRECTION",
         details=details,
@@ -454,16 +562,17 @@ def reject_client_case_computation(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Authorised CA action to reject computation with mandatory remarks."""
+    """Authorised CA Partner action to reject computation with mandatory remarks."""
     if not req.reason or not req.reason.strip():
         raise HTTPException(status_code=400, detail="Mandatory reason required to reject tax computation.")
 
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=req.case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=req.case_id,
         require_ca_role=True,
+        require_partner_role=True,
     )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
@@ -475,11 +584,15 @@ def reject_client_case_computation(
         ca_rejector=approver_label,
         reason=req.reason.strip(),
         client_id=client.id,
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
     )
 
     client.workflow_status = "REJECTED"
     details = f"Tax computation rejected by CA: {req.reason.strip()}"
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
         actor=approver_label,
         action="CA_COMPUTATION_REJECTED",
         details=details,
@@ -516,28 +629,32 @@ def calculate_tax(
     db: Session = Depends(get_db),
 ):
     """Executes side-by-side deterministic calculation under Finance Act 2024 rules."""
-    client = case_manager.get_client(req.client_pan)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else "__UNOWNED__",
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        pan=req.client_pan,
         require_ca_role=True,
     )
     client_name = client.name if client else "Taxpayer"
 
-    result = TaxCalculator.compare_and_optimize(
-        client_pan=req.client_pan,
-        client_name=client_name,
-        income=req.income,
-        deductions=req.deductions or DeductionsDetail(),
-        prepaid_tax=req.prepaid_tax,
-        advance_tax=req.advance_tax,
-        assessment_year=req.assessment_year,
-    )
+    try:
+        result = TaxCalculator.compare_and_optimize(
+            client_pan=req.client_pan,
+            client_name=client_name,
+            income=req.income,
+            deductions=req.deductions or DeductionsDetail(),
+            prepaid_tax=req.prepaid_tax,
+            advance_tax=req.advance_tax,
+            assessment_year=req.assessment_year,
+        )
+    except UnsupportedStatutoryPeriodError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     result.client_id = client.id if client else None
     case_manager.tax_computations[req.client_pan.upper()] = result
 
     details = f"Calculated New vs Old regime for {req.client_pan}. Recommended: {result.recommended_regime.value}. Savings: ₹{result.tax_savings:,.2f}"
     TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
         actor=f"{actor.actor_name} ({actor.role})",
         action="DETERMINISTIC_TAX_COMPUTED",
         details=details,
@@ -561,10 +678,10 @@ def get_tax_calculation(
     db: Session = Depends(get_db),
 ):
     """Retrieves active tax calculation derived from validated backend documents."""
-    client = case_manager.get_client(pan)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else "__UNOWNED__",
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        pan=pan,
         require_ca_role=False,
     )
     if not client:
@@ -589,14 +706,15 @@ def ca_sign_off(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Mandatory Chartered Accountant statutory review and sign-off (CA role required)."""
+    """Mandatory Chartered Accountant Partner statutory review and sign-off."""
     if not req.client_pan:
         raise HTTPException(status_code=400, detail="client_pan is required.")
-    client = case_manager.get_client(req.client_pan)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else "__UNOWNED__",
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        pan=req.client_pan,
         require_ca_role=True,
+        require_partner_role=True,
     )
     if not client:
         raise HTTPException(status_code=404, detail="Client not found.")

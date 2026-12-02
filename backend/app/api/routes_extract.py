@@ -1,33 +1,45 @@
 """
 Document Intelligence & Zero-LLM Extraction API Routes (Legacy Direct Endpoints)
 Handles Form 16, Form 26AS, and AIS/TIS with coordinate bounding box citations.
-Enforces authentication, CA role checks, and client ownership validation.
+Enforces authentication, CA role checks, multi-firm tenancy, and client ownership validation.
 """
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 import shutil
 import tempfile
 import os
+from sqlalchemy.orm import Session
+from ..db.session import get_db
 from ..models.document_models import ExtractionResult
 from ..parsers.form16_parser import Form16Parser
 from ..parsers.form26as_parser import Form26ASParser
 from ..parsers.ais_tis_parser import AISTISParser
 from ..services.case_manager import case_manager
-from .auth_context import (
-    ActorContext,
-    require_authenticated_actor,
-    assert_client_case_access,
-)
+from ..services.tenant_resolver import resolve_authorized_client
+from .auth_context import ActorContext, require_authenticated_actor
 
 router = APIRouter(prefix="/api/extract", tags=["Document Intelligence Extraction"])
 
+MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024
 
-def _verify_legacy_extract_access(actor: ActorContext, client_pan: str) -> str:
+
+async def _write_bounded_temp_pdf(file: UploadFile) -> str:
+    content = await file.read()
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Cannot extract empty PDF file.")
+    if len(content) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=400, detail="File exceeds maximum allowed limit of 25MB.")
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+        tmp.write(content)
+        return tmp.name
+
+
+def _verify_legacy_extract_access(db: Session, actor: ActorContext, client_pan: str) -> str:
     pan_upper = client_pan.upper()
-    client = case_manager.get_client(pan_upper)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else "__UNOWNED__",
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        pan=pan_upper,
         require_ca_role=True,
     )
     if not client:
@@ -40,15 +52,14 @@ async def extract_form16(
     file: UploadFile = File(...),
     client_pan: str = Form("ABCPA1092F"),
     actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
 ):
     """Uploads Form 16 PDF and runs zero-LLM deterministic extraction with coordinate citations."""
-    pan_upper = _verify_legacy_extract_access(actor, client_pan)
+    pan_upper = _verify_legacy_extract_access(db, actor, client_pan)
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF format is supported for Form 16.")
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-        shutil.copyfileobj(file.file, tmp)
-        tmp_path = tmp.name
+    tmp_path = await _write_bounded_temp_pdf(file)
 
     try:
         parser = Form16Parser()
@@ -65,8 +76,8 @@ async def extract_form16(
         )
         return result
     finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+        from ..services.storage_service import secure_delete_file
+        secure_delete_file(tmp_path)
 
 
 @router.post("/form26as", response_model=ExtractionResult)
@@ -74,15 +85,14 @@ async def extract_form26as(
     file: UploadFile = File(...),
     client_pan: str = Form("ABCPA1092F"),
     actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
 ):
     """Uploads Form 26AS (TRACES) PDF and extracts Part I, Part II TDS, and Part IV Advance Tax."""
-    pan_upper = _verify_legacy_extract_access(actor, client_pan)
+    pan_upper = _verify_legacy_extract_access(db, actor, client_pan)
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF format is supported for Form 26AS.")
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-        shutil.copyfileobj(file.file, tmp)
-        tmp_path = tmp.name
+    tmp_path = await _write_bounded_temp_pdf(file)
 
     try:
         parser = Form26ASParser()
@@ -99,8 +109,8 @@ async def extract_form26as(
         )
         return result
     finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+        from ..services.storage_service import secure_delete_file
+        secure_delete_file(tmp_path)
 
 
 @router.post("/ais-tis", response_model=ExtractionResult)
@@ -108,15 +118,14 @@ async def extract_ais_tis(
     file: UploadFile = File(...),
     client_pan: str = Form("ABCPA1092F"),
     actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
 ):
     """Uploads AIS / TIS PDF and extracts SFT transactions, interest, and dividends."""
-    pan_upper = _verify_legacy_extract_access(actor, client_pan)
+    pan_upper = _verify_legacy_extract_access(db, actor, client_pan)
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF format is supported for AIS/TIS.")
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-        shutil.copyfileobj(file.file, tmp)
-        tmp_path = tmp.name
+    tmp_path = await _write_bounded_temp_pdf(file)
 
     try:
         parser = AISTISParser()
@@ -133,5 +142,5 @@ async def extract_ais_tis(
         )
         return result
     finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+        from ..services.storage_service import secure_delete_file
+        secure_delete_file(tmp_path)

@@ -22,11 +22,17 @@ import re
 from typing import Dict, Any, List, Optional, Tuple
 from pydantic import BaseModel, Field
 
+from .official_schema_validator import (
+    OfficialCBDTPayloadBuilder,
+    OfficialPackageValidationReport,
+    OfficialSchemaValidator,
+)
+
 
 DEMO_FILING_DISCLAIMER = (
-    "Ready for Filing — Demo Only. This return has not been submitted to the Income Tax Department. "
-    "Prototype demonstration for CA firm review. No real submission to CBDT e-Filing portal, "
-    "DSC signing, or Aadhaar OTP e-verification is performed."
+    "Ready for Filing — Demo Only / Offline Portal Preparation Package. Downloading JSON does NOT "
+    "submit a return to the Income Tax Department. Upload validated JSON to the official e-Filing "
+    "Portal / Offline Utility and record the 15-digit acknowledgement number after genuine external submission."
 )
 
 
@@ -36,6 +42,21 @@ class FilingValidationReport(BaseModel):
     errors: List[str]
     warnings: List[str]
     validated_at: str
+    # Phase 3 official schema & package integrity fields
+    official_schema_verified: bool = False
+    official_schema_version: Optional[str] = None
+    official_schema_sha256: Optional[str] = None
+    package_version: Optional[str] = None
+    package_checksum: Optional[str] = None
+    can_mark_ready: bool = False
+    ca_readable_summary: Optional[str] = None
+    structured_issues: List[Dict[str, Any]] = Field(default_factory=list)
+    schema_compliance_passed: bool = False
+    strict_portal_creation_info_passed: bool = False
+    category_a_validation_passed: bool = False
+    software_id_registered: bool = False
+    portal_acceptance_verified: bool = False
+    category_a_scope_note: Optional[str] = None
 
 
 class FilingPreparationPackage(BaseModel):
@@ -48,11 +69,19 @@ class FilingPreparationPackage(BaseModel):
     ca_approver: Optional[str] = None
     approval_timestamp: Optional[str] = None
     verification_hash: Optional[str] = None
-    filing_status: str  # "READY_FOR_FILING_DEMO" or "PENDING_CA_APPROVAL"
+    filing_status: str  # Legacy compat ("READY_FOR_FILING_DEMO" / "PENDING_CA_APPROVAL") or lifecycle state
     demo_disclaimer: str = DEMO_FILING_DISCLAIMER
     schedules: Dict[str, Any]
     itr_json_payload: Dict[str, Any]
     validation_report: FilingValidationReport
+    # Phase 3 immutable snapshot & official CBDT validation package artifacts
+    canonical_snapshot_version: int = 1
+    canonical_snapshot_hash: Optional[str] = None
+    package_version: str = "PKG-V1"
+    package_checksum: str = ""
+    official_cbdt_json: Dict[str, Any] = Field(default_factory=dict)
+    official_schema_verified: bool = False
+    official_schema_report: Optional[OfficialPackageValidationReport] = None
 
 
 class FilingPreparationService:
@@ -65,6 +94,7 @@ class FilingPreparationService:
         tax_comp_dict: Dict[str, Any],
         reconciled_rows: Optional[List[Dict[str, Any]]] = None,
         assessment_year: str = "2025-26",
+        canonical_payload: Optional[Dict[str, Any]] = None,
     ) -> FilingPreparationPackage:
         client_id = client_dict.get("id") or client_dict.get("client_id", "")
         pan = (client_dict.get("pan") or "").upper()
@@ -124,13 +154,22 @@ class FilingPreparationService:
         cess = float(chosen_reg.get("health_and_education_cess") or 0.0)
         total_tax_liability = float(chosen_reg.get("total_tax_liability") or 0.0)
 
+        taxes_paid_dict = tax_comp_dict.get("taxes_paid") or {}
         raw_tds = tax_comp_dict.get("tds_credits")
         if raw_tds is None:
             raw_tds = chosen_reg.get("tds_tcs_credit")
         tds_credit = float(raw_tds if raw_tds is not None else 0.0)
-        advance_tax = float(chosen_reg.get("advance_tax_paid") or 0.0)
+        tds_sal = float(taxes_paid_dict.get("tds_salary_192", tds_credit))
+        tds_non_sal = float(taxes_paid_dict.get("tds_non_salary", 0.0))
+        tcs_credits = float(taxes_paid_dict.get("tcs_credits", 0.0))
+        advance_tax = float(taxes_paid_dict.get("advance_tax", chosen_reg.get("advance_tax_paid") or 0.0))
+        self_tax = float(taxes_paid_dict.get("self_assessment_tax", 0.0))
         raw_prepaid = chosen_reg.get("total_prepaid_tax")
-        total_prepaid = float(raw_prepaid if raw_prepaid is not None else (tds_credit + advance_tax))
+        total_prepaid = float(
+            raw_prepaid
+            if raw_prepaid is not None
+            else taxes_paid_dict.get("total_taxes_paid", tds_sal + tds_non_sal + tcs_credits + advance_tax + self_tax)
+        )
         # Net Tax / Refund (Strictly rounded to nearest multiple of ₹10 per Section 288B)
         raw_refund = float(chosen_reg.get("refund_amount") if chosen_reg.get("refund_amount") is not None else (total_prepaid - total_tax_liability if total_prepaid > total_tax_liability else 0.0))
         refund_amount = float(round(raw_refund / 10.0) * 10) if raw_refund > 0 else 0.0
@@ -142,13 +181,18 @@ class FilingPreparationService:
         selected_itr_form = tax_comp_dict.get("selected_itr_form") or client_dict.get("selected_itr_form") or client_dict.get("recommended_itr") or "ITR-1 (Sahaj)"
         form_short = selected_itr_form.split(" ")[0].upper()
 
-        bank = client_dict.get("bank_details") or {
-            "bank_name": "Pending Client Bank Mandate",
-            "ifsc_code": "SBIN0000001",
-            "account_number": "PENDING_MANDATE",
-            "account_type": "SAVINGS",
-            "refund_flag": "YES",
-        }
+        raw_bank = client_dict.get("bank_details") or {}
+        bank = (
+            raw_bank
+            if (raw_bank.get("ifsc_code") and raw_bank.get("account_number"))
+            else {
+                "bank_name": raw_bank.get("bank_name") or "Pending Client Bank Mandate",
+                "ifsc_code": raw_bank.get("ifsc_code") or "SBIN0000001",
+                "account_number": raw_bank.get("account_number") or "PENDING_MANDATE",
+                "account_type": raw_bank.get("account_type") or "SAVINGS",
+                "refund_flag": raw_bank.get("refund_flag") or "YES",
+            }
+        )
 
         email_val = str(client_dict.get("email") or "").strip()
         mobile_val = str(client_dict.get("phone") or client_dict.get("mobile") or "").strip()
@@ -195,6 +239,13 @@ class FilingPreparationService:
                 "InterestOnBorrowedCapital24b": abs(income_hp) if income_hp < 0 else 0.0,
                 "IncomeFromHouseProperty": income_hp,
             },
+            "Schedule_BP": {
+                "ScheduleName": "Schedule Business & Profession (Sec 28 to 44ADA)",
+                "GrossTurnoverOrReceipts": float(inc.get("gross_turnover") or 0.0),
+                "DigitalReceipts": float(inc.get("digital_receipts") or 0.0),
+                "CashReceipts": float(inc.get("cash_receipts") or 0.0),
+                "IncomeFromBusinessProfession": income_pgbp,
+            },
             "Schedule_CG": {
                 "ScheduleName": "Schedule Capital Gains (Section 45 to 55)",
                 "ShortTermCapitalGains111A": float(inc.get("stcg_111a") or 0.0),
@@ -221,11 +272,11 @@ class FilingPreparationService:
             },
             "Schedule_TaxesPaid": {
                 "ScheduleName": "Schedule TDS, TCS & Advance Tax",
-                "TDSOnSalaryForm16": tds_credit,
-                "TDSNonSalaryForm26AS": 0.0,
-                "TCSCredits": 0.0,
+                "TDSOnSalaryForm16": tds_sal,
+                "TDSNonSalaryForm26AS": tds_non_sal,
+                "TCSCredits": tcs_credits,
                 "AdvanceTaxPaid": advance_tax,
-                "SelfAssessmentTaxPaid": 0.0,
+                "SelfAssessmentTaxPaid": self_tax,
                 "TotalTaxesPaid": total_prepaid,
             },
             "PartB_TI": {
@@ -276,9 +327,12 @@ class FilingPreparationService:
                 itr_root_key: {
                     "CreationInfo": {
                         "SWVersionNo": "CA_BHARAT_AI_V1.0",
-                        "SWCreatedBy": "CA Bharat AI Enterprise (Sharma & Co. FRN: DEMO012984N)",
+                        "SWCreatedBy": (
+                            __import__("app.services.cbdt_json_generator", fromlist=["resolve_cbdt_registered_sw_id"]).resolve_cbdt_registered_sw_id()
+                            or "UNREGISTERED_CA_BHARAT_LOCAL_DRAFT"
+                        ),
                         "JSONCreatedDate": now_date,
-                        "JSONCreatedBy": ca_approver or "CA Rajesh Sharma (FCA #DEMO049281)",
+                        "JSONCreatedBy": ca_approver or "UNREGISTERED_CA_PREPARER",
                         "Digest": v_hash or hashlib.sha256(f"{pan}:{now_date}".encode()).hexdigest(),
                     },
                     "Form_Details": {
@@ -292,6 +346,7 @@ class FilingPreparationService:
                         "GrossSalary": round(gross_salary),
                         "IncomeFromSalaries": round(income_from_salary),
                         "IncomeFromHouseProperty": round(income_hp),
+                        "IncomeFromBusinessProfession": round(income_pgbp),
                         "TotalCapitalGains": round(income_cg),
                         "IncomeFromOtherSources": round(total_other_sources),
                         "GrossTotalIncome": round(gti),
@@ -319,13 +374,74 @@ class FilingPreparationService:
                 "disclaimer": DEMO_FILING_DISCLAIMER,
                 "is_ca_signed_off": is_ca_approved,
                 "verification_hash": v_hash,
+                "canonical_snapshot_version": tax_comp_dict.get("canonical_snapshot_version"),
+                "canonical_snapshot_hash": tax_comp_dict.get("canonical_snapshot_hash"),
             },
         }
 
         # ----------------------------------------------------------------------
-        # Field & Arithmetic Validation Report
+        # Official CBDT Schema Payload & 4-Layer Validation
         # ----------------------------------------------------------------------
+        official_cbdt_json = OfficialCBDTPayloadBuilder.build_official_json(
+            client_dict=client_dict,
+            tax_comp_dict=tax_comp_dict,
+            canonical_payload=canonical_payload,
+            assessment_year=assessment_year,
+            itr_form=selected_itr_form,
+        )
+        official_report = OfficialSchemaValidator.validate_official_payload(
+            official_payload=official_cbdt_json,
+            itr_form=selected_itr_form,
+            assessment_year=assessment_year,
+            canonical_payload=canonical_payload,
+            reconciled_rows=reconciled_rows,
+        )
+
+        snap_ver = int(tax_comp_dict.get("canonical_snapshot_version") or (canonical_payload or {}).get("snapshot_version") or 1)
+        snap_hash = str(tax_comp_dict.get("canonical_snapshot_hash") or "")
+        pkg_version = f"PKG-V{snap_ver}"
+        deterministic_schedules = {
+            k: (
+                {vk: vv for vk, vv in v.items() if vk not in ("CA_SignOff", "VerificationDate")}
+                if k == "Verification" and isinstance(v, dict)
+                else v
+            )
+            for k, v in schedules.items()
+        }
+        deterministic_official_json = json.loads(json.dumps(official_cbdt_json, default=str))
+        itr_root = deterministic_official_json.get("ITR")
+        if isinstance(itr_root, dict):
+            for frm_node in itr_root.values():
+                if isinstance(frm_node, dict) and isinstance(frm_node.get("CreationInfo"), dict):
+                    frm_node["CreationInfo"].pop("JSONCreationDate", None)
+        checksum_basis = json.dumps(
+            {
+                "official_cbdt_json": deterministic_official_json,
+                "schedules": deterministic_schedules,
+                "snapshot_version": snap_ver,
+                "snapshot_hash": snap_hash,
+            },
+            sort_keys=True,
+            default=str,
+        )
+        pkg_checksum = hashlib.sha256(checksum_basis.encode("utf-8")).hexdigest()
+
+        # Field & Arithmetic Validation Report (preserves Phase 2 summary checks + attaches Phase 3 report)
         report = cls.validate_package(pan, assessment_year, schedules, is_ca_approved)
+        report.official_schema_verified = official_report.official_schema_verified
+        report.official_schema_version = official_report.official_schema_version
+        report.official_schema_sha256 = official_report.official_schema_sha256
+        report.package_version = pkg_version
+        report.package_checksum = pkg_checksum
+        report.can_mark_ready = official_report.can_mark_ready
+        report.ca_readable_summary = official_report.ca_readable_summary
+        report.structured_issues = [i.model_dump() for i in official_report.issues]
+        report.schema_compliance_passed = official_report.schema_compliance_passed
+        report.strict_portal_creation_info_passed = official_report.strict_portal_creation_info_passed
+        report.category_a_validation_passed = official_report.category_a_validation_passed
+        report.software_id_registered = official_report.software_id_registered
+        report.portal_acceptance_verified = official_report.portal_acceptance_verified
+        report.category_a_scope_note = official_report.category_a_scope_note
 
         return FilingPreparationPackage(
             client_id=client_id,
@@ -342,6 +458,13 @@ class FilingPreparationService:
             schedules=schedules,
             itr_json_payload=itr_json_payload,
             validation_report=report,
+            canonical_snapshot_version=snap_ver,
+            canonical_snapshot_hash=snap_hash or None,
+            package_version=pkg_version,
+            package_checksum=pkg_checksum,
+            official_cbdt_json=official_cbdt_json,
+            official_schema_verified=official_report.official_schema_verified,
+            official_schema_report=official_report,
         )
 
     @classmethod
@@ -383,9 +506,10 @@ class FilingPreparationService:
         ti = schedules.get("PartB_TI", {})
         s_sal = schedules.get("Schedule_S", {}).get("IncomeChargeableUnderSalaries", 0.0)
         s_hp = schedules.get("Schedule_HP", {}).get("IncomeFromHouseProperty", 0.0)
+        s_bp = schedules.get("Schedule_BP", {}).get("IncomeFromBusinessProfession", 0.0)
         s_cg = schedules.get("Schedule_CG", {}).get("TotalCapitalGains", 0.0)
         s_os = schedules.get("Schedule_OS", {}).get("TotalIncomeOtherSources", 0.0)
-        computed_gti = s_sal + s_hp + s_cg + s_os
+        computed_gti = s_sal + s_hp + s_bp + s_cg + s_os
 
         gti_reported = ti.get("GrossTotalIncome", 0.0)
         if abs(computed_gti - gti_reported) > 10.0:

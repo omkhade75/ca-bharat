@@ -8,17 +8,18 @@ All document APIs enforce strict Bearer token authentication, RBAC role checks,
 and client/case ownership verification — including legacy PAN endpoints.
 """
 
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Response
 from typing import Optional, List, Dict, Any
 import hashlib
 import json
 import os
+import tempfile
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
 from ..db.repository import TaxpayerRepository
-from ..db.models import DBUploadedDocument
+from ..db.models import DBTaxCase, DBUploadedDocument
 from ..models.document_models import (
     DocumentRecord,
     DocumentCategoryEnum,
@@ -36,6 +37,16 @@ from ..parsers.form16_parser import Form16Parser
 from ..parsers.form26as_parser import Form26ASParser
 from ..parsers.ais_tis_parser import AISTISParser
 from ..parsers.hybrid_extractor import HybridTwoLayerExtractor
+from ..parsers.structured_doc_extractor import StructuredDocumentExtractor, sanitize_excel_formula_injection
+from ..services.tenant_resolver import resolve_authorized_client
+from ..services.storage_service import (
+    PrivateStorageService,
+    StorageIntegrityError,
+    get_firm_retention_policy,
+    get_storage_root,
+    sanitize_filename,
+    secure_delete_file,
+)
 from .auth_context import (
     ActorContext,
     require_authenticated_actor,
@@ -46,7 +57,14 @@ router = APIRouter(prefix="/api/documents", tags=["Document Vault & Extraction"]
 
 # Maximum file size: 25 MB
 MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024
-ALLOWED_EXTENSIONS = {".pdf", ".json", ".png", ".jpg", ".jpeg"}
+ALLOWED_EXTENSIONS = {".pdf", ".csv", ".xlsx", ".json", ".png", ".jpg", ".jpeg"}
+
+SUPPORTED_ENGINE_NAMES = {
+    "DETERMINISTIC_PDF",
+    "DETERMINISTIC_CSV",
+    "DETERMINISTIC_XLSX",
+    "DETERMINISTIC_OCR",
+}
 
 # Categories backed by verified deterministic PDF parsers
 SUPPORTED_DETERMINISTIC_CATEGORIES = {
@@ -68,12 +86,11 @@ HYBRID_SUPPORTING_CATEGORIES = {
     DocumentCategoryEnum.OTHER_PROOF.value,
 }
 
-# Storage & sample data directories
+# Storage & sample data directories (delegated to confined PrivateStorageService)
 BACKEND_APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND_ROOT_DIR = os.path.dirname(BACKEND_APP_DIR)
-STORAGE_BASE_DIR = os.getenv("CA_BHARAT_STORAGE_DIR") or os.path.join(BACKEND_APP_DIR, "storage", "uploads")
+STORAGE_BASE_DIR = str(get_storage_root())
 SAMPLE_DATA_DIR = os.path.join(BACKEND_ROOT_DIR, "sample_data")
-os.makedirs(STORAGE_BASE_DIR, exist_ok=True)
 
 SEEDED_SAMPLE_FILES = {
     "doc-arun-f16": os.path.join(SAMPLE_DATA_DIR, "Form16_Arun_TCS.pdf"),
@@ -178,9 +195,9 @@ def _db_doc_to_record(d: DBUploadedDocument) -> DocumentRecord:
         citations=citations,
         corrected_fields=corrected_fields,
         extraction_engine=engine,
-        extraction_supported=(engine == "DETERMINISTIC_PDF"),
+        extraction_supported=(engine in SUPPORTED_ENGINE_NAMES),
         evidence_score=ev_score,
-        evidence_methodology="COORDINATE_LOCALIZATION_RATIO" if engine == "DETERMINISTIC_PDF" and ev_score is not None else None,
+        evidence_methodology="COORDINATE_LOCALIZATION_RATIO" if engine in SUPPORTED_ENGINE_NAMES and ev_score is not None else None,
         uploaded_at=d.uploaded_at.isoformat() if d.uploaded_at else datetime.now(timezone.utc).isoformat(),
     )
 
@@ -252,10 +269,60 @@ def _run_two_layer_extraction(
         "page_count": default_page_count,
     }
 
+    if ext == ".csv":
+        try:
+            res = StructuredDocumentExtractor.extract_csv(target_path, filename)
+        except ValueError as csv_exc:
+            raise HTTPException(status_code=422, detail=str(csv_exc))
+        return {
+            "extracted_data": res["extracted_data"],
+            "citations": res["citations"],
+            "extraction_engine": res["extraction_engine"],
+            "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+            "evidence_score": res["evidence_score"],
+            "page_count": res["page_count"] or 1,
+        }
+
+    if ext == ".xlsx":
+        try:
+            res = StructuredDocumentExtractor.extract_xlsx(target_path, filename)
+        except ValueError as xlsx_exc:
+            raise HTTPException(status_code=422, detail=str(xlsx_exc))
+        return {
+            "extracted_data": res["extracted_data"],
+            "citations": res["citations"],
+            "extraction_engine": res["extraction_engine"],
+            "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+            "evidence_score": res["evidence_score"],
+            "page_count": res["page_count"] or 1,
+        }
+
+    if ext in (".png", ".jpg", ".jpeg"):
+        img_res = StructuredDocumentExtractor.extract_image(target_path, filename)
+        return {
+            "extracted_data": img_res["extracted_data"],
+            "citations": img_res["citations"],
+            "extraction_engine": img_res["extraction_engine"],
+            "processing_status": DocumentProcessingStatusEnum.PARSED.value if img_res.get("extraction_supported") else unsupported_status,
+            "evidence_score": img_res.get("evidence_score"),
+            "page_count": 1,
+        }
+
     if cat_upper in SUPPORTED_DETERMINISTIC_CATEGORIES:
         if ext != ".pdf":
             return unsupported_payload
         try:
+            struct_res = StructuredDocumentExtractor.extract_pdf(target_path, filename, passwords=unlock_passwords)
+            if struct_res.get("manual_review_required"):
+                return {
+                    "extracted_data": struct_res["extracted_data"],
+                    "citations": [],
+                    "extraction_engine": struct_res["extraction_engine"],
+                    "processing_status": unsupported_status,
+                    "evidence_score": None,
+                    "page_count": struct_res.get("page_count") or default_page_count,
+                }
+
             if cat_upper == DocumentCategoryEnum.FORM_16.value:
                 res = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
             elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
@@ -280,13 +347,38 @@ def _run_two_layer_extraction(
                 if pdf_doc is not None:
                     pdf_doc.close()
 
+            s_data = struct_res.get("extracted_data") or {}
+            # Enrich simplified tabular PDFs seamlessly when legacy TRACES regex misses table rows
+            if isinstance(verified_data, dict):
+                if cat_upper == DocumentCategoryEnum.FORM_16.value:
+                    if s_data.get("document_subtype") == "FORM_16_PART_B" and float((verified_data.get("part_b") or {}).get("gross_salary") or 0) == 0.0:
+                        verified_data["part_b"] = {**(verified_data.get("part_b") or {}), **(s_data.get("part_b") or {})}
+                    if s_data.get("document_subtype") == "FORM_16_PART_A" and float((verified_data.get("part_a") or {}).get("total_tax_deducted") or 0) == 0.0:
+                        verified_data["part_a"] = {**(verified_data.get("part_a") or {}), **(s_data.get("part_a") or {})}
+                elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
+                    if float(verified_data.get("total_tds_credit_claimed") or 0) == 0.0 and s_data.get("tds_salary_part_a"):
+                        verified_data["tds_salary_part_a"] = s_data["tds_salary_part_a"]
+                        verified_data["total_tds_credit_claimed"] = s_data.get("total_tds_credit_claimed", 0.0)
+                elif cat_upper in (DocumentCategoryEnum.AIS.value, DocumentCategoryEnum.TIS.value, "AIS_TIS"):
+                    if not (verified_data.get("items") or []) and s_data.get("items"):
+                        verified_data["items"] = s_data["items"]
+
+                for meta_k in ("document_subtype", "identity_metadata", "normalized_financials", "line_items", "ledger_fingerprint", "warnings", "is_corrected_statement", "is_overlapping_summary"):
+                    if s_data.get(meta_k) is not None:
+                        verified_data[meta_k] = s_data[meta_k]
+
             citations_dicts = [c.model_dump() for c in citations]
+            if struct_res.get("citations"):
+                existing_raws = {c.get("raw_text") for c in citations_dicts}
+                for sc in struct_res["citations"]:
+                    if sc.get("raw_text") not in existing_raws:
+                        citations_dicts.append(sc)
             return {
                 "extracted_data": verified_data,
                 "citations": citations_dicts,
                 "extraction_engine": "DETERMINISTIC_PDF",
                 "processing_status": DocumentProcessingStatusEnum.PARSED.value,
-                "evidence_score": res.evidence_score,
+                "evidence_score": res.evidence_score if citations else struct_res.get("evidence_score", 0.85),
                 "page_count": page_cnt or default_page_count,
             }
         except Exception as ex:
@@ -299,10 +391,23 @@ def _run_two_layer_extraction(
                 "page_count": default_page_count,
             }
 
-    # Supporting / Retail / GST / Bank / Capital Gains categories:
-    # Run Layer 1 + Layer 2 ONLY when file is a valid readable PDF/JSON with real text (>= 25 chars).
+    # Supporting / Business / GST / Bank / Property / Other categories:
     if cat_upper in HYBRID_SUPPORTING_CATEGORIES and ext in (".pdf", ".json"):
         try:
+            if ext == ".pdf":
+                struct_res = StructuredDocumentExtractor.extract_pdf(target_path, filename, passwords=unlock_passwords)
+                if struct_res.get("manual_review_required"):
+                    return {
+                        "extracted_data": struct_res["extracted_data"],
+                        "citations": [],
+                        "extraction_engine": struct_res["extraction_engine"],
+                        "processing_status": unsupported_status,
+                        "evidence_score": None,
+                        "page_count": struct_res.get("page_count") or default_page_count,
+                    }
+            else:
+                struct_res = None
+
             full_text, _, pdf_doc_probe, page_cnt_probe = HybridTwoLayerExtractor.extract_text_from_file(
                 target_path, filename, passwords=unlock_passwords
             )
@@ -317,18 +422,30 @@ def _run_two_layer_extraction(
                 category=cat_upper,
                 passwords=unlock_passwords,
             )
+            merged_data = dict(verified_data) if isinstance(verified_data, dict) else {}
+            citations_dicts = [c.model_dump() for c in citations]
+            if struct_res and isinstance(struct_res.get("extracted_data"), dict):
+                s_data = struct_res["extracted_data"]
+                for k, v in s_data.items():
+                    if k not in merged_data or merged_data.get(k) in (None, "", 0, 0.0, [], {}):
+                        merged_data[k] = v
+                existing_raws = {c.get("raw_text") for c in citations_dicts}
+                for sc in (struct_res.get("citations") or []):
+                    if sc.get("raw_text") not in existing_raws:
+                        citations_dicts.append(sc)
+
             non_meta_fields = [
-                k for k in verified_data.keys() if not k.startswith("_") and k not in ("error", "extraction_supported")
+                k for k in merged_data.keys() if not k.startswith("_") and k not in ("error", "extraction_supported")
             ]
             if not non_meta_fields:
                 return unsupported_payload
 
             return {
-                "extracted_data": verified_data,
-                "citations": [c.model_dump() for c in citations],
-                "extraction_engine": "DETERMINISTIC_PDF",
+                "extracted_data": merged_data,
+                "citations": citations_dicts,
+                "extraction_engine": struct_res.get("extraction_engine", "DETERMINISTIC_PDF") if struct_res else "DETERMINISTIC_PDF",
                 "processing_status": DocumentProcessingStatusEnum.PARSED.value,
-                "evidence_score": ev_score if citations else 0.75,
+                "evidence_score": (struct_res.get("evidence_score") if struct_res and citations_dicts else (ev_score if citations else 0.75)),
                 "page_count": page_cnt or page_cnt_probe or default_page_count,
             }
         except Exception:
@@ -337,18 +454,59 @@ def _run_two_layer_extraction(
     return unsupported_payload
 
 
+def extract_document_bytes(
+    *,
+    content: bytes,
+    cat_upper: str,
+    ext: str,
+    filename: str,
+    unlock_passwords: List[str],
+    default_page_count: int = 1,
+    for_reextract: bool = False,
+) -> Dict[str, Any]:
+    """Runs deterministic two-layer extraction on plaintext bytes via a short-lived temp file."""
+    tmp_path: Optional[str] = None
+    try:
+        fd, tmp_path = tempfile.mkstemp(prefix="cabharat_extract_", suffix=ext or ".pdf")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
+        return _run_two_layer_extraction(
+            cat_upper=cat_upper,
+            ext=ext,
+            target_path=tmp_path,
+            filename=filename,
+            unlock_passwords=unlock_passwords,
+            default_page_count=default_page_count,
+            for_reextract=for_reextract,
+        )
+    finally:
+        if tmp_path:
+            secure_delete_file(tmp_path)
+
+
 def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerRepository) -> DBUploadedDocument:
     """Runs Layer 1 + Layer 2 extractor on stored PDF/JSON or marks unsupported types without fabrication."""
     cat_upper = (d.category or "").upper()
     _, ext = os.path.splitext((d.filename or "").lower())
 
-    target_path = d.storage_path
-    if (not target_path or not os.path.exists(target_path)) and d.id in SEEDED_SAMPLE_FILES:
+    file_bytes: Optional[bytes] = None
+    if d.storage_path:
+        try:
+            file_bytes = PrivateStorageService.read_private_file(
+                storage_path=d.storage_path,
+                expected_sha256=d.file_hash_sha256,
+                is_encrypted=bool(getattr(d, "storage_encrypted", False)),
+            )
+        except StorageIntegrityError:
+            file_bytes = None
+
+    if file_bytes is None and d.id in SEEDED_SAMPLE_FILES:
         sample_candidate = SEEDED_SAMPLE_FILES[d.id]
         if os.path.exists(sample_candidate):
-            target_path = sample_candidate
+            with open(sample_candidate, "rb") as sf:
+                file_bytes = sf.read()
 
-    if not target_path or not os.path.exists(target_path):
+    if file_bytes is None:
         if cat_upper not in SUPPORTED_DETERMINISTIC_CATEGORIES:
             return repo.save_document_extraction(
                 doc_id=d.id,
@@ -360,7 +518,7 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
             )
         return repo.save_document_extraction(
             doc_id=d.id,
-            extracted_data={"error": "Original file not found in private storage; cannot execute extraction."},
+            extracted_data={"error": "Original file not found or failed integrity check in private storage; cannot execute extraction."},
             citations=[],
             extraction_engine="DETERMINISTIC_PDF",
             processing_status=DocumentProcessingStatusEnum.PARSING_FAILED.value,
@@ -369,10 +527,10 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
 
     client = case_manager.get_client_by_id(d.client_id) if d.client_id else case_manager.get_client(d.client_pan)
     unlock_passwords = _build_client_unlock_passwords(client, d.client_pan)
-    outcome = _run_two_layer_extraction(
+    outcome = extract_document_bytes(
+        content=file_bytes,
         cat_upper=cat_upper,
         ext=ext,
-        target_path=target_path,
         filename=d.filename,
         unlock_passwords=unlock_passwords,
         default_page_count=d.page_count or 1,
@@ -389,7 +547,7 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
         page_count=outcome["page_count"],
     )
     if (
-        outcome["extraction_engine"] == "DETERMINISTIC_PDF"
+        outcome["extraction_engine"] in SUPPORTED_ENGINE_NAMES
         and outcome["processing_status"] == DocumentProcessingStatusEnum.PARSED.value
     ):
         _sync_extracted_to_case_manager(
@@ -414,9 +572,13 @@ def get_documents_by_authenticated_client(
     Fetches all documents linked to a client and optional tax case using authenticated
     client/case identifiers without exposing PAN in the URL.
     """
-    assert_client_case_access(actor, target_client_id=client_id, target_case_id=case_id, require_ca_role=False)
-
-    client = case_manager.get_client_by_id(client_id)
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=False,
+    )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
 
@@ -433,16 +595,15 @@ def extract_all_client_documents(
 ):
     """
     Triggers deterministic extraction on all documents for the specified client_id and case_id.
-    Enforces CA role & ownership checks without exposing PAN in the URL.
+    Enforces CA role, firm isolation & ownership checks without exposing PAN in the URL.
     """
-    assert_client_case_access(
-        actor,
-        target_client_id=payload.client_id,
-        target_case_id=payload.case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=payload.client_id,
+        case_id=payload.case_id,
         require_ca_role=True,
     )
-
-    client = case_manager.get_client_by_id(payload.client_id)
     if not client:
         raise HTTPException(status_code=404, detail=f"Client '{payload.client_id}' not found.")
 
@@ -487,6 +648,7 @@ def extract_single_document(
         target_client_id=doc.client_id,
         target_case_id=case_id or doc.case_id,
         require_ca_role=True,
+        target_firm_id=doc.firm_id,
     )
 
     updated_doc = _execute_extraction_for_db_doc(doc, repo)
@@ -530,6 +692,7 @@ def correct_extracted_field(
         target_client_id=doc.client_id,
         target_case_id=payload.case_id or doc.case_id,
         require_ca_role=True,
+        target_firm_id=doc.firm_id,
     )
 
     clean_reason = (payload.correction_reason or "").strip()
@@ -585,6 +748,7 @@ def verify_extracted_field(
         target_client_id=doc.client_id,
         target_case_id=(payload.case_id if payload else None) or doc.case_id,
         require_ca_role=True,
+        target_firm_id=doc.firm_id,
     )
 
     effective_field_key = (payload.field_key if payload and payload.field_key else None) or field_key
@@ -625,11 +789,30 @@ async def upload_document(
     Uploads a document to private storage with mandatory authentication, case & client
     ownership checks, SHA-256 integrity hashing, and deterministic PDF extraction.
     """
-    resolved_client = None
+    repo = TaxpayerRepository(db)
+    db_client = None
+    target_firm_id = actor.firm_id
     if client_id:
-        resolved_client = case_manager.get_client_by_id(client_id)
-    if not resolved_client and client_pan:
-        resolved_client = case_manager.get_client(client_pan.upper())
+        db_client = repo.get_client_by_id(client_id, firm_id=actor.firm_id)
+        if not db_client:
+            other = repo.get_client_by_id(client_id)
+            if other:
+                target_firm_id = other.firm_id
+                assert_client_case_access(actor, target_client_id=other.id, target_firm_id=other.firm_id)
+    if not db_client and client_pan:
+        db_client = repo.get_client_by_pan(client_pan.upper(), firm_id=actor.firm_id)
+        if not db_client:
+            other = repo.get_client_by_pan(client_pan.upper())
+            if other:
+                target_firm_id = other.firm_id
+                assert_client_case_access(actor, target_client_id=other.id, target_firm_id=other.firm_id)
+
+    resolved_client = db_client
+    if not resolved_client and actor.firm_id == "firm-sharma-01":
+        if client_id:
+            resolved_client = case_manager.get_client_by_id(client_id)
+        if not resolved_client and client_pan:
+            resolved_client = case_manager.get_client(client_pan.upper())
 
     if not resolved_client:
         raise HTTPException(
@@ -645,7 +828,13 @@ async def upload_document(
     effective_client_id = resolved_client.id
     pan_upper = resolved_client.pan
 
-    assert_client_case_access(actor, target_client_id=effective_client_id, target_case_id=case_id, require_ca_role=False)
+    assert_client_case_access(
+        actor,
+        target_client_id=effective_client_id,
+        target_case_id=case_id,
+        require_ca_role=False,
+        target_firm_id=target_firm_id,
+    )
 
     filename = file.filename or "uploaded_document.pdf"
     _, ext = os.path.splitext(filename.lower())
@@ -662,17 +851,42 @@ async def upload_document(
     if file_size == 0:
         raise HTTPException(status_code=400, detail="Cannot upload empty file.")
 
-    sha256_hash = hashlib.sha256(content).hexdigest()
+    effective_firm_id = target_firm_id or actor.firm_id or "firm-sharma-01"
+    db_tax_case = (
+        db.query(DBTaxCase)
+        .filter(DBTaxCase.id == case_id, DBTaxCase.firm_id == effective_firm_id)
+        .first()
+        if case_id
+        else None
+    )
+    effective_ay = (
+        assessment_year
+        or (db_tax_case.assessment_year if db_tax_case and db_tax_case.assessment_year else None)
+        or case_manager.get_client_assessment_year(pan_upper, case_id=case_id)
+    )
+    matched_cat = category.upper()
+    valid_categories = [c.value for c in DocumentCategoryEnum]
+    if matched_cat not in valid_categories:
+        matched_cat = DocumentCategoryEnum.OTHER_PROOF.value
 
-    client_storage_dir = os.path.join(STORAGE_BASE_DIR, effective_client_id or pan_upper)
-    os.makedirs(client_storage_dir, exist_ok=True)
-    sanitized_filename = f"{sha256_hash[:10]}_{os.path.basename(filename)}"
-    storage_path = os.path.join(client_storage_dir, sanitized_filename)
+    firm_policy = get_firm_retention_policy(db, effective_firm_id)
+    try:
+        storage_meta = PrivateStorageService.save_private_file(
+            data=content,
+            firm_id=effective_firm_id,
+            client_id=effective_client_id or pan_upper,
+            case_id=case_id,
+            bucket="documents",
+            filename=filename,
+            assessment_year=effective_ay,
+            document_category=matched_cat,
+            firm_policy=firm_policy,
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
-    with open(storage_path, "wb") as f_out:
-        f_out.write(content)
-
-    effective_ay = assessment_year or case_manager.get_client_assessment_year(pan_upper, case_id=case_id)
+    sha256_hash = storage_meta["sha256"]
+    storage_path = storage_meta["storage_path"]
 
     parsed_checklist_item_ids: List[str] = []
     if checklist_item_ids:
@@ -683,16 +897,11 @@ async def upload_document(
         except Exception:
             parsed_checklist_item_ids = [s.strip() for s in checklist_item_ids.split(",") if s.strip()]
 
-    matched_cat = category.upper()
-    valid_categories = [c.value for c in DocumentCategoryEnum]
-    if matched_cat not in valid_categories:
-        matched_cat = DocumentCategoryEnum.OTHER_PROOF.value
-
     unlock_passwords = _build_client_unlock_passwords(resolved_client, pan_upper)
-    outcome = _run_two_layer_extraction(
+    outcome = extract_document_bytes(
+        content=content,
         cat_upper=matched_cat,
         ext=ext,
-        target_path=storage_path,
         filename=filename,
         unlock_passwords=unlock_passwords,
         default_page_count=1,
@@ -724,10 +933,43 @@ async def upload_document(
         ca_review_status=CAReviewStatusEnum.PENDING_REVIEW.value,
         extraction_engine=extraction_engine,
         evidence_score=evidence_score,
+        firm_id=target_firm_id or actor.firm_id,
+        storage_encrypted=bool(storage_meta["storage_encrypted"]),
+        retention_until=storage_meta["retention_until"],
     )
 
-    if extraction_engine == "DETERMINISTIC_PDF" and processing_status == DocumentProcessingStatusEnum.PARSED.value:
+    if outcome["extraction_engine"] in SUPPORTED_ENGINE_NAMES and outcome["processing_status"] == DocumentProcessingStatusEnum.PARSED.value:
         _sync_extracted_to_case_manager(pan_upper, matched_cat, filename, db_doc.id, extracted_data)
+
+    try:
+        from ..services.canonical_service import CanonicalTaxCaseService
+        CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+            db=db,
+            firm_id=target_firm_id,
+            client_id=effective_client_id,
+            case_id=case_id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            force_refresh_sources=True,
+        )
+    except Exception:
+        pass
+
+    repo.add_audit_log(
+        firm_id=target_firm_id or actor.firm_id,
+        case_id=case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_UPLOADED",
+        client_name=getattr(resolved_client, "name", None),
+        pan=pan_upper,
+        details=(
+            f"Stored '{filename}' ({matched_cat}) in confined vault "
+            f"[Encrypted={storage_meta['storage_encrypted']}, SHA-256={sha256_hash[:12]}..., "
+            f"RetentionUntil={storage_meta['retention_until'].date().isoformat()}]."
+        ),
+        category="Document Vault",
+    )
 
     case_manager.log_event(
         actor=f"{actor.actor_name} ({actor.role})",
@@ -760,7 +1002,7 @@ def update_document_review_status(
     if not doc:
         raise HTTPException(status_code=404, detail=f"Document {doc_id} not found.")
 
-    assert_client_case_access(actor, target_client_id=doc.client_id, target_case_id=doc.case_id, require_ca_role=True)
+    assert_client_case_access(actor, target_client_id=doc.client_id, target_case_id=doc.case_id, require_ca_role=True, target_firm_id=doc.firm_id)
 
     valid_statuses = [s.value for s in CAReviewStatusEnum]
     new_status = payload.ca_review_status.upper()
@@ -775,6 +1017,19 @@ def update_document_review_status(
         ca_review_status=new_status,
         review_notes=payload.review_notes,
         waive_reason=payload.waive_reason,
+    )
+
+    repo.add_audit_log(
+        firm_id=doc.firm_id,
+        case_id=doc.case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_REVIEW_UPDATED",
+        pan=updated_doc.client_pan,
+        details=(
+            f"Document '{updated_doc.filename}' ({doc_id}) CA review status updated to {new_status}. "
+            f"Notes: {payload.review_notes or 'None'}. Reason: {payload.waive_reason or 'N/A'}"
+        ),
+        category="Document Vault",
     )
 
     case_manager.log_event(
@@ -798,20 +1053,19 @@ def request_missing_documents(
 ):
     """
     Generates a draft missing-document request notice for Email & WhatsApp outreach.
-    Strictly requires CA role & client/case ownership; does NOT transmit real messages.
+    Strictly requires CA role, firm isolation & client/case ownership; does NOT transmit real messages.
     """
-    client = None
-    if payload.client_id:
-        client = case_manager.get_client_by_id(payload.client_id)
-    if not client and payload.client_pan:
-        client = case_manager.get_client(payload.client_pan.upper())
-
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=payload.client_id,
+        pan=payload.client_pan,
+        case_id=payload.case_id,
+        require_ca_role=True,
+    )
     pan_upper = (client.pan if client else (payload.client_pan or "")).upper()
     if not client:
-        assert_client_case_access(actor, target_client_id=payload.client_id or "__NONEXISTENT__", target_case_id=payload.case_id, require_ca_role=True)
         raise HTTPException(status_code=404, detail=f"Client '{payload.client_id or pan_upper}' not found.")
-
-    assert_client_case_access(actor, target_client_id=client.id, target_case_id=payload.case_id, require_ca_role=True)
 
     if not payload.checklist_item_ids:
         raise HTTPException(status_code=400, detail="At least one missing checklist item ID must be specified.")
@@ -906,33 +1160,120 @@ _CA Bharat AI Compliance Team_"""
     )
 
 
+@router.get("/{doc_id}/download")
+def download_document(
+    doc_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Authenticated private document download with tenant/client/case ownership check,
+    optional Fernet decryption, read-time SHA-256 tamper verification, and access audit log.
+    """
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document {doc_id} not found.")
+
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=False,
+        target_firm_id=doc.firm_id,
+    )
+
+    file_bytes: Optional[bytes] = None
+    if doc.storage_path:
+        try:
+            file_bytes = PrivateStorageService.read_private_file(
+                storage_path=doc.storage_path,
+                expected_sha256=doc.file_hash_sha256,
+                is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+            )
+        except StorageIntegrityError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elif doc.id in SEEDED_SAMPLE_FILES and os.path.exists(SEEDED_SAMPLE_FILES[doc.id]):
+        with open(SEEDED_SAMPLE_FILES[doc.id], "rb") as sf:
+            file_bytes = sf.read()
+
+    if file_bytes is None:
+        raise HTTPException(status_code=404, detail="Document binary not found in persistent private storage.")
+
+    clean_filename = sanitize_filename(doc.filename or f"{doc_id}.pdf")
+    repo.add_audit_log(
+        firm_id=doc.firm_id,
+        case_id=doc.case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_ACCESSED",
+        pan=doc.client_pan,
+        details=f"Downloaded private document '{clean_filename}' ({doc_id}) after SHA-256 verification.",
+        category="Document Vault",
+    )
+
+    return Response(
+        content=file_bytes,
+        media_type=doc.file_type or "application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_filename}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-File-SHA256": doc.file_hash_sha256 or "",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
 @router.delete("/{doc_id}")
 def delete_document(
     doc_id: str,
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Deletes a document record and purges physical storage; requires CA role & ownership."""
+    """Deletes a document record and purges unreferenced physical storage; blocked when legal_hold is active."""
     repo = TaxpayerRepository(db)
     doc = repo.get_document_by_id(doc_id)
     if not doc:
         raise HTTPException(status_code=404, detail=f"Document {doc_id} not found.")
 
-    assert_client_case_access(actor, target_client_id=doc.client_id, target_case_id=doc.case_id, require_ca_role=True)
+    assert_client_case_access(actor, target_client_id=doc.client_id, target_case_id=doc.case_id, require_ca_role=True, target_firm_id=doc.firm_id)
+
+    if bool(getattr(doc, "legal_hold", False)):
+        raise HTTPException(
+            status_code=423,
+            detail="Document is placed under Legal Hold and cannot be deleted until CA Partner releases the hold.",
+        )
 
     pan = doc.client_pan
     filename = doc.filename
     storage_path = doc.storage_path
+    firm_id = doc.firm_id
+    case_id = doc.case_id
 
     success = repo.delete_document(doc_id)
     if not success:
         raise HTTPException(status_code=500, detail="Failed to delete document from database.")
 
     if storage_path and os.path.exists(storage_path):
-        try:
-            os.remove(storage_path)
-        except Exception:
-            pass
+        other_refs = (
+            db.query(DBUploadedDocument)
+            .filter(DBUploadedDocument.storage_path == storage_path)
+            .count()
+        )
+        if other_refs == 0:
+            try:
+                os.remove(storage_path)
+            except Exception:
+                pass
+
+    repo.add_audit_log(
+        firm_id=firm_id,
+        case_id=case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_DELETED",
+        pan=pan,
+        details=f"Deleted document '{filename}' (ID: {doc_id}) for PAN {pan}.",
+        category="Document Vault",
+    )
 
     case_manager.log_event(
         actor=f"{actor.actor_name} ({actor.role})",
@@ -942,6 +1283,129 @@ def delete_document(
     )
 
     return {"status": "SUCCESS", "deleted_id": doc_id, "message": f"Document {filename} removed successfully."}
+
+
+@router.get("/{doc_id}/preview")
+def get_document_preview_metadata(
+    doc_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Returns rich PDF page dimensions, normalized CSV/XLSX tables, and citations for the Left-Panel Workbench viewer."""
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=False,
+        target_firm_id=doc.firm_id,
+    )
+    _, ext = os.path.splitext((doc.filename or "").lower())
+    extracted = {}
+    if doc.extracted_data_json:
+        try:
+            extracted = json.loads(doc.extracted_data_json) or {}
+        except Exception:
+            extracted = {}
+    citations = _normalize_citations(json.loads(doc.citations_json) if doc.citations_json else [], doc.filename)
+
+    pages_meta = []
+    render_mode = "UNKNOWN"
+    if ext == ".pdf" and doc.storage_path:
+        import fitz as _fitz
+        file_bytes = PrivateStorageService.read_private_file(
+            storage_path=doc.storage_path,
+            expected_sha256=doc.file_hash_sha256,
+            is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+        )
+        pdf = _fitz.open(stream=file_bytes, filetype="pdf")
+        try:
+            for idx in range(len(pdf)):
+                rect = pdf[idx].rect
+                pages_meta.append({
+                    "page_number": idx + 1,
+                    "width": round(rect.width, 2),
+                    "height": round(rect.height, 2),
+                })
+        finally:
+            pdf.close()
+        render_mode = "PDF_PAGES"
+    elif ext in (".csv", ".xlsx"):
+        render_mode = "SPREADSHEET_TABLE"
+    elif ext in (".png", ".jpg", ".jpeg"):
+        render_mode = "IMAGE"
+    elif ext == ".json":
+        render_mode = "JSON"
+
+    # Sanitize display rows against Excel/HTML formula surprises
+    sheets = extracted.get("sheets")
+    rows = extracted.get("rows")
+    headers = extracted.get("headers")
+    return {
+        "doc_id": doc.id,
+        "filename": doc.filename,
+        "category": doc.category,
+        "ext": ext,
+        "render_mode": render_mode,
+        "page_count": doc.page_count or len(pages_meta) or 1,
+        "pages": pages_meta,
+        "headers": [sanitize_excel_formula_injection(h) for h in headers] if isinstance(headers, list) else None,
+        "rows": [[sanitize_excel_formula_injection(c) for c in r] for r in rows] if isinstance(rows, list) else None,
+        "sheets": sheets,
+        "citations": citations,
+        "warnings": extracted.get("warnings") or [],
+        "document_subtype": extracted.get("document_subtype"),
+        "normalized_financials": extracted.get("normalized_financials") or {},
+    }
+
+
+@router.get("/{doc_id}/page/{page_num}")
+def render_document_page_image(
+    doc_id: str,
+    page_num: int,
+    zoom: float = Query(2.0, ge=0.5, le=4.0),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Renders an individual PDF page or raw image file cleanly as PNG for Left-Panel side-by-side inspection."""
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=False,
+        target_firm_id=doc.firm_id,
+    )
+    if not doc.storage_path:
+        raise HTTPException(status_code=404, detail="Stored document bytes unavailable.")
+    file_bytes = PrivateStorageService.read_private_file(
+        storage_path=doc.storage_path,
+        expected_sha256=doc.file_hash_sha256,
+        is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+    )
+    _, ext = os.path.splitext((doc.filename or "").lower())
+    if ext in (".png", ".jpg", ".jpeg"):
+        media = "image/png" if ext == ".png" else "image/jpeg"
+        return Response(content=file_bytes, media_type=media, headers={"Cache-Control": "no-store, private"})
+
+    if ext != ".pdf":
+        raise HTTPException(status_code=400, detail="Page image rendering is only supported for PDF and image files.")
+
+    import fitz as _fitz
+    pdf = _fitz.open(stream=file_bytes, filetype="pdf")
+    try:
+        if page_num < 1 or page_num > len(pdf):
+            raise HTTPException(status_code=404, detail=f"Page {page_num} out of bounds (1..{len(pdf)}).")
+        pix = pdf[page_num - 1].get_pixmap(matrix=_fitz.Matrix(zoom, zoom))
+        return Response(content=pix.tobytes("png"), media_type="image/png", headers={"Cache-Control": "no-store, private"})
+    finally:
+        pdf.close()
 
 
 @router.get("/{pan}", response_model=List[DocumentRecord])
@@ -957,13 +1421,13 @@ def get_client_documents_legacy(
     Prefer `GET /api/documents/client/{client_id}` to avoid PAN in URLs.
     """
     pan_upper = pan.upper()
-    client = case_manager.get_client(pan_upper)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else "__UNOWNED__",
-        target_case_id=case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        pan=pan_upper,
+        case_id=case_id,
         require_ca_role=False,
     )
     repo = TaxpayerRepository(db)
-    db_docs = repo.get_documents_by_pan(pan_upper, case_id=case_id)
+    db_docs = [d for d in repo.get_documents_by_pan(pan_upper, case_id=case_id) if (d.firm_id or "firm-sharma-01") == actor.firm_id]
     return [_db_doc_to_record(d) for d in db_docs]

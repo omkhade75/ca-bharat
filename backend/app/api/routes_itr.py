@@ -14,8 +14,10 @@ from sqlalchemy.orm import Session
 from ..db.session import get_db
 from ..db.repository import TaxpayerRepository
 from ..engine.itr_selector import ITRSelectionEngine, ITRSelectionResult
+from ..registry.statutory_versions import UnsupportedStatutoryPeriodError
 from ..services.case_manager import case_manager
 from ..services.document_validation import derive_validated_tax_inputs_from_db
+from ..services.tenant_resolver import resolve_authorized_client
 from .auth_context import (
     ActorContext,
     require_authenticated_actor,
@@ -41,9 +43,9 @@ class ConfirmITRRequest(BaseModel):
 
 def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None):
     repo = TaxpayerRepository(db)
-    db_recon_rows = repo.get_reconciliation_items_by_client_id(client.id, case_id=case_id)
+    db_recon_rows = repo.get_reconciliation_items_by_client_id(client.id, case_id=case_id, firm_id=getattr(client, "firm_id", None))
     if not db_recon_rows:
-        db_recon_rows = repo.get_reconciliation_items_by_pan(client.pan, case_id=case_id)
+        db_recon_rows = repo.get_reconciliation_items_by_pan(client.pan, case_id=case_id, firm_id=getattr(client, "firm_id", None))
 
     ay = case_manager.get_client_assessment_year(client.pan, case_id).replace("AY ", "")
     occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
@@ -83,9 +85,13 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
         or gst_doc.get("taxable_turnover")
         or 0.0
     )
+    dig_rc = float(bp_info.get("digitalReceipts") or biz_doc.get("digital_upi_receipts") or 0.0)
+    cash_rc = bp_info.get("cashReceipts") if bp_info.get("cashReceipts") is not None else biz_doc.get("cash_receipts")
+    goods_list = bp_info.get("goodsCarriages") or []
+    goods_count = int(bp_info.get("goodsCarriagesCount") or len(goods_list) or 0)
     has_cg_intake = cg_info.get("hasIncome") == "YES"
     inferred_presumptive = bp_info.get("presumptiveElection")
-    if inc.is_presumptive_44ada:
+    if inc.is_presumptive_44ada and (not inferred_presumptive or inferred_presumptive == "NONE"):
         inferred_presumptive = "44ADA"
     elif (not inferred_presumptive or inferred_presumptive == "NONE") and (
         occ_val == "SHOPKEEPER_RETAIL" or (biz_doc and bp_turnover <= 30000000.0)
@@ -97,12 +103,18 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
         "house_property": inc.income_house_property,
         "house_property_count": effective_hp_count,
         "business_profession": inc.income_pgbp,
-        "has_business_profession": inc.income_pgbp > 0 or inc.is_presumptive_44ada or has_business_intake or bool(biz_doc) or bool(gst_doc) or occ_val == "SHOPKEEPER_RETAIL",
+        "has_business_profession": inc.income_pgbp > 0 or inc.is_presumptive_44ada or has_business_intake or bool(biz_doc) or bool(gst_doc) or occ_val == "SHOPKEEPER_RETAIL" or inferred_presumptive in ("44AD", "44ADA", "44AE"),
         "presumptive_election": inferred_presumptive,
         "turnover": bp_turnover,
+        "digital_receipts": dig_rc,
+        "cash_receipts": float(cash_rc) if cash_rc is not None else None,
         "professional_receipts": inc.gross_professional_receipts or bp_turnover,
+        "goods_carriages": goods_list,
+        "goods_carriages_count": goods_count,
         "capital_gains_stcg": inc.stcg_111a + inc.stcg_slab,
         "capital_gains_ltcg": inc.ltcg_112a + inc.ltcg_112,
+        "capital_gains_ltcg_112a": inc.ltcg_112a,
+        "capital_gains_ltcg_112": inc.ltcg_112,
         "capital_gains": inc.total_capital_gains,
         "has_capital_gains": inc.total_capital_gains > 0 or has_cg_intake,
         "other_sources": inc.total_other_sources,
@@ -146,11 +158,11 @@ def get_client_itr_selection(
     db: Session = Depends(get_db),
 ):
     """Evaluates and returns deterministic ITR selection and eligibility breakdown from validated DB data."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
         require_ca_role=False,
     )
     if not client:
@@ -160,17 +172,23 @@ def get_client_itr_selection(
         db, client, case_id
     )
 
-    result = ITRSelectionEngine.evaluate(
-        entity_type=entity_type,
-        residential_status=res_status,
-        incomes=incomes_dict,
-        disclosures=disclosures_dict,
-        assessment_year=ay,
-    )
+    try:
+        result = ITRSelectionEngine.evaluate(
+            entity_type=entity_type,
+            residential_status=res_status,
+            incomes=incomes_dict,
+            disclosures=disclosures_dict,
+            assessment_year=ay,
+        )
+    except UnsupportedStatutoryPeriodError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
     # Check if CA has already confirmed or overridden form in DB
     repo = TaxpayerRepository(db)
-    comp = repo.get_tax_computation_by_client_id(client.id) or repo.get_tax_computation_by_pan(client.pan)
+    comp = (
+        repo.get_tax_computation_by_client_id(client.id, firm_id=actor.firm_id, case_id=case_id)
+        or repo.get_tax_computation_by_pan(client.pan, firm_id=actor.firm_id, case_id=case_id)
+    )
     if comp and comp.itr_selection_json:
         try:
             persisted = json.loads(comp.itr_selection_json)
@@ -196,11 +214,11 @@ def evaluate_custom_itr_selection(
     db: Session = Depends(get_db),
 ):
     """Evaluates ITR selection with optional what-if disclosures or income adjustments."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=req.case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=req.case_id,
         require_ca_role=False,
     )
     if not client:
@@ -219,13 +237,16 @@ def evaluate_custom_itr_selection(
     if req.disclosure_overrides:
         disclosures_dict.update(req.disclosure_overrides)
 
-    return ITRSelectionEngine.evaluate(
-        entity_type=entity_type,
-        residential_status=res_status,
-        incomes=incomes_dict,
-        disclosures=disclosures_dict,
-        assessment_year=ay,
-    )
+    try:
+        return ITRSelectionEngine.evaluate(
+            entity_type=entity_type,
+            residential_status=res_status,
+            incomes=incomes_dict,
+            disclosures=disclosures_dict,
+            assessment_year=ay,
+        )
+    except UnsupportedStatutoryPeriodError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/client/{client_id}/confirm", response_model=ITRSelectionResult)
@@ -236,12 +257,12 @@ def confirm_client_itr_selection(
     db: Session = Depends(get_db),
 ):
     """Authorised CA confirmation of the statutory return form."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=req.case_id,
-        require_ca_role=True,  # Strict CA check
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=req.case_id,
+        require_ca_role=True,
     )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
@@ -250,13 +271,16 @@ def confirm_client_itr_selection(
         db, client, req.case_id
     )
 
-    result = ITRSelectionEngine.evaluate(
-        entity_type=entity_type,
-        residential_status=res_status,
-        incomes=incomes_dict,
-        disclosures=disclosures_dict,
-        assessment_year=ay,
-    )
+    try:
+        result = ITRSelectionEngine.evaluate(
+            entity_type=entity_type,
+            residential_status=res_status,
+            incomes=incomes_dict,
+            disclosures=disclosures_dict,
+            assessment_year=ay,
+        )
+    except UnsupportedStatutoryPeriodError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
     # Apply CA confirmation
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -276,13 +300,34 @@ def confirm_client_itr_selection(
         client_id=client.id,
         ca_notes=req.ca_notes,
         confirmed_by=approver,
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
     )
+    # Keep active TaxCase and Canonical Snapshot in lockstep with CA-confirmed ITR form
+    from ..db.models import DBTaxCase, DBCanonicalTaxCase
+    tc_rows = db.query(DBTaxCase).filter(DBTaxCase.client_id == client.id, DBTaxCase.firm_id == actor.firm_id).all()
+    for tc in tc_rows:
+        if not req.case_id or tc.id == req.case_id or len(tc_rows) == 1:
+            tc.selected_itr_form = result.form_code
+    can_rows = db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.client_id == client.id, DBCanonicalTaxCase.firm_id == actor.firm_id).all()
+    for cn in can_rows:
+        if not req.case_id or cn.case_id == req.case_id or len(can_rows) == 1:
+            if cn.selected_itr_form != result.form_code:
+                cn.selected_itr_form = result.form_code
+                from ..services.filing_lifecycle import invalidate_active_approvals_if_drifted
+                invalidate_active_approvals_if_drifted(
+                    db=db, canon=cn, actor_id=actor.actor_id, actor_name=actor.actor_name, actor_role=actor.role,
+                    reason=f"Selected ITR form changed to {result.form_code}; prior approval invalidated.",
+                )
+    db.commit()
 
     # Sync client profile
     client.itr_form_type = req.confirmed_form
 
     details = f"CA confirmed return form {req.confirmed_form} for {client.name} ({client.pan}). Notes: {req.ca_notes}"
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
         actor=approver,
         action="ITR_FORM_CONFIRMED",
         details=details,

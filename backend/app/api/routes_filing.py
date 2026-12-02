@@ -8,18 +8,26 @@ and downloadable JSON filing payloads with statutory demo disclaimers.
 from datetime import datetime, timezone
 import json
 from typing import Optional, Dict, Any
-from fastapi import APIRouter, HTTPException, Depends, Query, Response
+from fastapi import APIRouter, HTTPException, Depends, File, Query, Response, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from ..db.models import DBTaxCase
 from ..db.session import get_db
 from ..db.repository import TaxpayerRepository
+from ..registry.official_schema_registry import OfficialSchemaRegistry
 from ..services.filing_preparation import (
     FilingPreparationService,
     FilingPreparationPackage,
     FilingValidationReport,
 )
+from ..services.filing_lifecycle import (
+    FilingGovernanceLifecycleService,
+    LifecycleTransitionError,
+)
+from ..services.canonical_service import CanonicalTaxCaseService
 from ..services.case_manager import case_manager
+from ..services.tenant_resolver import resolve_authorized_client
 from ..api.routes_calculate import _compute_and_persist_from_validated_db
 from .auth_context import (
     ActorContext,
@@ -30,6 +38,74 @@ from .auth_context import (
 router = APIRouter(prefix="/api/filing", tags=["ITR Filing Preparation & Packaging"])
 
 
+class ReleaseForFilingRequest(BaseModel):
+    remarks: str = "Approved package released for offline portal utility upload."
+
+
+class RecordExternalSubmissionRequest(BaseModel):
+    acknowledgement_number: str
+    submission_date: str
+    submission_mode: str = "INCOME_TAX_PORTAL_OFFLINE_JSON"
+    filing_type: str = "ORIGINAL_139_1"
+    remarks: str = ""
+    move_to_awaiting_verification: bool = False
+
+
+class RecordVerificationRequest(BaseModel):
+    target_status: str  # AWAITING_VERIFICATION | VERIFIED_ON_TIME | VERIFIED_LATE | VERIFICATION_OVERDUE | CONDONATION_PENDING | DEFECTIVE_RETURN | INVALID_UNVERIFIED | REJECTED
+    verification_mode: str = "AADHAAR_OTP"
+    verification_date: Optional[str] = None
+    transaction_id: Optional[str] = None
+    portal_outcome_confirmed: bool = False
+    evidence_source: str = "CA_REVIEWED_PORTAL_RECEIPT"
+    evidence_checksum: Optional[str] = None
+    late_filing_consequences: Optional[str] = None
+    condonation_approved: bool = False
+    condonation_reason: Optional[str] = None
+    condonation_decision: Optional[str] = None
+    condonation_decision_date: Optional[str] = None
+    condonation_evidence_ref: Optional[str] = None
+    defect_notice_ref: Optional[str] = None
+    remarks: str = ""
+
+
+def _authorize_filing_case(
+    db: Session,
+    actor: ActorContext,
+    case_id: str,
+    require_ca_role: bool = True,
+) -> DBTaxCase:
+    tc = db.query(DBTaxCase).filter(DBTaxCase.id == case_id).first()
+    if not tc:
+        raise HTTPException(status_code=404, detail=f"Tax case '{case_id}' not found.")
+    assert_client_case_access(
+        actor,
+        target_client_id=tc.client_id,
+        target_case_id=tc.id,
+        target_firm_id=tc.firm_id,
+        require_ca_role=require_ca_role,
+    )
+    return tc
+
+
+@router.get("/schemas")
+def list_official_cbdt_schemas(
+    assessment_year: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+):
+    """Lists versioned official CBDT ITR schema artifacts, source URLs, release dates & SHA-256 verification status."""
+    schemas = OfficialSchemaRegistry.list_schemas(assessment_year=assessment_year)
+    unsupported_published = [
+        OfficialSchemaRegistry.get_schema_metadata(frm, assessment_year or "2026-27").model_dump()
+        for frm in ("ITR-5", "ITR-6", "ITR-7")
+    ]
+    return {
+        "total": len(schemas),
+        "schemas": [s.model_dump() for s in schemas],
+        "published_unsupported_forms": unsupported_published,
+    }
+
+
 @router.get("/client/{client_id}/package", response_model=FilingPreparationPackage)
 def get_filing_preparation_package(
     client_id: str,
@@ -38,59 +114,79 @@ def get_filing_preparation_package(
     db: Session = Depends(get_db),
 ):
     """Generates structured schedule-mapped ITR filing package from validated & reconciled backend records."""
-    client = case_manager.get_client_by_id(client_id)
-    assert_client_case_access(
-        actor,
-        target_client_id=client.id if client else client_id,
-        target_case_id=case_id,
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
         require_ca_role=False,
     )
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
 
     repo = TaxpayerRepository(db)
-    ay = case_manager.get_client_assessment_year(client.pan, case_id).replace("AY ", "")
-    occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
+    resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
+        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id
+    )
+    eff_case_id = resolved_tc.id if resolved_tc else case_id
+    ay = (resolved_tc.assessment_year if resolved_tc else None) or case_manager.get_client_assessment_year(client.pan, eff_case_id).replace("AY ", "")
 
-    # Load / compute tax comparison
-    comp_obj = repo.get_tax_computation_by_client_id(client.id) or repo.get_tax_computation_by_pan(client.pan)
-    details = json.loads(comp_obj.computation_json) if comp_obj and comp_obj.computation_json else {}
-    if not comp_obj or not details.get("new_regime"):
-        calc = _compute_and_persist_from_validated_db(
-            db=db,
-            actor=actor,
-            client_id=client.id,
-            client_pan=client.pan,
-            client_name=client.name,
-            case_id=case_id,
-            assessment_year=ay,
-            occupation_profile=occ,
-        )
-        tax_comp_dict = calc.model_dump()
-        if comp_obj and comp_obj.is_ca_approved:
-            tax_comp_dict["is_ca_approved"] = True
-            tax_comp_dict["ca_approver"] = comp_obj.ca_approver or actor.actor_name
-            tax_comp_dict["ca_approval_timestamp"] = comp_obj.approved_at.isoformat() if comp_obj.approved_at else None
-            tax_comp_dict["verification_hash"] = comp_obj.ca_sign_off_hash
-    else:
-        gate = json.loads(comp_obj.validation_gate_json) if comp_obj.validation_gate_json else {}
-        tax_comp_dict = {
-            "is_ca_approved": comp_obj.is_ca_approved,
-            "ca_approver": comp_obj.ca_approver,
-            "ca_approval_timestamp": comp_obj.approved_at.isoformat() if comp_obj.approved_at else None,
-            "verification_hash": comp_obj.ca_sign_off_hash,
-            "recommended_regime": comp_obj.recommended_regime,
-            "selected_itr_form": comp_obj.selected_itr_form or "ITR-1 (Sahaj)",
-            "tds_credits": comp_obj.tds_credits,
-            "new_regime": details.get("new_regime", {}),
-            "old_regime": details.get("old_regime", {}),
-            "income_summary": details.get("income_summary", {}),
-            "deductions_summary": details.get("deductions_summary", {}),
-            "validation_gate": gate,
-        }
+    # Sync and read from single authoritative Canonical Tax Case Snapshot
+    canon = CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+        db=db,
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        case_id=eff_case_id,
+        actor_id=actor.actor_id,
+        actor_name=actor.actor_name,
+        actor_role=actor.role,
+        force_refresh_sources=True,
+    )
+    canon_payload = json.loads(canon.canonical_payload_json or "{}")
+    canon_tc = canon_payload.get("tax_computation") or {}
 
-    # Load reconciled items
-    recon_rows = repo.get_reconciliation_items_by_client_id(client.id, case_id=case_id)
+    comp_obj = (
+        (repo.get_tax_computation_by_client_id(client.id, firm_id=actor.firm_id, case_id=case_id) if case_id else None)
+        or repo.get_tax_computation_by_client_id(client.id, firm_id=actor.firm_id, case_id=eff_case_id)
+        or repo.get_tax_computation_by_pan(client.pan, firm_id=actor.firm_id)
+    )
+    gate = json.loads(comp_obj.validation_gate_json) if (comp_obj and comp_obj.validation_gate_json) else {}
+    tax_comp_dict = {
+        "is_ca_approved": bool(comp_obj.is_ca_approved) if comp_obj else bool(canon_tc.get("is_ca_approved", False)),
+        "ca_approver": (comp_obj.ca_approver if comp_obj else None) or canon_tc.get("ca_approver"),
+        "ca_approval_timestamp": (comp_obj.approved_at.isoformat() if (comp_obj and comp_obj.approved_at) else canon_tc.get("ca_approval_timestamp")),
+        "verification_hash": (comp_obj.ca_sign_off_hash if comp_obj else None) or canon_tc.get("verification_hash"),
+        "recommended_regime": canon.recommended_regime or canon_tc.get("recommended_regime", "NEW_REGIME_115BAC"),
+        "selected_itr_form": canon.selected_itr_form or (comp_obj.selected_itr_form if comp_obj else "ITR-1 (Sahaj)"),
+        "tds_credits": (canon_payload.get("taxes_paid") or {}).get("total_taxes_paid", comp_obj.tds_credits if comp_obj else 0.0),
+        "new_regime": canon_tc.get("new_regime", {}),
+        "old_regime": canon_tc.get("old_regime", {}),
+        "income_summary": canon_payload.get("income_summary", {}),
+        "deductions_summary": canon_payload.get("deductions_summary", {}),
+        "taxes_paid": canon_payload.get("taxes_paid", {}),
+        "validation_gate": gate,
+        "canonical_snapshot_version": canon.snapshot_version,
+        "canonical_snapshot_hash": canon.snapshot_hash,
+    }
+
+    canon_bank = canon_payload.get("bank_details") or {}
+    effective_bank = (
+        canon_bank
+        if (canon_bank.get("ifsc_code") and canon_bank.get("account_number"))
+        else client.model_dump().get("bank_details")
+    )
+    client_snapshot_dict = {
+        **client.model_dump(),
+        **(canon_payload.get("personal_info") or {}),
+        "bank_details": effective_bank,
+    }
+
+    # Load reconciled items scoped strictly to firm & case
+    recon_rows = (
+        repo.get_reconciliation_items_by_client_id(client.id, case_id=case_id, firm_id=actor.firm_id)
+        if case_id
+        else []
+    ) or repo.get_reconciliation_items_by_client_id(client.id, case_id=eff_case_id, firm_id=actor.firm_id)
     recon_dicts = [
         {
             "field_name": r.field_name,
@@ -102,17 +198,20 @@ def get_filing_preparation_package(
     ]
 
     package = FilingPreparationService.generate_filing_package(
-        client_dict=client.model_dump(),
+        client_dict=client_snapshot_dict,
         tax_comp_dict=tax_comp_dict,
         reconciled_rows=recon_dicts,
         assessment_year=ay,
+        canonical_payload=canon_payload,
     )
 
-    # Persist filing package to DB
+    # Persist filing package to DB scoped strictly to firm & case
     repo.save_filing_package(
         pan=client.pan,
         filing_package_data=package.model_dump(),
         client_id=client.id,
+        firm_id=actor.firm_id,
+        case_id=eff_case_id,
     )
 
     return package
@@ -137,13 +236,22 @@ def download_filing_package_json(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Serves the structured ITR filing JSON as a downloadable file with statutory demo header."""
+    """Serves the structured ITR filing JSON (official CBDT payload when validated/available) with canonical headers."""
+    client = resolve_authorized_client(db=db, actor=actor, client_id=client_id, case_id=case_id, require_ca_role=False)
+    if getattr(client, "is_synthetic_demo", False):
+        raise HTTPException(
+            status_code=403,
+            detail="Synthetic demo profiles are blocked from live government CBDT JSON download. Use Excel Workpaper or CA Preparation PDF.",
+        )
     pkg = get_filing_preparation_package(client_id, case_id=case_id, actor=actor, db=db)
-    content = json.dumps(pkg.itr_json_payload, indent=2)
+    payload_to_send = pkg.official_cbdt_json or pkg.itr_json_payload
+    content = json.dumps(payload_to_send, indent=2)
     filename = f"{pkg.selected_itr_form.split(' ')[0]}_{pkg.client_pan}_AY{pkg.assessment_year}_FILING_PACK.json"
 
     repo = TaxpayerRepository(db)
     repo.add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=case_id,
         actor=f"{actor.actor_name} ({actor.role})",
         action="ITR_FILING_JSON_DOWNLOADED",
         details=f"Downloaded filing preparation JSON for {pkg.client_name} ({pkg.client_pan}). Form: {pkg.selected_itr_form}.",
@@ -157,3 +265,228 @@ def download_filing_package_json(
         media_type="application/json",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@router.get("/cases/{case_id}/lifecycle")
+def get_case_filing_lifecycle(
+    case_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Returns full 11-state filing lifecycle, validation report, Partner approvals & acknowledgement status."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+        db=db, firm_id=tc.firm_id, client_id=tc.client_id, case_id=tc.id,
+        actor_id=actor.actor_id, actor_name=actor.actor_name, actor_role=actor.role, force_refresh_sources=False,
+    )
+    try:
+        return FilingGovernanceLifecycleService.get_governance_state(db, tc.firm_id, tc.id)
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+
+@router.post("/cases/{case_id}/validate")
+def validate_case_official_schema(
+    case_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Validates canonical case snapshot against official CBDT Draft-04 schema & statutory rules."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    try:
+        pkg, gov = FilingGovernanceLifecycleService.validate_and_persist_package(
+            db=db, firm_id=tc.firm_id, client_id=tc.client_id, case_id=tc.id,
+            actor_id=actor.actor_id, actor_name=actor.actor_name, actor_role=actor.role, force_refresh_sources=True,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    return {
+        "governance": gov,
+        "package_version": pkg.package_version,
+        "package_checksum": pkg.package_checksum,
+        "official_schema_verified": pkg.official_schema_verified,
+        "validation_report": pkg.official_schema_report.model_dump() if pkg.official_schema_report else None,
+        "official_cbdt_json": pkg.official_cbdt_json,
+    }
+
+
+@router.post("/cases/{case_id}/ready-for-filing")
+def mark_case_ready_for_filing(
+    case_id: str,
+    payload: Optional[ReleaseForFilingRequest] = None,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Transitions CA_APPROVED case to READY_FOR_FILING after verifying snapshot & checksum lock."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    try:
+        return FilingGovernanceLifecycleService.mark_ready_for_filing(
+            db=db, firm_id=tc.firm_id, case_id=tc.id,
+            actor_id=actor.actor_id, actor_name=actor.actor_name, actor_role=actor.role,
+            remarks=(payload.remarks if payload else "") or "Released for offline portal utility upload.",
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+
+@router.post("/cases/{case_id}/export-offline-json")
+def export_case_offline_utility_json(
+    case_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Downloads strict official CBDT Draft-04 JSON for offline utility / portal upload and moves
+    state to EXPORTED_FOR_OFFLINE_UTILITY (NEVER falsely marks submitted or verified).
+    """
+    tc = _authorize_filing_case(db, actor, case_id)
+    if getattr(tc, "is_synthetic_demo", False):
+        raise HTTPException(
+            status_code=403,
+            detail="Synthetic investor demo cases cannot be exported to live CBDT offline utility JSON or submitted to the portal.",
+        )
+    try:
+        official_json, filename, checksum, gov = FilingGovernanceLifecycleService.export_offline_utility_json(
+            db=db, firm_id=tc.firm_id, case_id=tc.id,
+            actor_id=actor.actor_id, actor_name=actor.actor_name, actor_role=actor.role,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    return Response(
+        content=json.dumps(official_json, indent=2),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Filing-Lifecycle-Status": gov.get("filing_status", "EXPORTED_FOR_OFFLINE_UTILITY"),
+            "X-Package-Checksum": checksum,
+        },
+    )
+
+
+@router.post("/cases/{case_id}/record-submission")
+def record_case_external_submission(
+    case_id: str,
+    payload: RecordExternalSubmissionRequest,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Records genuine external government portal filing details (15-digit Ack No, date, mode)."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    if getattr(tc, "is_synthetic_demo", False):
+        raise HTTPException(
+            status_code=403,
+            detail="Synthetic investor demo cases cannot record live external government acknowledgements.",
+        )
+    try:
+        return FilingGovernanceLifecycleService.record_external_submission(
+            db=db,
+            firm_id=tc.firm_id,
+            case_id=tc.id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            acknowledgement_number=payload.acknowledgement_number,
+            submission_date=payload.submission_date,
+            submission_mode=payload.submission_mode,
+            filing_type=payload.filing_type,
+            remarks=payload.remarks,
+            move_to_awaiting_verification=payload.move_to_awaiting_verification,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+
+@router.post("/cases/{case_id}/upload-acknowledgement")
+async def upload_case_acknowledgement_pdf(
+    case_id: str,
+    file: UploadFile = File(...),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Uploads ITR-V / portal acknowledgement PDF evidence and stores its SHA-256 hash."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    raw = await file.read()
+    try:
+        return FilingGovernanceLifecycleService.attach_acknowledgement_pdf(
+            db=db,
+            firm_id=tc.firm_id,
+            case_id=tc.id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            filename=file.filename or "ITRV_Acknowledgement.pdf",
+            file_bytes=raw,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+
+@router.get("/cases/{case_id}/acknowledgement/download")
+def download_case_acknowledgement_pdf(
+    case_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads verified ITR-V acknowledgement PDF from private storage (accessible by authorized firm & client)."""
+    tc = _authorize_filing_case(db, actor, case_id, require_ca_role=False)
+    try:
+        pdf_bytes, ack = FilingGovernanceLifecycleService.read_acknowledgement_pdf(
+            db=db,
+            firm_id=tc.firm_id,
+            case_id=tc.id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    safe_name = ack.itrv_file_name or f"ITRV_{ack.acknowledgement_number}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-File-SHA256": ack.itrv_file_sha256 or "",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+@router.post("/cases/{case_id}/record-verification")
+def record_case_verification_status(
+    case_id: str,
+    payload: RecordVerificationRequest,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Tracks e-Verification / ITR-V status with 30-day statutory deadline, transaction ID & explicit portal confirmation."""
+    tc = _authorize_filing_case(db, actor, case_id)
+    try:
+        return FilingGovernanceLifecycleService.record_verification_status(
+            db=db,
+            firm_id=tc.firm_id,
+            case_id=tc.id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            target_status=payload.target_status,
+            verification_mode=payload.verification_mode,
+            verification_date=payload.verification_date,
+            transaction_id=payload.transaction_id,
+            portal_outcome_confirmed=payload.portal_outcome_confirmed,
+            evidence_source=payload.evidence_source,
+            evidence_checksum=payload.evidence_checksum,
+            late_filing_consequences=payload.late_filing_consequences,
+            condonation_approved=payload.condonation_approved,
+            condonation_reason=payload.condonation_reason,
+            condonation_decision=payload.condonation_decision,
+            condonation_decision_date=payload.condonation_decision_date,
+            condonation_evidence_ref=payload.condonation_evidence_ref,
+            defect_notice_ref=payload.defect_notice_ref,
+            remarks=payload.remarks,
+        )
+    except LifecycleTransitionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)

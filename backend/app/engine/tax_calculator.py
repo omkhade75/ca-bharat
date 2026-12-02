@@ -8,6 +8,12 @@ Zero-LLM Mathematical Engine
 import math
 from typing import Dict, Any, Optional
 from ..config import settings
+from ..registry.statutory_versions import (
+    UnsupportedStatutoryPeriodError,
+    assert_statutory_period_supported,
+    get_statutory_version,
+    normalize_assessment_year,
+)
 from ..models.tax_models import (
     IncomeHeadDetails,
     DeductionsDetail,
@@ -53,14 +59,13 @@ class TaxCalculator:
             + income.total_other_sources
         )
 
-        # Standard deduction for salaried taxpayers under New Regime
-        # AY 2025-26: ₹75,000 (increased by Finance Act 2024); earlier AYs: ₹50,000
+        law = assert_statutory_period_supported(assessment_year)
+        norm_ay = law.assessment_year
+
+        # Standard deduction for salaried taxpayers under New Regime (versioned by AY/Tax Year)
         std_ded = 0.0
         if income.income_salaries > 0:
-            std_ded = min(
-                income.income_salaries,
-                settings.STANDARD_DEDUCTION_NEW_REGIME_AY_2025_26 if assessment_year == "2025-26" else 50000.0,
-            )
+            std_ded = min(income.income_salaries, law.new_regime_standard_deduction)
 
         # In New Regime, most Chapter VI-A deductions (80C, 80D) are disallowable u/s 115BAC(2)
         total_deductions = std_ded
@@ -68,23 +73,36 @@ class TaxCalculator:
         # Round to nearest 10 as per Section 288A
         taxable_income = round(taxable_income / 10.0) * 10
 
-        # Compute basic slab tax
-        slabs = settings.NEW_REGIME_SLABS_AY_2025_26
-        basic_tax = cls.calculate_basic_tax_slabs(taxable_income, slabs)
+        # Separate normal slab-rate taxable income from special-rate capital gains (Sec 111A / 112A / 112)
+        special_cg_total = round(income.stcg_111a + income.ltcg_112a + income.ltcg_112, 2)
+        slab_taxable_income = max(0.0, taxable_income - special_cg_total)
+        stcg_111a_rate = 0.20 if norm_ay in ("2025-26", "2026-27") else 0.15
+        ltcg_112a_taxable = max(0.0, income.ltcg_112a - 125000.0) if norm_ay in ("2025-26", "2026-27") else max(0.0, income.ltcg_112a - 100000.0)
+        ltcg_112a_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
+        ltcg_112_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.20
+        special_rate_cg_tax = round(
+            income.stcg_111a * stcg_111a_rate
+            + ltcg_112a_taxable * ltcg_112a_rate
+            + income.ltcg_112 * ltcg_112_rate,
+            2,
+        )
 
-        # Rebate under Section 87A:
-        # Full rebate if taxable income <= 7,00,000 (Max rebate ₹25,000)
+        # Compute basic slab tax using AY-versioned slabs
+        slabs = law.new_regime_slabs
+        slab_tax = cls.calculate_basic_tax_slabs(slab_taxable_income if special_cg_total > 0 else taxable_income, slabs)
+        basic_tax = round(slab_tax + special_rate_cg_tax, 2)
+
+        # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded)
         rebate_87a = 0.0
-        if taxable_income <= settings.REBATE_87A_NEW_REGIME_THRESHOLD:
-            rebate_87a = min(basic_tax, settings.REBATE_87A_NEW_REGIME_MAX)
-        elif taxable_income > 700000.0 and taxable_income <= 727770.0:
-            # Marginal relief under Section 87A:
-            # Tax payable cannot exceed income in excess of ₹7,00,000
-            diff = taxable_income - 700000.0
-            if basic_tax > diff:
-                rebate_87a = basic_tax - diff
+        threshold = law.rebate_87a_new_threshold
+        if taxable_income <= threshold:
+            rebate_87a = min(slab_tax, law.rebate_87a_new_max)
+        else:
+            diff = taxable_income - threshold
+            if slab_tax > diff and diff < law.rebate_87a_new_max * 2.5:
+                rebate_87a = max(0.0, slab_tax - diff)
 
-        tax_after_rebate = max(0.0, basic_tax - rebate_87a)
+        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
 
         # Surcharge (Capped at 25% under New Regime)
         surcharge = 0.0
@@ -140,6 +158,7 @@ class TaxCalculator:
         assessment_year: str = "2025-26",
     ) -> TaxComputationResult:
         """Computes tax under Old Tax Regime with Chapter VI-A deductions."""
+        assert_statutory_period_supported(assessment_year)
         gross_income = (
             income.income_salaries
             + income.income_house_property
@@ -228,6 +247,7 @@ class TaxCalculator:
         assessment_year: str = "2025-26",
     ) -> RegimeComparisonResult:
         """Runs side-by-side computation of New vs Old Regime and selects optimal statutory regime."""
+        assert_statutory_period_supported(assessment_year)
         if deductions is None:
             deductions = DeductionsDetail()
 

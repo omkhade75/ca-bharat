@@ -6,7 +6,7 @@ and Tracks CA Resolution Audit Actions.
 """
 
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from ..models.reconciliation_models import (
     ReconciliationMatrix,
     ReconciliationRow,
@@ -14,6 +14,126 @@ from ..models.reconciliation_models import (
     NoticeRiskEnum,
     ResolutionActionEnum,
 )
+
+
+def infer_discrepancy_category(row: ReconciliationRow) -> str:
+    """Assigns a human-clear structured discrepancy category badge aligned with Financial Review Center filters."""
+    rid = (row.id or "").lower()
+    cat_low = (row.category or "").lower()
+    exp_low = (row.explanation or "").lower()
+
+    if row.match_status == MatchStatusEnum.MATCHED and row.is_resolved:
+        if "bank-credits" in rid or row.classification_label:
+            return "Non-income transaction"
+        return "Matched / Verified"
+    if "tds" in rid or "tax credit" in cat_low:
+        return "Tax credit mismatch"
+    if "municipal" in rid or row.match_status == MatchStatusEnum.MISSING_IN_CLIENT_DOC:
+        return "Missing supporting evidence"
+    if "company-revenue" in rid or "unposted invoice" in exp_low or "invoice" in cat_low:
+        return "Unrecorded business invoice"
+    if "bank-credits" in rid or "family" in exp_low or "loan" in exp_low or row.classification_label:
+        return "Non-income transaction"
+    if "duplicate" in rid or "duplicate" in exp_low:
+        return "Duplicate financial record"
+    if "expense" in rid or "expense" in cat_low:
+        return "Expense discrepancy"
+    if "balance" in rid or "asset" in cat_low:
+        return "Balance sheet imbalance"
+    if "interest" in rid or "receipt" in rid or "dividend" in rid or "capital" in rid or row.match_status == MatchStatusEnum.AIS_UNRECORDED_INCOME:
+        return "Potential missing income"
+    return "Requires manual classification"
+
+
+def build_row_plain_guidance(row: ReconciliationRow) -> Tuple[str, Optional[str], Optional[str]]:
+    """
+    Translates technical 3-way Form 16 / 26AS / AIS variances into plain English guidance
+    and an actionable Client Portal clarification prompt linked to the canonical field path.
+    """
+    rid = (row.id or "").lower()
+    is_match = row.match_status == MatchStatusEnum.MATCHED and row.is_resolved
+    var_fmt = f"₹{abs(float(row.variance or 0.0)):,.2f}"
+
+    field_map = {
+        "row-salary-gross": "salary.salary_17_1",
+        "row-tds-192": "taxes_paid.tds_salary_192",
+        "row-tds-194j": "taxes_paid.tds_non_salary",
+        "row-tds-194a": "taxes_paid.tds_non_salary",
+        "row-ais-savings-interest": "other_sources.savings_interest",
+        "row-shop-interest": "other_sources.savings_interest",
+        "row-shop-bank-credits": "business_profession.gross_turnover",
+        "row-shop-municipal-tax": "house_property.municipal_tax_paid",
+        "row-company-revenue": "business_profession.gross_turnover",
+        "row-student-receipts": "business_profession.gross_turnover",
+        "row-student-bank-credits": "other_sources.savings_interest",
+        "row-ais-dividend": "other_sources.dividend_income",
+        "row-ais-capital-gains": "capital_gains.stcg_111a",
+        "row-business-turnover": "business_profession.gross_turnover",
+        "row-44ad-profit": "business_profession.net_pgbp_profit",
+    }
+    suggested_field = field_map.get(rid, "other_sources.savings_interest")
+
+    if is_match:
+        return (
+            f"{row.field_label} matches across available government and client records. No client clarification is needed.",
+            None,
+            suggested_field,
+        )
+
+    if rid == "row-salary-gross":
+        return (
+            f"Salary shown in your Form 16 differs from Income Tax Portal (26AS/AIS) records by {var_fmt}. Often this happens due to exempt allowances or bonus timing.",
+            f"Please confirm your exact Gross Salary (before standard deduction) or upload a revised Form 16 from your employer to explain the {var_fmt} difference.",
+            suggested_field,
+        )
+    if rid == "row-tds-192":
+        return (
+            f"Tax deducted on Form 16 differs from TRACES Form 26AS by {var_fmt}. Only tax visible on Form 26AS can be safely claimed without a tax notice.",
+            f"TRACES Form 26AS shows a {var_fmt} TDS difference compared to your Form 16. Please check with your employer's payroll team or upload updated payslips.",
+            suggested_field,
+        )
+    if rid == "row-tds-194j":
+        return (
+            f"Professional fee TDS differs from Form 26AS by {var_fmt}. Claiming credit missing in 26AS leads to automatic disallowance by CPC.",
+            f"Please upload the quarterly Form 16A or confirm with your client deductor regarding the {var_fmt} TDS variance in Form 26AS.",
+            suggested_field,
+        )
+    if rid == "row-ais-savings-interest":
+        return (
+            f"Income Tax AIS shows ₹{float(row.ais_value or row.resolved_value or 0):,.2f} in savings/bank interest that was not included earlier.",
+            f"Your AIS reports ₹{float(row.ais_value or row.resolved_value or 0):,.2f} in bank interest. Please confirm this total interest amount or upload your annual bank interest certificate.",
+            suggested_field,
+        )
+    if rid == "row-ais-dividend":
+        return (
+            f"Income Tax AIS shows ₹{float(row.ais_value or row.resolved_value or 0):,.2f} in dividend income which must be reported in your return.",
+            f"Please confirm dividend income of ₹{float(row.ais_value or row.resolved_value or 0):,.2f} reported by your demat/company in AIS.",
+            suggested_field,
+        )
+    if rid == "row-ais-capital-gains":
+        return (
+            f"Income Tax AIS shows ₹{float(row.ais_value or row.resolved_value or 0):,.2f} in mutual fund or share sales; purchase cost is required to compute exact tax.",
+            f"Your AIS shows share/mutual fund sale proceeds of ₹{float(row.ais_value or row.resolved_value or 0):,.2f}. Please upload your broker Capital Gains Tax P&L report.",
+            suggested_field,
+        )
+    if rid == "row-business-turnover":
+        return (
+            f"Your sales register, GST return, and annual bank credits differ by {var_fmt}. These need a simple explanation (such as personal transfers or loan receipts) before filing.",
+            f"There is a {var_fmt} difference between your shop sales register, GST filings, and total bank deposits. Please confirm your exact annual sales (UPI/bank + cash) and explain any non-sales deposits.",
+            suggested_field,
+        )
+    if rid == "row-44ad-profit":
+        return (
+            f"Under Section 44AD presumptive scheme, minimum profit is 6% on digital/UPI sales and 8% on cash sales; current declared profit is short by {var_fmt}.",
+            f"To file ITR-4 (Sugam) without mandatory tax audit, please confirm whether we can declare the Sec 44AD statutory minimum profit of ₹{float(row.form_26as_value or row.resolved_value or 0):,.2f}.",
+            suggested_field,
+        )
+
+    return (
+        f"A variance of {var_fmt} was found in '{row.field_label}'. Confirm the right figure so we can prevent a Section 143(1) notice.",
+        f"Please confirm the correct figure or upload a supporting statement for '{row.field_label}' (variance {var_fmt}).",
+        suggested_field,
+    )
 
 
 def _select_citations(all_citations: List[Dict[str, Any]], keywords: List[str]) -> List[Dict[str, Any]]:
@@ -142,7 +262,7 @@ class ReconciliationEngine:
             )
 
         # ------------------------------------------------------------------
-        # 2. TDS on Salary u/s 192 Cross-Verification
+        # 2. TDS on Salary u/s 192 Cross-Verification (preserving follow-up evidence separately until CA confirms)
         # ------------------------------------------------------------------
         f16_tds = None
         if f16_data and "part_a" in f16_data:
@@ -155,16 +275,31 @@ class ReconciliationEngine:
             if sal_items:
                 f26as_tds = sum(float(item.get("total_tax_deposited", 0.0) or 0.0) for item in sal_items)
 
+        f26as_followup = prov.get("f26as_followup") or {}
+        followup_tds = None
+        followup_doc_id = f26as_followup.get("doc_id")
+        followup_doc_name = f26as_followup.get("filename")
+        if f26as_followup:
+            fu_norm = f26as_followup.get("normalized") or {}
+            followup_tds = fu_norm.get("total_tds_credit_claimed") or fu_norm.get("effective_total_tds_credit")
+            if followup_tds is None and fu_norm.get("tds_salary_part_a"):
+                followup_tds = sum(float(i.get("total_tax_deposited", 0.0) or 0.0) for i in fu_norm["tds_salary_part_a"])
+
         ais_tds = None
         if ais_data and "items" in ais_data:
             for item in ais_data.get("items") or []:
                 if item.get("info_code") == "TDS-192":
-                    ais_tds = (ais_tds or 0.0) + float(item.get("tax_deducted", 0.0) or 0.0)
+                    td_val = float(item.get("tax_deducted", 0.0) or 0.0)
+                    if td_val > 0:
+                        ais_tds = (ais_tds or 0.0) + td_val
 
         present_tds = [float(v) for v in (f16_tds, f26as_tds, ais_tds) if v is not None]
         if present_tds and max(present_tds) > 0:
             variance_tds = round(max(present_tds) - min(present_tds), 2) if len(present_tds) >= 2 else 0.0
+            signed_tds_diff = round(float(f26as_tds) - float(f16_tds), 2) if (f16_tds is not None and f26as_tds is not None) else None
             matched_tds = variance_tds < 1.0
+            # Never auto-resolve initial mismatch merely because unverified follow-up exists unless follow-up doc is VERIFIED
+            followup_verified = bool(f26as_followup and f26as_followup.get("ca_review_status") == "VERIFIED")
             if f26as_tds is None and f16_tds is not None and f16_tds > 0:
                 status_tds = MatchStatusEnum.MISSING_IN_PORTAL_26AS
                 matched_tds = False
@@ -179,28 +314,46 @@ class ReconciliationEngine:
                 "form_26as_original": sum(float(i.get("total_tax_deposited", 0.0) or 0.0) for i in (orig_26as.get("tds_salary_part_a") or [])) if orig_26as.get("tds_salary_part_a") else orig_26as.get("total_tds_credit_claimed", f26as_tds),
                 "ais_original": ais_tds,
             }
+            if followup_tds is not None:
+                orig_tds_map["corrected_26as_followup"] = float(followup_tds)
+
             safe_tds = float(f26as_tds) if f26as_tds is not None else min(present_tds)
+            if followup_verified and followup_tds is not None and abs(float(followup_tds) - float(f16_tds or 0.0)) < 1.0:
+                matched_tds = True
+                status_tds = MatchStatusEnum.MATCHED
+                safe_tds = float(followup_tds)
 
             rows.append(
                 ReconciliationRow(
                     id="row-tds-192",
                     category="Tax Deducted at Source",
                     field_label="Salary TDS Credit u/s 192",
+                    source_a_label="Form 16 Part A",
+                    source_b_label="TRACES Form 26AS",
                     form_16_value=f16_tds,
                     form_26as_value=f26as_tds,
                     ais_value=ais_tds,
                     variance=variance_tds,
+                    signed_difference=signed_tds_diff,
+                    absolute_difference=abs(signed_tds_diff) if signed_tds_diff is not None else variance_tds,
                     match_status=status_tds,
                     notice_risk=NoticeRiskEnum.LOW if matched_tds else NoticeRiskEnum.HIGH,
                     statutory_rule="Rule 37BA & Section 143(1)(a) CPC TDS Credit Match",
                     explanation=(
                         "TDS claimed in Form 16 matches deposited tax on TRACES Form 26AS / AIS."
                         if matched_tds
-                        else f"Salary TDS mismatch of ₹{variance_tds:,.2f} detected. Claiming TDS above TRACES Form 26AS triggers Sec 143(1)(a) CPC demand."
+                        else (
+                            f"Follow-up Corrected Form 26AS ({followup_doc_name}: ₹{float(followup_tds):,.2f}) uploaded — CA must explicitly accept correction (initial 26AS showed ₹{float(f26as_tds or 0):,.2f})."
+                            if followup_tds is not None
+                            else f"Salary TDS mismatch of ₹{variance_tds:,.2f} detected ({signed_tds_diff or 0:+,.2f}). Obtain corrected credit statement; do not silently claim extra credit."
+                        )
                     ),
-                    recommended_action=ResolutionActionEnum.NO_ACTION if matched_tds else ResolutionActionEnum.CLAIM_PORTAL_SAFE,
+                    recommended_action=ResolutionActionEnum.NO_ACTION if matched_tds else (ResolutionActionEnum.ACCEPT_SOURCE if followup_tds is not None else ResolutionActionEnum.CLAIM_PORTAL_SAFE),
                     is_resolved=matched_tds,
                     resolved_value=safe_tds,
+                    followup_evidence_value=float(followup_tds) if followup_tds is not None else None,
+                    followup_doc_id=followup_doc_id,
+                    followup_doc_name=followup_doc_name,
                     source_citations=_select_citations(all_citations, ["tds", "192", "tax deposited", "tax deducted"]),
                     original_extracted_values=orig_tds_map,
                     ca_corrections_applied=_select_corrections(all_corrections, ["tds", "tax_deposited", "tax_deducted", "credit"]),
@@ -300,39 +453,92 @@ class ReconciliationEngine:
             )
 
         # ------------------------------------------------------------------
-        # 4. Savings Bank Interest u/s 56 (AIS Discovery vs Form 16)
+        # 4. Savings Bank Interest u/s 56 (AIS / Certificate vs Declared / Form 16)
         # ------------------------------------------------------------------
+        by_sub = prov.get("parsed_by_subtype") or {}
+        decl_entry = (by_sub.get("TAXPAYER_DECLARATION") or [None])[-1]
+        int_cert_entry = (by_sub.get("INTEREST_CERTIFICATE") or [None])[-1]
         ais_interest = 0.0
         if ais_data and "items" in ais_data:
             for item in ais_data.get("items") or []:
                 if item.get("info_code") == "INT-SAV" or "Interest" in item.get("category", ""):
                     ais_interest += float(item.get("taxable_amount", 0.0) or 0.0)
 
-        f16_other_inc = float((f16_data or {}).get("part_b", {}).get("income_from_other_sources", 0.0) or 0.0)
-        if ais_interest > 0:
-            already_reported = f16_other_inc >= ais_interest
+        decl_interest = (decl_entry["normalized"].get("declared_interest") if decl_entry else None)
+        cert_interest = (int_cert_entry["normalized"].get("savings_interest") if int_cert_entry else None)
+        bank_sum_entry = (by_sub.get("BANK_RECEIPTS_SUMMARY") or by_sub.get("BANK_TRANSACTIONS") or [None])[-1]
+        bank_interest = (bank_sum_entry["normalized"].get("savings_interest") if bank_sum_entry else None)
+
+        if decl_interest is not None and (ais_interest > 0 or cert_interest is not None or bank_interest is not None):
+            src_b_int = float(cert_interest if cert_interest is not None else (ais_interest if ais_interest > 0 else bank_interest))
+            src_a_int = float(decl_interest)
+            signed_int = round(src_b_int - src_a_int, 2)
+            matched_int = abs(signed_int) < 1.0
+            cert_verified = bool(int_cert_entry and int_cert_entry.get("ca_review_status") == "VERIFIED")
+            is_int_resolved = matched_int or cert_verified
             rows.append(
                 ReconciliationRow(
-                    id="row-ais-savings-interest",
+                    id="row-shop-interest",
                     category="Income from Other Sources",
-                    field_label="Savings Bank Interest (AIS SFT reporting)",
-                    form_16_value=f16_other_inc if f16_other_inc > 0 else None,
-                    form_26as_value=None,
-                    ais_value=ais_interest,
-                    variance=0.0 if already_reported else ais_interest,
-                    match_status=MatchStatusEnum.MATCHED if already_reported else MatchStatusEnum.AIS_UNRECORDED_INCOME,
-                    notice_risk=NoticeRiskEnum.LOW if already_reported else NoticeRiskEnum.MEDIUM,
-                    statutory_rule="Section 56(2) & Section 80TTA Deduction Rule",
-                    explanation="Interest reported in AIS (SFT-005). Review and confirm inclusion under Schedule Other Sources; eligible for up to ₹10,000 deduction u/s 80TTA under Old Regime.",
-                    recommended_action=ResolutionActionEnum.NO_ACTION if already_reported else ResolutionActionEnum.ADD_TO_OTHER_SOURCES,
-                    is_resolved=already_reported,
-                    resolved_value=ais_interest,
-                    source_citations=_select_citations(all_citations, ["int-sav", "savings", "interest"]),
-                    original_extracted_values={"ais_original": ais_interest, "form_16_original": f16_other_inc if f16_other_inc > 0 else None},
-                    ca_corrections_applied=_select_corrections(all_corrections, ["interest", "savings"]),
+                    field_label="Interest income (Declared vs AIS / Bank Certificate)",
+                    source_a_label="Taxpayer Declaration",
+                    source_b_label="AIS / Savings Interest Certificate",
+                    form_16_value=src_a_int,
+                    form_26as_value=src_b_int,
+                    ais_value=ais_interest if ais_interest > 0 else src_b_int,
+                    variance=abs(signed_int),
+                    signed_difference=signed_int,
+                    absolute_difference=abs(signed_int),
+                    match_status=MatchStatusEnum.MATCHED if matched_int else MatchStatusEnum.MISMATCH_VARIANCE,
+                    notice_risk=NoticeRiskEnum.LOW if is_int_resolved else NoticeRiskEnum.MEDIUM,
+                    statutory_rule="Section 56(2) Interest Reconciliation (Declared vs SFT AIS & Certificate)",
+                    explanation=(
+                        "Declared savings interest matches bank/AIS records."
+                        if matched_int
+                        else f"Taxpayer declared ₹{src_a_int:,.2f}, whereas AIS/interest records show ₹{src_b_int:,.2f} (diff {signed_int:+,.2f}). Confirm interest certificate."
+                    ),
+                    recommended_action=ResolutionActionEnum.NO_ACTION if is_int_resolved else ResolutionActionEnum.ACCEPT_SOURCE,
+                    is_resolved=is_int_resolved,
+                    resolved_value=src_b_int if is_int_resolved else src_a_int,
+                    followup_evidence_value=float(cert_interest) if cert_interest is not None else None,
+                    followup_doc_id=int_cert_entry["id"] if int_cert_entry else None,
+                    followup_doc_name=int_cert_entry["filename"] if int_cert_entry else None,
+                    source_citations=_select_citations(all_citations, ["interest", "savings"]),
+                    original_extracted_values={"declared": src_a_int, "ais_or_bank": src_b_int, "interest_certificate": cert_interest},
+                    ca_corrections_applied=[],
                     source_doc_ids=doc_ids,
                 )
             )
+        else:
+            f16_other_inc = float((f16_data or {}).get("part_b", {}).get("income_from_other_sources", 0.0) or 0.0)
+            if ais_interest > 0:
+                already_reported = f16_other_inc >= ais_interest
+                rows.append(
+                    ReconciliationRow(
+                        id="row-ais-savings-interest",
+                        category="Income from Other Sources",
+                        field_label="Savings Bank Interest (AIS SFT reporting)",
+                        source_a_label="Form 16 / Declared",
+                        source_b_label="AIS SFT Interest",
+                        form_16_value=f16_other_inc if f16_other_inc > 0 else None,
+                        form_26as_value=None,
+                        ais_value=ais_interest,
+                        variance=0.0 if already_reported else ais_interest,
+                        signed_difference=round(ais_interest - f16_other_inc, 2) if not already_reported else 0.0,
+                        absolute_difference=0.0 if already_reported else ais_interest,
+                        match_status=MatchStatusEnum.MATCHED if already_reported else MatchStatusEnum.AIS_UNRECORDED_INCOME,
+                        notice_risk=NoticeRiskEnum.LOW if already_reported else NoticeRiskEnum.MEDIUM,
+                        statutory_rule="Section 56(2) & Section 80TTA Deduction Rule",
+                        explanation="Interest reported in AIS (SFT-005). Review and confirm inclusion under Schedule Other Sources; eligible for up to ₹10,000 deduction u/s 80TTA under Old Regime.",
+                        recommended_action=ResolutionActionEnum.NO_ACTION if already_reported else ResolutionActionEnum.ADD_TO_OTHER_SOURCES,
+                        is_resolved=already_reported,
+                        resolved_value=ais_interest,
+                        source_citations=_select_citations(all_citations, ["int-sav", "savings", "interest"]),
+                        original_extracted_values={"ais_original": ais_interest, "form_16_original": f16_other_inc if f16_other_inc > 0 else None},
+                        ca_corrections_applied=_select_corrections(all_corrections, ["interest", "savings"]),
+                        source_doc_ids=doc_ids,
+                    )
+                )
 
         # ------------------------------------------------------------------
         # 5. Dividend Income (AIS Discovery)
@@ -401,8 +607,237 @@ class ReconciliationEngine:
             )
 
         # ------------------------------------------------------------------
-        # 6B. Retail / Shopkeeper Business, GST & Bank Credit Cross-Checks (Sec 44AD)
+        # 6B. Multi-Format Business, Bank, House Property, GST & Freelance Reconciliation
         # ------------------------------------------------------------------
+        pnl_entry = (by_sub.get("PROFIT_LOSS") or [None])[-1]
+        sales_entry = (by_sub.get("SALES_REGISTER") or [None])[-1]
+        gst_entry = (by_sub.get("GST_SUMMARY") or [None])[-1]
+        inv_reg_entry = (by_sub.get("INVOICE_REGISTER") or [None])[-1]
+        unposted_inv_entry = (by_sub.get("UNPOSTED_INVOICE") or [None])[-1]
+        bank_sum_or_tx = (by_sub.get("BANK_RECEIPTS_SUMMARY") or by_sub.get("BANK_TRANSACTIONS") or [None])[-1]
+        loan_entry = (by_sub.get("LOAN_CONFIRMATION") or [None])[-1]
+        fam_entry = (by_sub.get("FAMILY_TRANSFER_CONFIRMATION") or [None])[-1]
+        rent_entry = (by_sub.get("RENT_STATEMENT") or [None])[-1]
+        muni_entry = (by_sub.get("MUNICIPAL_TAX_RECEIPT") or [None])[-1]
+        freelance_entry = (by_sub.get("FREELANCE_INVOICES") or [None])[-1]
+
+        # A) Proprietorship / Shopkeeper Sales vs Bank Credits
+        sales_val = (
+            (pnl_entry["normalized"].get("revenue") if pnl_entry and not inv_reg_entry and not gst_entry else None)
+            or (sales_entry["normalized"].get("sales_turnover") if sales_entry else None)
+        )
+        bank_tot = (bank_sum_or_tx["normalized"].get("total_bank_credits") if bank_sum_or_tx else None)
+        if sales_val is not None and bank_tot is not None and (not freelance_entry):
+            diff_sb = round(float(bank_tot) - float(sales_val), 2)
+            loan_v = float((loan_entry["normalized"].get("loan_principal_credited") if loan_entry else None) or bank_sum_or_tx["normalized"].get("loan_receipts") or 0.0)
+            sav_v = float(bank_sum_or_tx["normalized"].get("savings_interest") or 0.0)
+            matched_sb = abs(diff_sb) < 1.0
+            loan_verified = bool(loan_entry and loan_entry.get("ca_review_status") == "VERIFIED")
+            rows.append(
+                ReconciliationRow(
+                    id="row-shop-bank-credits",
+                    category="Bank Credit Classification",
+                    field_label="Bank credits vs sales",
+                    source_a_label="Sales Register / P&L Turnover",
+                    source_b_label="Total Bank Credits",
+                    form_16_value=float(sales_val),
+                    form_26as_value=float(bank_tot),
+                    ais_value=loan_v if loan_v > 0 else None,
+                    variance=abs(diff_sb),
+                    signed_difference=diff_sb,
+                    absolute_difference=abs(diff_sb),
+                    match_status=MatchStatusEnum.MATCHED if matched_sb else MatchStatusEnum.MISMATCH_VARIANCE,
+                    notice_risk=NoticeRiskEnum.LOW if (matched_sb or loan_verified) else NoticeRiskEnum.MEDIUM,
+                    statutory_rule="Bank Credits vs Business Turnover Segregation (Non-Revenue Financing Loan & Personal Interest)",
+                    explanation=(
+                        "Bank deposits match shop sales turnover cleanly."
+                        if matched_sb
+                        else f"Total bank credits (₹{float(bank_tot):,.2f}) exceed sales turnover (₹{float(sales_val):,.2f}) by ₹{abs(diff_sb):,.2f}. Classify ₹{loan_v:,.0f} loan and ₹{sav_v:,.0f} interest separately; NOT missing shop sales."
+                    ),
+                    recommended_action=ResolutionActionEnum.NO_ACTION if matched_sb else ResolutionActionEnum.CLASSIFY_TRANSACTION,
+                    is_resolved=matched_sb or loan_verified,
+                    resolved_value=float(sales_val),
+                    followup_evidence_value=loan_v if loan_entry else None,
+                    followup_doc_id=loan_entry["id"] if loan_entry else None,
+                    followup_doc_name=loan_entry["filename"] if loan_entry else None,
+                    classification_label=f"Loan Principal Excluded (₹{loan_v:,.0f}) + Interest (₹{sav_v:,.0f})",
+                    source_citations=_select_citations(all_citations, ["loan", "credit", "sales", "deposited"]),
+                    original_extracted_values={"sales": float(sales_val), "bank_credits": float(bank_tot), "loan_principal": loan_v, "savings_interest": sav_v},
+                    ca_corrections_applied=[],
+                    source_doc_ids=doc_ids,
+                )
+            )
+
+        # B) House Property Municipal Tax Payment Evidence Check
+        has_rental_record = bool(rent_entry) or bool(decl_entry and (decl_entry["normalized"].get("declared_gross_rent") or 0) > 0)
+        if has_rental_record:
+            muni_val = muni_entry["normalized"].get("municipal_tax_paid") if muni_entry else None
+            muni_verified = bool(muni_entry and muni_entry.get("ca_review_status") == "VERIFIED" and muni_val is not None)
+            rows.append(
+                ReconciliationRow(
+                    id="row-shop-municipal-tax",
+                    category="Income from House Property",
+                    field_label="Municipal tax evidence",
+                    source_a_label="Rent Statement / Declaration",
+                    source_b_label="Municipal Tax Receipt",
+                    form_16_value=None,
+                    form_26as_value=float(muni_val) if muni_val is not None else None,
+                    ais_value=None,
+                    variance=0.0,
+                    signed_difference=None,
+                    absolute_difference=None,
+                    match_status=MatchStatusEnum.MATCHED if muni_verified else MatchStatusEnum.MISSING_IN_CLIENT_DOC,
+                    notice_risk=NoticeRiskEnum.LOW if muni_verified else NoticeRiskEnum.MEDIUM,
+                    statutory_rule="Section 23(1) Proviso — Municipal Taxes Deductible Only Upon Actual Payment Evidence",
+                    explanation=(
+                        f"Municipal tax receipt verified: ₹{float(muni_val):,.2f} deductible before 30% statutory deduction."
+                        if muni_verified
+                        else (
+                            f"Follow-up municipal tax receipt (₹{float(muni_val):,.2f}) uploaded — confirm before claiming deduction."
+                            if muni_val is not None
+                            else "Request paid municipal tax receipt; no unsupported deduction (remains unknown)."
+                        )
+                    ),
+                    recommended_action=ResolutionActionEnum.NO_ACTION if muni_verified else (ResolutionActionEnum.ACCEPT_SOURCE if muni_val is not None else ResolutionActionEnum.REQUEST_ADDITIONAL_INFO),
+                    is_resolved=muni_verified,
+                    resolved_value=float(muni_val) if muni_val is not None else 0.0,
+                    followup_evidence_value=float(muni_val) if muni_val is not None else None,
+                    followup_doc_id=muni_entry["id"] if muni_entry else None,
+                    followup_doc_name=muni_entry["filename"] if muni_entry else None,
+                    source_citations=_select_citations(all_citations, ["municipal", "rent"]),
+                    original_extracted_values={"source_a": None, "source_b": None, "municipal_receipt_amount": muni_val},
+                    ca_corrections_applied=[],
+                    source_doc_ids=doc_ids,
+                )
+            )
+
+        # C) Company Book Revenue vs GST Outward Taxable Supplies & Unposted Invoices
+        if pnl_entry and (gst_entry or inv_reg_entry):
+            book_rev = pnl_entry["normalized"].get("revenue")
+            gst_sup = (
+                (gst_entry["normalized"].get("gst_taxable_supplies") if gst_entry else None)
+                or (inv_reg_entry["normalized"].get("invoice_total") if inv_reg_entry else None)
+            )
+            if book_rev is not None and gst_sup is not None:
+                diff_rev = round(float(gst_sup) - float(book_rev), 2)
+                matched_rev = abs(diff_rev) < 1.0
+                unposted_verified = bool(unposted_inv_entry and unposted_inv_entry.get("ca_review_status") == "VERIFIED")
+                fu_val = (unposted_inv_entry["normalized"].get("taxable_amount_excl_gst") if unposted_inv_entry else None)
+                rows.append(
+                    ReconciliationRow(
+                        id="row-company-revenue",
+                        category="Corporate Revenue & GST",
+                        field_label="Revenue reconciliation",
+                        source_a_label="Draft Company P&L (Revenue)",
+                        source_b_label="GST Outward Supplies & Invoice Register",
+                        form_16_value=float(book_rev),
+                        form_26as_value=float(gst_sup),
+                        ais_value=float(fu_val) if fu_val is not None else (inv_reg_entry["normalized"].get("unposted_invoice_total") if inv_reg_entry else None),
+                        variance=abs(diff_rev),
+                        signed_difference=diff_rev,
+                        absolute_difference=abs(diff_rev),
+                        match_status=MatchStatusEnum.MATCHED if matched_rev else MatchStatusEnum.MISMATCH_VARIANCE,
+                        notice_risk=NoticeRiskEnum.LOW if (matched_rev or unposted_verified) else NoticeRiskEnum.HIGH,
+                        statutory_rule="Section 145 Revenue Recognition & GSTR-1 / Book Sales Reconciliation",
+                        explanation=(
+                            "Book revenue aligns cleanly with GST taxable supplies and invoice register."
+                            if matched_rev
+                            else f"GST/Invoice register (₹{float(gst_sup):,.2f}) exceeds Draft Book P&L (₹{float(book_rev):,.2f}) by ₹{abs(diff_rev):,.2f} — verify unposted invoice and post approved revenue/receivable correction."
+                        ),
+                        recommended_action=ResolutionActionEnum.NO_ACTION if matched_rev else ResolutionActionEnum.ACCEPT_SOURCE,
+                        is_resolved=matched_rev or unposted_verified,
+                        resolved_value=float(gst_sup) if (matched_rev or unposted_verified) else float(book_rev),
+                        followup_evidence_value=float(fu_val) if fu_val is not None else None,
+                        followup_doc_id=unposted_inv_entry["id"] if unposted_inv_entry else None,
+                        followup_doc_name=unposted_inv_entry["filename"] if unposted_inv_entry else None,
+                        source_citations=_select_citations(all_citations, ["revenue", "gst", "demo-a5", "unposted"]),
+                        original_extracted_values={"book_revenue": float(book_rev), "gst_taxable_supplies": float(gst_sup), "unposted_invoice": fu_val},
+                        ca_corrections_applied=[],
+                        source_doc_ids=doc_ids,
+                    )
+                )
+
+        # D) Student / Freelancer Declared Receipts vs Invoice Register vs Bank Credits
+        if freelance_entry and decl_entry:
+            decl_rec = decl_entry["normalized"].get("declared_consulting_receipts")
+            inv_tot = freelance_entry["normalized"].get("invoice_total")
+            if decl_rec is not None and inv_tot is not None:
+                diff_rec = round(float(inv_tot) - float(decl_rec), 2)
+                matched_rec = abs(diff_rec) < 1.0
+                inv_verified = bool(freelance_entry.get("ca_review_status") == "VERIFIED")
+                rows.append(
+                    ReconciliationRow(
+                        id="row-student-receipts",
+                        category="Professional Receipts",
+                        field_label="Professional receipts",
+                        source_a_label="Taxpayer Declaration",
+                        source_b_label="Freelance Invoice Register",
+                        form_16_value=float(decl_rec),
+                        form_26as_value=float(inv_tot),
+                        ais_value=None,
+                        variance=abs(diff_rec),
+                        signed_difference=diff_rec,
+                        absolute_difference=abs(diff_rec),
+                        match_status=MatchStatusEnum.MATCHED if matched_rec else MatchStatusEnum.MISMATCH_VARIANCE,
+                        notice_risk=NoticeRiskEnum.LOW if (matched_rec or inv_verified) else NoticeRiskEnum.MEDIUM,
+                        statutory_rule="Section 28 / 44ADA Professional Gross Receipts Completeness",
+                        explanation=(
+                            "Declared consulting receipts match invoice register."
+                            if matched_rec
+                            else f"Invoice register total (₹{float(inv_tot):,.2f}) differs from taxpayer declaration (₹{float(decl_rec):,.2f}) by ₹{abs(diff_rec):,.2f}. Confirm invoice register."
+                        ),
+                        recommended_action=ResolutionActionEnum.NO_ACTION if matched_rec else ResolutionActionEnum.ACCEPT_SOURCE,
+                        is_resolved=matched_rec or inv_verified,
+                        resolved_value=float(inv_tot) if (matched_rec or inv_verified) else float(decl_rec),
+                        source_citations=_select_citations(all_citations, ["consulting", "demo-f", "invoice"]),
+                        original_extracted_values={"declared": float(decl_rec), "invoice_total": float(inv_tot)},
+                        ca_corrections_applied=[],
+                        source_doc_ids=doc_ids,
+                    )
+                )
+
+        if freelance_entry and bank_sum_or_tx:
+            inv_tot = freelance_entry["normalized"].get("invoice_total")
+            bank_cr = bank_sum_or_tx["normalized"].get("total_bank_credits")
+            if inv_tot is not None and bank_cr is not None:
+                diff_sb = round(float(bank_cr) - float(inv_tot), 2)
+                fam_v = float((fam_entry["normalized"].get("family_transfer_amount") if fam_entry else None) or bank_sum_or_tx["normalized"].get("family_support_transfer") or 0.0)
+                int_v = float(bank_sum_or_tx["normalized"].get("savings_interest") or 0.0)
+                fam_verified = bool(fam_entry and fam_entry.get("ca_review_status") == "VERIFIED")
+                rows.append(
+                    ReconciliationRow(
+                        id="row-student-bank-credits",
+                        category="Bank Credit Classification",
+                        field_label="Bank credits vs invoices",
+                        source_a_label="Freelance Invoice Register",
+                        source_b_label="Annual Bank Credits",
+                        form_16_value=float(inv_tot),
+                        form_26as_value=float(bank_cr),
+                        ais_value=fam_v if fam_v > 0 else None,
+                        variance=abs(diff_sb),
+                        signed_difference=diff_sb,
+                        absolute_difference=abs(diff_sb),
+                        match_status=MatchStatusEnum.MATCHED if abs(diff_sb) < 1.0 else MatchStatusEnum.MISMATCH_VARIANCE,
+                        notice_risk=NoticeRiskEnum.LOW if (abs(diff_sb) < 1.0 or fam_verified) else NoticeRiskEnum.MEDIUM,
+                        statutory_rule="Section 56(2)(x) Relative Support Transfer Segregation vs Consulting Receipts",
+                        explanation=(
+                            f"Bank credits (₹{float(bank_cr):,.2f}) exceed invoice register (₹{float(inv_tot):,.2f}) by ₹{abs(diff_sb):,.2f}. Classify ₹{fam_v:,.0f} family support transfer and ₹{int_v:,.0f} interest separately; review gift treatment."
+                        ),
+                        recommended_action=ResolutionActionEnum.CLASSIFY_TRANSACTION,
+                        is_resolved=abs(diff_sb) < 1.0 or fam_verified,
+                        resolved_value=float(inv_tot),
+                        followup_evidence_value=fam_v if fam_entry else None,
+                        followup_doc_id=fam_entry["id"] if fam_entry else None,
+                        followup_doc_name=fam_entry["filename"] if fam_entry else None,
+                        classification_label=f"Family Transfer (₹{fam_v:,.0f}) + Interest (₹{int_v:,.0f})",
+                        source_citations=_select_citations(all_citations, ["family", "father", "credit", "interest"]),
+                        original_extracted_values={"invoice_total": float(inv_tot), "bank_credits": float(bank_cr), "family_transfer": fam_v, "interest": int_v},
+                        ca_corrections_applied=[],
+                        source_doc_ids=doc_ids,
+                    )
+                )
+
+        # Legacy Shopkeeper Sec 44AD Business, GST & Bank Credit Cross-Checks (preserved)
         biz_data = prov.get("business_data") or {}
         gst_data = prov.get("gst_data") or {}
         bank_data = prov.get("bank_data") or {}
@@ -412,7 +847,7 @@ class ReconciliationEngine:
         bank_credits = float(bank_data.get("total_credits") or 0.0) if bank_data else None
 
         present_biz_vals = [v for v in (biz_turnover, gst_turnover, bank_credits) if v is not None and v > 0]
-        if present_biz_vals:
+        if present_biz_vals and not (pnl_entry or sales_entry or freelance_entry):
             var_biz = round(max(present_biz_vals) - min(present_biz_vals), 2) if len(present_biz_vals) >= 2 else 0.0
             matched_biz = var_biz <= max(1000.0, max(present_biz_vals) * 0.02)
             rows.append(
@@ -480,8 +915,15 @@ class ReconciliationEngine:
             )
 
         # ------------------------------------------------------------------
-        # 7. Summary Metrics
+        # 7. Attach plain-English guidance & Summary Metrics
         # ------------------------------------------------------------------
+        for r in rows:
+            s_exp, s_prompt, s_field = build_row_plain_guidance(r)
+            r.simple_explanation = s_exp
+            r.suggested_clarification_prompt = s_prompt
+            r.suggested_field_path = s_field
+            r.discrepancy_category = infer_discrepancy_category(r)
+
         total_items = len(rows)
         discrepancies = [r for r in rows if not r.is_resolved or r.match_status != MatchStatusEnum.MATCHED]
         high_risks = [r for r in discrepancies if r.notice_risk == NoticeRiskEnum.HIGH]
