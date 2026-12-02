@@ -62,9 +62,9 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
             <UserCheck className="w-4 h-4 text-[#2DD4BF]" />
           </div>
           <div>
-            <p className="text-xs font-bold text-[#10243E]">No Active Customer Workspace Selected</p>
+            <p className="text-xs font-bold text-[#10243E]">No Active Customer Selected</p>
             <p className="text-[11.5px] text-[#64748B]">
-              Select an existing customer, onboard a new taxpayer, or launch an Investor Demo scenario to begin the 10-stage workflow.
+              Select or add a taxpayer to start.
             </p>
           </div>
         </div>

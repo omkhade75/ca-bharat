@@ -11,7 +11,7 @@ import ThemeSwitcher from './ThemeSwitcher'
  *   New CA Firm Registration (/api/auth/register-firm), and Bearer Token verification.
  * - Routes CLIENT logins to /portal and CA_PARTNER/CA_STAFF to CA Workspace.
  */
-export default function BackendAuthModal({ isOpen, onClose }) {
+export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = null }) {
   const navigate = useNavigate()
   const {
     authSession,
@@ -56,6 +56,8 @@ export default function BackendAuthModal({ isOpen, onClose }) {
       onClose?.()
       if (session?.role === 'CLIENT') {
         navigate('/portal')
+      } else {
+        onAuthenticated?.(session)
       }
     } catch (err) {
       setLocalError(err?.message || 'Backend authentication failed.')
@@ -100,6 +102,8 @@ export default function BackendAuthModal({ isOpen, onClose }) {
       onClose?.()
       if (session?.role === 'CLIENT') {
         navigate('/portal')
+      } else {
+        onAuthenticated?.(session)
       }
     } catch (err) {
       setLocalError(err?.message || 'Token rejected by backend server.')

@@ -180,7 +180,8 @@ describe('ITR Selection & Filing Workflow', () => {
     })
   })
 
-  it('renders V2 CA-facing landing page with 6 fintech sections and zero technical jargon', () => {
+  it('renders V2 CA-facing landing page with 6 fintech sections and zero technical jargon', async () => {
+    const user = userEvent.setup()
     render(
       <MemoryRouter>
         <WorkflowMainPage />
@@ -219,6 +220,10 @@ describe('ITR Selection & Filing Workflow', () => {
     expect(screen.getByTestId('landing-signin-btn')).toBeInTheDocument()
     expect(screen.getByTestId('landing-explore-demo-btn')).toBeInTheDocument()
     expect(screen.getByTestId('final-cta-experience-btn')).toBeInTheDocument()
+
+    // Entering workspace from Landing Page while signed out opens unified Sign In modal directly
+    await user.click(screen.getByTestId('hero-explore-workspace-btn'))
+    expect(await screen.findByText(/Sign In to CA Bharat AI/i)).toBeInTheDocument()
   })
 
   it('renders Deterministic ITR Selection tab with Rule 12 decision tree and satisfied conditions', async () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Sun, Moon, Monitor, Check, ChevronDown } from 'lucide-react'
+import { Sun, Moon, Check, ChevronDown } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 
 const THEME_OPTIONS = [
@@ -14,22 +14,15 @@ const THEME_OPTIONS = [
     id: 'dark',
     label: 'Dark',
     fullLabel: 'Dark Mode',
-    description: 'Midnight navy palette',
+    description: 'Obsidian satin theme',
     icon: Moon,
-  },
-  {
-    id: 'system',
-    label: 'System',
-    fullLabel: 'System Default',
-    description: 'Match device settings',
-    icon: Monitor,
   },
 ]
 
 /**
- * Compact, accessible Light / Dark / System Default theme switcher.
+ * Compact, accessible Light / Dark theme switcher.
  * Supports:
- * - variant="segmented": 1-click pill with Sun / Moon / Monitor buttons (with optional text labels)
+ * - variant="segmented": 1-click pill with Sun / Moon buttons (with optional text labels)
  * - variant="dropdown": ultra-compact menu button for tight mobile or modal headers
  */
 export default function ThemeSwitcher({
@@ -40,7 +33,7 @@ export default function ThemeSwitcher({
   className = '',
   testId = 'theme-switcher',
 }) {
-  const { themePreference, setThemePreference, resolvedTheme, systemTheme } = useTheme()
+  const { setThemePreference, resolvedTheme } = useTheme()
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
 
@@ -64,7 +57,8 @@ export default function ThemeSwitcher({
     }
   }, [open, variant])
 
-  const activeOption = THEME_OPTIONS.find((o) => o.id === themePreference) || THEME_OPTIONS[2]
+  const activeThemeId = resolvedTheme === 'dark' ? 'dark' : 'light'
+  const activeOption = THEME_OPTIONS.find((o) => o.id === activeThemeId) || THEME_OPTIONS[0]
   const ActiveIcon = activeOption.icon
   const isDarkSurface = surface === 'dark-header'
 
@@ -99,14 +93,14 @@ export default function ThemeSwitcher({
           <div
             role="menu"
             aria-label="Choose appearance theme"
-            className="absolute right-0 mt-1.5 w-48 rounded-xl border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] shadow-xl py-1.5 z-50"
+            className="absolute right-0 mt-1.5 w-44 rounded-xl border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] shadow-xl py-1.5 z-50"
           >
             <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--cb-text-muted)]">
               Appearance
             </div>
             {THEME_OPTIONS.map((opt) => {
               const Icon = opt.icon
-              const isSelected = themePreference === opt.id
+              const isSelected = activeThemeId === opt.id
               return (
                 <button
                   key={opt.id}
@@ -126,10 +120,7 @@ export default function ThemeSwitcher({
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">
-                      {opt.fullLabel}
-                      {opt.id === 'system' ? ` (${systemTheme === 'dark' ? 'Dark' : 'Light'})` : ''}
-                    </span>
+                    <span className="truncate">{opt.fullLabel}</span>
                   </span>
                   {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
                 </button>
@@ -154,11 +145,8 @@ export default function ThemeSwitcher({
     >
       {THEME_OPTIONS.map((opt) => {
         const Icon = opt.icon
-        const isSelected = themePreference === opt.id
-        const titleText =
-          opt.id === 'system'
-            ? `${opt.fullLabel} (${systemTheme === 'dark' ? 'Dark' : 'Light'})`
-            : opt.fullLabel
+        const isSelected = activeThemeId === opt.id
+        const titleText = opt.fullLabel
 
         return (
           <button
@@ -190,13 +178,7 @@ export default function ThemeSwitcher({
                 isSelected
                   ? opt.id === 'light' && !isDarkSurface
                     ? 'text-amber-500'
-                    : opt.id === 'dark'
-                      ? isDarkSurface
-                        ? 'text-[#09090B]'
-                        : 'text-[#09090B]'
-                      : isDarkSurface
-                        ? 'text-[#09090B]'
-                        : 'text-[#2563EB] dark:text-[#09090B]'
+                    : 'text-[#09090B]'
                   : ''
               }`}
             />

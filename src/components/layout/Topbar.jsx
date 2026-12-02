@@ -17,7 +17,6 @@ import {
 import { useApp } from '../../context/AppContext'
 import { SUPPORTED_LANGUAGES } from '../../i18n/translations'
 import { LogoMark } from '../common/Logo'
-import apiClient from '../../services/apiClient'
 import BackendAuthModal from '../common/BackendAuthModal'
 import ThemeSwitcher from '../common/ThemeSwitcher'
 
@@ -40,33 +39,12 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   const [showNotifications, setShowNotifications] = useState(false)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [resetFeedback, setResetFeedback] = useState(false)
-  const [backendStatus, setBackendStatus] = useState({ online: false, checking: true, latency: null })
   const [showAuthModal, setShowAuthModal] = useState(false)
 
   const notifRef = useRef(null)
   const userMenuRef = useRef(null)
 
   const unreadCount = notifications.filter((n) => !n.read).length
-
-  useEffect(() => {
-    let mounted = true
-    async function verifyBackend() {
-      const res = await apiClient.checkHealth()
-      if (mounted) {
-        setBackendStatus({
-          online: res.online,
-          checking: false,
-          latency: res.latency || null,
-        })
-      }
-    }
-    verifyBackend()
-    const timer = setInterval(verifyBackend, 30000)
-    return () => {
-      mounted = false
-      clearInterval(timer)
-    }
-  }, [])
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -147,7 +125,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         </div>
       </div>
 
-      {/* Right: Theme Switcher, Language, Backend Status, Demo Drawer, Landing Link, Auth, Notifications, User */}
+      {/* Right: Theme Switcher, Language, Demo Tour, Auth, Notifications, User */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div className="hidden md:block shrink-0">
           <ThemeSwitcher variant="segmented" size="xs" testId="topbar-theme-switcher" />
@@ -173,34 +151,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           </select>
         </div>
 
-        <div
-          title={
-            backendStatus.online
-              ? `FastAPI Backend connected (${backendStatus.latency}ms)`
-              : 'Connecting to FastAPI Python Backend...'
-          }
-          className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
-            backendStatus.online
-              ? 'bg-[var(--cb-success-bg)] text-[var(--cb-success-text)] border-[var(--cb-success-border)]'
-              : backendStatus.checking
-              ? 'bg-[var(--cb-bg-subtle)] text-[var(--cb-text-secondary)] border-[var(--cb-border)]'
-              : 'bg-[var(--cb-warning-bg)] text-[var(--cb-warning-text)] border-[var(--cb-warning-border)]'
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              backendStatus.online ? 'bg-[#10B981]' : 'bg-[#F59E0B]'
-            }`}
-          />
-          <span>
-            {backendStatus.online
-              ? 'Backend Live'
-              : backendStatus.checking
-              ? 'Connecting...'
-              : 'API Offline'}
-          </span>
-        </div>
-
         {setIsGuidedDemoOpen && (
           <button
             type="button"
@@ -211,14 +161,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
             <span>Demo Tour</span>
           </button>
         )}
-
-        <Link
-          to="/"
-          title={t('landing_page')}
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[var(--cb-text)] bg-[var(--cb-bg-subtle)] hover:bg-[var(--cb-surface-elevated)] rounded-lg transition-colors border border-[var(--cb-border)] cursor-pointer"
-        >
-          <span>{t('landing_page')}</span>
-        </Link>
 
         <button
           type="button"
@@ -232,7 +174,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         >
           <KeyRound className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">
-            {authSession?.access_token ? `${authSession.role}` : t('sign_in_api')}
+            {authSession?.access_token ? `${authSession.role}` : 'Sign In'}
           </span>
         </button>
 
@@ -328,7 +270,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
                 {authSession?.actor_name || 'CA Partner Preview'}
               </p>
               <p className="text-[10px] text-[var(--cb-text-secondary)] leading-tight whitespace-nowrap">
-                {authSession?.role ? `Role: ${authSession.role}` : 'Sign in required'}
+                {authSession?.role ? `Role: ${authSession.role}` : 'Preview'}
               </p>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[var(--cb-text-secondary)]" />
@@ -337,9 +279,9 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           {showUserMenu && (
             <div className="absolute right-0 mt-2 w-60 bg-[var(--cb-card)] text-[var(--cb-text)] rounded-xl shadow-xl border border-[var(--cb-border)] py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100">
               <div className="px-3.5 py-2.5 border-b border-[var(--cb-border)]">
-                <p className="font-bold text-[var(--cb-text)]">{authSession?.actor_name || 'Preview Mode (Signed Out)'}</p>
+                <p className="font-bold text-[var(--cb-text)]">{authSession?.actor_name || 'Preview Mode'}</p>
                 <p className="text-[11px] text-[var(--cb-text-secondary)] mt-0.5">
-                  {authSession?.role ? `Verified Role: ${authSession.role}` : 'Sign in for live backend operations'}
+                  {authSession?.role ? `${authSession.role}` : 'Sign in to save firm work'}
                 </p>
                 <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] bg-[var(--cb-bg-subtle)] text-[var(--cb-text)] border border-[var(--cb-border)] font-medium rounded">
                   {authSession?.firm_id ? `Tenant: ${authSession.firm_id}` : 'Demo Workspace Mode'}
@@ -377,10 +319,11 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
                 <Link
                   to="/"
                   onClick={() => setShowUserMenu(false)}
+                  data-testid="user-menu-home-link"
                   className="w-full text-left px-3.5 py-1.5 text-[var(--cb-royal)] hover:bg-[var(--cb-info-bg)] font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  <span>Landing & Sign In</span>
+                  <span>Home &amp; Sign In</span>
                 </Link>
                 <button
                   type="button"

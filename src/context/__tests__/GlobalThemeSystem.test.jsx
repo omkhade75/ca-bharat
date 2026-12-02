@@ -61,7 +61,7 @@ describe('Global Light, Dark & System Theme System', () => {
     window.matchMedia = originalMatchMedia
   })
 
-  it('supports Light, Dark, and System Default preferences with document root classes and tokens', async () => {
+  it('supports Light and Dark modes only (no computer/system button) with document root classes and tokens', async () => {
     const user = userEvent.setup()
     const mql = createMockMatchMedia(false)
     window.matchMedia = vi.fn().mockReturnValue(mql)
@@ -73,7 +73,9 @@ describe('Global Light, Dark & System Theme System', () => {
       </ThemeProvider>
     )
 
-    expect(screen.getByTestId('probe-pref')).toHaveTextContent('system')
+    expect(screen.queryByTestId('theme-option-system')).not.toBeInTheDocument()
+    expect(screen.getByTestId('theme-option-light')).toBeInTheDocument()
+    expect(screen.getByTestId('theme-option-dark')).toBeInTheDocument()
     expect(screen.getByTestId('probe-resolved')).toHaveTextContent('light')
     expect(document.documentElement.classList.contains('light')).toBe(true)
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
@@ -94,7 +96,7 @@ describe('Global Light, Dark & System Theme System', () => {
     expect(document.documentElement.classList.contains('light')).toBe(true)
   })
 
-  it('follows live operating system appearance changes only when set to System Default', async () => {
+  it('respects explicit Light/Dark toggle independently of OS prefers-color-scheme changes', async () => {
     const user = userEvent.setup()
     const mql = createMockMatchMedia(false)
     window.matchMedia = vi.fn().mockReturnValue(mql)
@@ -108,12 +110,6 @@ describe('Global Light, Dark & System Theme System', () => {
 
     expect(screen.getByTestId('probe-resolved')).toHaveTextContent('light')
 
-    act(() => {
-      mql.dispatchChange(true)
-    })
-    expect(screen.getByTestId('probe-resolved')).toHaveTextContent('dark')
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-
     await user.click(screen.getByTestId('theme-option-light'))
     expect(screen.getByTestId('probe-resolved')).toHaveTextContent('light')
 
@@ -124,8 +120,9 @@ describe('Global Light, Dark & System Theme System', () => {
     // Manual light choice remains active regardless of OS changes
     expect(screen.getByTestId('probe-resolved')).toHaveTextContent('light')
 
-    await user.click(screen.getByTestId('theme-option-system'))
+    await user.click(screen.getByTestId('theme-option-dark'))
     expect(screen.getByTestId('probe-resolved')).toHaveTextContent('dark')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
   it('persists theme preference across reloads and preserves it when clearing demo workspace data', async () => {
@@ -190,9 +187,12 @@ describe('Global Light, Dark & System Theme System', () => {
     expect(searchInput).toHaveValue('Rahul')
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
 
-    // Navigate back to Landing Page via topbar Landing Page link
-    const landingLink = screen.getAllByRole('link', { name: /Landing/i })[0]
-    await user.click(landingLink)
+    expect(screen.queryByText(/Backend Live/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Landing Page$/i })).not.toBeInTheDocument()
+
+    // Navigate back to Landing Page via Topbar User Menu Home & Sign In link
+    await user.click(screen.getByRole('button', { name: /Open partner account menu/i }))
+    await user.click(screen.getByTestId('user-menu-home-link'))
 
     expect(await screen.findByText(/Unlimited possibilities\./i)).toBeInTheDocument()
     expect(document.documentElement.classList.contains('dark')).toBe(true)

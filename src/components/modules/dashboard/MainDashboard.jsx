@@ -142,7 +142,7 @@ export default function MainDashboard() {
           </span>
         }
         title="Your practice, simplified."
-        tagline="Manage customers, automate financial preparation and focus on professional review."
+        tagline="Tax preparation, review, and client insights."
         actions={
           <>
             <button

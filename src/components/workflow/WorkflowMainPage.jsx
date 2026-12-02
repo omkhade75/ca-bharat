@@ -45,28 +45,28 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     title: 'COLLECT',
-    summary: 'Gather client statements, invoices, and tax certificates in one vault.',
+    summary: 'Gather client statements in one vault.',
     icon: FolderOpen,
     gradient: 'from-[#2563EB] to-[#6155F5]',
   },
   {
     step: '02',
     title: 'UNDERSTAND',
-    summary: 'Organize records clearly and spotlight mismatches before filing.',
+    summary: 'Spot missing docs & TDS mismatches.',
     icon: Search,
     gradient: 'from-[#6155F5] to-[#0D9488]',
   },
   {
     step: '03',
     title: 'PREPARE',
-    summary: 'Review tax calculations and complete draft return schedules.',
+    summary: 'Verify tax & finish draft schedules.',
     icon: FileCheck2,
     gradient: 'from-[#0D9488] to-[#10B981]',
   },
   {
     step: '04',
     title: 'ADVISE',
-    summary: 'Deliver annual financial insights that deepen year-round trust.',
+    summary: 'Share clear year-round insights.',
     icon: TrendingUp,
     gradient: 'from-[#10B981] to-[#5EEAD4]',
   },
@@ -238,6 +238,7 @@ export default function WorkflowMainPage() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [showSignInModal, setShowSignInModal] = useState(false)
+  const [pendingTargetRoute, setPendingTargetRoute] = useState('/dashboard')
   const [showCustomersModal, setShowCustomersModal] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [customerSearch, setCustomerSearch] = useState('')
@@ -292,9 +293,18 @@ export default function WorkflowMainPage() {
     navigate('/firm-clients?tab=CLIENTS')
   }
 
-  const handleExploreWorkspace = () => {
+  const handleExploreWorkspace = (targetRoute = '/dashboard') => {
     setMobileMenuOpen(false)
-    navigate('/dashboard')
+    const destination =
+      typeof targetRoute === 'string' && targetRoute.startsWith('/') ? targetRoute : '/dashboard'
+    if (authSession?.access_token) {
+      navigate(destination)
+      return
+    }
+    setPendingTargetRoute(destination)
+    setPanelError(null)
+    setPanelTab('SIGN_IN')
+    setShowSignInModal(true)
   }
 
   const handlePanelLogin = async (e) => {
@@ -317,7 +327,7 @@ export default function WorkflowMainPage() {
       })
       setLoginPassword('')
       setShowSignInModal(false)
-      navigate(session?.role === 'CLIENT' ? '/portal' : '/dashboard')
+      navigate(session?.role === 'CLIENT' ? '/portal' : pendingTargetRoute || '/dashboard')
     } catch (err) {
       setPanelError(err?.message || 'Unable to sign in. Please verify your credentials.')
     } finally {
@@ -347,7 +357,9 @@ export default function WorkflowMainPage() {
       await appContext.registerFirmAccount(firmForm)
       setFirmForm({ firmName: '', icaiFrn: '', partnerName: '', email: '', password: '' })
       setShowSignInModal(false)
-      navigate('/firm-clients')
+      navigate(
+        pendingTargetRoute && pendingTargetRoute !== '/dashboard' ? pendingTargetRoute : '/firm-clients'
+      )
     } catch (err) {
       setPanelError(err?.message || 'Unable to register CA firm.')
     } finally {
@@ -562,14 +574,14 @@ export default function WorkflowMainPage() {
                 </h1>
 
                 <p className="text-base sm:text-lg text-[#475569] dark:text-[#EAE6DC] leading-relaxed max-w-md">
-                  Simplify tax preparation. Understand client finances. Grow your practice.
+                  Tax preparation, review, and client insights in one workspace.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     data-testid="hero-explore-workspace-btn"
-                    onClick={handleExploreWorkspace}
+                    onClick={() => handleExploreWorkspace('/dashboard')}
                     className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-white dark:to-[#EAE6DC] hover:opacity-95 text-white dark:text-[#09090B] text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-600/20 dark:shadow-black/60 cursor-pointer"
                   >
                     <span>Explore CA Bharat AI</span>
@@ -587,8 +599,8 @@ export default function WorkflowMainPage() {
                   </button>
                 </div>
 
-                <p className="text-xs font-medium text-[#64748B] dark:text-[#B6B0A4] pt-1">
-                  File better. Understand more. Advise all year. &nbsp;·&nbsp; AI assists · Rules calculate · CA decides
+                <p className="text-xs font-medium text-[#64748B] dark:text-[#B6B0A4] pt-0.5">
+                  AI assists · Rules calculate · CA decides
                 </p>
               </div>
 
@@ -646,7 +658,7 @@ export default function WorkflowMainPage() {
                         </span>
                       </div>
                       <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-semibold whitespace-nowrap shrink-0">
-                        Synthetic Draft Preview
+                        Draft Preview
                       </span>
                     </div>
 
@@ -704,18 +716,13 @@ export default function WorkflowMainPage() {
         {/* SECTION TWO — WHAT WE DO (Colorful Asymmetric Bento Grid) */}
         <section id="what-we-do" className="scroll-mt-16 py-14 sm:py-18 bg-[#EDF4FF] dark:bg-[#11100E] dark:border-y dark:border-[#292622]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#5EEAD4]">
-                  What We Do
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] dark:text-white font-display tracking-tight">
-                  Less paperwork. More possibilities.
-                </h2>
-              </div>
-              <p className="text-sm text-[#64748B] dark:text-[#EAE6DC] max-w-md">
-                Eliminate scattered client documents, manual re-entry, and tedious mismatch checks.
-              </p>
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#5EEAD4]">
+                What We Do
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] dark:text-white font-display tracking-tight">
+                Less paperwork. More possibilities.
+              </h2>
             </div>
 
             {/* 4 Colorful Asymmetric Bento Feature Blocks with Interactive 3D Hover */}
@@ -729,7 +736,7 @@ export default function WorkflowMainPage() {
                     </div>
                     <h3 className="text-xl font-bold font-display text-white">Document Intelligence</h3>
                     <p className="text-sm text-blue-100 dark:text-[#EAE6DC]">
-                      Turn scattered salary slips, bank statements, and business records into structured client figures automatically.
+                      Turn salary slips, bank statements, and invoices into structured figures.
                     </p>
                   </div>
                 </div>
@@ -754,7 +761,7 @@ export default function WorkflowMainPage() {
                   </div>
                   <h3 className="text-xl font-bold font-display text-white">Financial Review</h3>
                   <p className="text-sm text-indigo-100 dark:text-[#EAE6DC]">
-                    Spot missing documents, duplicates, and tax credit mismatches before returns are prepared.
+                    Spot missing documents, duplicates, and TDS mismatches early.
                   </p>
                 </div>
 
@@ -791,7 +798,7 @@ export default function WorkflowMainPage() {
                   </div>
                   <h3 className="text-xl font-bold text-[#10243E] dark:text-white font-display">Tax Preparation</h3>
                   <p className="text-sm text-[#64748B] dark:text-[#EAE6DC]">
-                    Compare tax regimes clearly and prepare accurate, CA-reviewed return schedules faster.
+                    Compare tax regimes and finish CA-reviewed schedules faster.
                   </p>
                 </div>
                 <div className="rounded-xl bg-[#EDF4FF]/80 dark:bg-[#12110F] p-2 border border-blue-100 dark:border-[#302D27]">
@@ -815,7 +822,7 @@ export default function WorkflowMainPage() {
                   </div>
                   <h3 className="text-xl font-bold font-display text-white">Financial Insights</h3>
                   <p className="text-sm text-emerald-50 dark:text-[#EAE6DC]">
-                    Help clients understand income, tax posture, and financial health beyond annual compliance.
+                    Turn annual tax records into clear client financial snapshots.
                   </p>
                 </div>
                 <div className="cb-preserve-light rounded-xl bg-white/95 p-2 border border-white/25 dark:border-[#3A3730] shadow-sm">
@@ -888,7 +895,7 @@ export default function WorkflowMainPage() {
                 <div>
                   <button
                     type="button"
-                    onClick={() => navigate('/tax-reconciliation')}
+                    onClick={() => handleExploreWorkspace('/tax-reconciliation')}
                     className="px-5 py-2.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
                     <span>Open Tax Preparation</span>
@@ -907,7 +914,7 @@ export default function WorkflowMainPage() {
                     Turn tax season into year-round client value.
                   </h3>
                   <p className="text-sm text-emerald-50 dark:text-[#EAE6DC]">
-                    Deliver annual financial snapshots, income composition charts, and clear takeaways clients act on.
+                    Annual income snapshots, composition charts, and clear client takeaways.
                   </p>
                 </div>
 
@@ -939,7 +946,7 @@ export default function WorkflowMainPage() {
                 <div>
                   <button
                     type="button"
-                    onClick={() => navigate('/insights-delivery')}
+                    onClick={() => handleExploreWorkspace('/insights-delivery')}
                     className="px-5 py-2.5 rounded-xl bg-[#081B33] text-white hover:bg-[#102E5C] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
                     <span>Explore Financial Insights</span>
@@ -1027,9 +1034,8 @@ export default function WorkflowMainPage() {
 
             {/* Compact Customer Segment Strip */}
             <div className="pt-6 border-t border-white/10 dark:border-[#292622] space-y-3 [perspective:1200px]">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-slate-300/80 dark:text-[#B6B0A4]">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-300/80 dark:text-[#B6B0A4]">
                 <span>Explore By Client Profile</span>
-                <span className="hidden sm:inline text-[#5EEAD4]/90">Launch live sample workflow</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 {CLIENT_SEGMENTS.map((seg) => {
@@ -1143,15 +1149,11 @@ export default function WorkflowMainPage() {
               <span className="text-[#5EEAD4]">Advise all year.</span>
             </h2>
 
-            <p className="text-base sm:text-lg text-blue-100 dark:text-[#EAE6DC]">
-              Your expertise. Our assistance. Greater client value.
-            </p>
-
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
                 data-testid="final-cta-experience-btn"
-                onClick={handleExploreWorkspace}
+                onClick={() => handleExploreWorkspace('/dashboard')}
                 className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-sm font-bold inline-flex items-center gap-2 shadow-xl hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Experience CA Bharat AI</span>
@@ -1179,13 +1181,13 @@ export default function WorkflowMainPage() {
       </main>
 
       {/* COMPACT FOOTER WITH DISCLOSURES & ACCESSIBILITY UTILITIES */}
-      <footer className="bg-white text-[#64748B] border-t border-[#E2E8F0] dark:bg-[#060607] dark:text-[#B6B0A4] dark:border-[#292622] py-8 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-md">
+      <footer className="bg-white text-[#64748B] border-t border-[#E2E8F0] dark:bg-[#060607] dark:text-[#B6B0A4] dark:border-[#292622] py-7 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-1.5 max-w-md">
               <Logo size="sm" theme="auto" compactSubtitle />
               <p className="text-[11.5px] text-[#64748B] dark:text-[#B6B0A4] leading-relaxed">
-                Prototype preparation platform built to assist Chartered Accountants in India. Not affiliated with the Income Tax Department, Government of India.
+                Independent practice software for India&apos;s Chartered Accountants.
               </p>
             </div>
 
@@ -1220,9 +1222,9 @@ export default function WorkflowMainPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-[#E2E8F0] dark:border-[#292622] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#64748B] dark:text-[#B6B0A4]">
+          <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#292622] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#64748B] dark:text-[#B6B0A4]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF4FF] border border-[#E2E8F0] text-[#10243E] dark:bg-white/5 dark:border-white/10 dark:text-slate-200">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF4FF] border border-[#E2E8F0] text-[#10243E] dark:bg-white/5 dark:border-white/10 dark:text-slate-200 w-fit">
                 <Globe className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#5EEAD4]" />
                 <select
                   aria-label={t('language_label')}
@@ -1241,7 +1243,7 @@ export default function WorkflowMainPage() {
               <button
                 type="button"
                 data-testid="btn-add-new-customer"
-                onClick={() => navigate('/firm-clients?action=add')}
+                onClick={() => handleExploreWorkspace('/firm-clients?action=add')}
                 className="inline-flex items-center gap-1 hover:text-[#10243E] dark:hover:text-white cursor-pointer"
               >
                 <UserPlus className="w-3 h-3 text-[#0D9488] dark:text-[#5EEAD4]" />
@@ -1267,7 +1269,7 @@ export default function WorkflowMainPage() {
         isOpen={showSignInModal}
         onClose={() => setShowSignInModal(false)}
         title="Sign In to CA Bharat AI"
-        subtitle="Access your firm practice workspace, register a CA firm, or open the client portal"
+        subtitle="Authenticate once to open your practice workspace"
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
@@ -1284,8 +1286,8 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'SIGN_IN'
-                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
-                  : 'text-[#64748B]'
+                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
+                  : 'text-[var(--cb-text-secondary)]'
               }`}
             >
               Sign In
@@ -1298,8 +1300,8 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'REGISTER'
-                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
-                  : 'text-[#64748B]'
+                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
+                  : 'text-[var(--cb-text-secondary)]'
               }`}
             >
               Register Firm
@@ -1312,8 +1314,8 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'PORTAL'
-                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
-                  : 'text-[#64748B]'
+                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
+                  : 'text-[var(--cb-text-secondary)]'
               }`}
             >
               Client Portal
@@ -1323,7 +1325,7 @@ export default function WorkflowMainPage() {
           {panelError && (
             <div
               role="alert"
-              className="bg-red-50 border border-red-200 text-[#DC2626] rounded-lg p-2.5 text-xs"
+              className="bg-[var(--cb-error-bg)] border border-[var(--cb-error-border)] text-[var(--cb-error-text)] rounded-lg p-2.5 text-xs"
             >
               {panelError}
             </div>
@@ -1332,7 +1334,7 @@ export default function WorkflowMainPage() {
           {panelTab === 'SIGN_IN' && (
             <form onSubmit={handlePanelLogin} className="space-y-3 text-xs">
               <div>
-                <label htmlFor="landing-login-user" className="block font-semibold text-[#172B45] mb-1">
+                <label htmlFor="landing-login-user" className="block font-semibold text-[var(--cb-text)] mb-1">
                   Account Username / Email
                 </label>
                 <input
@@ -1342,11 +1344,11 @@ export default function WorkflowMainPage() {
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
                   placeholder="partner@firm.in"
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg bg-white text-xs"
+                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                 />
               </div>
               <div>
-                <label htmlFor="landing-login-pass" className="block font-semibold text-[#172B45] mb-1">
+                <label htmlFor="landing-login-pass" className="block font-semibold text-[var(--cb-text)] mb-1">
                   Password
                 </label>
                 <input
@@ -1356,27 +1358,36 @@ export default function WorkflowMainPage() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg bg-white text-xs"
+                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                 />
               </div>
               <button
                 type="submit"
                 disabled={panelBusy}
-                className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 rounded-lg bg-[#2563EB] dark:bg-white hover:bg-blue-700 dark:hover:bg-[#EAE6DC] text-white dark:text-[#09090B] font-bold transition-colors cursor-pointer disabled:opacity-60"
               >
-                {panelBusy ? 'Verifying Session...' : 'Sign In to Workspace'}
+                {panelBusy ? 'Signing In...' : 'Sign In & Open Workspace'}
               </button>
-              <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1">
-                <span>Role &amp; firm session protected</span>
+              <div className="flex items-center justify-between text-[11px] text-[var(--cb-text-secondary)] pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSignInModal(false)
+                    navigate(pendingTargetRoute || '/dashboard')
+                  }}
+                  className="hover:text-[var(--cb-text)] hover:underline cursor-pointer"
+                >
+                  Continue as Preview &rarr;
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setShowSignInModal(false)
                     setShowAuthModal(true)
                   }}
-                  className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                  className="text-[var(--cb-royal)] font-semibold hover:underline cursor-pointer"
                 >
-                  Token / Session Sign-In
+                  Token Sign-In
                 </button>
               </div>
             </form>
@@ -1385,68 +1396,68 @@ export default function WorkflowMainPage() {
           {panelTab === 'REGISTER' && (
             <form onSubmit={handlePanelRegister} className="space-y-2.5 text-xs">
               <div>
-                <label className="block font-semibold text-[#172B45] mb-1">CA Firm Name *</label>
+                <label className="block font-semibold text-[var(--cb-text)] mb-1">CA Firm Name *</label>
                 <input
                   type="text"
                   required
                   value={firmForm.firmName}
                   onChange={(e) => setFirmForm({ ...firmForm, firmName: e.target.value })}
                   placeholder="e.g. Deshmukh & Associates"
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs"
+                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-semibold text-[#172B45] mb-1">ICAI FRN</label>
+                  <label className="block font-semibold text-[var(--cb-text)] mb-1">ICAI FRN</label>
                   <input
                     type="text"
                     value={firmForm.icaiFrn}
                     onChange={(e) => setFirmForm({ ...firmForm, icaiFrn: e.target.value.toUpperCase() })}
                     placeholder="e.g. 123456W"
-                    className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs font-mono"
+                    className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#172B45] mb-1">Partner Name *</label>
+                  <label className="block font-semibold text-[var(--cb-text)] mb-1">Partner Name *</label>
                   <input
                     type="text"
                     required
                     value={firmForm.partnerName}
                     onChange={(e) => setFirmForm({ ...firmForm, partnerName: e.target.value })}
                     placeholder="CA Name"
-                    className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs"
+                    className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-semibold text-[#172B45] mb-1">Partner Email *</label>
+                <label className="block font-semibold text-[var(--cb-text)] mb-1">Partner Email *</label>
                 <input
                   type="email"
                   required
                   value={firmForm.email}
                   onChange={(e) => setFirmForm({ ...firmForm, email: e.target.value })}
                   placeholder="partner@cafirm.in"
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs"
+                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-[#172B45] mb-1">Password (min 8 chars) *</label>
+                <label className="block font-semibold text-[var(--cb-text)] mb-1">Password (min 8 chars) *</label>
                 <input
                   type="password"
                   required
                   value={firmForm.password}
                   onChange={(e) => setFirmForm({ ...firmForm, password: e.target.value })}
                   placeholder="Create strong password"
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs"
+                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
                 />
               </div>
               <button
                 type="submit"
                 disabled={panelBusy}
-                className="w-full py-2.5 rounded-lg bg-[#081B33] hover:bg-[#17375B] text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 rounded-lg bg-[#081B33] dark:bg-white hover:bg-[#17375B] dark:hover:bg-[#EAE6DC] text-white dark:text-[#09090B] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <Building2 className="w-3.5 h-3.5" />
-                <span>{panelBusy ? 'Creating Firm Workspace...' : 'Create CA Firm & Partner Account'}</span>
+                <span>{panelBusy ? 'Creating Firm Workspace...' : 'Create CA Firm & Enter Workspace'}</span>
               </button>
             </form>
           )}
@@ -1612,7 +1623,11 @@ export default function WorkflowMainPage() {
 
       {appContext && (
         <>
-          <BackendAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+          <BackendAuthModal
+            isOpen={showAuthModal}
+            onClose={() => setShowAuthModal(false)}
+            onAuthenticated={() => navigate(pendingTargetRoute || '/dashboard')}
+          />
           <GuidedDemoDrawer />
         </>
       )}

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
-import { ShieldCheck, LogOut, Globe, UserCheck } from 'lucide-react'
+import { ShieldCheck, LogOut, UserCheck } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import Logo from '../../common/Logo'
 import ThemeSwitcher from '../../common/ThemeSwitcher'
@@ -42,14 +42,6 @@ export default function ClientPortalLayout() {
           <div className="sm:hidden">
             <ThemeSwitcher variant="dropdown" size="xs" testId="portal-theme-switcher-mobile" />
           </div>
-
-          <Link
-            to="/"
-            className="px-3 py-1.5 rounded-lg border border-[var(--cb-border)] bg-[var(--cb-card)] hover:bg-[var(--cb-bg-subtle)] text-[var(--cb-text)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-          >
-            <Globe className="w-3.5 h-3.5 text-[var(--cb-text-secondary)]" />
-            <span className="hidden xs:inline sm:inline">Landing Page</span>
-          </Link>
 
           {authSession?.access_token && (
             <button
