@@ -21,10 +21,20 @@ import {
   PanelLeftOpen,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { useTheme } from '../../context/ThemeContext'
 import Logo, { LogoMark } from '../common/Logo'
+import ThemeSwitcher from '../common/ThemeSwitcher'
+
+const LIGHT_SECTION_ACCENTS = [
+  'bg-[#FDE047] ring-2 ring-[#FEF08A]/70', // very soft yellow
+  'bg-[#FDA4AF] ring-2 ring-[#FFE4E6]/80', // very soft red/rose
+  'bg-[#F9A8D4] ring-2 ring-[#FCE7F3]/80', // very soft pink
+  'bg-[#FCD34D] ring-2 ring-[#FEF3C7]/80', // soft warm butter
+]
 
 export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {} }) {
   const location = useLocation()
+  const { isDark } = useTheme()
   const { clients, activeClient, setActiveClientId, firmDetails, activeWorkflowMeta, authSession } = useApp()
 
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -165,21 +175,31 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
     <div
       className={`${
         collapsedDesktop ? 'w-[74px]' : 'w-64'
-      } bg-[#10243E] text-slate-200 flex flex-col h-full border-r border-[#17375B] select-none transition-[width] duration-200`}
+      } relative bg-gradient-to-b from-[#FFFDF7] via-white to-[#FFF7FB] dark:from-[#060607] dark:via-[#060607] dark:to-[#060607] text-[#10243E] dark:text-[#F5F2EB] flex flex-col h-full border-r border-rose-100/90 dark:border-[#292622] select-none transition-[width] duration-200 overflow-hidden`}
     >
+      {/* Light-mode delicate pastel ambient glints (very light yellow, rose-red & blush pink) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 dark:hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 12% 8%, rgba(254, 240, 138, 0.28), transparent 36%), radial-gradient(circle at 92% 38%, rgba(254, 205, 211, 0.24), transparent 38%), radial-gradient(circle at 22% 92%, rgba(251, 207, 232, 0.26), transparent 38%)',
+        }}
+      />
+
       {/* Brand Header */}
-      <div className={`p-3.5 border-b border-[#17375B] ${collapsedDesktop ? 'flex flex-col items-center gap-2' : ''}`}>
+      <div className={`relative z-10 p-3.5 border-b border-rose-100/80 dark:border-[#292622] bg-gradient-to-br from-[#FEFCE8]/55 via-white/80 to-[#FDF2F8]/45 dark:from-transparent dark:via-transparent dark:to-transparent ${collapsedDesktop ? 'flex flex-col items-center gap-2' : ''}`}>
         <div className="flex items-center justify-between w-full gap-2">
           {collapsedDesktop ? (
-            <LogoMark size={34} theme="dark" />
+            <LogoMark size={34} theme="auto" />
           ) : (
-            <Logo size="md" theme="dark" compactSubtitle />
+            <Logo size="md" theme="auto" compactSubtitle />
           )}
 
           <button
             type="button"
             onClick={toggleCollapse}
-            className="hidden lg:inline-flex p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#17375B] transition-colors cursor-pointer shrink-0"
+            className="hidden lg:inline-flex p-1.5 text-[#64748B] hover:text-[#10243E] dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-rose-50 dark:hover:bg-[#1C1A17] transition-colors cursor-pointer shrink-0"
             aria-label={collapsedDesktop ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsedDesktop ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -189,7 +209,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-[#17375B] transition-colors cursor-pointer"
+            className="lg:hidden p-1.5 text-[#64748B] hover:text-[#10243E] dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-rose-50 dark:hover:bg-[#1C1A17] transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -197,9 +217,9 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         </div>
 
         {!collapsedDesktop && (
-          <div className="mt-2.5 px-2.5 py-1.5 rounded-lg bg-[#17375B]/80 border border-[#244B78] text-[10.5px] text-slate-200 flex items-center justify-between gap-2">
+          <div className="mt-2.5 px-2.5 py-1.5 rounded-lg bg-[#FEFCE8]/90 dark:bg-[#151412] border border-[#FEF08A] dark:border-[#2E2B26] text-[10.5px] text-[#713F12] dark:text-[#EAE6DC] flex items-center justify-between gap-2 shadow-2xs">
             <div className="flex items-center gap-1.5 min-w-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#E11D48] dark:text-[#10B981] shrink-0" />
               <span className="font-medium truncate">AI assists. Rules calculate. CA decides.</span>
             </div>
           </div>
@@ -208,8 +228,8 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
 
       {/* Active Customer Context Switcher */}
       {!collapsedDesktop && (
-        <div className="p-3 border-b border-[#17375B] bg-[#0B1A2E]/60">
-          <label className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block mb-1">
+        <div className="relative z-10 p-3 border-b border-rose-100/80 dark:border-[#292622] bg-gradient-to-r from-[#FFFDF7]/90 via-[#FFF1F2]/40 to-[#FDF2F8]/55 dark:from-[#0D0C0B] dark:via-[#0D0C0B] dark:to-[#0D0C0B]">
+          <label className="text-[10px] font-semibold tracking-wider text-[#64748B] dark:text-[#B6B0A4] uppercase block mb-1">
             Active Customer
           </label>
           <div className="relative">
@@ -217,7 +237,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               aria-label="Sidebar Active Customer"
               value={activeClient?.id || ''}
               onChange={(e) => setActiveClientId(e.target.value)}
-              className="w-full bg-[#17375B] text-white text-xs rounded-lg px-2.5 py-2 border border-[#2B4C7E] hover:border-blue-400/50 focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] transition-colors appearance-none cursor-pointer pr-7 font-medium truncate"
+              className="w-full bg-white dark:bg-[#191815] text-[#10243E] dark:text-white text-xs rounded-lg px-2.5 py-2 border border-rose-200/80 dark:border-[#3A3730] hover:border-rose-300 dark:hover:border-white/40 focus:outline-hidden focus:ring-2 focus:ring-rose-300 dark:focus:ring-white/40 transition-colors appearance-none cursor-pointer pr-7 font-medium truncate shadow-2xs"
             >
               {clients.length === 0 ? (
                 <option value="">No Active Customer</option>
@@ -229,31 +249,37 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                 ))
               )}
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-300 absolute right-2 top-2.5 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#EAE6DC] absolute right-2 top-2.5 pointer-events-none" />
           </div>
           {activeClient ? (
-            <div className="flex items-center justify-between mt-1.5 text-[11px] text-slate-300">
+            <div className="flex items-center justify-between mt-1.5 text-[11px] text-[#475569] dark:text-[#EAE6DC]">
               <span className="truncate">{activeClient.category?.split(' - ')[0] || activeClient.category}</span>
-              <span className="font-semibold text-teal-300 shrink-0">
+              <span className="font-semibold text-[#BE123C] dark:text-[#5EEAD4] shrink-0">
                 {activeWorkflowMeta?.sidebarBadge || 'Active'}
               </span>
             </div>
           ) : (
-            <div className="mt-1.5 text-[10.5px] text-slate-400">Directory empty</div>
+            <div className="mt-1.5 text-[10.5px] text-[#64748B] dark:text-[#B6B0A4]">Directory empty</div>
           )}
         </div>
       )}
 
       {/* Workflow Navigation */}
-      <nav aria-label="Primary Sidebar Navigation" className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
-        {navSections.map((section) => (
+      <nav aria-label="Primary Sidebar Navigation" className="relative z-10 flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+        {navSections.map((section, sectionIdx) => (
           <div key={section.title} className="space-y-1">
             {!collapsedDesktop ? (
-              <div className="px-2.5 pb-1 text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                {section.title}
+              <div className="px-2.5 pb-1 flex items-center gap-2 text-[10px] font-bold text-[#64748B] dark:text-[#9E978B] tracking-wider uppercase">
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 dark:bg-[#57534E] dark:ring-0 ${
+                    LIGHT_SECTION_ACCENTS[sectionIdx % LIGHT_SECTION_ACCENTS.length]
+                  }`}
+                />
+                <span className="truncate">{section.title}</span>
               </div>
             ) : (
-              <div className="mx-auto w-6 border-t border-[#17375B] my-1.5" />
+              <div className="mx-auto w-6 border-t border-rose-200/70 dark:border-[#292622] my-1.5" />
             )}
 
             {section.items.map((item) => {
@@ -269,20 +295,26 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                     collapsedDesktop ? 'justify-center px-2 py-2.5' : 'justify-between px-3 py-2'
                   } rounded-lg text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-[#17375B] text-white font-semibold shadow-xs border-l-2 border-[#0D9488]'
-                      : 'text-slate-300 hover:bg-[#17375B]/55 hover:text-white'
+                      ? 'bg-gradient-to-r from-[#FEF9C3]/65 via-[#FFE4E6]/75 to-[#FCE7F3]/75 dark:from-[#1E1C18] dark:via-[#1E1C18] dark:to-[#1E1C18] text-[#10243E] dark:text-white font-semibold shadow-2xs dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] border-l-2 border-[#FB7185] dark:border-l-2 dark:border-white'
+                      : 'text-[#334155] dark:text-[#D9D3C7] hover:bg-[#FFFBEB]/85 dark:hover:bg-[#151412] hover:text-[#10243E] dark:hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#2DD4BF]' : 'text-slate-400'}`} />
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active
+                          ? 'text-[#E11D48] dark:text-white'
+                          : 'text-[#64748B] dark:text-[#A6A095]'
+                      }`}
+                    />
                     {!collapsedDesktop && <span className="truncate">{item.label}</span>}
                   </div>
                   {!collapsedDesktop && item.badge && (
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold cb-num ${
                         item.badgeVariant === 'warning'
-                          ? 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
-                          : 'bg-[#10243E] text-slate-200 border border-[#2B4C7E]'
+                          ? 'bg-[#FFE4E6] text-[#BE123C] border border-[#FECDD3] dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/35'
+                          : 'bg-[#FEF9C3]/85 text-[#854D0E] border border-[#FEF08A] dark:bg-[#191815] dark:text-white dark:border-[#3A3730]'
                       }`}
                     >
                       {item.badge}
@@ -295,18 +327,30 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         ))}
       </nav>
 
-      {/* Firm Profile Footer */}
-      <div className="p-3 border-t border-[#17375B] bg-[#0B1A2E]/80">
+      {/* Firm Profile & Mobile Appearance Footer */}
+      <div className="relative z-10 p-3 border-t border-rose-100/80 dark:border-[#292622] bg-gradient-to-r from-[#FEFCE8]/85 via-[#FFF1F2]/65 to-[#FDF2F8]/85 dark:from-[#08080A] dark:via-[#08080A] dark:to-[#08080A] space-y-2.5">
+        {!collapsedDesktop && (
+          <div className="lg:hidden">
+            <ThemeSwitcher
+              variant="segmented"
+              showLabels
+              surface={isDark ? 'dark-header' : 'light'}
+              size="xs"
+              className="w-full"
+              testId="mobile-sidebar-theme-switcher"
+            />
+          </div>
+        )}
         <div className={`flex items-center ${collapsedDesktop ? 'justify-center' : 'gap-2.5'}`}>
-          <div className="w-8 h-8 rounded-full bg-[#17375B] border border-[#2B4C7E] flex items-center justify-center text-[#2DD4BF] shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#FFF1F2] dark:bg-[#1A1916] border border-[#FECDD3] dark:border-[#3A3730] flex items-center justify-center text-[#E11D48] dark:text-white shrink-0 shadow-2xs">
             <Building2 className="w-4 h-4" />
           </div>
           {!collapsedDesktop && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">
+              <p className="text-xs font-semibold text-[#10243E] dark:text-white truncate">
                 {authSession?.firm_name || firmDetails.firmName}
               </p>
-              <p className="text-[11px] text-slate-400 truncate font-mono">FRN: {firmDetails.registrationNo}</p>
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400 truncate font-mono">FRN: {firmDetails.registrationNo}</p>
             </div>
           )}
         </div>

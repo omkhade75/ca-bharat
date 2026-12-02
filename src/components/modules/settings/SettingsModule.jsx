@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Shield, Building, RotateCcw, CheckCircle2, Database, Save, AlertTriangle, History } from 'lucide-react'
+import { Shield, Building, RotateCcw, CheckCircle2, Database, Save, AlertTriangle, History, Sun } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import { formatDate } from '../../../utils/formatters'
 import PageHeader from '../../common/PageHeader'
+import ThemeSwitcher from '../../common/ThemeSwitcher'
 
 export default function SettingsModule() {
   const { firmDetails, resetAllDataToDemo, activeAy, setActiveAy, auditLogs = [], operationsQueue } = useApp()
@@ -268,6 +269,24 @@ export default function SettingsModule() {
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset All Demo State</span>
               </button>
+            </div>
+
+            <div className="cb-card p-5 space-y-3">
+              <div className="flex items-center gap-2 border-b border-[var(--cb-border)] pb-2.5">
+                <Sun className="w-4 h-4 text-[var(--cb-royal)]" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--cb-text-secondary)]">
+                  Appearance &amp; Display Theme
+                </h4>
+              </div>
+              <ThemeSwitcher
+                variant="segmented"
+                showLabels
+                className="w-full"
+                testId="settings-theme-switcher"
+              />
+              <p className="text-[11px] text-[var(--cb-text-secondary)] leading-snug">
+                Saved locally in your browser without altering customer or statutory tax data. PDFs and official exports always preserve print fidelity.
+              </p>
             </div>
 
             <div className="cb-card p-5 space-y-3">

@@ -40,13 +40,15 @@ export function saveToStorage(key, value) {
   }
 }
 
+const PROTECTED_USER_PREFERENCE_KEYS = new Set(['ca_bharat_theme_v1', 'ca_bharat_language'])
+
 export function clearDemoStorage() {
   Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k))
-  // Also clean up any legacy keys if present
+  // Also clean up any legacy demo keys if present, while preserving user appearance & language settings
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i)
-      if (k && k.startsWith('ca_bharat_')) {
+      if (k && k.startsWith('ca_bharat_') && !PROTECTED_USER_PREFERENCE_KEYS.has(k)) {
         localStorage.removeItem(k)
       }
     }

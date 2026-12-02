@@ -328,9 +328,12 @@ export default function WorkbenchSourceViewer({
               </div>
             )}
 
-            {/* PDF Page PNG Render + Bounding Box Overlay */}
+            {/* PDF Page PNG Render + Bounding Box Overlay (strictly preserved original light appearance) */}
             {!isSpreadsheet && pageImgUrl && (
-              <div className="relative inline-block bg-white shadow-sm border border-slate-200 rounded overflow-hidden">
+              <div
+                data-testid="pdf-document-canvas"
+                className="cb-preserve-light relative inline-block bg-white shadow-sm border border-slate-200 rounded overflow-hidden"
+              >
                 <img
                   src={pageImgUrl}
                   alt={`${activeDoc.name || 'Document'} page ${pageNum}`}

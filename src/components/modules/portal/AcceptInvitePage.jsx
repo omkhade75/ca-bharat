@@ -4,6 +4,7 @@ import { ShieldCheck, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import apiClient from '../../../services/apiClient'
 import Logo from '../../common/Logo'
+import ThemeSwitcher from '../../common/ThemeSwitcher'
 
 export default function AcceptInvitePage() {
   const { token } = useParams()
@@ -68,11 +69,12 @@ export default function AcceptInvitePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-4">
-      <div className="mb-6">
+    <div className="min-h-screen bg-[var(--cb-bg)] text-[var(--cb-text)] flex flex-col justify-center items-center p-4">
+      <div className="mb-6 w-full max-w-md flex items-center justify-between gap-3">
         <Link to="/">
-          <Logo size="md" theme="light" />
+          <Logo size="md" theme="auto" />
         </Link>
+        <ThemeSwitcher variant="segmented" size="xs" testId="invite-theme-switcher" />
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 sm:p-8 shadow-sm space-y-5">

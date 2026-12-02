@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '../../context/ThemeContext'
 
 /**
  * CA Bharat AI — Authoritative Financial Intelligence Brand Mark
@@ -10,8 +11,9 @@ import React from 'react'
  * - Center Verified Diamond: Emerald (#10B981) uniting Debits, Credits & 3-Way Audit
  * - Designed with zero government-seal imitation or noisy neon glows
  */
-export function LogoMark({ size = 38, theme = 'light', className = '' }) {
-  const isDark = theme === 'dark'
+export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
+  const { isDark: contextDark } = useTheme()
+  const isDark = theme === 'auto' ? contextDark : theme === 'dark'
   return (
     <svg
       width={size}
@@ -39,8 +41,8 @@ export function LogoMark({ size = 38, theme = 'light', className = '' }) {
         width="42"
         height="42"
         rx="11"
-        fill={isDark ? '#17375B' : '#10243E'}
-        stroke={isDark ? '#2B4C7E' : '#1E3A5F'}
+        fill={isDark ? '#181715' : '#10243E'}
+        stroke={isDark ? '#3F3B34' : '#1E3A5F'}
         strokeWidth="1.5"
       />
 
@@ -99,11 +101,13 @@ export function LogoMark({ size = 38, theme = 'light', className = '' }) {
 export default function Logo({
   size = 'md', // 'sm' | 'md' | 'lg' | 'xl'
   variant = 'full', // 'full' | 'icon'
-  theme = 'light', // 'light' | 'dark'
+  theme = 'auto', // 'auto' | 'light' | 'dark'
   tagline = 'File better. Understand more. Advise all year.',
   compactSubtitle = false,
   className = '',
 }) {
+  const { isDark: contextDark } = useTheme()
+  const resolvedLogoTheme = theme === 'auto' ? (contextDark ? 'dark' : 'light') : theme
   const pixelSizes = {
     sm: 30,
     md: 38,
@@ -113,14 +117,14 @@ export default function Logo({
   const px = pixelSizes[size] || 38
 
   if (variant === 'icon') {
-    return <LogoMark size={px} theme={theme} className={className} />
+    return <LogoMark size={px} theme={resolvedLogoTheme} className={className} />
   }
 
-  const isDark = theme === 'dark'
+  const isDark = resolvedLogoTheme === 'dark'
 
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
-      <LogoMark size={px} theme={theme} />
+      <LogoMark size={px} theme={resolvedLogoTheme} />
       <div className="min-w-0">
         <div className="flex items-center gap-1.5">
           <span
@@ -133,7 +137,7 @@ export default function Logo({
           <span
             className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md ${
               isDark
-                ? 'bg-[#2563EB]/25 text-blue-200 border border-blue-400/35'
+                ? 'bg-white text-[#09090B] border border-white'
                 : 'bg-blue-50 text-[#2563EB] border border-blue-200'
             }`}
           >

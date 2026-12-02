@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { useApp } from '../../../context/AppContext'
+import { useTheme } from '../../../context/ThemeContext'
 import { formatDate, maskPAN } from '../../../utils/formatters'
 import { WORKFLOW_STATUS_META } from '../../../utils/workflowHelper'
 import { TEN_WORKFLOW_STAGES } from '../../../utils/workspaceStages'
@@ -25,6 +26,7 @@ import PageHeader from '../../common/PageHeader'
 
 export default function MainDashboard() {
   const navigate = useNavigate()
+  const { chartTokens } = useTheme()
   const {
     clients = [],
     activeClient,
@@ -179,28 +181,28 @@ export default function MainDashboard() {
 
       {/* 7 Real Backend Practice Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
-        <div data-testid="kpi-total-customers" className="cb-card p-3.5 border-t-2 border-t-[#10243E]">
+        <div data-testid="kpi-total-customers" className="cb-card p-3.5 border-t-2 border-t-[#10243E] dark:border-t-white">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Total Customers</span>
-            <Users className="w-4 h-4 text-[#10243E]" aria-hidden="true" />
+            <Users className="w-4 h-4 text-[#10243E] dark:text-white" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{totalCustomers}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">Firm customer directory</p>
         </div>
 
-        <div data-testid="kpi-active-cases" className="cb-card p-3.5 border-t-2 border-t-[#2563EB]">
+        <div data-testid="kpi-active-cases" className="cb-card p-3.5 border-t-2 border-t-[#2563EB] dark:border-t-[#60A5FA]">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Active Tax Cases</span>
-            <FileText className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{activeTaxCasesCount}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">{activeAy}</p>
         </div>
 
-        <div data-testid="kpi-docs-awaiting-extraction" className="cb-card p-3.5 border-t-2 border-t-[#6366F1]">
+        <div data-testid="kpi-docs-awaiting-extraction" className="cb-card p-3.5 border-t-2 border-t-[#6366F1] dark:border-t-[#EAE6DC]">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Docs Awaiting Ext.</span>
-            <Clock className="w-4 h-4 text-[#6366F1]" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#6366F1] dark:text-[#EAE6DC]" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{docsAwaitingExtractionCount}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">Pending reader run</p>
@@ -316,11 +318,21 @@ export default function MainDashboard() {
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stageChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="stage" tick={{ fontSize: 10, fill: '#64748B' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748B' }} />
-                  <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '8px', borderColor: '#E2E8F0' }} />
-                  <Bar dataKey="cases" name="Cases" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
+                  <XAxis dataKey="stage" tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                  <Tooltip
+                    contentStyle={{
+                      fontSize: '12px',
+                      borderRadius: '8px',
+                      backgroundColor: chartTokens.tooltipBg,
+                      borderColor: chartTokens.tooltipBorder,
+                      color: chartTokens.tooltipText,
+                    }}
+                    itemStyle={{ color: chartTokens.tooltipText }}
+                    labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
+                  />
+                  <Bar dataKey="cases" name="Cases" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

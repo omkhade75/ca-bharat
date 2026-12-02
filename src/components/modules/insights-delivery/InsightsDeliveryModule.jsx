@@ -21,6 +21,7 @@ import {
   Bar,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   Legend,
   PieChart,
@@ -28,6 +29,7 @@ import {
   Cell
 } from 'recharts'
 import { useApp } from '../../../context/AppContext'
+import { useTheme } from '../../../context/ThemeContext'
 import { formatINR, formatDate, maskPAN } from '../../../utils/formatters'
 import Modal from '../../common/Modal'
 import { LogoMark } from '../../common/Logo'
@@ -42,6 +44,7 @@ import {
 
 export default function InsightsDeliveryModule() {
   const navigate = useNavigate()
+  const { isDark, chartTokens } = useTheme()
   const {
     activeClient,
     activeTaxCase,
@@ -386,7 +389,7 @@ export default function InsightsDeliveryModule() {
               </div>
 
               {/* 3 Real CA Action Insights */}
-              <div className="bg-[#10243E] text-white p-6 rounded-2xl border border-[#17375B] shadow-sm space-y-4">
+              <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#211F1B] dark:to-[#151412] text-white p-6 rounded-2xl border border-[#17375B] dark:border-[#36332D] shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12),0_10px_28px_rgba(0,0,0,0.55)] space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -410,7 +413,7 @@ export default function InsightsDeliveryModule() {
                   {clientInsights.map((insight) => (
                     <div
                       key={insight.id}
-                      className="bg-[#17375B]/80 rounded-xl p-4 border border-[#2B4C7E] flex flex-col justify-between"
+                      className="bg-[#17375B]/80 dark:bg-[#1E1C18] rounded-xl p-4 border border-[#2B4C7E] dark:border-[#3A3730] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.08)] flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2">
@@ -419,26 +422,26 @@ export default function InsightsDeliveryModule() {
                             <h4 className="text-xs font-bold text-white">{insight.title}</h4>
                           </div>
                         </div>
-                        <span className="text-[9px] uppercase font-semibold px-1.5 py-0.2 rounded bg-[#10243E] text-[#2DD4BF] border border-[#2B4C7E] mb-2 inline-block">
+                        <span className="text-[9px] uppercase font-semibold px-1.5 py-0.2 rounded bg-[#10243E] dark:bg-[#0E0D0C] text-[#2DD4BF] border border-[#2B4C7E] dark:border-[#3A3730] mb-2 inline-block">
                           {insight.badge}
                         </span>
-                        <p className="text-xs text-slate-200 leading-relaxed mt-1">
+                        <p className="text-xs text-slate-200 dark:text-[#EAE6DC] leading-relaxed mt-1">
                           {insight.narrative}
                         </p>
 
                         {/* Separate Breakout for Idle Cash if present */}
                         {insight.breakout && (
-                          <div className="mt-3 pt-2.5 border-t border-slate-700/80 grid grid-cols-3 gap-1.5 text-[10px] text-center">
-                            <div className="bg-slate-900/60 p-1.5 rounded border border-slate-700/60">
-                              <span className="text-slate-400 block text-[9px]">Assumed Rate</span>
-                              <span className="font-semibold text-slate-200">{insight.breakout.assumedRate}</span>
+                          <div className="mt-3 pt-2.5 border-t border-slate-700/80 dark:border-[#302D27] grid grid-cols-3 gap-1.5 text-[10px] text-center">
+                            <div className="bg-slate-900/60 dark:bg-[#11100E] p-1.5 rounded border border-slate-700/60 dark:border-[#302D27]">
+                              <span className="text-slate-400 dark:text-[#B6B0A4] block text-[9px]">Assumed Rate</span>
+                              <span className="font-semibold text-slate-200 dark:text-white">{insight.breakout.assumedRate}</span>
                             </div>
-                            <div className="bg-slate-900/60 p-1.5 rounded border border-slate-700/60">
-                              <span className="text-slate-400 block text-[9px]">Est. Balance</span>
+                            <div className="bg-slate-900/60 dark:bg-[#11100E] p-1.5 rounded border border-slate-700/60 dark:border-[#302D27]">
+                              <span className="text-slate-400 dark:text-[#B6B0A4] block text-[9px]">Est. Balance</span>
                               <span className="font-semibold text-amber-300">{insight.breakout.estimatedBalance}</span>
                             </div>
-                            <div className="bg-slate-900/60 p-1.5 rounded border border-slate-700/60">
-                              <span className="text-slate-400 block text-[9px]">Hypo. Gain</span>
+                            <div className="bg-slate-900/60 dark:bg-[#11100E] p-1.5 rounded border border-slate-700/60 dark:border-[#302D27]">
+                              <span className="text-slate-400 dark:text-[#B6B0A4] block text-[9px]">Hypo. Gain</span>
                               <span className="font-semibold text-emerald-400">{insight.breakout.hypotheticalGain}</span>
                             </div>
                           </div>
@@ -468,16 +471,35 @@ export default function InsightsDeliveryModule() {
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={yoyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                        <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                        <YAxis tickFormatter={(val) => `₹${(val / 100000).toFixed(1)}L`} tick={{ fontSize: 11 }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
+                        <XAxis
+                          dataKey="year"
+                          tick={{ fontSize: 11, fill: chartTokens.axis }}
+                          axisLine={{ stroke: chartTokens.grid }}
+                          tickLine={{ stroke: chartTokens.grid }}
+                        />
+                        <YAxis
+                          tickFormatter={(val) => `₹${(val / 100000).toFixed(1)}L`}
+                          tick={{ fontSize: 11, fill: chartTokens.axis }}
+                          axisLine={{ stroke: chartTokens.grid }}
+                          tickLine={{ stroke: chartTokens.grid }}
+                        />
                         <Tooltip
                           formatter={(val) => formatINR(val)}
-                          contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '11px' }}
+                          contentStyle={{
+                            backgroundColor: chartTokens.tooltipBg,
+                            borderColor: chartTokens.tooltipBorder,
+                            color: chartTokens.tooltipText,
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                          }}
+                          itemStyle={{ color: chartTokens.tooltipText }}
+                          labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
                         />
-                        <Legend wrapperStyle={{ fontSize: '11px' }} />
-                        <Bar dataKey="income" name="Income / Revenue / Profit" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="savings" name="Credits / Deductions" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="tax" name="Tax Liability" fill="#10243E" radius={[4, 4, 0, 0]} />
+                        <Legend wrapperStyle={{ fontSize: '11px', color: chartTokens.legendText }} />
+                        <Bar dataKey="income" name="Income / Revenue / Profit" fill={chartTokens.secondary} radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="savings" name="Credits / Deductions" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="tax" name="Tax Liability" fill={isDark ? chartTokens.indigo : chartTokens.navy} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -506,14 +528,25 @@ export default function InsightsDeliveryModule() {
                           dataKey="value"
                         >
                           {allocationData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
+                            <Cell
+                              key={`cell-${index}`}
+                              fill={isDark && entry.color === '#0f2b46' ? chartTokens.primary : entry.color}
+                            />
                           ))}
                         </Pie>
                         <Tooltip
                           formatter={(val) => formatINR(val)}
-                          contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '11px' }}
+                          contentStyle={{
+                            backgroundColor: chartTokens.tooltipBg,
+                            borderColor: chartTokens.tooltipBorder,
+                            color: chartTokens.tooltipText,
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                          }}
+                          itemStyle={{ color: chartTokens.tooltipText }}
+                          labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
                         />
-                        <Legend wrapperStyle={{ fontSize: '11px' }} />
+                        <Legend wrapperStyle={{ fontSize: '11px', color: chartTokens.legendText }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -856,7 +889,7 @@ export default function InsightsDeliveryModule() {
         subtitle={`Fictional Taxpayer: ${activeClient?.name} (${maskPAN(activeClient?.pan)}) • ${firmDetails.firmName} • Sample Report`}
         maxWidth="max-w-4xl"
       >
-        <div className="space-y-6 text-xs print:p-0 relative">
+        <div className="cb-preserve-light space-y-6 text-xs print:p-0 relative p-2 rounded-xl">
           {/* Prominent Prototype Demonstration Watermark */}
           <div className="bg-amber-50 border-2 border-dashed border-amber-300 rounded-lg p-2.5 text-center text-amber-900 font-bold uppercase tracking-wider text-[11px] flex items-center justify-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600" />

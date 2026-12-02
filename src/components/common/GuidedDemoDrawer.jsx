@@ -272,9 +272,9 @@ export default function GuidedDemoDrawer() {
   return (
     <aside
       data-testid="guided-demo-drawer"
-      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[94vw] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[94vw] bg-[var(--cb-card)] text-[var(--cb-text)] border border-[var(--cb-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
     >
-      <div className="bg-[#10243E] text-white px-4 py-3 flex items-center justify-between gap-2">
+      <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#211F1B] dark:to-[#151412] text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-transparent dark:border-[#302D27]">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#2DD4BF]" />
           <div>
@@ -292,9 +292,9 @@ export default function GuidedDemoDrawer() {
         </button>
       </div>
 
-      <div className="p-3 bg-[#F5F7FB] border-b border-slate-200 space-y-2">
+      <div className="p-3 bg-[var(--cb-bg-subtle)] border-b border-[var(--cb-border)] space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <label className="text-[11px] font-bold text-slate-700 shrink-0">Scenario:</label>
+          <label className="text-[11px] font-bold text-[var(--cb-text)] shrink-0">Scenario:</label>
           <select
             value={selectedCaseKey}
             onChange={(e) => {
@@ -303,7 +303,7 @@ export default function GuidedDemoDrawer() {
               setStepNote(null)
               setStepError(null)
             }}
-            className="flex-1 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 cursor-pointer"
+            className="flex-1 bg-[var(--cb-input-bg)] border border-[var(--cb-input-border)] rounded-lg px-2 py-1 text-xs font-semibold text-[var(--cb-input-text)] cursor-pointer"
           >
             {CASE_OPTIONS.map((opt) => (
               <option key={opt.key} value={opt.key}>
@@ -312,8 +312,8 @@ export default function GuidedDemoDrawer() {
             ))}
           </select>
         </div>
-        {stepError && <p className="text-[11px] text-[#DC2626] font-medium">{stepError}</p>}
-        {stepNote && <p className="text-[11px] text-[#10B981] font-semibold">{stepNote}</p>}
+        {stepError && <p className="text-[11px] text-[var(--cb-error-text)] font-medium">{stepError}</p>}
+        {stepNote && <p className="text-[11px] text-[var(--cb-success-text)] font-semibold">{stepNote}</p>}
       </div>
 
       <div className="p-3 overflow-y-auto space-y-1.5 flex-1">
@@ -328,10 +328,10 @@ export default function GuidedDemoDrawer() {
               onClick={() => setCurrentStep(st.num)}
               className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer flex items-start gap-2.5 ${
                 isCurr
-                  ? 'bg-blue-50 border-[#2563EB] text-[#142B4A]'
+                  ? 'bg-[var(--cb-info-bg)] border-[var(--cb-royal)] text-[var(--cb-text)]'
                   : isPast
-                  ? 'bg-emerald-50/40 border-emerald-200 text-slate-700'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[var(--cb-success-bg)] border-[var(--cb-success-border)] text-[var(--cb-text)]'
+                  : 'bg-[var(--cb-card)] border-[var(--cb-border)] text-[var(--cb-text-secondary)] hover:bg-[var(--cb-bg-subtle)]'
               }`}
             >
               <span
@@ -340,25 +340,25 @@ export default function GuidedDemoDrawer() {
                     ? 'bg-[#2563EB] text-white'
                     : isPast
                     ? 'bg-[#10B981] text-white'
-                    : 'bg-slate-200 text-slate-700'
+                    : 'bg-[var(--cb-surface-elevated)] text-[var(--cb-text)]'
                 }`}
               >
                 {isPast ? '✓' : st.num}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-[11.5px] leading-tight">{st.title}</p>
-                <p className="text-[10.5px] text-slate-500 mt-0.5 leading-snug">{st.desc}</p>
+                <p className="font-bold text-[11.5px] leading-tight text-[var(--cb-text)]">{st.title}</p>
+                <p className="text-[10.5px] text-[var(--cb-text-secondary)] mt-0.5 leading-snug">{st.desc}</p>
               </div>
             </button>
           )
         })}
       </div>
 
-      <div className="p-3 border-t border-slate-200 bg-white flex items-center justify-between gap-2">
+      <div className="p-3 border-t border-[var(--cb-border)] bg-[var(--cb-surface-elevated)] flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setCurrentStep(1)}
-          className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-lg border border-[var(--cb-border-strong)] bg-[var(--cb-card)] text-[var(--cb-text)] text-xs font-semibold hover:bg-[var(--cb-bg-subtle)] inline-flex items-center gap-1 cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" /> Restart
         </button>

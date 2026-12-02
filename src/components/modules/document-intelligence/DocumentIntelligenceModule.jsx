@@ -1793,7 +1793,10 @@ export default function DocumentIntelligenceModule() {
           maxWidth="max-w-3xl"
         >
           <div className="space-y-4 text-xs">
-            <div className="bg-slate-100 p-6 rounded-xl border border-slate-300 min-h-[380px] flex flex-col justify-between font-mono relative overflow-hidden">
+            <div
+              data-testid="doc-preview-original-sheet"
+              className="cb-preserve-light bg-slate-100 p-6 rounded-xl border border-slate-300 min-h-[380px] flex flex-col justify-between font-mono relative overflow-hidden"
+            >
               <div className="border-b border-slate-300 pb-3 mb-4 flex items-center justify-between">
                 <div>
                   <h4 className="font-bold text-slate-800 text-sm">
@@ -1902,7 +1905,7 @@ export default function DocumentIntelligenceModule() {
                 </div>
               </div>
 
-              <div className="border border-slate-200 rounded-lg bg-slate-100 p-4 space-y-2">
+              <div className="cb-preserve-light border border-slate-200 rounded-lg bg-slate-100 p-4 space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-600">
                   <span>Source: {citDocName} (Page {citPage})</span>
                   <span className="bg-white px-2 py-0.5 rounded border border-slate-200">

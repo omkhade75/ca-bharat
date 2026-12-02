@@ -32,6 +32,7 @@ import {
 } from 'recharts'
 import confetti from 'canvas-confetti'
 import { useApp } from '../../../context/AppContext'
+import { useTheme } from '../../../context/ThemeContext'
 import { formatINR, formatDate } from '../../../utils/formatters'
 import { compareTaxRegimes } from '../../../utils/taxCalculator'
 import { resolveBackendCaseId } from '../../../utils/documentMapper'
@@ -44,6 +45,7 @@ import apiClient from '../../../services/apiClient'
 
 export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' } = {}) {
   const navigate = useNavigate()
+  const { chartTokens } = useTheme()
   const {
     activeClient,
     activeTaxCase,
@@ -1791,13 +1793,24 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   ]}
                   margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: '#64748B' }} />
-                  <Tooltip formatter={(val) => formatINR(val)} contentStyle={{ fontSize: '12px', borderRadius: '8px', borderColor: '#E2E8F0' }} />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Bar dataKey="Old Regime" fill="#64748B" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="New Regime (115BAC)" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
+                  <XAxis dataKey="metric" tick={{ fontSize: 11, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                  <YAxis tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                  <Tooltip
+                    formatter={(val) => formatINR(val)}
+                    contentStyle={{
+                      fontSize: '12px',
+                      borderRadius: '8px',
+                      backgroundColor: chartTokens.tooltipBg,
+                      borderColor: chartTokens.tooltipBorder,
+                      color: chartTokens.tooltipText,
+                    }}
+                    itemStyle={{ color: chartTokens.tooltipText }}
+                    labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px', color: chartTokens.legendText }} />
+                  <Bar dataKey="Old Regime" fill={chartTokens.neutralBar} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="New Regime (115BAC)" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

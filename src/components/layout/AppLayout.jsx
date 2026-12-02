@@ -16,7 +16,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-[#F5F7FB] text-[#172B45] font-sans overflow-hidden">
+    <div className="flex h-screen w-full bg-[var(--cb-bg)] text-[var(--cb-text)] font-sans overflow-hidden">
       <Sidebar isMobileOpen={isMobileMenuOpen} onCloseMobile={() => setIsMobileMenuOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react'
+import React, { useState, useEffect, useContext, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
@@ -31,6 +31,8 @@ import Logo from '../common/Logo'
 import Modal from '../common/Modal'
 import BackendAuthModal from '../common/BackendAuthModal'
 import GuidedDemoDrawer from '../common/GuidedDemoDrawer'
+import ThemeSwitcher from '../common/ThemeSwitcher'
+import { useTheme } from '../../context/ThemeContext'
 import { SUPPORTED_LANGUAGES, translate } from '../../i18n/translations'
 
 const NAV_LINKS = [
@@ -106,9 +108,11 @@ const VISION_TIERS = [
     tier: 'SILVER',
     badge: 'Current Prototype',
     subtitle: 'Annual Financial Eye-Opener.',
-    surface: 'bg-gradient-to-b from-[#EDF4FF] to-[#F8FAFC] border-slate-300 text-[#081B33]',
-    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-    iconClass: 'text-[#0D9488]',
+    surface:
+      'bg-gradient-to-b from-[#EDF4FF] to-[#FFFFFF] border-[#CBD5E1] text-[#081B33] dark:from-[#1E1C18] dark:to-[#151412] dark:border-[#3D3A33] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)]',
+    badgeClass:
+      'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-white dark:text-[#09090B] dark:border-white',
+    iconClass: 'text-[#0D9488] dark:text-[#5EEAD4]',
     benefits: [
       'Reviewed tax preparation workpapers',
       'Annual income and tax posture snapshot',
@@ -119,9 +123,11 @@ const VISION_TIERS = [
     tier: 'GOLD',
     badge: 'Future Offering',
     subtitle: 'Monthly Financial Intelligence.',
-    surface: 'bg-gradient-to-b from-[#FFFDF7] via-[#FAF3DF] to-[#F6E8C6] border-[#DFC070] text-[#1E1605]',
-    badgeClass: 'bg-[#F5E6B8] text-[#784F09] border-[#D8B458]',
-    iconClass: 'text-[#B45309]',
+    surface:
+      'bg-gradient-to-b from-[#FFFDF7] via-[#FAF3DF] to-[#F6E8C6] border-[#DFC070] text-[#1E1605] dark:from-[#231E14] dark:via-[#1C1810] dark:to-[#14120D] dark:border-[#C59B42]/50 dark:text-[#FEF3C7] dark:shadow-[inset_0_1px_0_rgba(255,235,190,0.16)]',
+    badgeClass:
+      'bg-[#F5E6B8] text-[#784F09] border-[#D8B458] dark:bg-amber-500/20 dark:text-[#FDE68A] dark:border-amber-400/45',
+    iconClass: 'text-[#B45309] dark:text-[#FCD34D]',
     benefits: [
       'Monthly revenue and expense visibility',
       'Ongoing cash flow observations',
@@ -132,9 +138,10 @@ const VISION_TIERS = [
     tier: 'PLATINUM',
     badge: 'Future Offering',
     subtitle: 'Connected Wealth Guidance.',
-    surface: 'bg-gradient-to-br from-[#0F173A] via-[#1C2359] to-[#3B339B] border-[#818CF8]/45 text-white',
-    badgeClass: 'bg-white/15 text-[#E0E7FF] border-white/25',
-    iconClass: 'text-[#5EEAD4]',
+    surface:
+      'bg-gradient-to-br from-[#0F173A] via-[#1C2359] to-[#3B339B] border-[#818CF8]/45 text-white dark:from-[#1A1916] dark:via-[#24211C] dark:to-[#12110F] dark:border-white/25 dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.20)]',
+    badgeClass: 'bg-white/15 text-[#E0E7FF] border-white/25 dark:bg-white/15 dark:text-white dark:border-white/30',
+    iconClass: 'text-[#5EEAD4] dark:text-white',
     benefits: [
       'Comprehensive household & business view',
       'Goal-aligned financial planning visibility',
@@ -143,8 +150,63 @@ const VISION_TIERS = [
   },
 ]
 
+function Card3D({ as: Tag = 'div', className = '', children, maxTilt = 4.5, ...rest }) {
+  const ref = useRef(null)
+  const frameRef = useRef(0)
+
+  const handleMouseMove = (e) => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const px = (e.clientX - rect.left) / rect.width
+    const py = (e.clientY - rect.top) / rect.height
+    const rx = (0.5 - py) * (maxTilt * 2)
+    const ry = (px - 0.5) * (maxTilt * 2)
+    const mx = `${Math.round(px * 100)}%`
+    const my = `${Math.round(py * 100)}%`
+
+    if (frameRef.current) cancelAnimationFrame(frameRef.current)
+    frameRef.current = requestAnimationFrame(() => {
+      el.style.setProperty('--rx', `${rx.toFixed(2)}deg`)
+      el.style.setProperty('--ry', `${ry.toFixed(2)}deg`)
+      el.style.setProperty('--mx', mx)
+      el.style.setProperty('--my', my)
+      el.style.setProperty('--glare', '1')
+    })
+  }
+
+  const handleMouseLeave = () => {
+    if (frameRef.current) cancelAnimationFrame(frameRef.current)
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty('--rx', '0deg')
+    el.style.setProperty('--ry', '0deg')
+    el.style.setProperty('--glare', '0')
+  }
+
+  return (
+    <Tag
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`cb-card-3d ${className}`}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  )
+}
+
 export default function WorkflowMainPage() {
   const navigate = useNavigate()
+  const { isDark } = useTheme()
   const appContext = useContext(AppContext)
   const clients = appContext ? appContext.clients || [] : []
   const activeClient = appContext?.activeClient || null
@@ -307,9 +369,9 @@ export default function WorkflowMainPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#081B33] text-[#172B45] font-sans flex flex-col justify-between antialiased">
+    <div className="min-h-screen bg-[#F5F8FF] dark:bg-[#09090B] text-[#10243E] dark:text-white font-sans flex flex-col justify-between antialiased">
       {/* SIMPLIFIED NAVIGATION BAR */}
-      <header className="border-b border-white/10 bg-[#081B33]/92 backdrop-blur-md sticky top-0 z-30">
+      <header className="border-b border-[#E2E8F0] dark:border-[#2B2823] bg-white/92 dark:bg-[#09090B]/92 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -317,11 +379,11 @@ export default function WorkflowMainPage() {
             className="text-left focus:outline-hidden cursor-pointer shrink-0"
             aria-label="CA Bharat AI Home"
           >
-            <Logo size="md" theme="dark" showSubtitle={false} />
+            <Logo size="md" theme="auto" compactSubtitle />
           </button>
 
           {/* Center 3 Section Links */}
-          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7">
+          <nav aria-label="Primary sections" className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -330,28 +392,29 @@ export default function WorkflowMainPage() {
                   e.preventDefault()
                   scrollToSection(link.id)
                 }}
-                className="text-xs font-semibold text-slate-200 hover:text-[#5EEAD4] transition-colors whitespace-nowrap"
+                className="text-xs font-semibold text-[#10243E] dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#5EEAD4] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Auth & Demo Actions */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {/* Right Theme, Auth & Demo Actions */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher variant="segmented" size="xs" testId="landing-theme-switcher" />
             {authSession?.access_token ? (
               <>
                 <button
                   type="button"
                   onClick={handleExploreWorkspace}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-white/20 bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/10 hover:bg-[#EDF4FF] dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer"
                 >
                   Open Workspace
                 </button>
                 <button
                   type="button"
                   onClick={() => appContext?.signOutBackendSession?.()}
-                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-white/15 text-slate-300 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] dark:border-white/15 text-[#64748B] dark:text-slate-300 hover:text-[#10243E] dark:hover:text-white hover:bg-[#EDF4FF] dark:hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -366,7 +429,7 @@ export default function WorkflowMainPage() {
                   setPanelTab('SIGN_IN')
                   setShowSignInModal(true)
                 }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-white transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/5 hover:bg-[#EDF4FF] dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer"
               >
                 Sign In
               </button>
@@ -385,21 +448,24 @@ export default function WorkflowMainPage() {
             </button>
           </div>
 
-          {/* Mobile Hamburger Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden p-2 rounded-lg text-white hover:bg-white/10 border border-white/15 cursor-pointer"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile/Tablet Controls & Hamburger Toggle */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <ThemeSwitcher variant="dropdown" size="xs" testId="landing-theme-switcher-mobile" />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="p-2 rounded-lg text-[#10243E] dark:text-white hover:bg-[#EDF4FF] dark:hover:bg-white/10 border border-[#E2E8F0] dark:border-white/15 cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile/Tablet Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#081B33] px-4 py-4 space-y-3 shadow-lg">
+          <div className="lg:hidden border-t border-[#E2E8F0] dark:border-[#2B2823] bg-white dark:bg-[#11100E] px-4 py-4 space-y-3 shadow-lg">
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {NAV_LINKS.map((link) => (
                 <a
@@ -409,62 +475,72 @@ export default function WorkflowMainPage() {
                     e.preventDefault()
                     scrollToSection(link.id)
                   }}
-                  className="px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-[#5EEAD4]"
+                  className="px-3 py-2 rounded-lg text-sm font-semibold text-[#10243E] dark:text-slate-200 hover:bg-[#EDF4FF] dark:hover:bg-white/10 hover:text-[#2563EB] dark:hover:text-[#5EEAD4]"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
-            <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row gap-2">
-              {authSession?.access_token ? (
-                <button
-                  type="button"
-                  onClick={handleExploreWorkspace}
-                  className="flex-1 py-2.5 rounded-lg border border-white/20 bg-white/10 text-white text-xs font-bold cursor-pointer"
-                >
-                  Open Workspace
-                </button>
-              ) : (
+            <div className="pt-2 border-t border-[#E2E8F0] dark:border-white/10 space-y-2.5">
+              <ThemeSwitcher
+                variant="segmented"
+                showLabels
+                size="xs"
+                className="w-full"
+                testId="landing-mobile-theme-switcher"
+              />
+              <div className="flex flex-col sm:flex-row gap-2">
+                {authSession?.access_token ? (
+                  <button
+                    type="button"
+                    onClick={handleExploreWorkspace}
+                    className="flex-1 py-2.5 rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/10 text-[#10243E] dark:text-white text-xs font-bold cursor-pointer"
+                  >
+                    Open Workspace
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setPanelTab('SIGN_IN')
+                      setShowSignInModal(true)
+                    }}
+                    className="flex-1 py-2.5 rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/5 text-[#10243E] dark:text-white text-xs font-bold cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false)
-                    setPanelTab('SIGN_IN')
-                    setShowSignInModal(true)
+                    navigate('/firm-clients?tab=CLIENTS')
                   }}
-                  className="flex-1 py-2.5 rounded-lg border border-white/20 bg-white/5 text-white text-xs font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-[#2563EB] to-[#6155F5] text-white text-xs font-bold cursor-pointer"
                 >
-                  Sign In
+                  Explore Demo
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  navigate('/firm-clients?tab=CLIENTS')
-                }}
-                className="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-[#2563EB] to-[#6155F5] text-white text-xs font-bold cursor-pointer"
-              >
-                Explore Demo
-              </button>
+              </div>
             </div>
           </div>
         )}
       </header>
 
       <main className="flex-1">
-        {/* SECTION ONE — OUTSTANDING DARK NAVY HERO */}
+        {/* SECTION ONE — OUTSTANDING DUAL-THEME HERO */}
         <section
           id="hero"
-          className="scroll-mt-16 bg-[#081B33] text-white relative overflow-hidden"
+          className="scroll-mt-16 bg-gradient-to-br from-[#F5F8FF] via-[#EDF4FF] to-[#E6FAF5] text-[#10243E] dark:from-[#09090B] dark:via-[#0F0E0C] dark:to-[#171512] dark:text-white relative overflow-hidden"
         >
           {/* Radial fintech atmospheric illumination */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
-              backgroundImage:
-                'radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.28), transparent 48%), radial-gradient(circle at 82% 28%, rgba(97, 85, 245, 0.26), transparent 46%), radial-gradient(circle at 65% 82%, rgba(16, 185, 129, 0.18), transparent 45%)',
+              backgroundImage: isDark
+                ? 'radial-gradient(circle at 18% 20%, rgba(255, 250, 240, 0.08), transparent 45%), radial-gradient(circle at 80% 25%, rgba(255, 245, 220, 0.07), transparent 48%), radial-gradient(circle at 60% 85%, rgba(94, 234, 212, 0.06), transparent 45%)'
+                : 'radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.14), transparent 48%), radial-gradient(circle at 82% 28%, rgba(97, 85, 245, 0.12), transparent 46%), radial-gradient(circle at 65% 82%, rgba(13, 148, 136, 0.14), transparent 48%)',
             }}
           />
 
@@ -472,22 +548,20 @@ export default function WorkflowMainPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
               {/* Left Copy Column */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-[#5EEAD4]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200 text-[#2563EB] shadow-2xs dark:bg-[#191815] dark:border-[#3D3A33] dark:text-[#F5F2EB] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-[11px] font-semibold">
+                  <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#5EEAD4]" />
                   <span>Built for India&apos;s Chartered Accountants</span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold font-display tracking-tight leading-[1.06]">
-                  Your expertise.
-                  <br />
-                  Our intelligence.
-                  <br />
-                  <span className="bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#5EEAD4] bg-clip-text text-transparent">
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.55rem] font-extrabold font-hero-display leading-[1.03] text-[#10243E] dark:text-white">
+                  <span className="block font-bold text-[#10243E] dark:text-[#F5F2EB]">Your expertise.</span>
+                  <span className="block font-bold text-[#10243E] dark:text-[#F5F2EB]">Our intelligence.</span>
+                  <span className="block mt-1 font-extrabold bg-gradient-to-r from-[#2563EB] via-[#6155F5] to-[#059669] dark:from-[#FFFFFF] dark:via-[#EAE6DC] dark:to-[#5EEAD4] bg-clip-text text-transparent">
                     Unlimited possibilities.
                   </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-md">
+                <p className="text-base sm:text-lg text-[#475569] dark:text-[#EAE6DC] leading-relaxed max-w-md">
                   Simplify tax preparation. Understand client finances. Grow your practice.
                 </p>
 
@@ -496,24 +570,24 @@ export default function WorkflowMainPage() {
                     type="button"
                     data-testid="hero-explore-workspace-btn"
                     onClick={handleExploreWorkspace}
-                    className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] hover:opacity-95 text-white text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-950/50 cursor-pointer"
+                    className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-white dark:to-[#EAE6DC] hover:opacity-95 text-white dark:text-[#09090B] text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-600/20 dark:shadow-black/60 cursor-pointer"
                   >
                     <span>Explore CA Bharat AI</span>
-                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4] dark:text-[#09090B]" />
                   </button>
 
                   <button
                     type="button"
                     data-testid="hero-experience-demo-btn"
                     onClick={() => handleOpenDemo()}
-                    className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3.5 rounded-xl bg-white/90 hover:bg-white border border-[#CBD5E1] text-[#10243E] shadow-xs dark:bg-[#191815] dark:hover:bg-[#24211D] dark:border-[#3D3A33] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                   >
-                    <PlayCircle className="w-4 h-4 text-[#5EEAD4]" />
+                    <PlayCircle className="w-4 h-4 text-[#2563EB] dark:text-[#5EEAD4]" />
                     <span>Experience a Demo</span>
                   </button>
                 </div>
 
-                <p className="text-xs font-medium text-slate-400 pt-1">
+                <p className="text-xs font-medium text-[#64748B] dark:text-[#B6B0A4] pt-1">
                   File better. Understand more. Advise all year. &nbsp;·&nbsp; AI assists · Rules calculate · CA decides
                 </p>
               </div>
@@ -525,35 +599,35 @@ export default function WorkflowMainPage() {
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 640 420"
-                    className="hidden sm:block pointer-events-none absolute inset-0 w-full h-full opacity-45"
+                    className="hidden sm:block pointer-events-none absolute inset-0 w-full h-full opacity-55 dark:opacity-45"
                   >
                     <path
                       d="M 90 60 C 170 60, 175 130, 235 140"
                       fill="none"
-                      stroke="#5EEAD4"
+                      stroke={isDark ? '#EAE6DC' : '#0D9488'}
                       strokeWidth="1.5"
                       strokeDasharray="4 4"
                     />
                     <path
                       d="M 160 355 C 245 355, 290 305, 370 295"
                       fill="none"
-                      stroke="#38BDF8"
+                      stroke={isDark ? '#5EEAD4' : '#2563EB'}
                       strokeWidth="1.5"
                       strokeDasharray="4 4"
                     />
                   </svg>
 
                   {/* Top-Left Floating Document Card */}
-                  <div className="sm:absolute sm:top-0 sm:left-0 z-20 mb-3 sm:mb-0 rounded-xl bg-[#0F2747]/95 backdrop-blur-md border border-[#5EEAD4]/35 px-4 py-3 shadow-xl cb-float max-w-xs">
+                  <div className="sm:absolute sm:top-0 sm:left-0 z-20 mb-3 sm:mb-0 rounded-xl bg-white/95 border border-[#CBD5E1] text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-4 py-3 shadow-xl cb-float max-w-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#0D9488]/25 border border-[#5EEAD4]/40 flex items-center justify-center text-[#5EEAD4]">
+                      <div className="w-8 h-8 rounded-lg bg-[#EDF4FF] border border-blue-200 text-[#0D9488] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#5EEAD4] flex items-center justify-center">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#5EEAD4]">
                           Documents Organized
                         </p>
-                        <p className="text-xs font-semibold text-white">
+                        <p className="text-xs font-semibold text-[#10243E] dark:text-white">
                           Form 16 · 26AS · AIS/TIS · ₹9,60,000
                         </p>
                       </div>
@@ -561,10 +635,10 @@ export default function WorkflowMainPage() {
                   </div>
 
                   {/* Center Main Frosted Composition Card (Cropped Actual ITR-1 + Regime Chart) */}
-                  <div className="relative z-10 rounded-2xl bg-white/98 text-[#081B33] border border-white/25 shadow-2xl overflow-hidden sm:mt-8">
-                    <div className="px-4 py-2.5 bg-[#0F2747] text-white flex items-center justify-between gap-2 text-xs">
+                  <div className="relative z-10 rounded-2xl bg-white dark:bg-[#191815] text-[#081B33] dark:text-white border border-blue-200/85 dark:border-[#3D3A33] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14),0_20px_50px_rgba(0,0,0,0.75)] overflow-hidden sm:mt-8">
+                    <div className="px-4 py-2.5 bg-[#10243E] dark:bg-[#11100E] text-white flex items-center justify-between gap-2 text-xs border-b border-transparent dark:border-[#302D27]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white font-bold text-[10px] shrink-0">
+                        <span className="px-2 py-0.5 rounded bg-[#2563EB] dark:bg-white dark:text-[#09090B] text-white font-bold text-[10px] shrink-0">
                           ITR-1
                         </span>
                         <span className="font-semibold truncate">
@@ -576,41 +650,41 @@ export default function WorkflowMainPage() {
                       </span>
                     </div>
 
-                    <div className="p-3 sm:p-4 space-y-3 bg-[#EDF4FF]/65">
+                    <div className="p-3 sm:p-4 space-y-3 bg-[#EDF4FF]/65 dark:bg-[#141311]">
                       <img
                         src="/previews/v2-studio-kpi-crop.png"
                         alt="Actual preparation studio readiness cards for synthetic ITR-1 case Rahul Sharma AY 2026-27"
                         width={746}
                         height={106}
-                        className="w-full h-auto rounded-lg border border-[#E2E8F0] bg-white shadow-2xs"
+                        className="cb-preserve-light w-full h-auto rounded-lg border border-[#E2E8F0] dark:border-[#3A3730] bg-white shadow-2xs"
                       />
                       <img
                         src="/previews/v2-recon-chart-crop.png"
                         alt="Side-by-side Old vs New Tax Regime comparison chart for synthetic ITR-1 case"
                         width={746}
                         height={259}
-                        className="w-full h-auto rounded-lg border border-[#E2E8F0] bg-white shadow-2xs"
+                        className="cb-preserve-light w-full h-auto rounded-lg border border-[#E2E8F0] dark:border-[#3A3730] bg-white shadow-2xs"
                       />
                     </div>
                   </div>
 
                   {/* Bottom Floating Financial Review Indicator */}
-                  <div className="sm:absolute sm:-bottom-2 sm:left-4 z-20 mt-3 sm:mt-0 rounded-xl bg-[#0F2747]/95 backdrop-blur-md border border-[#10B981]/45 px-4 py-2.5 shadow-xl cb-float-delayed inline-flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[#10B981]/20 border border-[#10B981]/45 flex items-center justify-center text-[#10B981]">
+                  <div className="sm:absolute sm:-bottom-2 sm:left-4 z-20 mt-3 sm:mt-0 rounded-xl bg-white/95 border border-emerald-200 text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-4 py-2.5 shadow-xl cb-float-delayed inline-flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#34D399] flex items-center justify-center">
                       <CheckCircle2 className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-300">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
                         Financial Review Match
                       </p>
-                      <p className="text-xs font-semibold text-white">
+                      <p className="text-xs font-semibold text-[#10243E] dark:text-white">
                         TDS Variance Reconciled · ₹48,000 Credit
                       </p>
                     </div>
                   </div>
 
                   {/* Bottom-Right Floating Annual Insights Mini Card */}
-                  <div className="hidden sm:block sm:absolute sm:-bottom-3 sm:right-0 z-20 w-44 rounded-xl bg-white border border-indigo-200 p-2 shadow-2xl cb-float">
+                  <div className="cb-preserve-light hidden sm:block sm:absolute sm:-bottom-3 sm:right-0 z-20 w-44 rounded-xl bg-white border border-indigo-200 dark:border-[#47433B] p-2 shadow-2xl cb-float">
                     <img
                       src="/previews/v2-insights-donut-crop.png"
                       alt="Annual income composition chart preview for Rahul Sharma"
@@ -628,38 +702,38 @@ export default function WorkflowMainPage() {
         </section>
 
         {/* SECTION TWO — WHAT WE DO (Colorful Asymmetric Bento Grid) */}
-        <section id="what-we-do" className="scroll-mt-16 py-14 sm:py-18 bg-[#EDF4FF]">
+        <section id="what-we-do" className="scroll-mt-16 py-14 sm:py-18 bg-[#EDF4FF] dark:bg-[#11100E] dark:border-y dark:border-[#292622]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#5EEAD4]">
                   What We Do
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] dark:text-white font-display tracking-tight">
                   Less paperwork. More possibilities.
                 </h2>
               </div>
-              <p className="text-sm text-slate-600 max-w-md">
+              <p className="text-sm text-[#64748B] dark:text-[#EAE6DC] max-w-md">
                 Eliminate scattered client documents, manual re-entry, and tedious mismatch checks.
               </p>
             </div>
 
-            {/* 4 Colorful Asymmetric Bento Feature Blocks */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-              {/* 1. Document Intelligence (Midnight Navy -> Electric Blue) */}
-              <div className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#081B33] via-[#102E5C] to-[#2563EB] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+            {/* 4 Colorful Asymmetric Bento Feature Blocks with Interactive 3D Hover */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 [perspective:1200px]">
+              {/* 1. Document Intelligence (Midnight Navy -> Electric Blue Light | Glossy Obsidian Cream Dark) */}
+              <Card3D className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#081B33] via-[#102E5C] to-[#2563EB] dark:from-[#1E1C18] dark:via-[#191815] dark:to-[#12110F] dark:border dark:border-[#3D3A33] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md hover:shadow-2xl hover:shadow-blue-900/25 dark:hover:shadow-black/80">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-2 max-w-lg">
-                    <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
+                    <div className="w-10 h-10 rounded-xl bg-white/15 dark:bg-white dark:text-[#09090B] border border-white/20 dark:border-white flex items-center justify-center text-[#5EEAD4]">
                       <FolderOpen className="w-5 h-5" />
                     </div>
-                    <h3 className="text-xl font-bold font-display">Document Intelligence</h3>
-                    <p className="text-sm text-blue-100">
+                    <h3 className="text-xl font-bold font-display text-white">Document Intelligence</h3>
+                    <p className="text-sm text-blue-100 dark:text-[#EAE6DC]">
                       Turn scattered salary slips, bank statements, and business records into structured client figures automatically.
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/95 p-2 border border-white/25 shadow-sm">
+                <div className="cb-preserve-light rounded-xl bg-white/95 p-2 border border-white/25 dark:border-[#3A3730] shadow-sm">
                   <img
                     src="/previews/v2-docs-kpi-crop.png"
                     alt="Document collection and extraction metrics card"
@@ -670,35 +744,35 @@ export default function WorkflowMainPage() {
                     className="w-full h-auto rounded-lg"
                   />
                 </div>
-              </div>
+              </Card3D>
 
-              {/* 2. Financial Review (Royal Indigo) */}
-              <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#4338CA] to-[#6155F5] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+              {/* 2. Financial Review (Royal Indigo Light | Warm Creamy Espresso Satin Dark) */}
+              <Card3D className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#4338CA] to-[#6155F5] dark:from-[#23201B] dark:to-[#171512] dark:border dark:border-[#47433B] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md hover:shadow-2xl hover:shadow-indigo-900/30 dark:hover:shadow-black/80">
                 <div className="space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 dark:bg-white/10 border border-white/20 dark:border-[#47433B] flex items-center justify-center text-[#5EEAD4]">
                     <Scale className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-bold font-display">Financial Review</h3>
-                  <p className="text-sm text-indigo-100">
+                  <h3 className="text-xl font-bold font-display text-white">Financial Review</h3>
+                  <p className="text-sm text-indigo-100 dark:text-[#EAE6DC]">
                     Spot missing documents, duplicates, and tax credit mismatches before returns are prepared.
                   </p>
                 </div>
 
                 {/* Clean visual discrepancy comparison widget */}
-                <div className="rounded-xl bg-[#081B33]/55 border border-white/15 p-4 space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between text-indigo-100">
+                <div className="rounded-xl bg-[#081B33]/55 dark:bg-[#0D0C0B] border border-white/15 dark:border-[#302D27] p-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between text-indigo-100 dark:text-white">
                     <span>Salary Credit Check</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#10B981]/25 text-[#5EEAD4] font-bold text-[10px]">
                       Resolved
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
-                    <div className="rounded-lg bg-white/10 p-2">
-                      <span className="text-indigo-200 block text-[10px]">Form 16</span>
+                    <div className="rounded-lg bg-white/10 dark:bg-[#191815] p-2">
+                      <span className="text-indigo-200 dark:text-[#B6B0A4] block text-[10px]">Form 16</span>
                       <strong className="text-white">₹48,000</strong>
                     </div>
-                    <div className="rounded-lg bg-white/10 p-2">
-                      <span className="text-indigo-200 block text-[10px]">Initial 26AS</span>
+                    <div className="rounded-lg bg-white/10 dark:bg-[#191815] p-2">
+                      <span className="text-indigo-200 dark:text-[#B6B0A4] block text-[10px]">Initial 26AS</span>
                       <strong className="text-amber-200">₹46,000</strong>
                     </div>
                     <div className="rounded-lg bg-[#10B981]/25 border border-[#5EEAD4]/35 p-2">
@@ -707,20 +781,20 @@ export default function WorkflowMainPage() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Card3D>
 
-              {/* 3. Tax Preparation (Crisp Ice/White with Electric Blue border depth) */}
-              <div className="md:col-span-5 rounded-2xl bg-white border border-blue-200/80 p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-sm">
+              {/* 3. Tax Preparation (Crisp Ice/White in Light, Dark Creamy Onyx in Dark) */}
+              <Card3D className="md:col-span-5 rounded-2xl bg-white border border-blue-200/80 text-[#10243E] dark:bg-[#191815] dark:border-[#3D3A33] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-sm hover:shadow-2xl hover:shadow-blue-900/15 dark:hover:shadow-black/80">
                 <div className="space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#EDF4FF] border border-blue-200 flex items-center justify-center text-[#2563EB]">
+                  <div className="w-10 h-10 rounded-xl bg-[#EDF4FF] border border-blue-200 text-[#2563EB] dark:bg-[#24211D] dark:border-[#47433B] dark:text-white flex items-center justify-center">
                     <FileCheck2 className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#081B33] font-display">Tax Preparation</h3>
-                  <p className="text-sm text-slate-600">
+                  <h3 className="text-xl font-bold text-[#10243E] dark:text-white font-display">Tax Preparation</h3>
+                  <p className="text-sm text-[#64748B] dark:text-[#EAE6DC]">
                     Compare tax regimes clearly and prepare accurate, CA-reviewed return schedules faster.
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#EDF4FF]/80 p-2 border border-blue-100">
+                <div className="rounded-xl bg-[#EDF4FF]/80 dark:bg-[#12110F] p-2 border border-blue-100 dark:border-[#302D27]">
                   <img
                     src="/previews/v2-studio-kpi-crop.png"
                     alt="ITR-1 preparation completeness and net refund summary"
@@ -728,23 +802,23 @@ export default function WorkflowMainPage() {
                     decoding="async"
                     width={746}
                     height={106}
-                    className="w-full h-auto rounded-lg"
+                    className="cb-preserve-light w-full h-auto rounded-lg"
                   />
                 </div>
-              </div>
+              </Card3D>
 
-              {/* 4. Financial Insights (Emerald -> Mint Teal) */}
-              <div className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#065F46] via-[#0D9488] to-[#10B981] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+              {/* 4. Financial Insights (Emerald -> Mint Teal Light | Obsidian Charcoal & Cream/Emerald Accent Dark) */}
+              <Card3D className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#065F46] via-[#0D9488] to-[#10B981] dark:from-[#161B19] dark:via-[#151816] dark:to-[#111210] dark:border dark:border-[#3A433E] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md hover:shadow-2xl hover:shadow-emerald-950/25 dark:hover:shadow-black/80">
                 <div className="space-y-2 max-w-lg">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-[#5EEAD4]">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 dark:bg-[#34D399]/15 border border-white/25 dark:border-[#34D399]/35 flex items-center justify-center text-[#5EEAD4]">
                     <TrendingUp className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-bold font-display">Financial Insights</h3>
-                  <p className="text-sm text-emerald-50">
+                  <h3 className="text-xl font-bold font-display text-white">Financial Insights</h3>
+                  <p className="text-sm text-emerald-50 dark:text-[#EAE6DC]">
                     Help clients understand income, tax posture, and financial health beyond annual compliance.
                   </p>
                 </div>
-                <div className="rounded-xl bg-white/95 p-2 border border-white/25 shadow-sm">
+                <div className="cb-preserve-light rounded-xl bg-white/95 p-2 border border-white/25 dark:border-[#3A3730] shadow-sm">
                   <img
                     src="/previews/v2-insights-kpi-crop.png"
                     alt="Annual financial insights KPI snapshot showing synthetic gross income and tax credits"
@@ -755,41 +829,41 @@ export default function WorkflowMainPage() {
                     className="w-full h-auto rounded-lg"
                   />
                 </div>
-              </div>
+              </Card3D>
             </div>
           </div>
         </section>
 
         {/* SECTION THREE — TWO POWERFUL SOLUTIONS */}
-        <section id="solutions" className="scroll-mt-16 py-14 sm:py-18 bg-white">
+        <section id="solutions" className="scroll-mt-16 py-14 sm:py-18 bg-[#F5F8FF] dark:bg-[#09090B]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6155F5]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#6155F5] dark:text-[#EAE6DC]">
                 Core Solutions
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] dark:text-white font-display tracking-tight">
                 One platform. Two powerful solutions.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [perspective:1200px]">
               {/* Solution 1 — Intelligent Tax Preparation */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#081B33] via-[#173978] to-[#2563EB] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg">
+              <Card3D className="rounded-3xl bg-gradient-to-br from-[#081B33] via-[#173978] to-[#2563EB] dark:from-[#1E1C18] dark:via-[#171512] dark:to-[#11100E] dark:border dark:border-[#3D3A33] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.16),0_18px_40px_rgba(0,0,0,0.6)] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg hover:shadow-2xl dark:hover:shadow-black/85">
                 <div className="space-y-4">
-                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
+                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 dark:bg-white dark:text-[#09090B] border border-white/20 dark:border-white text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
                     Intelligent Tax Preparation
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug text-white">
                     From client documents to reviewed income tax returns.
                   </h3>
 
                   {/* Visual Document -> Review -> Prepared ITR Journey */}
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold">
-                    <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20">
+                    <span className="px-3 py-1.5 rounded-lg bg-white/15 dark:bg-[#24211D] border border-white/20 dark:border-[#3D3A33]">
                       1. Client Docs
                     </span>
                     <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
-                    <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20">
+                    <span className="px-3 py-1.5 rounded-lg bg-white/15 dark:bg-[#24211D] border border-white/20 dark:border-[#3D3A33]">
                       2. Financial Review
                     </span>
                     <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
@@ -799,7 +873,7 @@ export default function WorkflowMainPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-2.5 shadow-md">
+                <div className="cb-preserve-light rounded-2xl bg-white p-2.5 shadow-md">
                   <img
                     src="/previews/v2-recon-chart-crop.png"
                     alt="New vs Old tax regime computation preview for Rahul Sharma ITR-1"
@@ -815,29 +889,29 @@ export default function WorkflowMainPage() {
                   <button
                     type="button"
                     onClick={() => navigate('/tax-reconciliation')}
-                    className="px-5 py-2.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                    className="px-5 py-2.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
                     <span>Open Tax Preparation</span>
-                    <ArrowRight className="w-4 h-4 text-[#2563EB]" />
+                    <ArrowRight className="w-4 h-4 text-[#2563EB] dark:text-[#09090B]" />
                   </button>
                 </div>
-              </div>
+              </Card3D>
 
               {/* Solution 2 — Financial Intelligence */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#0D9488] to-[#10B981] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg">
+              <Card3D className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#0D9488] to-[#10B981] dark:from-[#1B1A17] dark:via-[#161512] dark:to-[#10100E] dark:border dark:border-[#3D3A33] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.16),0_18px_40px_rgba(0,0,0,0.6)] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg hover:shadow-2xl dark:hover:shadow-black/85">
                 <div className="space-y-4">
-                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
+                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 dark:bg-[#5EEAD4] dark:text-[#09090B] border border-white/20 dark:border-[#5EEAD4] text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
                     Financial Intelligence
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug text-white">
                     Turn tax season into year-round client value.
                   </h3>
-                  <p className="text-sm text-emerald-50">
+                  <p className="text-sm text-emerald-50 dark:text-[#EAE6DC]">
                     Deliver annual financial snapshots, income composition charts, and clear takeaways clients act on.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center rounded-2xl bg-white p-3 shadow-md">
+                <div className="cb-preserve-light grid grid-cols-1 sm:grid-cols-12 gap-3 items-center rounded-2xl bg-white p-3 shadow-md">
                   <div className="sm:col-span-7">
                     <img
                       src="/previews/v2-insights-kpi-crop.png"
@@ -866,82 +940,109 @@ export default function WorkflowMainPage() {
                   <button
                     type="button"
                     onClick={() => navigate('/insights-delivery')}
-                    className="px-5 py-2.5 rounded-xl bg-[#081B33] text-white hover:bg-[#102E5C] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                    className="px-5 py-2.5 rounded-xl bg-[#081B33] text-white hover:bg-[#102E5C] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
                     <span>Explore Financial Insights</span>
-                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4] dark:text-[#09090B]" />
                   </button>
                 </div>
-              </div>
+              </Card3D>
             </div>
           </div>
         </section>
 
         {/* SECTION FOUR — HOW IT WORKS + COMPACT CUSTOMER SEGMENT STRIP */}
-        <section id="how-it-works" className="scroll-mt-16 py-14 sm:py-18 bg-[#081B33] text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+        <section
+          id="how-it-works"
+          className="scroll-mt-16 py-16 sm:py-20 bg-gradient-to-b from-[#081B33] via-[#0B2240] to-[#081B33] dark:from-[#11100E] dark:via-[#141311] dark:to-[#0C0B0A] dark:border-y dark:border-[#292622] text-white relative overflow-hidden"
+        >
+          {/* Subtle atmospheric illumination & grid depth */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: isDark
+                ? 'radial-gradient(circle at 20% 15%, rgba(255, 250, 240, 0.05), transparent 45%), radial-gradient(circle at 80% 80%, rgba(94, 234, 212, 0.05), transparent 42%)'
+                : 'radial-gradient(circle at 22% 18%, rgba(37, 99, 235, 0.16), transparent 46%), radial-gradient(circle at 82% 82%, rgba(94, 234, 212, 0.10), transparent 44%)',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="text-center max-w-2xl mx-auto space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 dark:bg-[#191815] border border-white/15 dark:border-[#3D3A33] text-[11px] font-bold uppercase tracking-widest text-[#5EEAD4]">
                 Workflow
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-white">
                 Simple from start to finish.
               </h2>
             </div>
 
-            {/* 4 Connected Visual Steps */}
-            <div className="relative">
+            {/* 4 Connected Glassmorphic Step Cards with 3D Hover */}
+            <div className="relative [perspective:1200px]">
               <div
                 aria-hidden="true"
-                className="hidden md:block absolute top-8 left-[14%] right-[14%] h-0.5 bg-gradient-to-r from-[#2563EB] via-[#6155F5] to-[#5EEAD4] opacity-55"
-              />
-              <div
-                aria-hidden="true"
-                className="md:hidden absolute top-6 bottom-6 left-7 w-0.5 bg-gradient-to-b from-[#2563EB] via-[#6155F5] to-[#5EEAD4] opacity-55"
+                className="hidden md:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-[#2563EB]/60 via-[#6155F5]/70 to-[#5EEAD4]/75 dark:from-white/25 dark:via-[#EAE6DC]/50 dark:to-[#5EEAD4]/60"
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
                 {HOW_IT_WORKS_STEPS.map((item) => {
                   const Icon = item.icon
                   return (
-                    <div
+                    <Card3D
                       key={item.title}
-                      className="flex md:flex-col items-start md:items-center md:text-center gap-4"
+                      maxTilt={4}
+                      className="rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] dark:bg-[#191815]/95 dark:hover:bg-[#22201C] border border-white/12 hover:border-white/25 dark:border-[#3D3A33] dark:hover:border-white/40 dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] backdrop-blur-sm p-5 flex md:flex-col items-start md:items-center md:text-center gap-4 shadow-lg"
                     >
-                      <div
-                        className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.gradient} p-0.5 shadow-lg relative z-10 shrink-0`}
-                      >
-                        <div className="w-full h-full rounded-[14px] bg-[#081B33]/40 flex items-center justify-center text-white">
-                          <Icon className="w-6 h-6" />
+                      <div className="flex items-center md:justify-center relative shrink-0">
+                        <div
+                          className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${item.gradient} p-0.5 shadow-lg relative z-10`}
+                        >
+                          <div className="w-full h-full rounded-[14px] bg-[#081B33]/55 dark:bg-[#09090B]/75 flex items-center justify-center text-white">
+                            <Icon className="w-5 h-5" />
+                          </div>
                         </div>
+                        <span className="hidden md:inline-flex -mt-9 -ml-2 z-20 px-1.5 py-0.5 rounded-full bg-[#0F2A4D] dark:bg-white text-[#5EEAD4] dark:text-[#09090B] border border-white/20 dark:border-white text-[9.5px] font-mono font-bold shadow-xs">
+                          {item.step}
+                        </span>
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="text-[11px] font-bold tracking-widest text-[#5EEAD4]">
-                          {item.title}
-                        </span>
-                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
+                        <div className="flex items-center md:justify-center gap-2">
+                          <span className="md:hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/10 text-[#5EEAD4]">
+                            {item.step}
+                          </span>
+                          <span className="text-[11px] font-extrabold tracking-widest text-[#5EEAD4]">
+                            {item.title}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-200 dark:text-[#EAE6DC] leading-relaxed">
                           {item.summary}
                         </p>
                       </div>
-                    </div>
+                    </Card3D>
                   )
                 })}
               </div>
             </div>
 
             {/* Compact Customer Segment Strip */}
-            <div className="pt-4 border-t border-white/10">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="pt-6 border-t border-white/10 dark:border-[#292622] space-y-3 [perspective:1200px]">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-slate-300/80 dark:text-[#B6B0A4]">
+                <span>Explore By Client Profile</span>
+                <span className="hidden sm:inline text-[#5EEAD4]/90">Launch live sample workflow</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 {CLIENT_SEGMENTS.map((seg) => {
                   const Icon = seg.icon
                   return (
-                    <button
+                    <Card3D
+                      as="button"
                       key={seg.caseKey}
                       type="button"
+                      maxTilt={4}
                       data-testid={`segment-${seg.caseKey}`}
                       onClick={() => handleOpenDemo(seg.caseKey)}
-                      className="rounded-xl bg-white/6 hover:bg-white/12 border border-white/12 px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
+                      className="rounded-xl bg-white/[0.06] hover:bg-white/[0.12] dark:bg-[#191815] dark:hover:bg-[#23211C] border border-white/14 hover:border-[#5EEAD4]/50 dark:border-[#3D3A33] dark:hover:border-white/50 dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.10)] px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer group shadow-sm"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
@@ -953,13 +1054,13 @@ export default function WorkflowMainPage() {
                           <span className="text-xs font-bold text-white block truncate">
                             {seg.label}
                           </span>
-                          <span className="text-[10.5px] font-semibold text-slate-300">
+                          <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/8 dark:bg-[#24211D] text-slate-200 dark:text-[#EAE6DC]">
                             {seg.tag}
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#5EEAD4] group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
+                      <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#5EEAD4] dark:group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
+                    </Card3D>
                   )
                 })}
               </div>
@@ -970,26 +1071,27 @@ export default function WorkflowMainPage() {
         {/* SECTION FIVE — BEYOND TAX SEASON */}
         <section
           id="our-vision"
-          className="scroll-mt-16 py-14 sm:py-18 bg-gradient-to-b from-[#EDF4FF] to-white"
+          className="scroll-mt-16 py-14 sm:py-18 bg-gradient-to-b from-[#EDF4FF] to-[#F5F8FF] dark:from-[#09090B] dark:to-[#11100E]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#5EEAD4]">
                 Our Vision
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] dark:text-white font-display tracking-tight">
                 Be more than a tax preparer.
               </h2>
-              <p className="text-sm sm:text-base text-slate-600">
+              <p className="text-sm sm:text-base text-[#64748B] dark:text-[#EAE6DC]">
                 Build stronger financial relationships with your clients throughout the year.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 [perspective:1200px]">
               {VISION_TIERS.map((tier) => (
-                <div
+                <Card3D
                   key={tier.tier}
-                  className={`rounded-3xl border p-7 flex flex-col justify-between gap-6 shadow-sm ${tier.surface}`}
+                  maxTilt={4.5}
+                  className={`rounded-3xl border p-7 flex flex-col justify-between gap-6 shadow-sm hover:shadow-2xl ${tier.surface}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
@@ -1015,16 +1117,25 @@ export default function WorkflowMainPage() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </Card3D>
               ))}
             </div>
           </div>
         </section>
 
         {/* SECTION SIX — FINAL CTA AND TRUST */}
-        <section className="py-16 sm:py-20 bg-gradient-to-r from-[#081B33] via-[#132F6B] to-[#6155F5] text-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight leading-[1.1]">
+        <section className="py-16 sm:py-22 bg-gradient-to-r from-[#0F2A5C] via-[#2563EB] to-[#6155F5] dark:from-[#191815] dark:via-[#141311] dark:to-[#09090B] dark:border-t dark:border-[#302D27] text-white relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: isDark
+                ? 'radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.08), transparent 55%)'
+                : 'radial-gradient(circle at 50% 0%, rgba(94, 234, 212, 0.16), transparent 55%)',
+            }}
+          />
+          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <h2 className="text-3xl sm:text-5xl font-extrabold font-hero-display leading-[1.08]">
               File better.
               <br />
               Understand more.
@@ -1032,7 +1143,7 @@ export default function WorkflowMainPage() {
               <span className="text-[#5EEAD4]">Advise all year.</span>
             </h2>
 
-            <p className="text-base sm:text-lg text-blue-100">
+            <p className="text-base sm:text-lg text-blue-100 dark:text-[#EAE6DC]">
               Your expertise. Our assistance. Greater client value.
             </p>
 
@@ -1041,14 +1152,14 @@ export default function WorkflowMainPage() {
                 type="button"
                 data-testid="final-cta-experience-btn"
                 onClick={handleExploreWorkspace}
-                className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] text-sm font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer"
+                className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-sm font-bold inline-flex items-center gap-2 shadow-xl hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Experience CA Bharat AI</span>
-                <ArrowRight className="w-4 h-4 text-[#2563EB]" />
+                <ArrowRight className="w-4 h-4 text-[#2563EB] dark:text-[#09090B]" />
               </button>
             </div>
 
-            <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-blue-100">
+            <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-blue-100 dark:text-[#EAE6DC]">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
                 CA-led review
@@ -1068,17 +1179,17 @@ export default function WorkflowMainPage() {
       </main>
 
       {/* COMPACT FOOTER WITH DISCLOSURES & ACCESSIBILITY UTILITIES */}
-      <footer className="bg-[#061325] text-slate-300 border-t border-white/10 py-8 text-xs">
+      <footer className="bg-white text-[#64748B] border-t border-[#E2E8F0] dark:bg-[#060607] dark:text-[#B6B0A4] dark:border-[#292622] py-8 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-md">
-              <Logo size="sm" theme="dark" showSubtitle={false} />
-              <p className="text-[11.5px] text-slate-400 leading-relaxed">
+              <Logo size="sm" theme="auto" compactSubtitle />
+              <p className="text-[11.5px] text-[#64748B] dark:text-[#B6B0A4] leading-relaxed">
                 Prototype preparation platform built to assist Chartered Accountants in India. Not affiliated with the Income Tax Department, Government of India.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold text-slate-200">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold text-[#10243E] dark:text-white">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.id}
@@ -1087,7 +1198,7 @@ export default function WorkflowMainPage() {
                     e.preventDefault()
                     scrollToSection(link.id)
                   }}
-                  className="hover:text-[#5EEAD4]"
+                  className="hover:text-[#2563EB] dark:hover:text-[#5EEAD4]"
                 >
                   {link.label}
                 </a>
@@ -1095,30 +1206,30 @@ export default function WorkflowMainPage() {
               <button
                 type="button"
                 onClick={() => navigate('/portal')}
-                className="hover:text-[#5EEAD4] cursor-pointer"
+                className="hover:text-[#2563EB] dark:hover:text-[#5EEAD4] cursor-pointer"
               >
                 Client Portal
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/help')}
-                className="hover:text-[#5EEAD4] cursor-pointer"
+                className="hover:text-[#2563EB] dark:hover:text-[#5EEAD4] cursor-pointer"
               >
                 Privacy &amp; Compliance
               </button>
             </div>
           </div>
 
-          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-400">
+          <div className="pt-5 border-t border-[#E2E8F0] dark:border-[#292622] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#64748B] dark:text-[#B6B0A4]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">
-                <Globe className="w-3.5 h-3.5 text-[#5EEAD4]" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF4FF] border border-[#E2E8F0] text-[#10243E] dark:bg-white/5 dark:border-white/10 dark:text-slate-200">
+                <Globe className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#5EEAD4]" />
                 <select
                   aria-label={t('language_label')}
                   data-testid="landing-language-switcher"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-200 focus:outline-hidden cursor-pointer [&>option]:text-[#081B33]"
+                  className="bg-transparent text-xs font-semibold text-[#10243E] dark:text-slate-200 focus:outline-hidden cursor-pointer"
                 >
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -1131,18 +1242,18 @@ export default function WorkflowMainPage() {
                 type="button"
                 data-testid="btn-add-new-customer"
                 onClick={() => navigate('/firm-clients?action=add')}
-                className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 hover:text-[#10243E] dark:hover:text-white cursor-pointer"
               >
-                <UserPlus className="w-3 h-3 text-[#5EEAD4]" />
+                <UserPlus className="w-3 h-3 text-[#0D9488] dark:text-[#5EEAD4]" />
                 <span>{t('add_new_customer')}</span>
               </button>
               <button
                 type="button"
                 data-testid="btn-existing-customers"
                 onClick={() => setShowCustomersModal(true)}
-                className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 hover:text-[#10243E] dark:hover:text-white cursor-pointer"
               >
-                <Users className="w-3 h-3 text-[#5EEAD4]" />
+                <Users className="w-3 h-3 text-[#0D9488] dark:text-[#5EEAD4]" />
                 <span>{t('existing_customers')}</span>
               </button>
             </div>
@@ -1160,7 +1271,11 @@ export default function WorkflowMainPage() {
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <div className="flex border border-[#E2E8F0] rounded-xl p-1 bg-[#EDF4FF] gap-1 text-xs">
+          <div className="flex items-center justify-between gap-2 pb-1">
+            <span className="text-[11px] font-semibold text-[var(--cb-text-secondary)]">Appearance</span>
+            <ThemeSwitcher variant="segmented" size="xs" testId="landing-signin-theme-switcher" />
+          </div>
+          <div className="flex border border-[var(--cb-border)] rounded-xl p-1 bg-[var(--cb-bg-subtle)] gap-1 text-xs">
             <button
               type="button"
               onClick={() => {

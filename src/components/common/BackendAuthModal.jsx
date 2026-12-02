@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, KeyRound, X, AlertTriangle, Lock, LogOut, Building2 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import ThemeSwitcher from './ThemeSwitcher'
 
 /**
  * Backend Session Authentication & Firm Registration Modal
@@ -115,34 +116,37 @@ export default function BackendAuthModal({ isOpen, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-[#10243E]/60 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-[var(--cb-overlay)] backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="backend-auth-modal-title"
     >
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] max-w-md w-full shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#10243E] text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#2DD4BF]" />
+      <div className="bg-[var(--cb-card)] text-[var(--cb-text)] rounded-2xl border border-[var(--cb-border)] max-w-md w-full shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--cb-border)] flex items-center justify-between gap-2 bg-[var(--cb-surface-elevated)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#10243E] dark:bg-white text-white dark:text-[#09090B] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-[#2DD4BF] dark:text-[#09090B]" />
             </div>
-            <div>
-              <h3 id="backend-auth-modal-title" className="text-sm font-bold text-[#10243E] font-display">
+            <div className="min-w-0">
+              <h3 id="backend-auth-modal-title" className="text-sm font-bold text-[var(--cb-text)] font-display truncate">
                 Backend API Session Authentication
               </h3>
-              <p className="text-[11px] text-[#64748B]">
-                Multi-firm Bearer authentication & role enforcement
+              <p className="text-[11px] text-[var(--cb-text-secondary)] truncate">
+                Multi-firm Bearer authentication &amp; role enforcement
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close authentication modal"
-            className="p-1.5 text-[#64748B] hover:text-[#10243E] hover:bg-slate-200/70 rounded-lg cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeSwitcher variant="segmented" size="xs" testId="auth-modal-theme-switcher" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close authentication modal"
+              className="p-1.5 text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)] hover:bg-[var(--cb-bg-subtle)] rounded-lg cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="p-5 space-y-4 text-xs">
