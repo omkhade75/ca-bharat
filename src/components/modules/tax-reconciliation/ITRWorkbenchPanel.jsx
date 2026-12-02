@@ -802,21 +802,21 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
   return (
     <div className="space-y-5" data-testid="itr-workbench-panel">
       {/* Header & Controls */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5">
         <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold tracking-wide">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#10243E] text-white text-[11px] font-bold tracking-wide">
                 {workbench.selected_itr_form}
               </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-medium">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#F5F7FB] text-[#172B45] border border-[#E2E8F0] text-[11px] font-medium">
                 AY {workbench.assessment_year} • {workbench.statutory_version_id}
               </span>
               <span
                 data-testid="official-schema-badge"
                 className={`px-2.5 py-0.5 rounded-md border text-[11px] font-medium ${
                   isOfficialSchemaVerified
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'
                 }`}
                 title={workbench.schema_validation_note}
@@ -825,7 +825,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   ? `Official CBDT Draft-04 Validated (${activeValidationReport?.official_schema_version || workbench.official_schema_version})`
                   : `${workbench.official_schema_version} • Unvalidated against Official XSD`}
               </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200 text-[11px] font-mono">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#F5F7FB] text-[#64748B] border border-[#E2E8F0] text-[11px] font-mono">
                 Snapshot v{workbench.snapshot_version} • {workbench.snapshot_hash?.slice(0, 10)}
               </span>
               <span
@@ -835,10 +835,13 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                 {filingStatus}
               </span>
             </div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Schedule-by-Schedule ITR Workbench — {workbench.client_name} ({workbench.client_pan})
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#10243E] font-display">
+              ITR Preparation Studio · {workbench.client_name} ({workbench.client_pan})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-semibold text-[#0D9488]">
+              Less manual entry. More professional review.
+            </p>
+            <p className="text-xs text-[#64748B]">
               {workbench.schema_validation_note}
             </p>
           </div>
@@ -1127,10 +1130,13 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
           <div className={showSourcePanel && showOfficialPanel ? 'space-y-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'}>
             {/* Schedule Navigation + Computation Summary */}
             <div className={showSourcePanel && showOfficialPanel ? 'space-y-4' : 'lg:col-span-4 space-y-5'}>
-              <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                  Applicable Schedules ({workbench.schedules.length})
-                </h3>
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#10243E]">
+                    Center Panel · Reviewed Schedules ({workbench.schedules.length})
+                  </h3>
+                  <span className="text-[10.5px] font-medium text-[#64748B]">Click to inspect &amp; verify</span>
+                </div>
                 <div
                   className={showSourcePanel && showOfficialPanel ? 'flex flex-wrap gap-1.5' : 'space-y-2'}
                   role="tablist"
@@ -1146,17 +1152,17 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                     aria-selected={isActive}
                     data-testid={`schedule-tab-${sch.schedule_id}`}
                     onClick={() => setActiveScheduleId(sch.schedule_id)}
-                    className={`w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white hover:bg-slate-50 text-slate-900 border-slate-200'
+                        ? 'bg-[#10243E] text-white border-[#10243E]'
+                        : 'bg-white hover:bg-[#F5F7FB] text-[#172B45] border-[#E2E8F0]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold">{sch.title}</span>
                       <span
                         className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                          isActive ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'
+                          isActive ? 'bg-[#17375B] text-blue-100' : 'bg-[#F5F7FB] text-[#64748B]'
                         }`}
                       >
                         {sch.schedule_id}

@@ -143,17 +143,17 @@ export default function WorkbenchOfficialFormPanel({
 
   return (
     <div
-      className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col h-full"
+      className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col h-full"
       data-testid="workbench-official-form-panel"
     >
       {/* Navy Official Form Header */}
-      <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between gap-2">
+      <div className="px-3.5 py-2.5 border-b border-[#17375B] bg-[#10243E] text-white flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-bold truncate">
-              Official Form Preview: {workbench.selected_itr_form}
+              Right Panel · Official ITR Mapping ({workbench.selected_itr_form})
             </span>
-            <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-amber-300 border border-slate-700">
+            <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-[#17375B] text-teal-200 border border-[#2B4C7E]">
               AY {workbench.assessment_year}
             </span>
           </div>

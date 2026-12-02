@@ -115,20 +115,22 @@ export default function BackendAuthModal({ isOpen, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-[#10243E]/60 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="backend-auth-modal-title"
     >
-      <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-slate-800" />
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] max-w-md w-full shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#10243E] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-[#2DD4BF]" />
+            </div>
             <div>
-              <h3 id="backend-auth-modal-title" className="text-sm font-bold text-slate-900">
+              <h3 id="backend-auth-modal-title" className="text-sm font-bold text-[#10243E] font-display">
                 Backend API Session Authentication
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#64748B]">
                 Multi-firm Bearer authentication & role enforcement
               </p>
             </div>
@@ -137,7 +139,7 @@ export default function BackendAuthModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+            className="p-1.5 text-[#64748B] hover:text-[#10243E] hover:bg-slate-200/70 rounded-lg cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -252,7 +254,7 @@ export default function BackendAuthModal({ isOpen, onClose }) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
               >
                 {isSubmitting ? 'Verifying Session...' : 'Authenticate Backend Session'}
               </button>

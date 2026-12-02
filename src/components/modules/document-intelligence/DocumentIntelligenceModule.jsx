@@ -555,18 +555,21 @@ export default function DocumentIntelligenceModule() {
       />
 
       {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 whitespace-nowrap shrink-0">
-              Phase B • Step 05
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-[#10243E] px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
+              Engine 1 · Tax Intelligence
             </span>
-            <h1 className="text-xl font-bold text-slate-900">{t('vault_title')}</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] font-display">Document Intelligence</h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            ICAI-compliant client document intake, dynamic checklist tracking, multi-document upload, and private storage preservation for{' '}
-            <span className="font-semibold text-slate-800">{activeClient.name}</span> ({activeClient.pan}) •{' '}
-            <span className="font-semibold text-blue-700">{effectiveAy}</span>
+          <p className="text-xs font-semibold text-[#0D9488] mt-1">
+            From documents to structured financial intelligence.
+          </p>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Tailored document checklist, drag-and-drop upload, source previews, and rule-checked extraction for{' '}
+            <span className="font-semibold text-[#10243E]">{activeClient.name}</span> ({activeClient.pan}) •{' '}
+            <span className="font-semibold text-[#2563EB]">{effectiveAy}</span>
           </p>
         </div>
 
@@ -574,18 +577,18 @@ export default function DocumentIntelligenceModule() {
           <button
             onClick={handleOpenOutreachModal}
             title="Create a ready-to-send email or WhatsApp request for any missing client documents"
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#E2E8F0] hover:bg-[#F5F7FB] text-[#172B45] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Send className="w-3.5 h-3.5 text-blue-600" />
+            <Send className="w-3.5 h-3.5 text-[#2563EB]" />
             <span>{t('request_missing_docs')}</span>
           </button>
 
           <button
             onClick={() => setIsTaxDiscoveryOpen(true)}
             title="Edit client income sources (Salary, House Rent, Business, Capital Gains) to update required documents"
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#E2E8F0] hover:bg-[#F5F7FB] text-[#172B45] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <Sparkles className="w-3.5 h-3.5 text-[#0D9488]" />
             <span>{t('intake_discovery')}</span>
           </button>
 
@@ -596,10 +599,10 @@ export default function DocumentIntelligenceModule() {
             className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
               isSimulatingExtraction || activeClientDocs.length === 0
                 ? 'bg-slate-400 cursor-not-allowed opacity-80'
-                : 'bg-slate-900 hover:bg-slate-800 active:scale-98 cursor-pointer'
+                : 'bg-[#10243E] hover:bg-[#17375B] cursor-pointer'
             }`}
           >
-            <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-amber-300'}`} />
+            <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-[#2DD4BF]'}`} />
             <span>
               {isSimulatingExtraction ? 'Extracting PDFs...' : t('run_doc_intelligence')}
             </span>
@@ -689,38 +692,38 @@ export default function DocumentIntelligenceModule() {
       )}
 
       {/* Dynamic Personalised Checklist Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white rounded-xl p-5 border border-slate-700 shadow-xs">
+      <div className="bg-[#10243E] text-white rounded-2xl p-5 border border-[#17375B] shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                Client Intake Checklist • {activeClient.legalType || 'INDIVIDUAL'}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#17375B] text-blue-100 border border-[#2B4C7E]">
+                Customer Checklist • {activeClient.legalType || 'INDIVIDUAL'}
               </span>
               <span className="text-xs font-mono font-medium text-slate-300">
                 {effectiveAy}
               </span>
-              <span className="text-xs font-mono text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+              <span className="text-xs font-mono text-teal-200 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-400/30">
                 Form: {activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'}
               </span>
             </div>
-            <h3 className="text-base font-bold text-white mt-1.5">
+            <h3 className="text-base font-bold text-white mt-1.5 font-display">
               Dynamic Document Checklist for {activeClient.name}
             </h3>
             <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-              Personalised checklist synthesized from 5 income heads discovery. All uploads are checksum-validated with SHA-256 and stored in private storage.
+              Tailored requirements based on income profile. Supports PDF, CSV, XLSX, and scanned image statements with SHA-256 checksums.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0 bg-slate-800/80 p-3 rounded-lg border border-slate-700/80">
+          <div className="flex items-center gap-4 shrink-0 bg-[#17375B] p-3 rounded-xl border border-[#2B4C7E]">
             <div className="text-right">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">Collection Status</span>
-              <span className="text-sm font-bold text-emerald-400">
+              <span className="text-[10px] uppercase font-semibold text-slate-300 block">Collection Status</span>
+              <span className="text-sm font-bold text-[#34D399] cb-num">
                 {receivedCount} of {requiredCount} Collected
               </span>
             </div>
-            <div className="w-24 bg-slate-700 rounded-full h-2.5 overflow-hidden">
+            <div className="w-24 bg-[#10243E] rounded-full h-2.5 overflow-hidden">
               <div
-                className="bg-emerald-500 h-2.5 rounded-full transition-all duration-300"
+                className="bg-[#10B981] h-2.5 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}%` }}
               />
             </div>

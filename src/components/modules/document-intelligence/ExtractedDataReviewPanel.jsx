@@ -81,13 +81,13 @@ export default function ExtractedDataReviewPanel({
 }) {
   return (
     <div className="space-y-4">
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-bold text-slate-900">
-            Extracted Schedules, Evidence Citations & CA Field Review
+          <h4 className="text-sm font-bold text-[#10243E] font-display">
+            Extracted Information, Evidence Citations &amp; CA Field Review
           </h4>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Values read directly from uploaded PDFs and verified by Python rules. Review any number with <strong>Inspect</strong> (page proof), <strong>Correct</strong> (CA override), or <strong>Verify</strong>.
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Values read directly from uploaded documents and verified by Python rules. Review any number with <strong>Inspect</strong> (source proof), <strong>Correct</strong> (CA override), or <strong>Verify</strong>.
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export default function ExtractedDataReviewPanel({
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#10243E] text-white text-xs font-semibold hover:bg-[#17375B] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" /> Sign In for Live Extraction
             </button>
@@ -105,7 +105,7 @@ export default function ExtractedDataReviewPanel({
             type="button"
             onClick={onExtractAll}
             disabled={isExtracting || documents.length === 0}
-            className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+            className="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isExtracting ? 'animate-spin' : ''}`} />
             {isExtracting ? 'Extracting...' : 'Run Backend Extraction'}
@@ -114,9 +114,9 @@ export default function ExtractedDataReviewPanel({
             <button
               type="button"
               onClick={onProceedToRecon}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Next: 3-Way Reconciliation →</span>
+              <span>Next: Financial Review</span>
             </button>
           )}
         </div>

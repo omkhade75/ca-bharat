@@ -106,19 +106,22 @@ export default function InsightsDeliveryModule() {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* Module Header */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
-              Module 4
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-[#6366F1] px-2.5 py-0.5 rounded-md">
+              Engine 2 · Client Advisory
             </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#F5F7FB] text-[#10243E] border border-[#E2E8F0] font-mono">
               {activeClient?.name} ({maskPAN(activeClient?.pan)})
             </span>
-            <h1 className="text-xl font-bold text-slate-900">Insights & Client Delivery</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] font-display">Financial Intelligence</h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Engine 2 Personal Finance Eye-Opener, Gold monthly advisory, client communication drafts, and audit log
+          <p className="text-xs font-semibold text-[#0D9488] mt-1">
+            Go beyond tax filing. Understand the financial story.
+          </p>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Tax preparation is the start of a longer CA-client relationship: annual summary today, clear roadmap for ongoing guidance.
           </p>
         </div>
 
@@ -383,22 +386,22 @@ export default function InsightsDeliveryModule() {
               </div>
 
               {/* 3 Real CA Action Insights */}
-              <div className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 shadow-sm space-y-4">
+              <div className="bg-[#10243E] text-white p-6 rounded-2xl border border-[#17375B] shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-400 bg-teal-500/20 px-2 py-0.5 rounded border border-teal-500/30">
-                        Deterministic CA Audit Intelligence
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-200 bg-[#0D9488]/25 px-2 py-0.5 rounded border border-[#0D9488]/40">
+                        Rule-Verified CA Intelligence
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
-                        Canonical Data • Subject to CA Review
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-400/35">
+                        Reviewed Financial Data • Subject to CA Review
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-white mt-1">
+                    <h3 className="text-base font-bold text-white mt-1.5 font-display">
                       Key Findings &amp; Return Readiness Insights for {activeClient?.name}
                     </h3>
                   </div>
-                  <span className="text-xs text-slate-400 hidden sm:inline">
+                  <span className="text-xs text-slate-300 hidden sm:inline">
                     Derived from {activeClientDocs?.length || 0} Vault Document(s)
                   </span>
                 </div>
@@ -407,19 +410,19 @@ export default function InsightsDeliveryModule() {
                   {clientInsights.map((insight) => (
                     <div
                       key={insight.id}
-                      className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/80 flex flex-col justify-between"
+                      className="bg-[#17375B]/80 rounded-xl p-4 border border-[#2B4C7E] flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2">
                             <span className={`w-2 h-2 rounded-full ${insight.dotColor}`} />
-                            <h4 className="text-xs font-bold text-slate-100">{insight.title}</h4>
+                            <h4 className="text-xs font-bold text-white">{insight.title}</h4>
                           </div>
                         </div>
-                        <span className="text-[9px] uppercase font-semibold px-1.5 py-0.2 rounded bg-slate-700/80 text-teal-300 mb-2 inline-block">
+                        <span className="text-[9px] uppercase font-semibold px-1.5 py-0.2 rounded bg-[#10243E] text-[#2DD4BF] border border-[#2B4C7E] mb-2 inline-block">
                           {insight.badge}
                         </span>
-                        <p className="text-xs text-slate-300 leading-relaxed mt-1">
+                        <p className="text-xs text-slate-200 leading-relaxed mt-1">
                           {insight.narrative}
                         </p>
 
@@ -472,9 +475,9 @@ export default function InsightsDeliveryModule() {
                           contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '11px' }}
                         />
                         <Legend wrapperStyle={{ fontSize: '11px' }} />
-                        <Bar dataKey="income" name="Income / Revenue / Profit" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="savings" name="Credits / Deductions" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="tax" name="Tax Liability" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="income" name="Income / Revenue / Profit" fill="#0D9488" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="savings" name="Credits / Deductions" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="tax" name="Tax Liability" fill="#10243E" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -513,6 +516,57 @@ export default function InsightsDeliveryModule() {
                         <Legend wrapperStyle={{ fontSize: '11px' }} />
                       </PieChart>
                     </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* Advisory Vision Tiers: Silver (Live) | Gold & Platinum (Future Roadmap) */}
+              <div className="cb-card p-5 space-y-3" data-testid="insights-vision-tiers">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#10243E] font-display">
+                      CA-Client Financial Intelligence Tiers
+                    </h3>
+                    <p className="text-xs text-[#64748B]">
+                      Tax filing establishes the verified financial baseline for ongoing practice value
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#10243E]">SILVER · Annual Financial Eye-Opener</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#172B45] leading-relaxed">
+                      Derived directly from reconciled tax records: income composition, book vs taxable profit, and effective tax rate.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#10243E]">GOLD · Monthly Financial Insights</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+                        Future Roadmap
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] leading-relaxed">
+                      Planned monthly cash-flow tracking and quarterly advance tax review cadence with the practice team.
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#10243E]">PLATINUM · Connected Wealth Guidance</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-[#6366F1] border border-indigo-200">
+                        Future Roadmap
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] leading-relaxed">
+                      Planned holistic wealth reporting, strictly subject to compliant regulatory and SEBI RIA advisory arrangements.
+                    </p>
                   </div>
                 </div>
               </div>

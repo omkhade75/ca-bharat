@@ -22,6 +22,13 @@ import {
   Download,
   Database,
   Activity,
+  Briefcase,
+  Store,
+  Building2,
+  GraduationCap,
+  Laptop,
+  Layers,
+  ArrowRight,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import apiClient from '../../../services/apiClient'
@@ -73,6 +80,7 @@ export default function FirmClientsModule() {
     bootstrapInvestorDemo,
     resetInvestorDemo,
     setIsGuidedDemoOpen,
+    operationsQueue,
     t,
   } = useApp()
 
@@ -400,15 +408,15 @@ export default function FirmClientsModule() {
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-              Module 1
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-[#10243E] px-2.5 py-0.5 rounded-md">
+              Practice
             </span>
-            <h1 className="text-xl font-bold text-slate-900">{t('firm_title')}</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] font-display">{t('firm_title')}</h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#64748B] mt-1">
             {t('firm_subtitle')}
           </p>
         </div>
@@ -418,7 +426,7 @@ export default function FirmClientsModule() {
             <>
               <button
                 onClick={() => setIsAddClientOpen(true)}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>{t('add_taxpayer_profile')}</span>
@@ -431,9 +439,9 @@ export default function FirmClientsModule() {
                     }
                   }}
                   title="Remove all present clients from directory"
-                  className="px-3 py-2 text-xs font-medium rounded-lg text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 text-xs font-medium rounded-lg text-[#DC2626] hover:bg-red-50 border border-red-200 transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                  <Trash2 className="w-3.5 h-3.5" />
                   <span>{t('remove_all_clients')}</span>
                 </button>
               )}
@@ -443,13 +451,13 @@ export default function FirmClientsModule() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200">
+      <div className="flex items-center gap-2 border-b border-[#E2E8F0] overflow-x-auto">
         <button
           onClick={() => setActiveTab('CLIENTS')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'CLIENTS'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#2563EB] text-[#10243E]'
+              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -458,10 +466,10 @@ export default function FirmClientsModule() {
 
         <button
           onClick={() => setActiveTab('TEAM')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'TEAM'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#2563EB] text-[#10243E]'
+              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
           }`}
         >
           <Building className="w-4 h-4" />
@@ -470,10 +478,10 @@ export default function FirmClientsModule() {
 
         <button
           onClick={() => setActiveTab('CONSENT')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'CONSENT'
-              ? 'border-slate-900 text-slate-900'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#2563EB] text-[#10243E]'
+              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -485,10 +493,10 @@ export default function FirmClientsModule() {
             type="button"
             data-testid="tab-operations-queue"
             onClick={() => setActiveTab('OPERATIONS')}
-            className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'OPERATIONS'
-                ? 'border-slate-900 text-slate-900'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'border-[#2563EB] text-[#10243E]'
+                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
             }`}
           >
             <Activity className="w-4 h-4" />
@@ -572,67 +580,79 @@ export default function FirmClientsModule() {
               </div>
 
               {investorDemoMode && (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-2 border-t border-slate-200/80" data-testid="investor-scenario-cards">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-3 border-t border-[#E2E8F0]" data-testid="investor-scenario-cards">
                   {[
                     {
                       key: '01_salary',
-                      title: 'Salaried Individual',
+                      title: 'Salaried Employee',
                       sub: 'Case 01 • AY 2026-27 • ITR-1',
+                      icon: Briefcase,
+                      iconBg: 'bg-blue-50 text-[#2563EB] border-blue-200',
                       sampleDocs: 'Form 16 A & B, 26AS, AIS, TIS, Bank CSV (6 files)',
                       complexity: 'Multi-employer TDS & interest consolidation',
-                      problem: '₹2,000 Form 16 vs 26AS TDS variance & AIS/TIS duplication',
-                      workflow: 'Upload -> Extract -> Recon -> Regime Optimizer -> Worksheet',
+                      problem: 'Reconciles Form 16 vs 26AS TDS credit difference & AIS interest',
+                      workflow: 'Upload -> Extract -> Reconcile -> Regime Optimizer -> Worksheet',
                     },
                     {
                       key: '02_shopkeeper',
-                      title: 'Retail Proprietorship',
+                      title: 'Shopkeeper and Multiple Incomes',
                       sub: 'Case 02 • AY 2026-27 • ITR-3',
+                      icon: Store,
+                      iconBg: 'bg-teal-50 text-[#0D9488] border-teal-200',
                       sampleDocs: 'P&L, Sales CSV, Expense CSV, Bank, Rent, Municipal Receipt (12 files)',
-                      complexity: 'Books vs 44AD + rental property + bank loan proceeds',
-                      problem: 'Exclude ₹50k loan from turnover & require municipal tax proof',
-                      workflow: 'Initial -> Follow-Up -> Recon -> HP Correction -> Prep PDF',
+                      complexity: 'Business books + rental property + bank loan proceeds',
+                      problem: 'Excludes non-income loan from turnover & requires municipal tax proof',
+                      workflow: 'Initial -> Follow-Up -> Reconcile -> HP Correction -> Prep PDF',
                     },
                     {
                       key: '03_company',
-                      title: 'Domestic Company',
+                      title: 'Private Limited Company',
                       sub: 'Case 03 • AY 2026-27 • ITR-6 Preview',
+                      icon: Building2,
+                      iconBg: 'bg-indigo-50 text-[#6366F1] border-indigo-200',
                       sampleDocs: 'P&L, Balance Sheet, GST Summary, Bank, Invoice PDF (8 files)',
-                      complexity: 'Corporate P&L + BS + unposted GSTR-1 invoice',
-                      problem: 'Detect ₹1.5L GST revenue gap & tag UNSUPPORTED Sec 32/MAT',
-                      workflow: 'Upload -> Extract -> GST Recon -> BS/P&L Excel Preview',
+                      complexity: 'Corporate P&L + Balance Sheet + unposted invoice reconciliation',
+                      problem: 'Detects missing revenue invoice & flags Sec 32/MAT as preview',
+                      workflow: 'Upload -> Extract -> Recon -> BS/P&L Excel Preview',
                     },
                     {
                       key: '04_student',
-                      title: 'Student & Freelancer',
+                      title: 'Student and Freelancer',
                       sub: 'Case 04 • AY 2026-27 • ITR-3',
+                      icon: GraduationCap,
+                      iconBg: 'bg-amber-50 text-amber-800 border-amber-200',
                       sampleDocs: 'Freelance Invoices, Bank CSV, AIS, Family Declaration (6 files)',
-                      complexity: 'Freelance receipts + personal family gift transfer',
-                      problem: 'Separate ₹20k family transfer & evaluate 44ADA vs books',
+                      complexity: 'Freelance receipts + family maintenance transfer classification',
+                      problem: 'Separates family gift u/s 56(2)(x) & keeps business receipts clean',
                       workflow: 'Upload -> Extract -> Transfer Exclusion -> ITR-3 Worksheet',
                     },
                   ].map((sc) => {
                     const matched = clients.find(
                       (c) => c.syntheticCaseKey === sc.key || c.synthetic_case_key === sc.key
                     )
+                    const ScIcon = sc.icon
                     return (
                       <div
                         key={sc.key}
                         data-testid={`scenario-card-${sc.key}`}
-                        className="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between gap-2.5 shadow-2xs"
+                        className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3 shadow-xs hover:border-[#2563EB]/40 transition-colors"
                       >
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-bold text-[#142B4A]">{sc.title}</span>
-                            <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
-                              {sc.key}
-                            </span>
+                        <div className="space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${sc.iconBg}`}>
+                                <ScIcon className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold text-[#10243E] block leading-tight">{sc.title}</span>
+                                <span className="text-[10.5px] font-semibold text-[#2563EB]">{sc.sub}</span>
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-[11px] font-semibold text-[#2563EB]">{sc.sub}</p>
-                          <div className="text-[10.5px] text-slate-600 space-y-1">
-                            <p><strong className="text-slate-800">Sample Docs:</strong> {sc.sampleDocs}</p>
-                            <p><strong className="text-slate-800">Complexity:</strong> {sc.complexity}</p>
-                            <p><strong className="text-slate-800">Problem:</strong> {sc.problem}</p>
-                            <p><strong className="text-slate-800">Workflow:</strong> {sc.workflow}</p>
+                          <div className="text-[11px] text-[#64748B] space-y-1 pt-1 border-t border-slate-100">
+                            <p><strong className="text-[#172B45]">Available Docs:</strong> {sc.sampleDocs}</p>
+                            <p><strong className="text-[#172B45]">Problem Shown:</strong> {sc.problem}</p>
+                            <p><strong className="text-[#0D9488]">Workflow:</strong> {sc.workflow}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 pt-1">
@@ -649,9 +669,9 @@ export default function FirmClientsModule() {
                                 navigate('/document-intelligence?tab=VAULT&stage=2')
                               }
                             }}
-                            className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#142B4A] hover:bg-slate-800 text-white text-[10.5px] font-semibold cursor-pointer text-center"
+                            className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white text-[11px] font-semibold cursor-pointer text-center"
                           >
-                            {matched ? 'Open in Vault →' : 'Start Scenario →'}
+                            {matched ? 'Open Scenario' : 'Start Scenario'}
                           </button>
                           {matched && (
                             <button
@@ -664,7 +684,7 @@ export default function FirmClientsModule() {
                                 }
                               }}
                               title="Reset only this synthetic demo case"
-                              className="py-1.5 px-2 rounded-lg border border-rose-200 text-[#DC2626] hover:bg-rose-50 text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                              className="py-1.5 px-2.5 rounded-lg border border-red-200 text-[#DC2626] hover:bg-red-50 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                             >
                               Reset
                             </button>
@@ -820,31 +840,32 @@ export default function FirmClientsModule() {
                     ) : (
                       filteredClients.map((client) => {
                         const isSelected = client.id === activeClient?.id
+                        const qRow = (operationsQueue?.items || []).find((it) => it.client_id === client.id)
+                        const issueCount = Number(qRow?.unresolved_recon_count ?? client.discrepancyCount ?? 0)
                         return (
                           <tr
                             key={client.id}
-                            className={`hover:bg-slate-50 transition-colors ${
-                              isSelected ? 'bg-teal-50/30' : ''
+                            className={`hover:bg-[#F5F7FB] transition-colors ${
+                              isSelected ? 'bg-blue-50/40' : ''
                             }`}
                           >
                             <td className="py-3 px-3">
                               <div className="flex items-center gap-2.5">
-                                <img
-                                  src={client.avatar}
-                                  alt=""
-                                  className="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0"
-                                />
+                                <div className="w-7 h-7 rounded-full bg-[#10243E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                  {(client.name || 'C')[0]}
+                                </div>
                                 <div>
-                                  <p className="font-semibold text-slate-900 flex items-center gap-1.5">
+                                  <p className="font-semibold text-[#10243E] flex items-center gap-1.5">
                                     {client.name}
                                     {isSelected && (
-                                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-teal-100 text-teal-800 font-bold">
+                                      <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-blue-100 text-[#2563EB] font-bold">
                                         ACTIVE
                                       </span>
                                     )}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5 flex-wrap">
-                                    <span className="font-semibold text-slate-700">{client.pan}</span>
+                                  <p className="text-[11px] text-[#64748B] font-mono flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-semibold text-[#172B45]">{client.pan}</span>
+                                    <span className="text-[10px] font-sans text-[#64748B]">{client.activeAY || 'AY 2026-27'}</span>
                                     {(client.isSyntheticDemo || String(client.pan || '').startsWith('DEMO-')) && (
                                       <span className="text-[9px] font-sans px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
                                         Synthetic Demo Ref
@@ -857,12 +878,12 @@ export default function FirmClientsModule() {
 
                             <td className="py-3 px-2.5">
                               <div className="flex flex-wrap items-center gap-1">
-                                <span className="font-medium text-slate-700">{client.category}</span>
-                                <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono font-semibold border border-slate-200">
-                                  {client.itrType || getRecommendedItr(client.category)}
+                                <span className="font-medium text-[#172B45]">{client.category}</span>
+                                <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-[#F5F7FB] text-[#10243E] font-mono font-semibold border border-[#E2E8F0]">
+                                  {qRow?.selected_itr_form || client.itrType || getRecommendedItr(client.category)}
                                 </span>
                               </div>
-                              <p className="text-[10px] text-slate-400 truncate max-w-[180px]">{client.employer || 'Self'}</p>
+                              <p className="text-[10px] text-[#64748B] truncate max-w-[180px]">{client.employer || 'Self'}</p>
                             </td>
 
                             <td className="py-3 px-2.5">
@@ -882,41 +903,68 @@ export default function FirmClientsModule() {
                                   </Badge>
                                 )
                               })()}
+                              {issueCount > 0 && (
+                                <p className="text-[10px] font-semibold text-[#DC2626] mt-0.5 cb-num">
+                                  {issueCount} review issue(s)
+                                </p>
+                              )}
                             </td>
 
                             <td className="py-3 px-2.5">
                               {client.consentStatus === 'Active' ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#10B981]">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   Active
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F59E0B]">
                                   <Clock className="w-3.5 h-3.5" />
                                   Pending
                                 </span>
                               )}
                             </td>
 
-                            <td className="py-3 px-2.5">
+                            <td className="py-3 px-2.5 cb-num">
                               <div className="flex items-center gap-1">
-                                <span className="font-semibold text-slate-800">{client.docsUploaded}</span>
-                                <span className="text-slate-400">/ {client.docsRequired}</span>
-                                {client.docsUploaded >= client.docsRequired ? (
-                                  <CheckCircle2 className="w-3 h-3 text-teal-600" />
+                                <span className="font-semibold text-[#10243E]">{qRow?.documents_total ?? client.docsUploaded}</span>
+                                <span className="text-[#64748B]">/ {qRow?.required_docs_total ?? client.docsRequired}</span>
+                                {qRow?.document_completeness_status === 'ALL_REQUIRED_RECEIVED' || client.docsUploaded >= client.docsRequired ? (
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                                 ) : null}
                               </div>
+                              {qRow?.document_completeness_status && (
+                                <span className="text-[9.5px] font-semibold text-[#64748B] block">
+                                  {qRow.document_completeness_status === 'ALL_REQUIRED_RECEIVED'
+                                    ? 'All Req'
+                                    : qRow.document_completeness_status === 'REPLACEMENT_OR_REVIEW_REQUIRED'
+                                    ? 'Review / Replace'
+                                    : qRow.document_completeness_status === 'PARTIALLY_RECEIVED'
+                                    ? `Partial (${qRow.required_docs_received}/${qRow.required_docs_total})`
+                                    : 'No Docs'}
+                                </span>
+                              )}
                             </td>
 
                             <td className="py-3 px-3 text-right">
                               <div className="flex items-center justify-end gap-1 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveClientId(client.id)
+                                    navigate('/tax-reconciliation')
+                                  }}
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#10243E] hover:bg-[#17375B] text-white transition-colors cursor-pointer inline-flex items-center gap-1"
+                                >
+                                  <span>Continue</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </button>
                                 <Link
                                   to="/document-intelligence"
                                   onClick={() => setActiveClientId(client.id)}
                                   title={`Step 03 & 04: Upload & Process Tax Documents for ${client.name}`}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                                 >
-                                  <Upload className="w-3 h-3 text-blue-600" />
+                                  <Upload className="w-3 h-3" />
                                   <span>Upload Docs</span>
                                 </Link>
                                 <button
@@ -925,31 +973,22 @@ export default function FirmClientsModule() {
                                     setIsTaxDiscoveryOpen(true)
                                   }}
                                   title="Step 1: Open Tax Discovery & 5-Income Heads Intake"
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                                 >
-                                  <Sparkles className="w-3 h-3 text-rose-600" />
+                                  <Sparkles className="w-3 h-3" />
                                   <span>Discovery</span>
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setActiveClientId(client.id)
-                                  }}
-                                  title="Make this client active across all modules"
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-                                >
-                                  Select
                                 </button>
                                 <button
                                   onClick={() => openEditModal(client)}
                                   title="Edit Taxpayer Information"
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer flex items-center gap-1"
+                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-[#F5F7FB] hover:bg-slate-200 text-[#172B45] border border-[#E2E8F0] transition-colors cursor-pointer flex items-center gap-1"
                                 >
-                                  <Edit2 className="w-3 h-3 text-slate-500" />
+                                  <Edit2 className="w-3 h-3 text-[#64748B]" />
                                   <span>Edit</span>
                                 </button>
                                 <button
                                   onClick={() => openClientDrawer(client)}
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-teal-50 hover:bg-teal-100 text-teal-700 transition-colors cursor-pointer"
+                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 transition-colors cursor-pointer"
                                 >
                                   Profile
                                 </button>
@@ -965,9 +1004,9 @@ export default function FirmClientsModule() {
                                       setCopiedInviteLink(false)
                                     }}
                                     title="Generate single-use Client Portal invitation link"
-                                    className="px-2 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1"
+                                    className="px-2 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1"
                                   >
-                                    <Mail className="w-3 h-3 text-indigo-600" />
+                                    <Mail className="w-3 h-3" />
                                     <span>Invite</span>
                                   </button>
                                 )}
@@ -978,7 +1017,7 @@ export default function FirmClientsModule() {
                                     }
                                   }}
                                   title="Delete taxpayer profile"
-                                  className="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded hover:bg-red-50 text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1610,8 +1649,121 @@ export default function FirmClientsModule() {
             </div>
           </div>
 
+          {/* Customer Category Preset Selector (keeps Legal Taxpayer Entity & Occupation cleanly separated) */}
+          <div className="space-y-2">
+            <label className="block font-bold text-[#10243E]">
+              Quick Customer Category Preset
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                {
+                  id: 'PRESET_SALARIED',
+                  label: 'Salaried Individual',
+                  desc: 'Form 16 & salary income',
+                  icon: Briefcase,
+                  legalType: 'INDIVIDUAL',
+                  occ: 'SALARIED',
+                  sources: ['salary', 'interest'],
+                },
+                {
+                  id: 'PRESET_SHOPKEEPER',
+                  label: 'Shopkeeper',
+                  desc: 'Retail & Sec 44AD trade',
+                  icon: Store,
+                  legalType: 'INDIVIDUAL',
+                  occ: 'SHOPKEEPER_RETAIL',
+                  sources: ['business', 'interest'],
+                },
+                {
+                  id: 'PRESET_MULTI',
+                  label: 'Multiple Income Sources',
+                  desc: 'Auto-evaluate Rule 12',
+                  icon: Layers,
+                  legalType: 'INDIVIDUAL',
+                  occ: 'MULTI_INCOME_UNSURE',
+                  sources: ['salary', 'house_property', 'capital_gains', 'interest'],
+                },
+                {
+                  id: 'PRESET_FREELANCER',
+                  label: 'Freelancer / Pro',
+                  desc: 'Sec 44ADA / consultancy',
+                  icon: Laptop,
+                  legalType: 'INDIVIDUAL',
+                  occ: 'FREELANCER_PROFESSIONAL',
+                  sources: ['profession', 'interest'],
+                },
+                {
+                  id: 'PRESET_STUDENT',
+                  label: 'Student',
+                  desc: 'Gigs & bank interest',
+                  icon: GraduationCap,
+                  legalType: 'INDIVIDUAL',
+                  occ: 'STUDENT',
+                  sources: ['profession', 'interest'],
+                },
+                {
+                  id: 'PRESET_COMPANY',
+                  label: 'Private Limited Co.',
+                  desc: 'ITR-6 corporate preview',
+                  icon: Building2,
+                  legalType: 'COMPANY',
+                  occ: 'BUSINESS_OWNER',
+                  sources: ['business'],
+                },
+                {
+                  id: 'PRESET_OTHER',
+                  label: 'Other Categories',
+                  desc: 'HUF, Firm, LLP, Trust',
+                  icon: Building,
+                  legalType: 'HUF',
+                  occ: 'OTHER',
+                  sources: ['business', 'house_property'],
+                },
+              ].map((preset) => {
+                const PIcon = preset.icon
+                const isSelectedPreset =
+                  preset.id === 'PRESET_COMPANY'
+                    ? formData.legalType === 'COMPANY'
+                    : preset.id === 'PRESET_OTHER'
+                    ? !['INDIVIDUAL', 'COMPANY'].includes(formData.legalType)
+                    : formData.legalType === 'INDIVIDUAL' && formData.occupationProfile === preset.occ
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        legalType: preset.legalType,
+                        occupationProfile: preset.occ,
+                        incomeSources: preset.sources,
+                        accountingBasis:
+                          preset.id === 'PRESET_FREELANCER'
+                            ? 'PRESUMPTIVE_44ADA'
+                            : preset.id === 'PRESET_SHOPKEEPER'
+                            ? 'PRESUMPTIVE_44AD'
+                            : 'ACTUAL_BOOKS',
+                      }))
+                    }
+                    className={`p-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                      isSelectedPreset
+                        ? 'bg-blue-50 border-[#2563EB] text-[#10243E]'
+                        : 'bg-white border-[#E2E8F0] hover:bg-[#F5F7FB] text-[#172B45]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <PIcon className={`w-3.5 h-3.5 shrink-0 ${isSelectedPreset ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
+                      <span className="font-bold text-[11px] truncate">{preset.label}</span>
+                    </div>
+                    <p className="text-[10px] text-[#64748B] mt-0.5 truncate">{preset.desc}</p>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           {/* Section 2: Statutory Taxpayer Identification (Separated from Occupation Profile!) */}
-          <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
+          <div className="p-3.5 bg-[#F5F7FB] rounded-xl border border-[#E2E8F0] space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-slate-800 mb-1">

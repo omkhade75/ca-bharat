@@ -144,19 +144,19 @@ export default function WorkbenchSourceViewer({
 
   return (
     <div
-      className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col h-full"
+      className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col h-full"
       data-testid="workbench-source-viewer"
     >
-      <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+      <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#10243E] text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Eye className="w-3.5 h-3.5 text-slate-700 shrink-0" />
-          <span className="text-xs font-bold text-slate-900 truncate">Source Document Proof</span>
+          <Eye className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
+          <span className="text-xs font-bold truncate">Left Panel · Source Document Proof</span>
         </div>
         {onClosePanel && (
           <button
             type="button"
             onClick={onClosePanel}
-            className="text-[11px] text-slate-500 hover:text-slate-900 font-medium cursor-pointer"
+            className="text-[11px] text-slate-300 hover:text-white font-medium cursor-pointer"
           >
             Hide
           </button>

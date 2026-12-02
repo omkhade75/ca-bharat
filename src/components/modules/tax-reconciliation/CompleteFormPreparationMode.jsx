@@ -145,14 +145,14 @@ export default function CompleteFormPreparationMode({
   return (
     <div className="space-y-4" data-testid="complete-form-preparation-mode">
       {/* Top Official Preparation Header */}
-      <div className="bg-slate-900 text-white rounded-xl border border-slate-800 p-5 shadow-xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#10243E] text-white rounded-2xl border border-[#17375B] p-5 shadow-xs space-y-4 overflow-hidden">
+        <div className="flex flex-col gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-600 text-white">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#2563EB] text-white">
                 Complete Form Preparation Mode
               </span>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#17375B] text-teal-200 border border-[#2B4C7E]">
                 {workbench.selected_itr_form} • AY {workbench.assessment_year}
               </span>
               <span className="text-[11px] font-mono text-slate-300">
@@ -167,12 +167,12 @@ export default function CompleteFormPreparationMode({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onExitToStudio}
               data-testid="exit-complete-form-mode-btn"
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#17375B] hover:bg-[#1E4470] border border-[#2B4C7E] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Back to 3-Panel Studio</span>
@@ -211,7 +211,7 @@ export default function CompleteFormPreparationMode({
               <button
                 type="button"
                 onClick={onOpenPrintModal}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#17375B] hover:bg-[#1E4470] border border-[#2B4C7E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>

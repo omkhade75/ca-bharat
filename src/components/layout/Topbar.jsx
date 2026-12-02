@@ -10,14 +10,15 @@ import {
   Info,
   ChevronDown,
   Menu,
-  Globe
+  Globe,
+  KeyRound,
+  PlayCircle,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { SUPPORTED_LANGUAGES } from '../../i18n/translations'
 import { LogoMark } from '../common/Logo'
 import apiClient from '../../services/apiClient'
 import BackendAuthModal from '../common/BackendAuthModal'
-import { KeyRound } from 'lucide-react'
 
 export default function Topbar({ onToggleMobileMenu = () => {} }) {
   const {
@@ -31,6 +32,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
     authSession,
     language,
     setLanguage,
+    setIsGuidedDemoOpen,
     t,
   } = useApp()
 
@@ -45,7 +47,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
 
   const unreadCount = notifications.filter((n) => !n.read).length
 
-  // Check live backend connectivity on mount
   useEffect(() => {
     let mounted = true
     async function verifyBackend() {
@@ -66,7 +67,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
     }
   }, [])
 
-  // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(event) {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
@@ -93,52 +93,52 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   }
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
-      {/* Left: Mobile Toggle, Brand on Mobile, Global Search & FY Selector */}
+    <header className="h-16 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20">
+      {/* Left: Mobile Drawer Button, Brand on Mobile, Global Search & AY Selector */}
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
-        {/* Mobile menu button */}
         <button
+          type="button"
           onClick={onToggleMobileMenu}
-          className="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
+          className="lg:hidden p-2 text-[#64748B] hover:text-[#10243E] hover:bg-[#F5F7FB] rounded-lg transition-colors cursor-pointer shrink-0"
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Brand Icon on Mobile (when sidebar is hidden) */}
-        <div className="flex md:hidden items-center gap-2 mr-1 shrink-0">
+        <div className="flex lg:hidden items-center gap-2 mr-1 shrink-0">
           <LogoMark size={28} />
-          <span className="font-bold text-sm text-slate-900 tracking-tight">CA Bharat</span>
         </div>
 
-        {/* Global Search */}
-        <div className="relative flex-1 min-w-0 max-w-xs">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="hidden sm:block relative flex-1 min-w-0 max-w-xs overflow-hidden">
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
+            aria-label="Search customers across workspace"
             placeholder={t('search_placeholder')}
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
-            className="w-full bg-slate-50 text-slate-800 text-xs rounded-lg pl-9 pr-4 py-2 border border-slate-200 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-slate-300 transition-all placeholder:text-slate-400"
+            className="w-full min-w-0 bg-[#F5F7FB] text-[#172B45] text-xs rounded-lg pl-9 pr-12 py-2 border border-[#E2E8F0] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all placeholder:text-[#64748B]"
           />
           {globalSearch && (
             <button
+              type="button"
               onClick={() => setGlobalSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#64748B] hover:text-[#10243E] cursor-pointer"
             >
               Clear
             </button>
           )}
         </div>
 
-        {/* Assessment Year Selector */}
-        <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 rounded-lg px-2 py-1 border border-slate-200 shrink-0 transition-colors">
-          <Calendar className="w-3.5 h-3.5 text-slate-500" />
+        <div className="hidden sm:flex items-center gap-1.5 bg-[#F5F7FB] hover:bg-slate-100 rounded-lg px-2.5 py-1.5 border border-[#E2E8F0] shrink-0 transition-colors">
+          <Calendar className="w-3.5 h-3.5 text-[#0D9488]" />
           <select
+            aria-label="Active Assessment Year"
             value={activeAy}
             onChange={(e) => setActiveAy(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-slate-700 pr-1 py-0.5 focus:outline-hidden cursor-pointer"
+            className="bg-transparent text-xs font-semibold text-[#172B45] pr-1 focus:outline-hidden cursor-pointer"
           >
+            <option value="AY 2026-27">AY 2026-27</option>
             <option value="AY 2025-26">AY 2025-26</option>
             <option value="AY 2024-25">AY 2024-25</option>
             <option value="AY 2023-24">AY 2023-24</option>
@@ -146,17 +146,16 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         </div>
       </div>
 
-      {/* Right: Language, Backend Status, Home Link, Auth, Reset, Notifications, Profile */}
+      {/* Right: Language, Backend Status, Demo Drawer, Landing Link, Auth, Notifications, User */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* Regional Language Selector */}
-        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-          <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0] text-xs text-[#172B45]">
+          <Globe className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
           <select
             aria-label={t('language_label')}
             data-testid="language-switcher"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-hidden cursor-pointer pr-1"
+            className="bg-transparent text-xs font-semibold text-[#172B45] focus:outline-hidden cursor-pointer pr-1 max-w-[78px] sm:max-w-none truncate"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -166,26 +165,25 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           </select>
         </div>
 
-        {/* Live Backend Connection Indicator */}
         <div
           title={
             backendStatus.online
               ? `FastAPI Backend connected (${backendStatus.latency}ms)`
               : 'Connecting to FastAPI Python Backend...'
           }
-          className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+          className={`hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
             backendStatus.online
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : backendStatus.checking
-              ? 'bg-slate-50 text-slate-700 border-slate-200'
+              ? 'bg-[#F5F7FB] text-[#64748B] border-[#E2E8F0]'
               : 'bg-amber-50 text-amber-800 border-amber-200'
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              backendStatus.online ? 'bg-emerald-500' : 'bg-amber-500'
+              backendStatus.online ? 'bg-[#10B981]' : 'bg-[#F59E0B]'
             }`}
-          ></span>
+          />
           <span>
             {backendStatus.online
               ? 'Backend Live'
@@ -195,16 +193,25 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           </span>
         </div>
 
-        {/* Public Landing Page Link */}
+        {setIsGuidedDemoOpen && (
+          <button
+            type="button"
+            onClick={() => setIsGuidedDemoOpen(true)}
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#6366F1] bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition-colors cursor-pointer"
+          >
+            <PlayCircle className="w-3.5 h-3.5" />
+            <span>Demo Tour</span>
+          </button>
+        )}
+
         <Link
           to="/"
           title={t('landing_page')}
-          className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#172B45] hover:text-[#10243E] bg-[#F5F7FB] hover:bg-slate-100 rounded-lg transition-colors border border-[#E2E8F0] cursor-pointer"
         >
           <span>{t('landing_page')}</span>
         </Link>
 
-        {/* Auth Session Button */}
         <button
           type="button"
           onClick={() => setShowAuthModal(true)}
@@ -212,7 +219,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
             authSession?.access_token
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-              : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
+              : 'bg-[#10243E] border-[#10243E] text-white hover:bg-[#17375B]'
           }`}
         >
           <KeyRound className="w-3.5 h-3.5" />
@@ -221,39 +228,41 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           </span>
         </button>
 
-        {/* Reset Demo Data Button */}
         <button
+          type="button"
           onClick={handleReset}
           title="Reset workspace data back to clean initial state"
-          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+          className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#172B45] bg-[#F5F7FB] hover:bg-slate-100 rounded-lg transition-colors border border-[#E2E8F0] cursor-pointer"
         >
-          <RotateCcw className={`w-3.5 h-3.5 text-slate-500 ${resetFeedback ? 'animate-spin text-blue-600' : ''}`} />
+          <RotateCcw className={`w-3.5 h-3.5 ${resetFeedback ? 'animate-spin text-[#2563EB]' : ''}`} />
           <span>{resetFeedback ? t('resetting') : t('reset_demo')}</span>
         </button>
 
-        {/* Notifications Popover */}
+        {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
+            type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors relative cursor-pointer"
+            className="p-2 text-[#64748B] hover:text-[#10243E] hover:bg-[#F5F7FB] rounded-lg transition-colors relative cursor-pointer"
             aria-label="View notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#F59E0B] text-[#10243E] text-[9px] font-bold flex items-center justify-center">
                 {unreadCount}
               </span>
             )}
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-              <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">Alerts & Notifications</span>
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-[#E2E8F0] py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-4 py-2 border-b border-[#E2E8F0] flex items-center justify-between">
+                <span className="text-xs font-bold text-[#10243E]">Practice Notifications</span>
                 {unreadCount > 0 && (
                   <button
+                    type="button"
                     onClick={markAllRead}
-                    className="text-[11px] text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+                    className="text-[11px] text-[#2563EB] hover:text-blue-700 font-semibold cursor-pointer"
                   >
                     Mark all read
                   </button>
@@ -261,26 +270,24 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
                 {notifications.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-slate-400">No new notifications</div>
+                  <div className="p-4 text-center text-xs text-[#64748B]">No new notifications</div>
                 ) : (
                   notifications.map((notif) => (
                     <div
                       key={notif.id}
-                      className={`p-3 text-xs hover:bg-slate-50 transition-colors ${
-                        !notif.read ? 'bg-amber-50/30' : ''
-                      }`}
+                      className={`p-3 text-xs hover:bg-[#F5F7FB] transition-colors ${!notif.read ? 'bg-amber-50/40' : ''}`}
                     >
                       <div className="flex items-start gap-2">
                         {notif.type === 'warning' ? (
-                          <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                          <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
                         ) : notif.type === 'success' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
                         ) : (
-                          <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                          <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-slate-800 truncate">{notif.title}</p>
-                          <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">{notif.message}</p>
+                          <p className="font-semibold text-[#172B45] truncate">{notif.title}</p>
+                          <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">{notif.message}</p>
                           <span className="text-[10px] text-slate-400 mt-1 block">{notif.timestamp}</span>
                         </div>
                       </div>
@@ -292,81 +299,88 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           )}
         </div>
 
-        {/* User / CA Partner Menu */}
+        {/* User Profile Menu */}
         <div className="relative" ref={userMenuRef}>
           <button
+            type="button"
             onClick={() => setShowUserMenu(!showUserMenu)}
-            className="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+            className="flex items-center gap-2 pl-1.5 pr-1.5 py-1 rounded-lg hover:bg-[#F5F7FB] transition-colors cursor-pointer border border-transparent hover:border-[#E2E8F0]"
+            aria-label="Open partner account menu"
           >
-            <div className="w-7 h-7 rounded-full bg-[#0B132B] text-amber-400 border border-amber-400/40 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
-              RS
+            <div className="w-7 h-7 rounded-full bg-[#10243E] text-white border border-[#17375B] flex items-center justify-center text-xs font-bold shrink-0">
+              {(authSession?.actor_name || 'RS')
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((s) => s[0])
+                .join('')
+                .toUpperCase()}
             </div>
             <div className="text-left hidden 2xl:block">
-              <p className="text-xs font-semibold text-slate-800 leading-tight whitespace-nowrap">
-                {authSession?.actor_name || 'CA Rajesh Sharma'}
+              <p className="text-xs font-semibold text-[#172B45] leading-tight whitespace-nowrap">
+                {authSession?.actor_name || 'CA Partner Preview'}
               </p>
-              <p className="text-[10px] text-slate-500 leading-tight whitespace-nowrap">
-                {authSession?.role ? `Backend Role: ${authSession.role}` : 'Unauthenticated Preview'}
+              <p className="text-[10px] text-[#64748B] leading-tight whitespace-nowrap">
+                {authSession?.role ? `Role: ${authSession.role}` : 'Sign in required'}
               </p>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
           </button>
 
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100">
-              <div className="px-3 py-2 border-b border-slate-100">
-                <p className="font-semibold text-slate-900">
-                  {authSession?.actor_name || 'Preview Mode (Signed Out)'}
-                </p>
-                <p className="text-[11px] text-slate-500">
+            <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-[#E2E8F0] py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-3.5 py-2.5 border-b border-[#E2E8F0]">
+                <p className="font-bold text-[#10243E]">{authSession?.actor_name || 'Preview Mode (Signed Out)'}</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
                   {authSession?.role ? `Verified Role: ${authSession.role}` : 'Sign in for live backend operations'}
                 </p>
-                <span className="inline-block mt-1 px-1.5 py-0.5 text-[10px] bg-amber-50 text-amber-800 border border-amber-200/80 font-medium rounded">
-                  {authSession?.firm_id ? `Tenant: ${authSession.firm_id}` : 'FCA #DEMO049281 • Prototype Demo'}
+                <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] bg-[#F5F7FB] text-[#172B45] border border-[#E2E8F0] font-medium rounded">
+                  {authSession?.firm_id ? `Tenant: ${authSession.firm_id}` : 'Demo Workspace Mode'}
                 </span>
               </div>
               <div className="py-1">
-                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between">
+                <div className="px-3.5 py-1.5 text-[#64748B] flex items-center justify-between">
                   <span>Current Firm:</span>
-                  <span className="font-semibold text-slate-800 truncate max-w-[110px]">
-                    {authSession?.firm_name || (authSession?.firm_id === 'firm-sharma-01' ? 'Sharma & Co.' : authSession?.firm_id) || 'Sharma & Co.'}
+                  <span className="font-semibold text-[#172B45] truncate max-w-[125px]">
+                    {authSession?.firm_name || authSession?.firm_id || 'Local Practice'}
                   </span>
                 </div>
-                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between">
+                <div className="px-3.5 py-1.5 text-[#64748B] flex items-center justify-between">
                   <span>Active Role:</span>
-                  <span className={`font-semibold ${authSession?.role === 'CA_PARTNER' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                  <span className={`font-semibold ${authSession?.role === 'CA_PARTNER' ? 'text-[#0D9488]' : 'text-[#2563EB]'}`}>
                     {authSession?.role === 'CA_PARTNER'
-                      ? 'CA Partner (Sign-Off)'
+                      ? 'CA Partner'
                       : authSession?.role === 'CA_STAFF'
-                        ? 'CA Staff (Preparer)'
+                        ? 'CA Staff'
                         : authSession?.role === 'CLIENT'
-                          ? 'Client Portal User'
-                          : 'Offline Preview'}
+                          ? 'Taxpayer Portal'
+                          : 'Preview'}
                   </span>
                 </div>
-                <a
-                  href="/portal"
-                  className="mt-1 mx-2 mb-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium flex items-center justify-between transition-colors"
+                <Link
+                  to="/portal"
+                  onClick={() => setShowUserMenu(false)}
+                  className="mt-1 mx-2.5 mb-1 px-2.5 py-1.5 rounded-lg bg-[#F5F7FB] hover:bg-slate-100 border border-[#E2E8F0] text-[#172B45] font-semibold flex items-center justify-between transition-colors"
                 >
                   <span>Client Portal</span>
-                  <span className="text-[10px] text-indigo-600 font-semibold">/portal →</span>
-                </a>
+                  <span className="text-[10px] text-[#2563EB] font-semibold">/portal</span>
+                </Link>
               </div>
-              <div className="border-t border-slate-100 pt-1">
+              <div className="border-t border-[#E2E8F0] pt-1">
                 <Link
                   to="/"
                   onClick={() => setShowUserMenu(false)}
-                  className="w-full text-left px-3 py-1.5 text-blue-600 hover:bg-blue-50 font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="w-full text-left px-3.5 py-1.5 text-[#2563EB] hover:bg-blue-50 font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  <span>Public Landing Page</span>
+                  <span>Landing & Sign In</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={() => {
                     handleReset()
                     setShowUserMenu(false)
                   }}
-                  className="w-full text-left px-3 py-1.5 text-rose-600 hover:bg-rose-50 font-medium cursor-pointer"
+                  className="w-full text-left px-3.5 py-1.5 text-[#DC2626] hover:bg-red-50 font-semibold cursor-pointer"
                 >
                   Reset Demo Workspace
                 </button>
@@ -375,10 +389,8 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           )}
         </div>
       </div>
-      <BackendAuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-      />
+
+      <BackendAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </header>
   )
 }

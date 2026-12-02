@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Sparkles,
@@ -61,6 +61,17 @@ export default function GuidedDemoDrawer() {
   const [busyStep, setBusyStep] = useState(false)
   const [stepNote, setStepNote] = useState(null)
   const [stepError, setStepError] = useState(null)
+
+  useEffect(() => {
+    if (!isGuidedDemoOpen) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && setIsGuidedDemoOpen) {
+        setIsGuidedDemoOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isGuidedDemoOpen, setIsGuidedDemoOpen])
 
   if (!isGuidedDemoOpen) return null
 
@@ -252,21 +263,21 @@ export default function GuidedDemoDrawer() {
   return (
     <aside
       data-testid="guided-demo-drawer"
-      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[94vw] bg-white border border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[94vw] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
     >
-      <div className="bg-[#142B4A] text-white px-4 py-3 flex items-center justify-between gap-2">
+      <div className="bg-[#10243E] text-white px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+          <Sparkles className="w-4 h-4 text-[#2DD4BF]" />
           <div>
-            <h3 className="text-xs font-bold">Optional Guided Demo Walkthrough</h3>
-            <p className="text-[10px] text-slate-300">Executes real backend extraction, recon &amp; PDFs</p>
+            <h3 className="text-xs font-bold font-display">Guided Investor Demo Walkthrough</h3>
+            <p className="text-[10px] text-slate-300">Executes real backend extraction, review &amp; reports</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setIsGuidedDemoOpen(false)}
           aria-label="Close Guided Demo"
-          className="p-1 rounded-lg hover:bg-white/15 text-slate-200 cursor-pointer"
+          className="p-1.5 rounded-lg hover:bg-[#17375B] text-slate-200 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
