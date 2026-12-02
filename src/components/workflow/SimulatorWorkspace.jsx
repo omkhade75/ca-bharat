@@ -429,7 +429,7 @@ export default function SimulatorWorkspace() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Stage 7: Continuous Management (Always On) (Steps 30-33)</h3>
-                  <p className="text-xs text-slate-500">Immutable audit log, statutory 8-year document retention, and system security monitoring.</p>
+                  <p className="text-xs text-slate-500">Immutable audit log, category- and AY-configurable internal document retention with legal hold, and system security monitoring.</p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-xs">
                   Always-On Active

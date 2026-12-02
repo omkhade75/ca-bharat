@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useRef, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   FileCheck2,
   Upload,
@@ -79,13 +79,30 @@ export default function DocumentIntelligenceModule() {
     verifyDocumentField,
     ensureClientSynced,
     runClientReconciliation,
+    backendTaxComparison,
+    demoManifest,
+    loadDemoSampleFileToCase,
     t,
   } = useApp()
 
-  const [activeTab, setActiveTab] = useState('VAULT') // 'VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'HISTORY'
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(() => {
+    const tParam = (searchParams.get('tab') || '').toUpperCase()
+    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'VALIDATION', 'HISTORY'].includes(tParam)) {
+      return tParam
+    }
+    return 'VAULT'
+  })
+  useEffect(() => {
+    const tParam = (searchParams.get('tab') || '').toUpperCase()
+    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'VALIDATION', 'HISTORY'].includes(tParam)) {
+      setActiveTab(tParam)
+    }
+  }, [searchParams])
   const [selectedDocForPreview, setSelectedDocForPreview] = useState(null)
   const [selectedCitationForInspection, setSelectedCitationForInspection] = useState(null)
-  const [extractionProgressStep, setExtractionProgressStep] = useState(0)
+  const [extractionStatusMsg, setExtractionStatusMsg] = useState(null)
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false)
   const [isTaxDiscoveryOpen, setIsTaxDiscoveryOpen] = useState(false)
 
   // Real upload state
@@ -142,20 +159,55 @@ export default function DocumentIntelligenceModule() {
   const requiredCount = activeChecklistItems.length || adaptiveDropzones.length || 1
   const receivedCount = activeChecklistItems.filter((i) => i.status === 'RECEIVED').length
 
-  // Simulation steps for layout parsing
-  const extractionSteps = [
-    'Verifying authenticated session & client/case ownership...',
-    'Inspecting stored PDF files & SHA-256 checksums...',
-    'Executing deterministic layout & coordinate table parsers...',
-    'Extracting Form 16 Part A/B & Form 26AS / AIS schedules...',
-    'Computing coordinate localization evidence scores...',
-    'Deterministic PDF Extraction Complete',
-  ]
+  const countLeafFields = (obj) => {
+    if (!obj || typeof obj !== 'object') return 0
+    return Object.entries(obj).reduce((sum, [k, v]) => {
+      if (k.startsWith('_') || v === null || v === undefined || v === '') return sum
+      if (typeof v === 'object' && !Array.isArray(v)) return sum + countLeafFields(v)
+      return sum + 1
+    }, 0)
+  }
+
+  const extractionSummaryStats = React.useMemo(() => {
+    let totalExtractedFields = 0
+    let validatedDocs = 0
+    let reviewRequiredCount = 0
+    const seenFingerprints = new Set()
+    let duplicateLedgerCount = 0
+
+    activeClientDocs.forEach((doc) => {
+      const fCount = countLeafFields(doc.extractedData)
+      totalExtractedFields += fCount
+      const rev = String(doc.caReviewStatus || doc.ca_review_status || 'PENDING_REVIEW').toUpperCase()
+      const proc = String(doc.processingStatus || doc.processing_status || 'UPLOADED').toUpperCase()
+      if ((proc === 'PARSED' || proc === 'EXTRACTED') && !doc.requiresManualReview && rev === 'VERIFIED') {
+        validatedDocs += 1
+      }
+      if (doc.requiresManualReview || proc === 'FAILED' || proc === 'OCR_REVIEW' || rev === 'PENDING_REVIEW') {
+        reviewRequiredCount += 1
+      }
+      const fp = doc.ledgerFingerprint || doc.extractedData?._ledger_fingerprint
+      if (fp) {
+        if (seenFingerprints.has(fp)) duplicateLedgerCount += 1
+        seenFingerprints.add(fp)
+      }
+    })
+
+    const missingChecklistCount = activeChecklistItems.filter((i) => i.status !== 'RECEIVED').length
+    return {
+      totalExtractedFields,
+      validatedDocs,
+      missingChecklistCount,
+      reviewRequiredCount,
+      duplicateLedgerCount,
+    }
+  }, [activeClientDocs, activeChecklistItems])
 
   const resolveEffectiveCaseId = () =>
+    activeClient?.activeCaseId ||
     activeTaxCase?.caseId ||
     activeTaxCase?.id ||
-    resolveBackendCaseId(activeClient?.id, effectiveAy)
+    resolveBackendCaseId(activeClient?.id, activeClient?.activeAY || effectiveAy)
 
   const handleStartExtraction = async () => {
     setUploadError(null)
@@ -170,27 +222,20 @@ export default function DocumentIntelligenceModule() {
       return
     }
 
-    setExtractionProgressStep(0)
-    const interval = setInterval(() => {
-      setExtractionProgressStep((prev) =>
-        prev < extractionSteps.length - 2 ? prev + 1 : prev
-      )
-    }, 350)
-
+    setExtractionStatusMsg(`Running backend PDF/Excel/CSV parsers on ${activeClientDocs.length} document(s)...`)
     try {
       const synced = ensureClientSynced ? await ensureClientSynced(activeClient) : { clientId: activeClient.id, caseId: resolveEffectiveCaseId() }
       const extractedDocs = await extractClientDocuments(
         synced.clientId || activeClient.id,
         synced.caseId || resolveEffectiveCaseId()
       )
-      clearInterval(interval)
-      setExtractionProgressStep(extractionSteps.length - 1)
+      setExtractionStatusMsg(null)
       setActiveTab('EXTRACTED_REVIEW')
       setUploadSuccessMsg(
         `Backend extraction complete for ${extractedDocs.length} document(s).`
       )
     } catch (err) {
-      clearInterval(interval)
+      setExtractionStatusMsg(null)
       setUploadError(err?.message || 'Document extraction failed.')
     }
   }
@@ -279,15 +324,15 @@ export default function DocumentIntelligenceModule() {
     }
   }
 
-  // Real file selection and upload
-  const handleRealFileChange = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file || !activeClient) return
+  const uploadFileBatch = async (filesList, categoryKey = uploadCategoryTarget, checklistIds = uploadChecklistTarget) => {
+    const validFiles = Array.from(filesList || []).filter(Boolean)
+    if (!validFiles.length || !activeClient) return
 
-    // 25MB validation
-    if (file.size > 25 * 1024 * 1024) {
-      setUploadError(`File '${file.name}' exceeds the 25MB maximum allowed limit.`)
-      return
+    for (const file of validFiles) {
+      if (file.size > 25 * 1024 * 1024) {
+        setUploadError(`File '${file.name}' exceeds the 25MB maximum allowed limit.`)
+        return
+      }
     }
 
     if (!authSession?.access_token) {
@@ -310,29 +355,42 @@ export default function DocumentIntelligenceModule() {
       const effectivePan = synced.client?.pan || activeClient.pan
       const effectiveCaseId = synced.caseId || resolveEffectiveCaseId()
 
-      const result = await apiClient.uploadDocumentVault({
-        file,
-        clientId: effectiveClientId,
-        clientPan: effectivePan,
-        caseId: effectiveCaseId,
-        assessmentYear: effectiveAy,
-        category: uploadCategoryTarget,
-        checklistItemIds: uploadChecklistTarget,
-      })
+      let parsedAny = false
+      const uploadedNames = []
+      for (const file of validFiles) {
+        const result = await apiClient.uploadDocumentVault({
+          file,
+          clientId: effectiveClientId,
+          clientPan: effectivePan,
+          caseId: effectiveCaseId,
+          assessmentYear: effectiveAy,
+          category: categoryKey,
+          checklistItemIds: checklistIds,
+        })
+        addDocument(result)
+        uploadedNames.push(file.name)
+        if (result.processing_status === 'PARSED') parsedAny = true
+      }
 
-      addDocument(result)
-      if (result.processing_status === 'PARSED' && runClientReconciliation) {
-        const ayClean = String(effectiveAy || '2025-26').replace(/^AY\s*/i, '')
+      if (parsedAny && runClientReconciliation) {
+        const ayClean = String(effectiveAy || '2026-27').replace(/^AY\s*/i, '')
         await runClientReconciliation(effectiveClientId, effectiveCaseId, ayClean).catch(() => null)
       }
       setUploadSuccessMsg(
-        `Uploaded and verified '${file.name}' (${result.category}) in backend private storage.`
+        uploadedNames.length === 1
+          ? `Uploaded and verified '${uploadedNames[0]}' in backend private storage.`
+          : `Uploaded and processed ${uploadedNames.length} document(s): ${uploadedNames.join(', ')}.`
       )
     } catch (err) {
-      setUploadError(err?.message || `Failed to upload '${file.name}'.`)
+      setUploadError(err?.message || `Failed to upload file batch.`)
     } finally {
       setIsUploading(false)
     }
+  }
+
+  // Real file selection and upload (single or batch)
+  const handleRealFileChange = async (e) => {
+    await uploadFileBatch(e.target.files, uploadCategoryTarget, uploadChecklistTarget)
   }
 
   // Handle offline prototype sample fixture (never pretends to be real extraction)
@@ -439,15 +497,25 @@ export default function DocumentIntelligenceModule() {
   if (!activeClient) {
     return (
       <>
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center max-w-lg mx-auto my-12 shadow-xs animate-in fade-in">
-          <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-400">
+        <div className="bg-white rounded-xl border border-slate-200 p-8 sm:p-10 max-w-xl mx-auto my-10 shadow-xs animate-in fade-in space-y-5 text-center">
+          <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
             <FileText className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 mb-1">No Active Taxpayer Selected</h3>
-          <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-            Sign in to sync authorized taxpayer cases from the backend API, or select an existing client in Firm & Client Operations.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 mb-1.5">No Active Taxpayer Selected</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              The Document Vault stores tax PDFs separately for each customer. Choose or add a customer first before uploading Form 16, Form 26AS, AIS/TIS, or business statements.
+            </p>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-left text-xs text-slate-700 space-y-1.5">
+            <p className="font-bold text-slate-900 text-[11px] uppercase tracking-wider">How to get started</p>
+            <p>1. Click <strong>Sign In to Backend API</strong> to load saved clients, or open <strong>Firm &amp; Clients</strong> to select or add a customer.</p>
+            <p>2. Return here to upload only the PDFs needed for that client&rsquo;s income profile.</p>
+            <p>3. Run extraction to verify income and TDS numbers before reconciliation.</p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
             {!authSession?.access_token && (
               <button
                 type="button"
@@ -476,20 +544,21 @@ export default function DocumentIntelligenceModule() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
-      {/* Hidden file input for real uploads */}
+      {/* Hidden multi-file input for real uploads */}
       <input
         type="file"
+        multiple
         ref={fileInputRef}
         onChange={handleRealFileChange}
-        accept=".pdf,.json,.png,.jpg,.jpeg"
+        accept=".pdf,.csv,.xlsx,.json,.png,.jpg,.jpeg"
         className="hidden"
       />
 
       {/* Module Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 whitespace-nowrap shrink-0">
               Phase B • Step 05
             </span>
             <h1 className="text-xl font-bold text-slate-900">{t('vault_title')}</h1>
@@ -501,10 +570,11 @@ export default function DocumentIntelligenceModule() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={handleOpenOutreachModal}
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Create a ready-to-send email or WhatsApp request for any missing client documents"
+            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Send className="w-3.5 h-3.5 text-blue-600" />
             <span>{t('request_missing_docs')}</span>
@@ -512,7 +582,8 @@ export default function DocumentIntelligenceModule() {
 
           <button
             onClick={() => setIsTaxDiscoveryOpen(true)}
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Edit client income sources (Salary, House Rent, Business, Capital Gains) to update required documents"
+            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>{t('intake_discovery')}</span>
@@ -521,15 +592,16 @@ export default function DocumentIntelligenceModule() {
           <button
             onClick={handleStartExtraction}
             disabled={isSimulatingExtraction || activeClientDocs.length === 0}
-            className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs cursor-pointer ${
+            title="Read all uploaded PDFs and verify numbers with 2-layer Python checks"
+            className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
               isSimulatingExtraction || activeClientDocs.length === 0
                 ? 'bg-slate-400 cursor-not-allowed opacity-80'
-                : 'bg-slate-900 hover:bg-slate-800 active:scale-98'
+                : 'bg-slate-900 hover:bg-slate-800 active:scale-98 cursor-pointer'
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-amber-300'}`} />
             <span>
-              {isSimulatingExtraction ? 'Extracting Layout...' : t('run_doc_intelligence')}
+              {isSimulatingExtraction ? 'Extracting PDFs...' : t('run_doc_intelligence')}
             </span>
           </button>
         </div>
@@ -656,33 +728,78 @@ export default function DocumentIntelligenceModule() {
         </div>
       </div>
 
-      {/* Extraction Animation Progress Bar (When Active) */}
-      {isSimulatingExtraction && (
-        <div className="bg-white rounded-xl p-5 border border-blue-300 shadow-md animate-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 text-blue-600 animate-spin" />
-              <span className="text-xs font-bold text-slate-900">
-                AI Document Extraction & Layout Parser Running...
-              </span>
+      {/* Genuine Backend Extraction Status Banner (When Active) */}
+      {(isSimulatingExtraction || extractionStatusMsg) && (
+        <div className="bg-white rounded-xl p-4 border border-[#2563EB]/40 shadow-sm flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <RefreshCw className="w-4 h-4 text-[#2563EB] animate-spin shrink-0" />
+            <div>
+              <p className="text-xs font-bold text-[#142B4A]">
+                Executing Backend Document Extraction...
+              </p>
+              <p className="text-[11px] text-slate-600 mt-0.5">
+                {extractionStatusMsg || `Extracting & verifying ${activeClientDocs.length} stored document(s) via PDF/Excel/CSV parsers`}
+              </p>
             </div>
-            <span className="text-xs font-mono font-bold text-blue-700">
-              Step {extractionProgressStep + 1} of {extractionSteps.length}
-            </span>
           </div>
-
-          <div className="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
-            <div
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${((extractionProgressStep + 1) / extractionSteps.length) * 100}%` }}
-            />
-          </div>
-
-          <p className="text-xs text-slate-700 font-medium italic">
-            "{extractionSteps[extractionProgressStep]}"
-          </p>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded bg-blue-50 text-[#2563EB] border border-blue-200">
+            Live Backend Run
+          </span>
         </div>
       )}
+
+      {/* Post-Extraction Genuine Summary Strip (visible whenever docs exist) */}
+      {activeClientDocs.length > 0 && (
+        <div
+          data-testid="post-extraction-summary-strip"
+          className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs"
+        >
+          <div className="px-3 py-2 rounded-lg bg-[#F5F7FB] border border-slate-200">
+            <span className="text-[10px] font-bold uppercase text-slate-500 block">Extracted Fields</span>
+            <span className="text-base font-bold text-[#142B4A]">{extractionSummaryStats.totalExtractedFields}</span>
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-emerald-50/70 border border-emerald-200">
+            <span className="text-[10px] font-bold uppercase text-emerald-800 block">Validated Docs</span>
+            <span className="text-base font-bold text-[#10B981]">{extractionSummaryStats.validatedDocs}/{activeClientDocs.length}</span>
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200">
+            <span className="text-[10px] font-bold uppercase text-amber-800 block">Missing Checklist</span>
+            <span className="text-base font-bold text-[#F59E0B]">{extractionSummaryStats.missingChecklistCount}</span>
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-rose-50/60 border border-rose-200">
+            <span className="text-[10px] font-bold uppercase text-rose-800 block">Review Required</span>
+            <span className="text-base font-bold text-[#DC2626]">{extractionSummaryStats.reviewRequiredCount}</span>
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-indigo-50/60 border border-indigo-200">
+            <span className="text-[10px] font-bold uppercase text-indigo-800 block">Duplicates Detected</span>
+            <span className="text-base font-bold text-[#6366F1]">{extractionSummaryStats.duplicateLedgerCount}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Beginner-Friendly 3-Step Vault Guide */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>
+            <strong className="text-slate-900">1. Upload:</strong> Add PDFs into the matching cards below.
+          </span>
+          <span className="hidden sm:inline text-slate-300">→</span>
+          <span>
+            <strong className="text-slate-900">2. Extract &amp; Verify:</strong> Click <strong>Run Document Intelligence</strong> to read numbers and verify page citations.
+          </span>
+          <span className="hidden sm:inline text-slate-300">→</span>
+          <span>
+            <strong className="text-slate-900">3. Reconcile &amp; Compute:</strong> Click <strong>Proceed to Tax &amp; 3-Way Reconciliation</strong>.
+          </span>
+        </div>
+        <span className="text-[11px] font-medium text-slate-500 shrink-0">
+          {activeClientDocs.length === 0
+            ? 'Next: Upload required PDFs below'
+            : activeClientDocs.some((d) => d.processingStatus !== 'PARSED')
+            ? 'Next: Extract & verify uploaded PDFs'
+            : 'Ready for 3-Way Reconciliation ✓'}
+        </span>
+      </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200">
@@ -714,12 +831,24 @@ export default function DocumentIntelligenceModule() {
           onClick={() => setActiveTab('EXTRACTED_REVIEW')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === 'EXTRACTED_REVIEW'
-              ? 'border-blue-600 text-blue-700'
+              ? 'border-[#2563EB] text-[#2563EB]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-500" />
+          <Sparkles className="w-4 h-4 text-[#F59E0B]" />
           <span>{t('tab_extracted_review')}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('VALIDATION')}
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            activeTab === 'VALIDATION'
+              ? 'border-[#2563EB] text-[#2563EB]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+          <span>Validation Findings</span>
         </button>
 
         <button
@@ -738,6 +867,164 @@ export default function DocumentIntelligenceModule() {
       {/* TAB 1: SMART UPLOAD VAULT WITH ADAPTIVE CUSTOMER-SPECIFIC DROPZONES */}
       {activeTab === 'VAULT' && (
         <div className="space-y-6">
+          {/* Synthetic Demo Journey Real-File Loader (only in Investor Demo Sandbox) */}
+          {activeClient?.isSyntheticDemo && demoManifest?.files && (() => {
+            const caseKey = activeClient.syntheticCaseKey || ''
+            const matchingSamples = demoManifest.files.filter((f) => {
+              const rel = String(f.file || '')
+              return (
+                (!caseKey || rel.startsWith(caseKey)) &&
+                /\.(pdf|csv|xlsx|png|jpg|jpeg)$/i.test(rel)
+              )
+            })
+            const inferCategory = (rel) => {
+              const low = String(rel || '').toLowerCase()
+              if (low.includes('form16')) return 'FORM_16'
+              if (low.includes('26as')) return 'FORM_26AS'
+              if (low.includes('ais') || low.includes('tis')) return 'AIS'
+              if (low.includes('gst')) return 'GST_RETURN'
+              if (low.includes('bank') || low.includes('interest') || low.includes('loan') || low.includes('transfer')) return 'BANK_STATEMENT'
+              if (low.includes('rent') || low.includes('municipal')) return 'PROPERTY_DOCUMENT'
+              if (
+                low.includes('sales') ||
+                low.includes('profit') ||
+                low.includes('expense') ||
+                low.includes('ledger') ||
+                low.includes('pl_') ||
+                low.includes('balance') ||
+                low.includes('invoice')
+              ) {
+                return 'BUSINESS_RECORD'
+              }
+              return 'OTHER_PROOF'
+            }
+            const handleDemoUpload = async (sample) => {
+              setIsUploading(true)
+              setUploadError(null)
+              setUploadSuccessMsg(null)
+              try {
+                const up = await loadDemoSampleFileToCase(
+                  sample.file,
+                  inferCategory(sample.file),
+                  activeClient
+                )
+                if (up?.processing_status === 'PARSED' && runClientReconciliation) {
+                  const ayClean = String(effectiveAy || '2026-27').replace(/^AY\s*/i, '')
+                  await runClientReconciliation(activeClient.id, resolveEffectiveCaseId(), ayClean).catch(() => null)
+                }
+                setUploadSuccessMsg(`Uploaded & extracted demo source '${sample.file}' through live pipeline.`)
+              } catch (err) {
+                setUploadError(err?.message || `Failed to load demo source '${sample.file}'.`)
+              } finally {
+                setIsUploading(false)
+              }
+            }
+            if (!matchingSamples.length) return null
+            return (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">
+                      Investor Demo Source Files — {activeClient.name} ({caseKey || activeClient.pan})
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      Each button streams the unparsed file from the server and uploads it through real multipart extraction &amp; SHA-256 checks.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    data-testid="load-all-initial-demo-docs"
+                    onClick={async () => {
+                      const initials = matchingSamples.filter(
+                        (s) =>
+                          !s.duplicate_of &&
+                          s.phase !== 'follow_up' &&
+                          !String(s.file || '').toLowerCase().includes('follow_up') &&
+                          !String(s.file || '').toLowerCase().includes('followup')
+                      )
+                      for (const s of initials) {
+                        await handleDemoUpload(s)
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
+                  >
+                    Upload All Initial Documents
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {matchingSamples.map((sample) => {
+                    const fname = String(sample.file || '').split('/').pop()
+                    const isFollowup =
+                      sample.phase === 'follow_up' ||
+                      String(sample.file || '').toLowerCase().includes('follow_up') ||
+                      String(sample.file || '').toLowerCase().includes('followup')
+                    return (
+                      <button
+                        key={sample.file}
+                        type="button"
+                        disabled={isUploading}
+                        onClick={() => handleDemoUpload(sample)}
+                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
+                          isFollowup
+                            ? 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <Upload className="w-3 h-3" />
+                        <span>{fname}</span>
+                        {isFollowup && <span className="text-[9px] font-bold uppercase px-1 rounded bg-amber-200/70">Follow-up</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+
+          {/* Drag-and-Drop Multi-File Batch Dropzone */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault()
+              setIsDraggingFiles(true)
+            }}
+            onDragLeave={() => setIsDraggingFiles(false)}
+            onDrop={async (e) => {
+              e.preventDefault()
+              setIsDraggingFiles(false)
+              if (e.dataTransfer?.files?.length) {
+                await uploadFileBatch(e.dataTransfer.files, uploadCategoryTarget || 'OTHER_PROOF', [])
+              }
+            }}
+            className={`rounded-xl border-2 border-dashed p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+              isDraggingFiles
+                ? 'border-[#2563EB] bg-blue-50/80'
+                : 'border-slate-300 bg-white hover:border-[#2563EB]/60'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#F5F7FB] border border-slate-200 flex items-center justify-center text-[#2563EB] shrink-0">
+                <Upload className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-[#142B4A]">
+                  Drag &amp; Drop Financial Documents Here (Batch Multi-File Upload)
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Accepts PDF, Excel (.xlsx), CSV, JSON, or images — stored encrypted and extracted via backend parsers.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => handleTriggerFileInput('OTHER_PROOF', [])}
+              className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              Browse &amp; Batch Upload
+            </button>
+          </div>
+
           {/* Customer-Specific Upload Dropzones */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {adaptiveDropzones.map((slot) => {
@@ -789,7 +1076,7 @@ export default function DocumentIntelligenceModule() {
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>{slot.isPresent ? 'Upload Replacement / Additional' : 'Upload File (.pdf / .json)'}</span>
+                      <span>{slot.isPresent ? 'Upload Updated / Extra File' : 'Upload File (.pdf / .xlsx / .csv)'}</span>
                     </button>
                     {!authSession?.access_token && (
                       <button
@@ -797,9 +1084,10 @@ export default function DocumentIntelligenceModule() {
                         onClick={() =>
                           handleSimulateDrop(slot.category, `${slot.category}.pdf`, slot.checklistItemIds)
                         }
+                        title="Loads a sample file in browser preview mode only (no backend PDF extraction)"
                         className="w-full py-1 px-2 rounded-lg font-medium text-[11px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
                       >
-                        Quick Demo Fill
+                        Load Sample (Preview Only)
                       </button>
                     )}
                   </div>
@@ -876,39 +1164,54 @@ export default function DocumentIntelligenceModule() {
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
-                    <th className="py-2.5 px-4">Document Details</th>
-                    <th className="py-2.5 px-3">Document Category</th>
-                    <th className="py-2.5 px-3">Satisfied Checklist</th>
-                    <th className="py-2.5 px-3">Processing Status</th>
-                    <th className="py-2.5 px-3">CA Review Status</th>
-                    <th className="py-2.5 px-3">Checksum / Storage</th>
+                    <th className="py-2.5 px-4">Document Name</th>
+                    <th className="py-2.5 px-3">Document Type</th>
+                    <th className="py-2.5 px-3">Upload &amp; Checksum</th>
+                    <th className="py-2.5 px-3">Extraction Status</th>
+                    <th className="py-2.5 px-3">Validation Status</th>
+                    <th className="py-2.5 px-3 text-center">Extracted Fields</th>
+                    <th className="py-2.5 px-3 text-center">Review Issues</th>
                     <th className="py-2.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {activeClientDocs.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-slate-500">
-                        <FileText className="w-6 h-6 mx-auto mb-2 text-slate-400" />
-                        <p className="font-semibold text-slate-800">No documents uploaded yet for {activeClient.name}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Use the dropzones above to upload files or quick demo fill.</p>
+                      <td colSpan={8} className="py-10 px-6 text-center text-slate-600">
+                        <FileText className="w-7 h-7 mx-auto mb-2 text-slate-400" />
+                        <p className="font-bold text-slate-900 text-sm">No documents uploaded yet for {activeClient.name}</p>
+                        <p className="text-xs text-slate-500 mt-1 max-w-lg mx-auto leading-relaxed">
+                          Upload required PDFs using the matching category cards above (tailored automatically to this customer&rsquo;s income profile).
+                          {activeDocBreakdown?.missingMandatoryCategories?.length > 0 && (
+                            <>
+                              {' '}
+                              <strong className="text-slate-700">
+                                {activeDocBreakdown.missingMandatoryCategories.length} mandatory category upload(s) pending.
+                              </strong>
+                            </>
+                          )}
+                        </p>
                       </td>
                     </tr>
                   ) : (
                     activeClientDocs.map((doc) => {
                       const reviewStatus = doc.caReviewStatus || doc.ca_review_status || 'PENDING_REVIEW'
-                      const procStatus = doc.processingStatus || doc.processing_status || 'PARSED'
-                      const checklistItems = doc.checklistItemIds || []
+                      const procStatus = doc.processingStatus || doc.processing_status || 'UPLOADED'
+                      const extractedCount = countLeafFields(doc.extractedData)
+                      const reviewIssuesCount =
+                        (doc.requiresManualReview ? 1 : 0) +
+                        (['FAILED', 'OCR_REVIEW', 'UNSUPPORTED_FORMAT'].includes(String(procStatus).toUpperCase()) ? 1 : 0) +
+                        (reviewStatus === 'PENDING_REVIEW' ? 1 : 0)
 
                       return (
                         <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5">
-                              <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                              <FileText className="w-4 h-4 text-[#2563EB] shrink-0" />
                               <div>
                                 <p className="font-semibold text-slate-900 truncate max-w-xs">{doc.name}</p>
                                 <p className="text-[11px] text-slate-400 font-mono">
-                                  {doc.fileSize || '1.2 MB'} • {doc.pageCount || 1} pages • {formatDate(doc.uploadDate || doc.uploaded_at, true)}
+                                  {doc.fileSize || '1.2 MB'} • {doc.pageCount || 1} pg • {formatDate(doc.uploadDate || doc.uploaded_at, true)}
                                 </p>
                               </div>
                             </div>
@@ -920,31 +1223,21 @@ export default function DocumentIntelligenceModule() {
                             </span>
                           </td>
 
-                          <td className="py-3 px-3">
-                            <div className="flex flex-wrap gap-1 max-w-xs">
-                              {checklistItems.length > 0 ? (
-                                checklistItems.map((itemId, idx) => (
-                                  <span
-                                    key={idx}
-                                    className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono"
-                                  >
-                                    {itemId}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className="text-[11px] text-slate-400 italic">None linked</span>
-                              )}
-                            </div>
+                          <td className="py-3 px-3 font-mono text-[10px] text-slate-600">
+                            <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-sans font-bold mr-1">
+                              STORED
+                            </span>
+                            {doc.fileHashSha256 ? `${doc.fileHashSha256.substring(0, 8)}…` : 'Vault'}
                           </td>
 
                           <td className="py-3 px-3">
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                                procStatus === 'PARSED'
+                                procStatus === 'PARSED' || procStatus === 'EXTRACTED'
                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                  : procStatus === 'PARSING'
-                                  ? 'bg-blue-50 text-blue-800 border-blue-200 animate-pulse'
-                                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                                  : procStatus === 'FAILED' || procStatus === 'OCR_REVIEW'
+                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
                               }`}
                             >
                               {procStatus}
@@ -966,8 +1259,6 @@ export default function DocumentIntelligenceModule() {
                               >
                                 {reviewStatus}
                               </span>
-
-                              {/* Quick CA Review Action Buttons */}
                               {reviewStatus !== 'VERIFIED' && (
                                 <button
                                   onClick={() => handleQuickVerifyDoc(doc.id)}
@@ -977,26 +1268,23 @@ export default function DocumentIntelligenceModule() {
                                   <Check className="w-3 h-3" />
                                 </button>
                               )}
-                              {reviewStatus !== 'WAIVED' && (
-                                <button
-                                  onClick={() => setWaiveModalItem({ docId: doc.id, title: doc.name })}
-                                  title="Waive with reason"
-                                  className="p-1 rounded hover:bg-slate-100 text-slate-600 border border-transparent hover:border-slate-200 cursor-pointer text-[10px] font-semibold"
-                                >
-                                  Waive
-                                </button>
-                              )}
                             </div>
                           </td>
 
-                          <td className="py-3 px-3 font-mono text-[10px] text-slate-500">
-                            {doc.fileHashSha256 ? (
-                              <span title={doc.fileHashSha256}>
-                                SHA-256: {doc.fileHashSha256.substring(0, 10)}...
-                              </span>
-                            ) : (
-                              <span>Private RAM Vault</span>
-                            )}
+                          <td className="py-3 px-3 text-center font-mono font-bold text-[#142B4A]">
+                            {extractedCount}
+                          </td>
+
+                          <td className="py-3 px-3 text-center">
+                            <span
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                                reviewIssuesCount > 0
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              {reviewIssuesCount}
+                            </span>
                           </td>
 
                           <td className="py-3 px-4 text-right">
@@ -1006,7 +1294,7 @@ export default function DocumentIntelligenceModule() {
                                 className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition-colors inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Eye className="w-3 h-3" />
-                                <span>Inspect</span>
+                                <span>Preview</span>
                               </button>
                               <button
                                 onClick={() => handleDeleteDoc(doc.id)}
@@ -1169,7 +1457,93 @@ export default function DocumentIntelligenceModule() {
             setSelectedCitationForInspection({ doc, citation, correction })
           }
           onOpenAuthModal={() => setShowAuthModal(true)}
+          onGoToVault={() => setActiveTab('VAULT')}
+          onProceedToRecon={() => navigate('/tax-reconciliation')}
         />
+      )}
+
+      {/* TAB 4: FINANCIAL & DOCUMENT VALIDATION STAGE */}
+      {activeTab === 'VALIDATION' && (
+        <div data-testid="stage-validation-panel" className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#142B4A]">
+                Automated Financial &amp; Extraction Validation Checks
+              </h3>
+              <p className="text-xs text-slate-500">
+                Verifies structural extraction completeness, duplicate ledgers, and missing mandatory evidence prior to 3-way reconciliation.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/tax-reconciliation?tab=RECONCILIATION&stage=5')}
+              className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              Continue to Reconciliation <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Unreadable / Review-Needed Document Graceful Fallback Notice */}
+          {activeClientDocs.some((d) => ['FAILED', 'OCR_REVIEW', 'UNSUPPORTED_FORMAT'].includes(String(d.processingStatus || '').toUpperCase())) && (
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-rose-900">
+                <p className="font-bold">Partial or Unreadable Extraction Detected</p>
+                <p className="text-[11px] mt-0.5">
+                  One or more files could not be automatically parsed cleanly. Inspect extracted data to correct fields manually or upload a cleaner digital statement.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('EXTRACTED_REVIEW')}
+                className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                Manual Review &amp; Correction
+              </button>
+            </div>
+          )}
+
+          {Array.isArray(backendTaxComparison?.financialValidation?.findings) && backendTaxComparison.financialValidation.findings.length > 0 ? (
+            <div className="space-y-2.5">
+              {backendTaxComparison.financialValidation.findings.map((vf, i) => {
+                const st = String(vf.status || 'REVIEW').toUpperCase()
+                const isOk = st === 'PASSED'
+                return (
+                  <div
+                    key={vf.finding_code || i}
+                    className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      isOk ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200'
+                    }`}
+                  >
+                    <div className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}`}>
+                          {vf.finding_code || `VAL-${i + 1}`} • {st}
+                        </span>
+                        <strong className="text-slate-900">{vf.title}</strong>
+                      </div>
+                      <p className="text-slate-600 text-[11.5px] mt-1">{vf.explanation}</p>
+                    </div>
+                    {vf.recommended_action && (
+                      <span className="text-[11px] font-semibold text-[#142B4A] bg-white px-2.5 py-1 rounded border border-slate-200 shrink-0">
+                        {vf.recommended_action}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl bg-[#F5F7FB] border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-[#142B4A]">
+                  {activeClientDocs.length === 0
+                    ? 'Awaiting documents in Vault before structural validation runs.'
+                    : `${extractionSummaryStats.totalExtractedFields} field(s) extracted across ${activeClientDocs.length} document(s); ${extractionSummaryStats.duplicateLedgerCount} duplicate(s) flagged; ${extractionSummaryStats.missingChecklistCount} checklist item(s) pending.`}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* TAB 4: AUDIT & INGESTION TRAIL */}

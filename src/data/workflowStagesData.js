@@ -676,9 +676,9 @@ export const WORKFLOW_STAGES = [
           'Maintain prior tax-year cases, ITR copies, computations, supporting documents, approvals and communication history. Apply the firm\'s approved retention, access and deletion policies.',
         actor: 'Retention Policy Manager',
         controls: ['Security & privacy', 'Role-based access'],
-        inputs: ['Historical cases (e.g. AY 23-24, 24-25, 25-26)', 'Retention policy thresholds (e.g. 8 years statutory under IT Act)'],
+        inputs: ['Historical cases (e.g. AY 23-24, 24-25, 25-26)', 'Firm internal retention policy by document category and assessment year'],
         outputs: ['Multi-year comparative dossier', 'Compliant data lifecycle enforcement', 'Instant retrieval for scrutiny assessments'],
-        keyTakeaway: 'Ensures statutory 8-year record retention under Section 149 while enforcing DPDP privacy controls.',
+        keyTakeaway: 'Applies configurable internal retention schedules per document category and AY with Legal Hold overrides and DPDP privacy controls.',
         interactiveDemoType: 'retention',
       },
       {

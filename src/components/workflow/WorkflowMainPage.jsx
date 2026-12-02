@@ -8,10 +8,12 @@ import {
   ChevronRight,
   Upload,
   Globe,
+  KeyRound,
 } from 'lucide-react'
 import { AppContext } from '../../context/AppContext'
 import { LogoMark } from '../common/Logo'
 import Modal from '../common/Modal'
+import BackendAuthModal from '../common/BackendAuthModal'
 import { SUPPORTED_LANGUAGES, translate } from '../../i18n/translations'
 
 export default function WorkflowMainPage() {
@@ -23,9 +25,10 @@ export default function WorkflowMainPage() {
     { id: 'client-huf-03', name: 'Sharma & Sons HUF', pan: 'AAHCS1290K', category: 'Hindu Undivided Family (HUF)', assignedCa: 'CA Neha Verma' },
     { id: 'client-priya-04', name: 'Priya Patel', pan: 'ABCPP9012L', category: 'Individual - Salaried', assignedCa: 'CA Rajesh Sharma' },
   ]
-  const clients = appContext?.clients?.length ? appContext.clients : defaultClients
+  const clients = appContext ? (appContext.clients || []) : defaultClients
   const activeClient = appContext?.activeClient || null
   const setActiveClientId = appContext?.setActiveClientId || (() => {})
+  const authSession = appContext?.authSession || null
 
   const [fallbackLang, setFallbackLang] = useState(() => {
     try {
@@ -50,18 +53,75 @@ export default function WorkflowMainPage() {
   const t = (key) => (appContext?.t ? appContext.t(key) : translate(language, key))
 
   const [showCustomersModal, setShowCustomersModal] = useState(false)
+  const [showAuthModal, setShowAuthModal] = useState(false)
   const [customerSearch, setCustomerSearch] = useState('')
 
-  // 8 Statutory Workflow Stages
+  // 8 Statutory Workflow Stages with clear beginner-friendly summaries
   const workflowStages = [
-    { number: '01', title: t('stage_01'), route: '/firm-clients?action=add' },
-    { number: '02', title: t('stage_02'), route: '/firm-clients' },
-    { number: '03', title: t('stage_03'), route: '/document-intelligence' },
-    { number: '04', title: t('stage_04'), route: '/document-intelligence' },
-    { number: '05', title: t('stage_05'), route: '/tax-reconciliation' },
-    { number: '06', title: t('stage_06'), route: '/tax-reconciliation' },
-    { number: '07', title: t('stage_07'), route: '/tax-reconciliation' },
-    { number: '08', title: t('stage_08'), route: '/tax-reconciliation' },
+    {
+      number: '01',
+      title: t('stage_01'),
+      happens: t('stage_01_happens'),
+      need: t('stage_01_need'),
+      output: t('stage_01_output'),
+      route: '/firm-clients?action=add',
+    },
+    {
+      number: '02',
+      title: t('stage_02'),
+      happens: t('stage_02_happens'),
+      need: t('stage_02_need'),
+      output: t('stage_02_output'),
+      route: '/firm-clients',
+    },
+    {
+      number: '03',
+      title: t('stage_03'),
+      happens: t('stage_03_happens'),
+      need: t('stage_03_need'),
+      output: t('stage_03_output'),
+      route: '/document-intelligence',
+    },
+    {
+      number: '04',
+      title: t('stage_04'),
+      happens: t('stage_04_happens'),
+      need: t('stage_04_need'),
+      output: t('stage_04_output'),
+      route: '/document-intelligence',
+    },
+    {
+      number: '05',
+      title: t('stage_05'),
+      happens: t('stage_05_happens'),
+      need: t('stage_05_need'),
+      output: t('stage_05_output'),
+      route: '/tax-reconciliation',
+    },
+    {
+      number: '06',
+      title: t('stage_06'),
+      happens: t('stage_06_happens'),
+      need: t('stage_06_need'),
+      output: t('stage_06_output'),
+      route: '/tax-reconciliation',
+    },
+    {
+      number: '07',
+      title: t('stage_07'),
+      happens: t('stage_07_happens'),
+      need: t('stage_07_need'),
+      output: t('stage_07_output'),
+      route: '/tax-reconciliation',
+    },
+    {
+      number: '08',
+      title: t('stage_08'),
+      happens: t('stage_08_happens'),
+      need: t('stage_08_need'),
+      output: t('stage_08_output'),
+      route: '/tax-reconciliation',
+    },
   ]
 
   const filteredClients = clients.filter(
@@ -127,23 +187,23 @@ export default function WorkflowMainPage() {
       </header>
 
       {/* Main Content Area: Classic Spacious Full-Page Grid */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col justify-center space-y-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col justify-center space-y-6">
         {/* Brand Hero & Workflow Header */}
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
+        <div className="text-center space-y-2 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
             <LogoMark size={20} />
             <span>{t('hero_badge')}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             {t('hero_title')}
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed font-normal">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
             {t('hero_subtitle')}
           </p>
         </div>
 
         {/* Visual Workflow Pipeline: 8 Statutory Stages */}
-        <div className="w-full space-y-3">
+        <div className="w-full space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {t('stage_overview_title')}
@@ -153,28 +213,45 @@ export default function WorkflowMainPage() {
             </span>
           </div>
 
-          {/* Stepper Grid / Flow */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 w-full">
+          {/* Stepper Grid / Flow (4 columns x 2 rows on desktop for clear readability) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
             {workflowStages.map((stage, idx) => {
               const isLast = idx === workflowStages.length - 1
               return (
                 <div
                   key={stage.number}
+                  data-testid={`landing-stage-${stage.number}`}
                   onClick={() => navigate(stage.route)}
-                  title={`Stage ${stage.number}: ${stage.title}`}
-                  className="bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-4 transition-all flex flex-col justify-between group cursor-pointer"
+                  title={`Open Stage ${stage.number}: ${stage.title}`}
+                  className="bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-all flex flex-col justify-between group cursor-pointer"
                 >
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] font-mono font-bold text-slate-400 group-hover:text-slate-900 transition-colors">
-                      {stage.number}
-                    </span>
-                    {!isLast && (
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500 transition-colors" />
-                    )}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] font-mono font-bold text-slate-500 group-hover:text-slate-900 transition-colors">
+                        STEP {stage.number}
+                      </span>
+                      {!isLast && (
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-600 transition-colors" />
+                      )}
+                    </div>
+                    <h4 className="text-[13px] font-bold text-slate-900 group-hover:text-slate-950 leading-snug">
+                      {stage.title}
+                    </h4>
+                    <p className="text-[11px] text-slate-600 mt-1 leading-snug">
+                      {stage.happens}
+                    </p>
                   </div>
-                  <h4 className="text-xs font-bold text-slate-800 group-hover:text-slate-950 leading-snug">
-                    {stage.title}
-                  </h4>
+
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1 text-[10.5px] leading-snug">
+                    <div className="text-slate-500">
+                      <span className="font-semibold text-slate-700">{t('label_need')}: </span>
+                      <span>{stage.need}</span>
+                    </div>
+                    <div className="text-slate-500">
+                      <span className="font-semibold text-teal-700">{t('label_output')}: </span>
+                      <span>{stage.output}</span>
+                    </div>
+                  </div>
                 </div>
               )
             })}
@@ -182,13 +259,13 @@ export default function WorkflowMainPage() {
         </div>
 
         {/* The Two Primary Choices: Add New Customer | Existing Customers */}
-        <div className="w-full max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+        <div className="w-full max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
           {/* Action 1: Add New Customer */}
           <button
             type="button"
             data-testid="btn-add-new-customer"
             onClick={() => navigate('/firm-clients?action=add')}
-            className="p-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 transition-all flex flex-col justify-between group cursor-pointer text-left"
+            className="p-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 transition-all flex flex-col justify-between group cursor-pointer text-left"
           >
             <div className="space-y-3">
               <div className="w-11 h-11 rounded-lg bg-slate-800 border border-slate-700 text-teal-400 flex items-center justify-center shrink-0">
@@ -214,7 +291,7 @@ export default function WorkflowMainPage() {
             type="button"
             data-testid="btn-existing-customers"
             onClick={() => setShowCustomersModal(true)}
-            className="p-6 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 hover:border-slate-400 transition-all flex flex-col justify-between group cursor-pointer text-left"
+            className="p-5 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 hover:border-slate-400 transition-all flex flex-col justify-between group cursor-pointer text-left"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -222,7 +299,7 @@ export default function WorkflowMainPage() {
                   <Users className="w-5 h-5" />
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-mono font-bold border border-slate-200">
-                  {clients.length || 4} Assessees
+                  {clients.length} Assessees
                 </span>
               </div>
               <div>
@@ -266,9 +343,44 @@ export default function WorkflowMainPage() {
 
           {/* Customer List */}
           <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto border border-slate-200 rounded-lg">
-            {filteredClients.length === 0 ? (
+            {clients.length === 0 ? (
+              <div className="p-6 text-center space-y-3">
+                <p className="font-bold text-slate-800 text-sm">No Customers Loaded in Current Workspace</p>
+                <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                  {!authSession?.access_token
+                    ? 'Sign in to load your firm’s saved customers from the backend database, or add a new taxpayer profile.'
+                    : 'Your directory is empty. Add a new customer to begin the 8-stage filing workflow.'}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {appContext && !authSession?.access_token && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCustomersModal(false)
+                        setShowAuthModal(true)
+                      }}
+                      className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Sign In to Load Saved Customers</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCustomersModal(false)
+                      navigate('/firm-clients?action=add')
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Add New Customer</span>
+                  </button>
+                </div>
+              </div>
+            ) : filteredClients.length === 0 ? (
               <div className="p-6 text-center text-slate-500">
-                No taxpayers match your search criteria.
+                No taxpayers match your search criteria. Clear the search box or add a new customer.
               </div>
             ) : (
               filteredClients.map((client) => {
@@ -356,6 +468,13 @@ export default function WorkflowMainPage() {
           </div>
         </div>
       </footer>
+
+      {appContext && (
+        <BackendAuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+        />
+      )}
     </div>
   )
 }

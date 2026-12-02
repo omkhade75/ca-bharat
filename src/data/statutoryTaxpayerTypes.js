@@ -88,6 +88,18 @@ export const INDIVIDUAL_OCCUPATION_PROFILES = [
     defaultRecommendedItr: 'ITR-3 / ITR-4 (Presumptive / Regular)',
   },
   {
+    id: 'FREELANCER_PROFESSIONAL',
+    label: 'Freelancer / Consultant (Sec 44ADA)',
+    description: 'Independent software, design, consulting, or technical freelancer eligible for Sec 44ADA evaluation.',
+    defaultRecommendedItr: 'ITR-4 (Sugam) / ITR-3 (Conditional)',
+  },
+  {
+    id: 'STUDENT',
+    label: 'Student / Part-Time Freelancer',
+    description: 'Student with part-time consulting receipts, savings interest, or family transfers kept strictly non-taxable.',
+    defaultRecommendedItr: 'ITR-3 / ITR-4 (Pending Sec 44ADA Confirmation)',
+  },
+  {
     id: 'SHOPKEEPER_RETAIL',
     category: 'Shopkeeper / Retail Trade / Kirana Store (Sec 44AD)',
     label: 'Shopkeeper / Retail / Kirana Store (Sec 44AD)',
@@ -179,6 +191,16 @@ export function computeRecommendedItr(legalType, occupationProfile, intakeAnswer
 
   if (hasCapitalGains) {
     return 'ITR-2'
+  }
+
+  if (occupationProfile === 'FREELANCER_PROFESSIONAL') {
+    return intakeAnswers.businessProfession?.presumptiveElection === 'ACTUAL' ? 'ITR-3' : 'ITR-4 (Sugam)'
+  }
+  if (occupationProfile === 'STUDENT') {
+    if (intakeAnswers.businessProfession?.presumptiveElection === '44ADA' && intakeAnswers.businessProfession?.caPresumptiveValidated) {
+      return 'ITR-4 (Sugam)'
+    }
+    return hasBusiness || intakeAnswers.businessProfession?.hasIncome === 'YES' ? 'ITR-3' : 'ITR-1 (Sahaj)'
   }
 
   if (occupationProfile === 'SALARIED' || occupationProfile === 'PENSIONER') {

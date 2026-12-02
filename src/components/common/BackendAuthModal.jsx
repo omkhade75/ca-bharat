@@ -1,26 +1,38 @@
 import React, { useState } from 'react'
-import { ShieldCheck, KeyRound, X, AlertTriangle, Lock, LogOut } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
+import { ShieldCheck, KeyRound, X, AlertTriangle, Lock, LogOut, Building2 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 
 /**
- * Backend Session Authentication Modal
- * - Authenticates against FastAPI POST /api/auth/session or validates a pasted Bearer token.
- * - Zero hardcoded credentials, zero fake auth, zero frontend-controlled role selectors.
+ * Backend Session Authentication & Firm Registration Modal
+ * - Supports Credentials Sign-In (/api/auth/login or demo /api/auth/session),
+ *   New CA Firm Registration (/api/auth/register-firm), and Bearer Token verification.
+ * - Routes CLIENT logins to /portal and CA_PARTNER/CA_STAFF to CA Workspace.
  */
 export default function BackendAuthModal({ isOpen, onClose }) {
+  const navigate = useNavigate()
   const {
     authSession,
     authError,
     clearAuthError,
     signInBackendSession,
+    registerFirmAccount,
     connectWithBearerToken,
     signOutBackendSession,
   } = useApp()
 
-  const [authTab, setAuthTab] = useState('CREDENTIALS') // CREDENTIALS | TOKEN
+  const [authTab, setAuthTab] = useState('CREDENTIALS') // CREDENTIALS | REGISTER_FIRM | TOKEN
   const [username, setUsername] = useState('')
   const [credential, setCredential] = useState('')
   const [rawToken, setRawToken] = useState('')
+  const [firmForm, setFirmForm] = useState({
+    firmName: '',
+    icaiFrn: '',
+    partnerName: '',
+    email: '',
+    password: '',
+  })
   const [localError, setLocalError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -33,16 +45,40 @@ export default function BackendAuthModal({ isOpen, onClose }) {
     setLocalError(null)
     clearAuthError?.()
     if (!username.trim() || !credential) {
-      setLocalError('Please enter both your backend username and credential.')
+      setLocalError('Please enter both your backend username/email and password.')
       return
     }
     setIsSubmitting(true)
     try {
-      await signInBackendSession({ username: username.trim(), credential })
+      const session = await signInBackendSession({ username: username.trim(), credential })
       setCredential('')
       onClose?.()
+      if (session?.role === 'CLIENT') {
+        navigate('/portal')
+      }
     } catch (err) {
       setLocalError(err?.message || 'Backend authentication failed.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleRegisterFirmSubmit = async (e) => {
+    e.preventDefault()
+    setLocalError(null)
+    clearAuthError?.()
+    if (!firmForm.firmName.trim() || !firmForm.partnerName.trim() || !firmForm.email.trim() || firmForm.password.length < 8) {
+      setLocalError('Firm name, partner name, email, and an 8+ character password are required.')
+      return
+    }
+    setIsSubmitting(true)
+    try {
+      await registerFirmAccount(firmForm)
+      setFirmForm({ firmName: '', icaiFrn: '', partnerName: '', email: '', password: '' })
+      onClose?.()
+      navigate('/firm-clients')
+    } catch (err) {
+      setLocalError(err?.message || 'Unable to register CA Firm.')
     } finally {
       setIsSubmitting(false)
     }
@@ -58,9 +94,12 @@ export default function BackendAuthModal({ isOpen, onClose }) {
     }
     setIsSubmitting(true)
     try {
-      await connectWithBearerToken(rawToken.trim())
+      const session = await connectWithBearerToken(rawToken.trim())
       setRawToken('')
       onClose?.()
+      if (session?.role === 'CLIENT') {
+        navigate('/portal')
+      }
     } catch (err) {
       setLocalError(err?.message || 'Token rejected by backend server.')
     } finally {
@@ -74,7 +113,7 @@ export default function BackendAuthModal({ isOpen, onClose }) {
     clearAuthError?.()
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
       role="dialog"
@@ -90,7 +129,7 @@ export default function BackendAuthModal({ isOpen, onClose }) {
                 Backend API Session Authentication
               </h3>
               <p className="text-[11px] text-slate-500">
-                Server-verified Bearer authentication & RBAC enforcement
+                Multi-firm Bearer authentication & role enforcement
               </p>
             </div>
           </div>
@@ -112,8 +151,8 @@ export default function BackendAuthModal({ isOpen, onClose }) {
                   Signed in: {authSession.actor_name}
                 </p>
                 <p className="text-[11px] text-emerald-800">
-                  Server Role: <span className="font-mono font-semibold">{authSession.role}</span>
-                  {authSession.is_prototype_auth ? ' • Non-production prototype token' : ''}
+                  Role: <span className="font-mono font-semibold">{authSession.role}</span>
+                  {authSession.firm_name ? ` • ${authSession.firm_name}` : ''}
                 </p>
               </div>
               <button
@@ -146,7 +185,18 @@ export default function BackendAuthModal({ isOpen, onClose }) {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Credentials Sign-In
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthTab('REGISTER_FIRM')}
+              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                authTab === 'REGISTER_FIRM'
+                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Register Firm
             </button>
             <button
               type="button"
@@ -157,7 +207,7 @@ export default function BackendAuthModal({ isOpen, onClose }) {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Paste Bearer Token
+              Bearer Token
             </button>
           </div>
 
@@ -187,56 +237,121 @@ export default function BackendAuthModal({ isOpen, onClose }) {
                   autoComplete="current-password"
                   value={credential}
                   onChange={(e) => setCredential(e.target.value)}
-                  placeholder="Enter credential"
+                  placeholder="Enter account password"
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs"
                 />
               </div>
-              <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-start gap-2">
+
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 flex items-start gap-2">
                 <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
                 <span>
-                  Role and client/case permissions are resolved strictly server-side. Prototype credential login is restricted to non-production test environments.
+                  Firm, role (Partner, Staff, or Taxpayer Client), and case access are enforced strictly on the backend server.
                 </span>
-              </p>
+              </div>
+
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
               >
-                {isSubmitting ? 'Authenticating...' : 'Authenticate Backend Session'}
+                {isSubmitting ? 'Verifying Session...' : 'Authenticate Backend Session'}
+              </button>
+            </form>
+          ) : authTab === 'REGISTER_FIRM' ? (
+            <form onSubmit={handleRegisterFirmSubmit} className="space-y-2.5">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">CA Firm Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={firmForm.firmName}
+                  onChange={(e) => setFirmForm({ ...firmForm, firmName: e.target.value })}
+                  placeholder="e.g. Deshmukh & Associates"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">ICAI FRN</label>
+                  <input
+                    type="text"
+                    value={firmForm.icaiFrn}
+                    onChange={(e) => setFirmForm({ ...firmForm, icaiFrn: e.target.value.toUpperCase() })}
+                    placeholder="e.g. 123456W"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Partner Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={firmForm.partnerName}
+                    onChange={(e) => setFirmForm({ ...firmForm, partnerName: e.target.value })}
+                    placeholder="CA Name"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Partner Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={firmForm.email}
+                  onChange={(e) => setFirmForm({ ...firmForm, email: e.target.value })}
+                  placeholder="partner@cafirm.in"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Password (min 8 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  value={firmForm.password}
+                  onChange={(e) => setFirmForm({ ...firmForm, password: e.target.value })}
+                  placeholder="Create strong password"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>{isSubmitting ? 'Creating Firm Workspace...' : 'Create CA Firm & Partner Account'}</span>
               </button>
             </form>
           ) : (
             <form onSubmit={handleTokenSubmit} className="space-y-3">
               <div>
                 <label htmlFor="auth-bearer-token" className="block font-semibold text-slate-700 mb-1">
-                  Signed Bearer Token
+                  Signed Backend Bearer Token
                 </label>
                 <textarea
                   id="auth-bearer-token"
                   rows={3}
                   value={rawToken}
                   onChange={(e) => setRawToken(e.target.value)}
-                  placeholder="Paste externally issued Bearer token..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  placeholder="Paste signed Bearer token issued by FastAPI backend..."
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11px]"
                 />
               </div>
-              <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-start gap-2">
-                <KeyRound className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
-                <span>
-                  Token validity and access scopes are verified directly by the FastAPI server on each API request.
-                </span>
-              </p>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
-                {isSubmitting ? 'Verifying Token...' : 'Verify & Connect Token'}
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>{isSubmitting ? 'Validating Token...' : 'Connect with Bearer Token'}</span>
               </button>
             </form>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

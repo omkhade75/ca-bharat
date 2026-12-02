@@ -5,7 +5,11 @@ import { formatINR } from '../../../utils/formatters'
 const RESOLUTION_ACTIONS = [
   { value: 'CLAIM_PORTAL_SAFE', label: 'Claim Portal-Safe 26AS / AIS Value' },
   { value: 'ADD_TO_OTHER_SOURCES', label: 'Include AIS Item in Income Schedule' },
-  { value: 'ACCEPT_CLIENT_DOCUMENT', label: 'Accept Client Certificate Value' },
+  { value: 'ACCEPT_CLIENT_DOCUMENT', label: 'Accept Client Source Document' },
+  { value: 'ACCEPT_SOURCE', label: 'Accept Follow-Up / Adjusted Source Evidence' },
+  { value: 'CLASSIFY_TRANSACTION', label: 'Classify Non-Revenue / Exclude (Loan / Family)' },
+  { value: 'RESOLVE_ISSUE', label: 'Resolve Manually with CA Override Value' },
+  { value: 'REQUEST_ADDITIONAL_INFO', label: 'Request Additional Client Info / Document (Keeps Open)' },
   { value: 'DRAFT_DEDUCTOR_RECTIFICATION', label: 'Flag for Deductor Form 26Q Rectification' },
   { value: 'NO_ACTION', label: 'Confirm Match / No Adjustment' },
 ]
@@ -109,15 +113,23 @@ export default function DiscrepancyResolutionModal({
           {/* Side-by-Side Amounts */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div>
-              <span className="text-[10px] font-bold uppercase text-slate-500 block">Form 16 / 16A</span>
+              <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                {row.sourceALabel || 'Form 16 / Source A'}
+              </span>
               <span className="font-mono font-bold text-slate-900">
-                {row.form16 !== null && row.form16 !== undefined ? formatINR(row.form16) : '—'}
+                {(row.sourceAValue ?? row.form16) !== null && (row.sourceAValue ?? row.form16) !== undefined
+                  ? formatINR(row.sourceAValue ?? row.form16)
+                  : '—'}
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase text-slate-500 block">TRACES 26AS</span>
+              <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                {row.sourceBLabel || 'TRACES 26AS / Source B'}
+              </span>
               <span className="font-mono font-bold text-slate-900">
-                {row.form26AS !== null && row.form26AS !== undefined ? formatINR(row.form26AS) : '—'}
+                {(row.sourceBValue ?? row.form26AS) !== null && (row.sourceBValue ?? row.form26AS) !== undefined
+                  ? formatINR(row.sourceBValue ?? row.form26AS)
+                  : '—'}
               </span>
             </div>
             <div>
@@ -127,10 +139,23 @@ export default function DiscrepancyResolutionModal({
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase text-rose-600 block">Variance</span>
-              <span className="font-mono font-bold text-rose-700">{formatINR(row.variance || 0)}</span>
+              <span className="text-[10px] font-bold uppercase text-rose-600 block">Signed Diff (B - A)</span>
+              <span className="font-mono font-bold text-rose-700">
+                {row.signedDifference !== null && row.signedDifference !== undefined
+                  ? `${row.signedDifference >= 0 ? '+' : ''}${formatINR(row.signedDifference)}`
+                  : formatINR(row.variance || 0)}
+              </span>
             </div>
           </div>
+
+          {row.followupDocName && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-[11px] text-blue-900">
+              <strong>Follow-Up Evidence Staged:</strong> {row.followupDocName}
+              {row.followupEvidenceValue !== null && row.followupEvidenceValue !== undefined && (
+                <span className="font-mono font-bold ml-1.5">({formatINR(row.followupEvidenceValue)})</span>
+              )}
+            </div>
+          )}
 
           <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-3 space-y-1">
             <p className="font-bold text-amber-900">{row.statutoryRule}</p>

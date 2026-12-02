@@ -10,6 +10,9 @@ import TaxReconciliationModule from './components/modules/tax-reconciliation/Tax
 import InsightsDeliveryModule from './components/modules/insights-delivery/InsightsDeliveryModule'
 import SettingsModule from './components/modules/settings/SettingsModule'
 import HelpModule from './components/modules/help/HelpModule'
+import ClientPortalLayout from './components/modules/portal/ClientPortalLayout'
+import ClientPortalDashboard from './components/modules/portal/ClientPortalDashboard'
+import AcceptInvitePage from './components/modules/portal/AcceptInvitePage'
 
 export default function App() {
   return (
@@ -21,13 +24,23 @@ export default function App() {
           <Route path="/workflow" element={<WorkflowMainPage />} />
           <Route path="/landing" element={<WorkflowMainPage />} />
 
-          {/* Internal CA Application Workspace */}
+          {/* Dedicated Client Invitation & Taxpayer Self-Service Portal */}
+          <Route path="/invite/:token" element={<AcceptInvitePage />} />
+          <Route path="/portal" element={<ClientPortalLayout />}>
+            <Route index element={<ClientPortalDashboard />} />
+            <Route path="cases/:caseId" element={<ClientPortalDashboard />} />
+          </Route>
+
+          {/* Internal CA & Staff Application Workspace */}
           <Route element={<AppLayout />}>
             <Route path="dashboard" element={<MainDashboard />} />
+            <Route path="ca/dashboard" element={<MainDashboard />} />
             <Route path="firm-clients" element={<FirmClientsModule />} />
             <Route path="document-intelligence" element={<DocumentIntelligenceModule />} />
             <Route path="tax-reconciliation" element={<TaxReconciliationModule />} />
+            <Route path="itr-workbench" element={<TaxReconciliationModule initialTab="ITR_WORKBENCH" />} />
             <Route path="insights-delivery" element={<InsightsDeliveryModule />} />
+            <Route path="financial-insights" element={<Navigate to="/insights-delivery" replace />} />
             <Route path="settings" element={<SettingsModule />} />
             <Route path="help" element={<HelpModule />} />
           </Route>

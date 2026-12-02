@@ -19,8 +19,8 @@ export function loadFromStorage(key, defaultValue) {
     if (raw) {
       const parsed = JSON.parse(raw)
       const rawStr = JSON.stringify(parsed)
-      // Guard against legacy mock names from prior versions
-      if (rawStr.includes('Rahul') || rawStr.includes('Vikram M') || rawStr.includes('Dr. Suresh') || rawStr.includes('Priya V')) {
+      // Guard against legacy mock names from prior versions (preserve synthetic DEMO-01 Rahul Sharma)
+      if (rawStr.includes('Rahul Verma') || rawStr.includes('Vikram M') || rawStr.includes('Dr. Suresh') || rawStr.includes('Priya V')) {
         localStorage.removeItem(key)
         return defaultValue
       }

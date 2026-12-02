@@ -5,6 +5,7 @@ import {
   Users,
   FileCheck2,
   Scale,
+  ClipboardList,
   Sparkles,
   Settings,
   HelpCircle,
@@ -41,6 +42,18 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       icon: Scale,
       badge: activeClient?.discrepancyCount > 0 ? `${activeClient.discrepancyCount}` : null,
       badgeVariant: 'warning',
+    },
+    {
+      to: '/itr-workbench',
+      label: 'ITR Workbench',
+      icon: ClipboardList,
+      badge: null,
+    },
+    {
+      to: '/insights-delivery',
+      label: 'Financial Insights',
+      icon: Sparkles,
+      badge: null,
     },
     {
       to: '/dashboard',

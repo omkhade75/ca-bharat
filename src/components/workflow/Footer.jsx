@@ -91,7 +91,7 @@ export default function Footer() {
                 <strong className="text-slate-300">DPDP Act 2023:</strong> Purpose-limited client consent, encrypted in-memory processing, zero unencrypted disk leakage.
               </p>
               <p>
-                <strong className="text-slate-300">IT Act Section 149:</strong> 8-year statutory case retention and immutable append-only audit trail.
+                <strong className="text-slate-300">Document Retention &amp; Legal Hold:</strong> Internal schedule configurable by document category and AY, with Legal Hold blocks and immutable audit trail.
               </p>
               <p>
                 <strong className="text-slate-300">ICAI Standards:</strong> Human CA approval is mandatory prior to any filing or client report delivery.

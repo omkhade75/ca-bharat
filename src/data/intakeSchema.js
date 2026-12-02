@@ -154,10 +154,87 @@ export const DEFAULT_INTAKE_DISCOVERY = {
   },
 }
 
+export function createBlankDiscovery() {
+  return {
+    residentialStatus: 'RESIDENT',
+    filingDueDateType: 'NON_AUDIT_JULY_31',
+    isTaxAuditApplicable: false,
+    salary: {
+      hasIncome: 'NO',
+      hasMultipleEmployers: 'NO',
+      hasJobChangeInYear: 'NO',
+      employers: [],
+      hasPerquisitesOrESOPs: false,
+      claimsHraExemption: false,
+    },
+    houseProperty: {
+      hasIncome: 'NO',
+      propertyCount: 0,
+      properties: [],
+    },
+    businessProfession: {
+      hasIncome: 'NO',
+      businessName: '',
+      businessType: 'NONE',
+      presumptiveElection: 'NONE',
+      caPresumptiveValidated: false,
+      hasGstin: 'NO',
+      gstin: '',
+      digitalReceiptsPctEstimate: 0,
+      hasBankStatementReady: 'NO',
+      hasBalanceSheetParticulars: 'NO',
+      needs44ABTaxAudit: 'NO',
+    },
+    capitalGains: {
+      hasIncome: 'NO',
+      tradedEquitiesOrMutualFunds: 'NO',
+      brokers: [],
+      soldImmovableProperty: 'NO',
+      hasForeignESOPsOrRSUs: 'NO',
+      hasCryptoVDA: 'NO',
+    },
+    otherSources: {
+      savingsInterestBankEstimate: 0,
+      fdInterestEstimate: 0,
+      dividendIncomeEstimate: 0,
+      familyPension: 0,
+      agriculturalIncome: 0,
+      hasForeignIncomeOrAssets: 'NO',
+    },
+    specialDisclosures: {
+      hasDirectorship: 'NO',
+      holdsUnlistedShares: 'NO',
+      hasForeignAssetsOrIncome: 'NO',
+      hasCryptoOrVDA: 'NO',
+    },
+    deductions: {
+      claimed80C: 0,
+      proof80CStatus: 'NA',
+      claimed80DHealth: 0,
+      proof80DStatus: 'NA',
+      claimed80CCD1B_NPS: 0,
+      proofNPSStatus: 'NA',
+      claimed80EEducationLoan: 0,
+      proof80EStatus: 'NA',
+      claimed80GDonation: 0,
+      proof80GStatus: 'NA',
+      claimed80GGRent: 0,
+      proof80GGStatus: 'NA',
+      otherDeductions: 0,
+      caEligibilityNotes: '',
+    },
+    taxCreditsAndBank: {
+      advanceTaxChallans: [],
+      selfAssessmentChallans: [],
+      bankAccounts: [],
+    },
+  }
+}
+
 // DYNAMIC CHECKLIST GENERATOR ENGINE
 // Generates personalized CA checklist based on taxpayer entity, occupation (e.g. Salaried vs Kirana Store Sec 44AD),
 // discovery questionnaire, and actual uploaded documents in Vault.
-export function generateDynamicChecklist(client, discovery = DEFAULT_INTAKE_DISCOVERY, clientDocs = []) {
+export function generateDynamicChecklist(client, discovery = createBlankDiscovery(), clientDocs = []) {
   const checklist = []
   const legalType = client?.legalType || 'INDIVIDUAL'
   const occupation = client?.occupationProfile || 'SALARIED'
@@ -166,8 +243,11 @@ export function generateDynamicChecklist(client, discovery = DEFAULT_INTAKE_DISC
     occupation === 'SHOPKEEPER_RETAIL' ||
     categoryText.includes('shopkeeper') ||
     categoryText.includes('kirana')
+  const isFreelancerOrStudent =
+    occupation === 'FREELANCER_PROFESSIONAL' || occupation === 'STUDENT' || occupation === 'PROFESSIONAL'
   const isBusinessOnly =
     isShopkeeper ||
+    isFreelancerOrStudent ||
     ((occupation === 'BUSINESS_OWNER' || occupation === 'PROFESSIONAL') &&
       discovery?.salary?.hasIncome !== 'YES')
 

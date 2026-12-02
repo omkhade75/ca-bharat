@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { INITIAL_CLIENTS, SAMPLE_STATUTORY_CLIENTS } from '../data/mockClients'
 import { INITIAL_DOCUMENTS, SAMPLE_STATUTORY_DOCUMENTS } from '../data/mockDocuments'
 import { INITIAL_TAX_CASES, SAMPLE_STATUTORY_TAX_CASES } from '../data/mockTaxCases'
@@ -22,7 +22,7 @@ import {
   LEGAL_TAXPAYER_ENTITIES,
   INDIVIDUAL_OCCUPATION_PROFILES,
 } from '../data/statutoryTaxpayerTypes'
-import { DEFAULT_INTAKE_DISCOVERY, generateDynamicChecklist } from '../data/intakeSchema'
+import { DEFAULT_INTAKE_DISCOVERY, createBlankDiscovery, generateDynamicChecklist } from '../data/intakeSchema'
 import { translate } from '../i18n/translations'
 import apiClient, { ApiError } from '../services/apiClient'
 import {
@@ -38,12 +38,15 @@ import {
 export const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
-  // State with LocalStorage persistence
-  const [clients, setClients] = useState(() => loadFromStorage(STORAGE_KEYS.CLIENTS, INITIAL_CLIENTS))
-  const [documents, setDocuments] = useState(() => loadFromStorage(STORAGE_KEYS.DOCUMENTS, INITIAL_DOCUMENTS))
-  const [taxCases, setTaxCases] = useState(() => loadFromStorage(STORAGE_KEYS.TAX_CASES, INITIAL_TAX_CASES))
-  const [consents, setConsents] = useState(() => loadFromStorage(STORAGE_KEYS.CONSENTS, INITIAL_CONSENTS))
+  const hasInitialToken = Boolean(apiClient.getSession()?.access_token)
+  // State with LocalStorage persistence (strictly avoid injecting offline sample INITIAL_* when backend session is active)
+  const [clients, setClients] = useState(() => (hasInitialToken ? [] : loadFromStorage(STORAGE_KEYS.CLIENTS, INITIAL_CLIENTS)))
+  const [documents, setDocuments] = useState(() => (hasInitialToken ? [] : loadFromStorage(STORAGE_KEYS.DOCUMENTS, INITIAL_DOCUMENTS)))
+  const [taxCases, setTaxCases] = useState(() => (hasInitialToken ? [] : loadFromStorage(STORAGE_KEYS.TAX_CASES, INITIAL_TAX_CASES)))
+  const [consents, setConsents] = useState(() => (hasInitialToken ? [] : loadFromStorage(STORAGE_KEYS.CONSENTS, INITIAL_CONSENTS)))
   const [team, setTeam] = useState(INITIAL_TEAM)
+  const activeFetchSeqRef = useRef(0)
+  const hasCompletedInitialSyncRef = useRef(!hasInitialToken)
   const [language, setLanguageState] = useState(() => {
     try {
       return window.localStorage.getItem('ca_bharat_language') || 'en'
@@ -95,6 +98,21 @@ export function AppProvider({ children }) {
   const [backendFilingPackage, setBackendFilingPackage] = useState(null)
   const [isLoadingFilingPackage, setIsLoadingFilingPackage] = useState(false)
   const [filingPackageError, setFilingPackageError] = useState(null)
+  const [firmProfile, setFirmProfile] = useState(null)
+  const [firmUsers, setFirmUsers] = useState([])
+  const [firmCases, setFirmCases] = useState([])
+  const [operationsQueue, setOperationsQueue] = useState(null)
+  const [isGuidedDemoOpen, setIsGuidedDemoOpen] = useState(false)
+  const [investorDemoMode, setInvestorDemoMode] = useState(() => {
+    try {
+      return Boolean(apiClient.getSession()?.access_token) && sessionStorage.getItem('ca_bharat_investor_demo_v1') === '1'
+    } catch {
+      return false
+    }
+  })
+  const [demoManifest, setDemoManifest] = useState(null)
+  const [isBootstrappingDemo, setIsBootstrappingDemo] = useState(false)
+  const [demoError, setDemoError] = useState(null)
 
   // Sync to storage on updates
   useEffect(() => { saveToStorage(STORAGE_KEYS.CLIENTS, clients) }, [clients])
@@ -116,10 +134,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (clients.length > 0 && (!activeClientId || !clients.some((c) => c.id === activeClientId))) {
       setActiveClientId(clients[0].id)
-    } else if (clients.length === 0 && activeClientId) {
+    } else if (clients.length === 0 && activeClientId && !isSyncingBackend && !apiClient.getAccessToken()) {
       setActiveClientId('')
     }
-  }, [clients, activeClientId])
+  }, [clients, activeClientId, isSyncingBackend])
 
   // Dynamic Case Workflow Stage for Active Client
   const activeWorkflowStage = activeClient
@@ -210,7 +228,7 @@ export function AppProvider({ children }) {
         : null,
       responsible_person_designation:
         clientObj?.responsiblePersonDesignation || null,
-      intake_discovery: clientObj?.intakeDiscovery || DEFAULT_INTAKE_DISCOVERY,
+      intake_discovery: clientObj?.intakeDiscovery || createBlankDiscovery(),
       advisory_tier: clientObj?.tier || 'Gold',
       workflow_status: 'CONSENT_PENDING',
     }
@@ -227,10 +245,10 @@ export function AppProvider({ children }) {
     if (!apiClient.getAccessToken()) {
       return { synced: false, clientId: clientObj.id, client: clientObj }
     }
-    const existingCaseId = resolveBackendCaseId(
-      clientObj.id,
-      clientObj.activeAY || activeAy
-    )
+    const existingCaseId =
+      clientObj.activeCaseId ||
+      taxCases.find((tc) => tc.clientId === clientObj.id)?.caseId ||
+      resolveBackendCaseId(clientObj.id, clientObj.activeAY || activeAy)
     if (clientObj.isBackendSynced && !forceSync) {
       return {
         synced: true,
@@ -250,10 +268,12 @@ export function AppProvider({ children }) {
     const payload = buildBackendClientPayload({ ...clientObj, pan: panUpper })
     const saved = await apiClient.onboardTaxpayer(payload)
     const authoritativeId = saved?.id || clientObj.id
-    const resolvedCaseId = resolveBackendCaseId(
-      authoritativeId,
-      clientObj.activeAY || activeAy
-    )
+    const resolvedCaseId =
+      saved?.active_case_id ||
+      resolveBackendCaseId(
+        authoritativeId,
+        clientObj.activeAY || activeAy
+      )
 
     setClients((prev) =>
       prev.map((c) =>
@@ -262,6 +282,7 @@ export function AppProvider({ children }) {
               ...c,
               id: authoritativeId,
               pan: panUpper,
+              activeCaseId: resolvedCaseId,
               isBackendSynced: true,
             }
           : c
@@ -274,10 +295,11 @@ export function AppProvider({ children }) {
               ...tc,
               clientId: authoritativeId,
               pan: panUpper,
-              caseId:
-                tc.caseId?.startsWith('case-') && authoritativeId === clientObj.id
-                  ? tc.caseId
-                  : resolvedCaseId,
+              caseId: saved?.active_case_id
+                ? saved.active_case_id
+                : tc.caseId?.startsWith('case-') && authoritativeId === clientObj.id
+                ? tc.caseId
+                : resolvedCaseId,
             }
           : tc
       )
@@ -301,12 +323,24 @@ export function AppProvider({ children }) {
     }
   }
 
-  // Build tailored initial Tax Discovery defaults per taxpayer occupation/profile
+  // Build tailored blank initial Tax Discovery per taxpayer occupation/profile (no mock financial leakage)
   const buildProfileInitialDiscovery = (legalType, occupationProfile, cleanName) => {
-    const base = JSON.parse(JSON.stringify(DEFAULT_INTAKE_DISCOVERY))
+    const base = createBlankDiscovery()
     if (legalType !== 'INDIVIDUAL') {
       base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
-      base.deductions = { ...base.deductions, claimed80C: 0, claimed80DHealth: 0, claimed80CCD1B_NPS: 0 }
+      if (legalType === 'COMPANY' || legalType === 'PARTNERSHIP_FIRM' || legalType === 'LLP') {
+        base.businessProfession = {
+          ...base.businessProfession,
+          hasIncome: 'YES',
+          businessName: cleanName || 'Business Entity',
+          businessType: 'MERCANTILE',
+          presumptiveElection: 'NONE',
+        }
+      }
+      return base
+    }
+    if (occupationProfile === 'SALARIED' || occupationProfile === 'PENSIONER') {
+      base.salary = { ...base.salary, hasIncome: 'YES', employers: [] }
       return base
     }
     if (occupationProfile === 'SHOPKEEPER_RETAIL' || occupationProfile === 'BUSINESS_OWNER') {
@@ -316,13 +350,12 @@ export function AppProvider({ children }) {
         hasIncome: 'YES',
         businessName: cleanName || 'Retail Store / Proprietorship',
         businessType: 'TRADING',
-        presumptiveElection: '44AD',
-        caPresumptiveValidated: true,
+        presumptiveElection: occupationProfile === 'SHOPKEEPER_RETAIL' ? '44AD' : 'NONE',
+        caPresumptiveValidated: occupationProfile === 'SHOPKEEPER_RETAIL',
       }
-      base.deductions = { ...base.deductions, claimed80C: 0, claimed80DHealth: 0, claimed80CCD1B_NPS: 0 }
       return base
     }
-    if (occupationProfile === 'PROFESSIONAL') {
+    if (occupationProfile === 'PROFESSIONAL' || occupationProfile === 'FREELANCER_PROFESSIONAL') {
       base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
       base.businessProfession = {
         ...base.businessProfession,
@@ -330,7 +363,19 @@ export function AppProvider({ children }) {
         businessName: cleanName || 'Professional Practice',
         businessType: 'PROFESSION',
         presumptiveElection: '44ADA',
-        caPresumptiveValidated: true,
+        caPresumptiveValidated: occupationProfile === 'PROFESSIONAL',
+      }
+      return base
+    }
+    if (occupationProfile === 'STUDENT') {
+      base.salary = { ...base.salary, hasIncome: 'NO', employers: [] }
+      base.businessProfession = {
+        ...base.businessProfession,
+        hasIncome: 'YES',
+        businessName: cleanName || 'Part-Time Freelancing',
+        businessType: 'PROFESSION',
+        presumptiveElection: 'NONE',
+        caPresumptiveValidated: false,
       }
       return base
     }
@@ -370,10 +415,10 @@ export function AppProvider({ children }) {
       id: newId,
       name: cleanName,
       pan: panUpper,
-      status: 'Consent Pending',
+      status: clientData.dpdpConsentAccepted ? 'Documents Pending' : 'Consent Pending',
       tier: clientData.tier || 'Gold',
-      activeAY: activeAy,
-      consentStatus: 'Pending',
+      activeAY: clientData.assessmentYear || activeAy,
+      consentStatus: clientData.dpdpConsentAccepted ? 'Granted' : 'Pending',
       docsUploaded: 0,
       docsRequired: mandatoryCount || 4,
       refundExpected: 0,
@@ -412,45 +457,49 @@ export function AppProvider({ children }) {
 
     const targetCaseId = resolveBackendCaseId(newId, activeAy)
 
-    // Also create initial blank tax case
+    const caseAy = clientData.assessmentYear || activeAy
+    const fyForAy = caseAy === 'AY 2026-27' ? 'FY 2025-26' : caseAy === 'AY 2025-26' ? 'FY 2024-25' : 'FY 2023-24'
+
+    // Always start newly onboarded cases with empty extracted financial values
     const newCase = {
       caseId: targetCaseId,
       clientId: newId,
       clientName: newClient.name,
       pan: newClient.pan,
-      assessmentYear: activeAy,
-      financialYear: activeAy === 'AY 2025-26' ? 'FY 2024-25' : 'FY 2023-24',
+      assessmentYear: caseAy,
+      financialYear: fyForAy,
       filingForm: recommendedItr,
-      status: 'Consent Pending',
+      status: clientData.dpdpConsentAccepted ? 'Documents Pending' : 'Consent Pending',
       assignedCa: newClient.assignedPartner,
-      reviewerNotes: `New taxpayer onboarding for ${newClient.category} (${legalType}). Initial recommended return: ${recommendedItr}.`,
+      reviewerNotes: `New taxpayer onboarding for ${newClient.category} (${legalType}). Initial recommended return: ${recommendedItr}. Empty initial financials awaiting document upload.`,
       checklist: {
         panIdentityVerified: true,
         form16Reconciled: false,
         bankAccountValidated: false,
-        consentLogged: false,
+        consentLogged: Boolean(clientData.dpdpConsentAccepted),
         discrepanciesResolved: false,
       },
       incomes: {
-        salary: intakeDiscovery.salary?.hasIncome === 'YES' ? (intakeDiscovery.salary.employers?.[0]?.grossSalary || 0) : 0,
-        houseProperty: intakeDiscovery.houseProperty?.hasIncome === 'YES' ? (intakeDiscovery.houseProperty.properties?.[0]?.annualRentReceived || 0) : 0,
-        capitalGainsLTCG: intakeDiscovery.capitalGains?.hasIncome === 'YES' ? (intakeDiscovery.capitalGains.summary?.equityLtcg112A || 0) : 0,
-        capitalGainsSTCG: intakeDiscovery.capitalGains?.hasIncome === 'YES' ? (intakeDiscovery.capitalGains.summary?.equityStcg111A || 0) : 0,
-        otherSources: intakeDiscovery.otherSources?.hasIncome === 'YES' ? ((intakeDiscovery.otherSources.estimatedSavingsInterest || 0) + (intakeDiscovery.otherSources.estimatedDividends || 0)) : 0,
+        salary: 0,
+        houseProperty: 0,
+        business: 0,
+        capitalGainsLTCG: 0,
+        capitalGainsSTCG: 0,
+        otherSources: 0,
       },
       deductions: {
-        sec80C: intakeDiscovery.deductions?.claimed80C || 0,
-        sec80D: intakeDiscovery.deductions?.claimed80DHealth || 0,
-        sec80CCD1B: intakeDiscovery.deductions?.claimed80CCD1B_NPS || 0,
+        sec80C: 0,
+        sec80D: 0,
+        sec80CCD1B: 0,
         sec24b: 0,
         sec80TTA: 0,
       },
       taxesPaid: {
-        tdsSalary: intakeDiscovery.salary?.employers?.[0]?.tdsDeducted || 0,
+        tdsSalary: 0,
         tdsDividend: 0,
         advanceTax: 0,
         selfAssessmentTax: 0,
-        totalTds: intakeDiscovery.salary?.employers?.[0]?.tdsDeducted || 0,
+        totalTds: 0,
       },
       reconciliationMatrix: [],
       caApproval: {
@@ -473,9 +522,9 @@ export function AppProvider({ children }) {
       clientId: newId,
       clientName: newClient.name,
       pan: newClient.pan,
-      assessmentYear: activeAy,
+      assessmentYear: caseAy,
       scope: `${newClient.category} Tax Return Filing & Statutory Verification`,
-      status: backendSynced ? 'ACTIVE' : 'PENDING',
+      status: backendSynced || clientData.dpdpConsentAccepted ? 'ACTIVE' : 'PENDING',
       ipAddress: 'Awaiting Client Digital Signature',
       userAgent: '—',
       timestamp: new Date().toISOString(),
@@ -1251,27 +1300,35 @@ export function AppProvider({ children }) {
 
   const fetchClientReconciliationAndTax = async (clientId, caseId = null) => {
     if (!clientId || !apiClient.getAccessToken()) return null
+    const reqSeq = ++activeFetchSeqRef.current
     setIsLoadingReconciliation(true)
     setReconciliationError(null)
     setTaxError(null)
     try {
       const [rawMatrix, rawTax, rawItr, rawFiling] = await Promise.all([
         apiClient.getBackendReconciliation(clientId, caseId).catch((err) => {
-          if (err?.status !== 404) setReconciliationError(err?.message || 'Unable to load reconciliation.')
+          if (err?.status !== 404 && reqSeq === activeFetchSeqRef.current) {
+            setReconciliationError(err?.message || 'Unable to load reconciliation.')
+          }
           return null
         }),
         apiClient.getBackendTaxCalculation(clientId, caseId).catch((err) => {
-          if (err?.status !== 404) setTaxError(err?.message || 'Unable to load tax calculation.')
+          if (err?.status !== 404 && reqSeq === activeFetchSeqRef.current) {
+            setTaxError(err?.message || 'Unable to load tax calculation.')
+          }
           return null
         }),
         apiClient.getITRSelection(clientId, caseId).catch((err) => {
-          if (err?.status !== 404) setItrSelectionError(err?.message || 'Unable to load ITR selection.')
+          if (err?.status !== 404 && reqSeq === activeFetchSeqRef.current) {
+            setItrSelectionError(err?.message || 'Unable to load ITR selection.')
+          }
           return null
         }),
-        apiClient.getFilingPackage(clientId, caseId).catch((err) => {
+        apiClient.getFilingPackage(clientId, caseId).catch(() => {
           return null
         }),
       ])
+      if (reqSeq !== activeFetchSeqRef.current) return null
       const mappedMatrix = rawMatrix ? mapBackendReconciliationToUi(rawMatrix) : null
       const mappedTax = rawTax ? mapBackendTaxComparisonToUi(rawTax) : null
       const mappedItr = rawItr ? mapBackendITRSelectionToUi(rawItr) : null
@@ -1282,7 +1339,9 @@ export function AppProvider({ children }) {
       setBackendFilingPackage(mappedFiling)
       return { matrix: mappedMatrix, tax: mappedTax, itr: mappedItr, filing: mappedFiling }
     } finally {
-      setIsLoadingReconciliation(false)
+      if (reqSeq === activeFetchSeqRef.current) {
+        setIsLoadingReconciliation(false)
+      }
     }
   }
 
@@ -1297,20 +1356,33 @@ export function AppProvider({ children }) {
     return mapped
   }
 
-  const syncBackendWorkspace = async (sessionOverride = null) => {
+  const isOnClientPortalRoute = () =>
+    typeof window !== 'undefined' &&
+    (window.location.pathname.startsWith('/portal') ||
+      window.location.pathname.startsWith('/invite'))
+
+  const syncBackendWorkspace = async (sessionOverride = null, options = {}) => {
     const activeToken = sessionOverride?.access_token || apiClient.getAccessToken()
     if (!activeToken) return null
+    const sessionRole = sessionOverride?.role || authSession?.role
+    if (sessionRole === 'CLIENT' && isOnClientPortalRoute()) {
+      return []
+    }
+    const useDemoMode = typeof options?.demoMode === 'boolean' ? options.demoMode : investorDemoMode
     setIsSyncingBackend(true)
     setAuthError(null)
     try {
-      const backendClients = await apiClient.getClients()
+      const backendClients = useDemoMode
+        ? await apiClient.getDemoClients()
+        : await apiClient.getClients()
       if (!Array.isArray(backendClients)) return null
 
+      // [P1] CAN-01 fix: never blend mock INITIAL_CLIENTS into authenticated backend directories
       const { mergedClients, mergedTaxCases, idRemap } = mergeBackendClientsAndCases({
         backendClients,
-        localClients: clients,
-        localTaxCases: taxCases,
-        defaultIntakeDiscovery: DEFAULT_INTAKE_DISCOVERY,
+        localClients: [],
+        localTaxCases: [],
+        defaultIntakeDiscovery: createBlankDiscovery(),
         generateChecklist: generateDynamicChecklist,
         computeItr: computeRecommendedItr,
       })
@@ -1318,33 +1390,57 @@ export function AppProvider({ children }) {
       setClients(mergedClients)
       setTaxCases(mergedTaxCases)
 
+      if (useDemoMode) {
+        apiClient.getDemoManifest().then((m) => m && setDemoManifest(m)).catch(() => {})
+      }
+
       if (Object.keys(idRemap).length > 0) {
         setDocuments((prev) =>
           prev.map((d) => (idRemap[d.clientId] ? { ...d, clientId: idRemap[d.clientId] } : d))
         )
       }
 
-      let resolvedActiveId = idRemap[activeClientId] || activeClientId
+      const preferredClientId = activeClientId || loadFromStorage(STORAGE_KEYS.ACTIVE_CLIENT_ID, '')
+      let resolvedActiveId = idRemap[preferredClientId] || preferredClientId
       let matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
 
       if (!matchedClient) {
         resolvedActiveId = backendClients[0]?.id || mergedClients[0]?.id || ''
         matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
-      } else if (!matchedClient.isBackendSynced && !PAN_FORMAT_REGEX.test(String(matchedClient.pan || '').toUpperCase())) {
-        // Do not fail workspace sign-in on an un-synced invalid draft PAN (e.g. legacy pre-validation local entry)
+      } else if (!useDemoMode && !matchedClient.isBackendSynced && !PAN_FORMAT_REGEX.test(String(matchedClient.pan || '').toUpperCase())) {
         if (backendClients[0]?.id) {
           resolvedActiveId = backendClients[0].id
           matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
         }
       }
 
-      if (resolvedActiveId && resolvedActiveId !== activeClientId) {
-        setActiveClientId(resolvedActiveId)
+      hasCompletedInitialSyncRef.current = true
+      if (resolvedActiveId !== activeClientId) {
+        setActiveClientId(resolvedActiveId || '')
+      }
+
+      // Refresh live firm profile, staff roster, and case queue cleanly for CA accounts only
+      if (sessionRole !== 'CLIENT') {
+        if (typeof apiClient.getFirmProfile === 'function') {
+          apiClient.getFirmProfile().then((fp) => fp && setFirmProfile(fp)).catch(() => {})
+        }
+        if (typeof apiClient.listFirmUsers === 'function') {
+          apiClient.listFirmUsers().then((fu) => Array.isArray(fu) && setFirmUsers(fu)).catch(() => {})
+        }
+        if (typeof apiClient.listFirmCases === 'function') {
+          apiClient.listFirmCases().then((fc) => Array.isArray(fc) && setFirmCases(fc)).catch(() => {})
+        }
+        if (typeof apiClient.getOperationsQueue === 'function') {
+          apiClient.getOperationsQueue().then((oq) => oq && setOperationsQueue(oq)).catch(() => {})
+        }
       }
 
       if (resolvedActiveId && matchedClient?.isBackendSynced) {
         const matchedCase = mergedTaxCases.find((tc) => tc.clientId === resolvedActiveId)
-        const caseId = matchedCase?.caseId || resolveBackendCaseId(resolvedActiveId, matchedClient?.activeAY)
+        const caseId =
+          matchedClient?.activeCaseId ||
+          matchedCase?.caseId ||
+          resolveBackendCaseId(resolvedActiveId, matchedClient?.activeAY)
         await fetchClientDocumentsFromBackend(resolvedActiveId, caseId).catch(() => [])
         await fetchClientReconciliationAndTax(resolvedActiveId, caseId).catch(() => null)
       }
@@ -1360,17 +1456,26 @@ export function AppProvider({ children }) {
   }
 
   useEffect(() => {
-    if (authSession?.access_token) {
+    if (authSession?.access_token && !(authSession?.role === 'CLIENT' && isOnClientPortalRoute())) {
       syncBackendWorkspace(authSession).catch(() => {
         // Error surfaced cleanly through authError / onAuthError
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authSession?.access_token])
+  }, [authSession?.access_token, authSession?.role])
 
   useEffect(() => {
     if (!authSession?.access_token || !activeClientId) return
+    if (authSession?.role === 'CLIENT' && isOnClientPortalRoute()) return
     setExtractionError(null)
+    setReconciliationError(null)
+    setTaxError(null)
+    setItrSelectionError(null)
+    setFilingPackageError(null)
+    setBackendReconciliation(null)
+    setBackendTaxComparison(null)
+    setBackendItrSelection(null)
+    setBackendFilingPackage(null)
     const currentClient = clients.find((c) => c.id === activeClientId)
     if (!currentClient || !currentClient.isBackendSynced) {
       setBackendReconciliation(null)
@@ -1381,6 +1486,7 @@ export function AppProvider({ children }) {
     }
     const matchedCase = taxCases.find((tc) => tc.clientId === activeClientId)
     const caseId =
+      currentClient?.activeCaseId ||
       matchedCase?.caseId ||
       resolveBackendCaseId(activeClientId, currentClient?.activeAY || activeAy)
     fetchClientDocumentsFromBackend(activeClientId, caseId).catch((err) => {
@@ -1394,7 +1500,17 @@ export function AppProvider({ children }) {
 
   const signInBackendSession = async ({ username, credential }) => {
     setAuthError(null)
-    const session = await apiClient.authenticateSession({ username, credential })
+    let session
+    try {
+      session = await apiClient.loginWithPassword({ email: username, password: credential })
+    } catch (loginErr) {
+      // Fallback to /api/auth/session if login endpoint returns 401/404 and prototype auth is enabled
+      if (loginErr?.status === 401 || loginErr?.status === 404) {
+        session = await apiClient.authenticateSession({ username, credential })
+      } else {
+        throw loginErr
+      }
+    }
     setAuthSession(session)
     addAuditLog(
       'BACKEND_SESSION_AUTHENTICATED',
@@ -1403,8 +1519,57 @@ export function AppProvider({ children }) {
       activeClient?.pan,
       'Security'
     )
+    if (session.role !== 'CLIENT') {
+      await syncBackendWorkspace(session)
+    }
+    return session
+  }
+
+  const registerFirmAccount = async (payload) => {
+    setAuthError(null)
+    const session = await apiClient.registerFirm(payload)
+    setAuthSession(session)
+    setClients([])
+    setTaxCases([])
+    setDocuments([])
+    setActiveClientId('')
     await syncBackendWorkspace(session)
     return session
+  }
+
+  const acceptClientInvite = async (payload) => {
+    setAuthError(null)
+    const session = await apiClient.acceptInvitation(payload)
+    setAuthSession(session)
+    return session
+  }
+
+  const refreshFirmState = async () => {
+    if (!apiClient.getAccessToken() || authSession?.role === 'CLIENT') return
+    const [fp, fu, fc] = await Promise.all([
+      apiClient.getFirmProfile().catch(() => null),
+      apiClient.listFirmUsers().catch(() => []),
+      apiClient.listFirmCases().catch(() => []),
+    ])
+    if (fp) setFirmProfile(fp)
+    if (Array.isArray(fu)) setFirmUsers(fu)
+    if (Array.isArray(fc)) setFirmCases(fc)
+  }
+
+  const addFirmStaffMember = async (payload) => {
+    const created = await apiClient.createFirmUser(payload)
+    await refreshFirmState()
+    return created
+  }
+
+  const assignStaffToTaxCase = async (caseId, staffUserId) => {
+    const res = await apiClient.assignCaseStaff(caseId, staffUserId)
+    await refreshFirmState()
+    return res
+  }
+
+  const inviteClientPortal = async (clientId, opts = {}) => {
+    return apiClient.inviteClientToPortal(clientId, opts)
   }
 
   const connectWithBearerToken = async (rawToken) => {
@@ -1425,9 +1590,26 @@ export function AppProvider({ children }) {
     }
     apiClient.setSession(candidateSession)
     try {
-      setAuthSession(candidateSession)
-      await syncBackendWorkspace(candidateSession)
-      return candidateSession
+      const me = await apiClient.getAuthMe().catch(() => null)
+      const resolvedSession = me
+        ? {
+            ...candidateSession,
+            actor_id: me.actor_id,
+            actor_name: me.actor_name,
+            role: me.role,
+            firm_id: me.firm_id,
+            firm_name: me.firm_name,
+            linked_client_id: me.linked_client_id,
+            assigned_client_ids: me.assigned_client_ids || [],
+            allowed_case_ids: me.allowed_case_ids || [],
+          }
+        : candidateSession
+      apiClient.setSession(resolvedSession)
+      setAuthSession(resolvedSession)
+      if (resolvedSession.role !== 'CLIENT') {
+        await syncBackendWorkspace(resolvedSession)
+      }
+      return resolvedSession
     } catch (err) {
       apiClient.clearSession()
       setAuthSession(null)
@@ -1436,6 +1618,7 @@ export function AppProvider({ children }) {
   }
 
   const signOutBackendSession = () => {
+    apiClient.logoutSession().catch(() => {})
     apiClient.clearSession()
     setAuthSession(null)
     setAuthError(null)
@@ -1444,12 +1627,35 @@ export function AppProvider({ children }) {
     setBackendTaxComparison(null)
     setReconciliationError(null)
     setTaxError(null)
+    setFirmProfile(null)
+    setFirmUsers([])
+    setFirmCases([])
+    setInvestorDemoMode(false)
+    try {
+      sessionStorage.removeItem('ca_bharat_investor_demo_v1')
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const _syncDiscrepancyState = (clientId, mappedMatrix) => {
+    if (!mappedMatrix) return
+    const openCnt = Number(mappedMatrix.totalDiscrepancies || 0)
+    const rows = Array.isArray(mappedMatrix.rows) ? mappedMatrix.rows : []
+    setClients((prev) =>
+      prev.map((c) => (c.id === clientId ? { ...c, discrepancyCount: openCnt } : c))
+    )
+    setTaxCases((prev) =>
+      prev.map((tc) =>
+        tc.clientId === clientId ? { ...tc, reconciliationItems: rows } : tc
+      )
+    )
   }
 
   const runClientReconciliation = async (
     clientId = activeClientId,
-    caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy),
-    assessmentYear = String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+    caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy),
+    assessmentYear = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
   ) => {
     setIsLoadingReconciliation(true)
     setReconciliationError(null)
@@ -1460,12 +1666,14 @@ export function AppProvider({ children }) {
       })
       const mappedMatrix = mapBackendReconciliationToUi(rawMatrix)
       setBackendReconciliation(mappedMatrix)
+      _syncDiscrepancyState(clientId, mappedMatrix)
       const [rawTax, rawItr] = await Promise.all([
         apiClient.runBackendTaxCalculation(clientId, { caseId, assessmentYear }).catch(() => null),
         apiClient.getITRSelection(clientId, caseId).catch(() => null),
       ])
       if (rawTax) setBackendTaxComparison(mapBackendTaxComparisonToUi(rawTax))
       if (rawItr) setBackendItrSelection(mapBackendITRSelectionToUi(rawItr))
+      refreshOperationsQueue()
       addAuditLog(
         '3WAY_RECONCILIATION_EXECUTED',
         `Executed backend 3-way reconciliation for ${clientId}: ${mappedMatrix.totalDiscrepancies} discrepancy(ies).`,
@@ -1489,7 +1697,7 @@ export function AppProvider({ children }) {
       action,
       caNotes,
       resolvedValue = null,
-      caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy),
+      caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy),
     }
   ) => {
     setReconciliationError(null)
@@ -1502,11 +1710,13 @@ export function AppProvider({ children }) {
       })
       const mappedMatrix = mapBackendReconciliationToUi(rawMatrix)
       setBackendReconciliation(mappedMatrix)
-      const ayClean = String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+      _syncDiscrepancyState(clientId, mappedMatrix)
+      const ayClean = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
       const rawTax = await apiClient
         .runBackendTaxCalculation(clientId, { caseId, assessmentYear: ayClean })
         .catch(() => null)
       if (rawTax) setBackendTaxComparison(mapBackendTaxComparisonToUi(rawTax))
+      refreshOperationsQueue()
       addAuditLog(
         'DISCREPANCY_RESOLVED',
         `Resolved reconciliation row ${rowId} (${action}). Notes: ${caNotes}`,
@@ -1523,8 +1733,8 @@ export function AppProvider({ children }) {
 
   const computeClientTax = async (
     clientId = activeClientId,
-    caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy),
-    assessmentYear = String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+    caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy),
+    assessmentYear = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
   ) => {
     setIsComputingTax(true)
     setTaxError(null)
@@ -1535,6 +1745,7 @@ export function AppProvider({ children }) {
       })
       const mapped = mapBackendTaxComparisonToUi(rawTax)
       setBackendTaxComparison(mapped)
+      refreshOperationsQueue()
       return mapped
     } catch (err) {
       setTaxError(err?.message || 'Tax computation failed.')
@@ -1680,7 +1891,7 @@ export function AppProvider({ children }) {
 
   const extractClientDocuments = async (
     clientId = activeClientId,
-    caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy)
+    caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy)
   ) => {
     setExtractionError(null)
     setIsSimulatingExtraction(true)
@@ -1703,7 +1914,7 @@ export function AppProvider({ children }) {
         activeClient?.pan,
         'Extraction'
       )
-      const ayClean = String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+      const ayClean = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
       await runClientReconciliation(clientId, caseId, ayClean).catch(() => {})
       return mapped
     } catch (err) {
@@ -1716,7 +1927,7 @@ export function AppProvider({ children }) {
 
   const extractSingleDocument = async (
     docId,
-    caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy)
+    caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy)
   ) => {
     setExtractionError(null)
     setIsSimulatingExtraction(true)
@@ -1732,7 +1943,7 @@ export function AppProvider({ children }) {
         'Extraction'
       )
       if (mapped.clientId) {
-        const ayClean = String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+        const ayClean = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
         await runClientReconciliation(mapped.clientId, caseId, ayClean).catch(() => {})
       }
       return mapped
@@ -1864,6 +2075,118 @@ export function AppProvider({ children }) {
     addAuditLog('CORRECTION_REQUESTED', `Requested client clarification: ${reason}`, activeClient?.name, activeClient?.pan, 'Review')
   }
 
+  // Investor Demo Sandbox Actions (Isolated from real PAN clients)
+  const toggleInvestorDemoMode = async (enabled = !investorDemoMode) => {
+    setDemoError(null)
+    const next = Boolean(enabled)
+    setInvestorDemoMode(next)
+    try {
+      sessionStorage.setItem('ca_bharat_investor_demo_v1', next ? '1' : '0')
+    } catch {
+      // ignore storage errors
+    }
+    if (!apiClient.getAccessToken()) return
+    try {
+      await syncBackendWorkspace(null, { demoMode: next })
+    } catch (err) {
+      setDemoError(err?.message || 'Unable to switch demo sandbox view.')
+    }
+  }
+
+  const bootstrapInvestorDemo = async (caseKey = null) => {
+    if (!apiClient.getAccessToken()) {
+      setDemoError('Sign in first to initialize the isolated Investor Demo Sandbox.')
+      return null
+    }
+    setIsBootstrappingDemo(true)
+    setDemoError(null)
+    try {
+      const res = await apiClient.bootstrapDemoClients(caseKey)
+      setInvestorDemoMode(true)
+      try {
+        sessionStorage.setItem('ca_bharat_investor_demo_v1', '1')
+      } catch {
+        // ignore storage errors
+      }
+      const m = await apiClient.getDemoManifest().catch(() => null)
+      if (m) setDemoManifest(m)
+      await syncBackendWorkspace(null, { demoMode: true })
+      return res
+    } catch (err) {
+      setDemoError(err?.message || 'Failed to initialize Investor Demo Sandbox.')
+      return null
+    } finally {
+      setIsBootstrappingDemo(false)
+    }
+  }
+
+  const resetInvestorDemo = async (caseKey = null) => {
+    if (!apiClient.getAccessToken()) return null
+    setIsBootstrappingDemo(true)
+    setDemoError(null)
+    try {
+      const res = await apiClient.resetDemoClients(caseKey)
+      if (caseKey) {
+        const targetClient = clients.find((c) => c.syntheticCaseKey === caseKey)
+        if (targetClient?.id) {
+          setDocuments((prev) => prev.filter((d) => d.clientId !== targetClient.id))
+          if (activeClientId === targetClient.id) {
+            setBackendReconciliation(null)
+            setBackendTaxComparison(null)
+            setBackendItrSelection(null)
+            setBackendFilingPackage(null)
+          }
+        }
+      } else {
+        setDocuments((prev) => prev.filter((d) => !String(d.clientPan || '').startsWith('DEMO-')))
+        setBackendReconciliation(null)
+        setBackendTaxComparison(null)
+        setBackendItrSelection(null)
+        setBackendFilingPackage(null)
+      }
+      if (investorDemoMode || caseKey) {
+        await syncBackendWorkspace(null, { demoMode: true })
+      }
+      return res
+    } catch (err) {
+      setDemoError(err?.message || 'Failed to reset Investor Demo Sandbox.')
+      return null
+    } finally {
+      setIsBootstrappingDemo(false)
+    }
+  }
+
+  const refreshOperationsQueue = async () => {
+    if (!apiClient.getAccessToken() || authSession?.role === 'CLIENT') return null
+    try {
+      const oq = await apiClient.getOperationsQueue()
+      if (oq) setOperationsQueue(oq)
+      return oq
+    } catch {
+      return null
+    }
+  }
+
+  const loadDemoSampleFileToCase = async (relativePath, category = 'OTHER_PROOF', targetClient = activeClient) => {
+    if (!targetClient?.id || !apiClient.getAccessToken()) return null
+    const caseId =
+      targetClient.activeCaseId ||
+      taxCases.find((tc) => tc.clientId === targetClient.id)?.caseId ||
+      resolveBackendCaseId(targetClient.id, targetClient.activeAY)
+    const fileObj = await apiClient.downloadDemoSampleFile(relativePath)
+    const uploaded = await apiClient.uploadDocumentVault({
+      file: fileObj,
+      clientId: targetClient.id,
+      caseId,
+      category,
+      assessmentYear: targetClient.activeAY || 'AY 2026-27',
+    })
+    addDocument(uploaded)
+    await fetchClientDocumentsFromBackend(targetClient.id, caseId)
+    refreshOperationsQueue()
+    return uploaded
+  }
+
   // Reset to initial clean state
   const resetAllDataToDemo = () => {
     clearDemoStorage()
@@ -1889,6 +2212,12 @@ export function AppProvider({ children }) {
         clearAuthError,
         clearExtractionError,
         signInBackendSession,
+        registerFirmAccount,
+        acceptClientInvite,
+        refreshFirmState,
+        addFirmStaffMember,
+        assignStaffToTaxCase,
+        inviteClientPortal,
         connectWithBearerToken,
         signOutBackendSession,
         syncBackendWorkspace,
@@ -1949,7 +2278,26 @@ export function AppProvider({ children }) {
         recordReportGenerated,
         consents,
         team,
-        firmDetails: FIRM_DETAILS,
+        firmProfile,
+        firmUsers,
+        firmCases,
+        operationsQueue,
+        refreshOperationsQueue,
+        isGuidedDemoOpen,
+        setIsGuidedDemoOpen,
+        firmDetails: firmProfile
+          ? {
+              ...FIRM_DETAILS,
+              firmName: firmProfile.name || FIRM_DETAILS.firmName,
+              registrationNo:
+                firmProfile.icai_frn ||
+                (firmProfile.id === 'firm-sharma-01' ? FIRM_DETAILS.registrationNo : 'CA Practice Firm'),
+              headOffice: firmProfile.head_office_address || FIRM_DETAILS.headOffice,
+            }
+          : FIRM_DETAILS,
+        isPartner: !authSession?.role || authSession?.role === 'CA_PARTNER',
+        isStaff: authSession?.role === 'CA_STAFF',
+        isClientUser: authSession?.role === 'CLIENT',
         auditLogs,
         addAuditLog,
         notifications,
@@ -1959,6 +2307,14 @@ export function AppProvider({ children }) {
         globalSearch,
         setGlobalSearch,
         resetAllDataToDemo,
+        investorDemoMode,
+        demoManifest,
+        isBootstrappingDemo,
+        demoError,
+        toggleInvestorDemoMode,
+        bootstrapInvestorDemo,
+        resetInvestorDemo,
+        loadDemoSampleFileToCase,
         activeWorkflowStage,
         activeWorkflowMeta,
         activeDocBreakdown,

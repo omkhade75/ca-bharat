@@ -18,7 +18,7 @@ export const PRODUCT_ROADMAP = [
       'Deterministic ITR selection (ITR-1 through ITR-7) and dual-regime optimizer (Section 115BAC)',
       'Illustrative CA Review Checklist and simulated CA sign-off gateway',
       'Approved tax reporting, 1-page financial snapshot, and 2-page Financial Eye-Opener report',
-      'Immutable, append-only audit trail and 8-year statutory document retention architecture',
+      'Immutable, append-only audit trail and category/AY-configurable internal retention architecture with legal hold',
     ],
     boundaries: 'No autonomous filing without CA approval; zero LLM arithmetic; strictly verified source data.',
   },

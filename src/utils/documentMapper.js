@@ -155,6 +155,11 @@ export function mapBackendDocumentToUi(doc) {
       doc.evidence_methodology || doc.evidenceMethodology || null,
     citationsCount: doc.citations_count ?? mappedCitations.length,
     extractedData: doc.extracted_data || doc.extractedData || {},
+    normalizedFinancials: doc.extracted_data?.normalized_financials || doc.normalizedFinancials || {},
+    lineItems: Array.isArray(doc.extracted_data?.line_items) ? doc.extracted_data.line_items : [],
+    ledgerFingerprint: doc.extracted_data?.ledger_fingerprint || doc.ledgerFingerprint || null,
+    warnings: Array.isArray(doc.extracted_data?.warnings) ? doc.extracted_data.warnings : [],
+    requiresManualReview: Boolean(doc.extracted_data?.manual_review_required || processingStatus === 'UNSUPPORTED_OR_OCR_PENDING'),
     citations: mappedCitations,
     boundingCitations: mappedCitations,
     correctedFields: doc.corrected_fields || doc.correctedFields || {},
@@ -213,12 +218,22 @@ export function mergeBackendClientsAndCases({
       category: bClient.category || existing?.category || legalType,
       residentialStatus: bClient.residential_status || existing?.residentialStatus || 'RESIDENT',
       activeAY: bClient.assessment_year ? `AY ${bClient.assessment_year.replace(/^AY\s*/i, '')}` : existing?.activeAY || 'AY 2025-26',
+      activeCaseId: bClient.active_case_id || existing?.activeCaseId || null,
       itrType: bClient.itr_form_type || existing?.itrType || computeItr(legalType, occupationProfile, intakeDiscovery),
       consentStatus: bClient.consent?.status === 'ACTIVE' ? 'Verified' : existing?.consentStatus || 'Verified',
       intakeDiscovery,
       dynamicChecklist:
         existing?.dynamicChecklist ||
         generateChecklist({ name: bClient.name, legalType, occupationProfile }, intakeDiscovery),
+      isSyntheticDemo: Boolean(bClient.is_synthetic_demo),
+      syntheticCaseKey: bClient.synthetic_case_key || null,
+      assessmentYear: bClient.assessment_year || '2026-27',
+      discrepancyCount: Number(bClient.discrepancy_count ?? existing?.discrepancyCount ?? 0),
+      docsUploaded: Number(bClient.docs_uploaded ?? existing?.docsUploaded ?? 0),
+      status:
+        Number(bClient.discrepancy_count ?? 0) > 0
+          ? 'Discrepancies Found'
+          : existing?.status || 'Documents Pending',
       isBackendSynced: true,
     }
 
@@ -228,7 +243,7 @@ export function mergeBackendClientsAndCases({
       mergedClients.push(mergedRecord)
     }
 
-    const targetCaseId = resolveBackendCaseId(bClient.id, mergedRecord.activeAY)
+    const targetCaseId = bClient.active_case_id || resolveBackendCaseId(bClient.id, mergedRecord.activeAY)
     const caseIdx = mergedTaxCases.findIndex(
       (tc) =>
         tc.clientId === bClient.id ||
@@ -239,9 +254,11 @@ export function mergeBackendClientsAndCases({
       mergedTaxCases[caseIdx] = {
         ...mergedTaxCases[caseIdx],
         clientId: bClient.id,
-        caseId: mergedTaxCases[caseIdx].caseId?.startsWith('case-')
-          ? mergedTaxCases[caseIdx].caseId
-          : targetCaseId,
+        caseId:
+          bClient.active_case_id ||
+          (mergedTaxCases[caseIdx].caseId?.startsWith('case-')
+            ? mergedTaxCases[caseIdx].caseId
+            : targetCaseId),
         pan: panUpper || mergedTaxCases[caseIdx].pan,
       }
     } else {
@@ -309,6 +326,22 @@ export function mapBackendReconciliationToUi(matrix) {
       category: row.category || 'Statutory Cross-Check',
       item: row.field_label || row.id,
       fieldLabel: row.field_label || row.id,
+      sourceALabel: row.source_a_label || 'Form 16 / Client Books',
+      sourceBLabel: row.source_b_label || 'Form 26AS / AIS / Portal',
+      sourceAValue: row.source_a_value ?? row.form_16_value ?? null,
+      sourceBValue: row.source_b_value ?? row.form_26as_value ?? null,
+      signedDifference:
+        row.signed_difference ??
+        (row.source_a_value != null && row.source_b_value != null
+          ? Number(row.source_b_value) - Number(row.source_a_value)
+          : row.form_16_value != null && row.form_26as_value != null
+          ? Number(row.form_26as_value) - Number(row.form_16_value)
+          : null),
+      followupDocId: row.followup_doc_id || null,
+      followupDocName: row.followup_doc_name || null,
+      followupEvidenceValue: row.followup_evidence_value ?? null,
+      classificationLabel: row.classification_label || null,
+      discrepancyCategory: row.discrepancy_category || row.category || 'Requires manual classification',
       form16: row.form_16_value ?? null,
       form26AS: row.form_26as_value ?? null,
       aisTis: row.ais_value ?? null,
@@ -318,6 +351,9 @@ export function mapBackendReconciliationToUi(matrix) {
       riskLevel: riskLabel,
       noticeRiskRaw: riskRaw,
       noticeRisk: row.explanation || '',
+      simpleExplanation: row.simple_explanation || row.explanation || '',
+      suggestedClarificationPrompt: row.suggested_clarification_prompt || null,
+      suggestedFieldPath: row.suggested_field_path || null,
       statutoryRule: row.statutory_rule || '',
       recommendedAction: row.recommended_action || 'NO_ACTION',
       resolutionAction: row.resolution_action || row.recommended_action || null,
@@ -360,13 +396,50 @@ export function mapBackendReconciliationToUi(matrix) {
 }
 
 export function mapBackendTaxComparisonToUi(comp) {
-  if (!comp || typeof comp !== 'object' || !comp.new_regime || !comp.old_regime) return null
+  if (!comp || typeof comp !== 'object') return null
 
-  const newR = comp.new_regime
-  const oldR = comp.old_regime
   const ded = comp.deductions_summary || {}
   const inc = comp.income_summary || {}
+  if (comp.is_corporate_preview) {
+    return {
+      clientId: comp.client_id || null,
+      caseId: comp.case_id || null,
+      clientPan: comp.client_pan || '',
+      assessmentYear: comp.assessment_year || '2026-27',
+      isCorporatePreview: true,
+      recommendedRegime: 'Corporate Tax Preview (Pending CA Input)',
+      recommendedRegimeEnum: 'CORPORATE_PENDING_CA_INPUT',
+      taxSaved: 0,
+      recommendationReason:
+        comp.tax_liability_note ||
+        'Corporate tax liability (Sec 115BAA / MAT u/s 115JB / Sec 32 depreciation) requires certified CA review.',
+      tdsPaid: Number(comp.taxes_paid?.total_taxes_paid || 0),
+      advanceTaxPaid: Number(comp.taxes_paid?.advance_tax || 0),
+      totalPrepaidTax: Number(comp.taxes_paid?.total_taxes_paid || 0),
+      activeTaxLiability: null,
+      refundAmount: null,
+      taxDueAmount: null,
+      businessFinancials: comp.business_financials || {},
+      balanceSheetFinancials: comp.balance_sheet_financials || {},
+      financialValidation: comp.financial_validation || {},
+      incomeSummary: {
+        salary: 0,
+        houseProperty: Number(inc.income_house_property || 0),
+        pgbp: Number(inc.income_pgbp || 0),
+        capitalGains: Number(inc.total_capital_gains || 0),
+        otherSources: Number(inc.total_other_sources || 0),
+        grossTotalIncome: Number(inc.gross_total_income || 0),
+      },
+      deductionsSummary: ded,
+      selectedItrForm: comp.selected_itr_form || 'ITR-6',
+      oldRegime: null,
+      newRegime: null,
+    }
+  }
+  if (!comp.new_regime || !comp.old_regime) return null
 
+  const oldR = comp.old_regime
+  const newR = comp.new_regime
   const recEnum = String(comp.recommended_regime || 'NEW_REGIME_115BAC')
   const recommendedLabel =
     recEnum.includes('OLD') ? 'Old Regime' : 'New Regime'

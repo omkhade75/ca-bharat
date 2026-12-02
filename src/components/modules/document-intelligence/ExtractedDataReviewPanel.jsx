@@ -76,6 +76,8 @@ export default function ExtractedDataReviewPanel({
   onVerifyField,
   onInspectCitation,
   onOpenAuthModal,
+  onGoToVault,
+  onProceedToRecon,
 }) {
   return (
     <div className="space-y-4">
@@ -85,11 +87,11 @@ export default function ExtractedDataReviewPanel({
             Extracted Schedules, Evidence Citations & CA Field Review
           </h4>
           <p className="text-xs text-slate-500 mt-0.5">
-            Values parsed deterministically from Form 16, Form 26AS & AIS/TIS PDFs. Original extracted values and bounding-box citations remain immutable after CA corrections.
+            Values read directly from uploaded PDFs and verified by Python rules. Review any number with <strong>Inspect</strong> (page proof), <strong>Correct</strong> (CA override), or <strong>Verify</strong>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!authSession?.access_token && (
             <button
               type="button"
@@ -102,12 +104,21 @@ export default function ExtractedDataReviewPanel({
           <button
             type="button"
             onClick={onExtractAll}
-            disabled={isExtracting}
-            className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            disabled={isExtracting || documents.length === 0}
+            className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isExtracting ? 'animate-spin' : ''}`} />
             {isExtracting ? 'Extracting...' : 'Run Backend Extraction'}
           </button>
+          {documents.length > 0 && onProceedToRecon && (
+            <button
+              type="button"
+              onClick={onProceedToRecon}
+              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Next: 3-Way Reconciliation →</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -122,8 +133,23 @@ export default function ExtractedDataReviewPanel({
       )}
 
       {documents.length === 0 ? (
-        <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">
-          No documents uploaded for this taxpayer case yet. Upload Form 16, Form 26AS, or AIS/TIS PDFs in the Document Vault tab to run backend extraction.
+        <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-xs text-slate-600 space-y-3">
+          <FileText className="w-7 h-7 text-slate-400 mx-auto" />
+          <div className="space-y-1 max-w-md mx-auto">
+            <p className="font-bold text-slate-900 text-sm">No Uploaded Documents to Extract Yet</p>
+            <p className="leading-relaxed">
+              Upload Form 16, Form 26AS, AIS/TIS, or business/bank PDFs in the <strong>Upload Vault &amp; Staging</strong> tab first. Once uploaded, extracted income and TDS figures will appear here with page citations.
+            </p>
+          </div>
+          {onGoToVault && (
+            <button
+              type="button"
+              onClick={onGoToVault}
+              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Go to Upload Vault</span>
+            </button>
+          )}
         </div>
       ) : (
         documents.map((doc) => {
@@ -207,6 +233,19 @@ export default function ExtractedDataReviewPanel({
                         ? `Engine: ${doc.extractionEngine || 'DETERMINISTIC_PDF'}`
                         : `Unsupported (${doc.extractionEngine || 'UNSUPPORTED_TYPE'})`}
                     </span>
+                    {doc.ledgerFingerprint && (
+                      <span
+                        title="Format-independent ledger fingerprint used for duplicate CSV/XLSX prevention"
+                        className="px-2 py-0.5 rounded border bg-indigo-50 text-indigo-800 border-indigo-200 font-mono"
+                      >
+                        Ledger: {String(doc.ledgerFingerprint).slice(0, 10)}
+                      </span>
+                    )}
+                    {doc.requiresManualReview && (
+                      <span className="px-2 py-0.5 rounded border bg-amber-100 text-amber-900 border-amber-300 font-bold">
+                        Scan / Manual Review Required
+                      </span>
+                    )}
                     {typeof doc.evidenceScore === 'number' && (
                       <span
                         title={`Methodology: ${doc.evidenceMethodology || 'COORDINATE_LOCALIZATION_RATIO'} — measures coordinate localization ratio, not statistical accuracy`}
@@ -234,6 +273,17 @@ export default function ExtractedDataReviewPanel({
               </div>
 
               {/* Body */}
+              {Array.isArray(doc.warnings) && doc.warnings.length > 0 && (
+                <div className="px-4 py-2 bg-amber-50/80 border-b border-amber-200 text-[11px] text-amber-900 space-y-0.5">
+                  {doc.warnings.map((w, wIdx) => (
+                    <div key={wIdx} className="flex items-start gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                      <span>{w}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {l2Verification && doc.extractionSupported && (
                 <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div className="flex flex-wrap items-center gap-2">
@@ -273,10 +323,22 @@ export default function ExtractedDataReviewPanel({
                   </div>
                 </div>
               ) : scalarEntries.length === 0 && arrayEntries.length === 0 ? (
-                <div className="p-5 text-xs text-slate-500 flex items-center justify-between">
+                <div className="p-5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span>
-                    Document status is <strong className="text-slate-700">{doc.processingStatus}</strong>. Run extraction to parse structured tax fields and bounding-box citations.
+                    File status is <strong className="text-slate-800">{doc.processingStatus}</strong>. Click{' '}
+                    <strong>Extract PDF</strong> to read tax figures and capture page proof citations.
                   </span>
+                  {doc.extractionSupported && (
+                    <button
+                      type="button"
+                      onClick={() => onExtractSingle(doc.id)}
+                      disabled={isExtracting}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Extract PDF Now</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100">

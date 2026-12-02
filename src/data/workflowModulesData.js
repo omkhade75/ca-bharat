@@ -195,8 +195,8 @@ export const DEVELOPER_MODULES = [
     stage: 'Stage 7 / Continuous',
     stageNumber: 7,
     stepsCovered: [30, 31, 32, 33],
-    description: 'Maintains an immutable platform-wide audit trail, 8-year statutory document retention, system security monitoring, and lays the groundwork for monthly insights.',
-    purpose: 'Guarantees continuous accountability, regulatory compliance under IT Act Section 149, and seamless fallback during service interruptions.',
+    description: 'Maintains an immutable platform-wide audit trail, category- and AY-configurable internal document retention with Legal Hold controls, and system security monitoring.',
+    purpose: 'Guarantees continuous accountability, separates internal firm retention from statutory reopening/record-keeping provisions, and preserves audit history during inquiries.',
     technicalScope: [
       'Immutable, append-only audit trail logging user, timestamp, action, and object hash',
       'Multi-year historical case retention and instant retrieval for scrutiny assessments',

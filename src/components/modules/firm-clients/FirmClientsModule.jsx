@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams, Link, useNavigate } from 'react-router-dom'
 import {
   Users,
   UserPlus,
@@ -19,8 +19,12 @@ import {
   AlertCircle,
   Info,
   Upload,
+  Download,
+  Database,
+  Activity,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
+import apiClient from '../../../services/apiClient'
 import { formatDate } from '../../../utils/formatters'
 import { WORKFLOW_STATUS_META } from '../../../utils/workflowHelper'
 import Badge from '../../common/Badge'
@@ -41,6 +45,7 @@ import {
 import ClientTaxDiscoveryWorkspace from './ClientTaxDiscoveryWorkspace'
 
 export default function FirmClientsModule() {
+  const navigate = useNavigate()
   const {
     clients,
     activeClient,
@@ -54,6 +59,20 @@ export default function FirmClientsModule() {
     team,
     consents,
     firmDetails,
+    authSession,
+    isPartner,
+    firmUsers,
+    firmCases,
+    addFirmStaffMember,
+    assignStaffToTaxCase,
+    inviteClientPortal,
+    investorDemoMode,
+    isBootstrappingDemo,
+    demoError,
+    toggleInvestorDemoMode,
+    bootstrapInvestorDemo,
+    resetInvestorDemo,
+    setIsGuidedDemoOpen,
     t,
   } = useApp()
 
@@ -75,11 +94,102 @@ export default function FirmClientsModule() {
   const [isOnboardingSubmit, setIsOnboardingSubmit] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
 
+  // Phase 1: Real Firm Staff, Assignment & Client Portal Invite state
+  const [staffForm, setStaffForm] = useState({
+    full_name: '',
+    email: '',
+    password: '',
+    role: 'CA_STAFF',
+  })
+  const [staffFormError, setStaffFormError] = useState(null)
+  const [isCreatingStaff, setIsCreatingStaff] = useState(false)
+  const [assigningCaseId, setAssigningCaseId] = useState(null)
+  const [assignmentFeedback, setAssignmentFeedback] = useState(null)
+
+  const [inviteModalClient, setInviteModalClient] = useState(null)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteResult, setInviteResult] = useState(null)
+  const [inviteError, setInviteError] = useState(null)
+  const [isSendingInvite, setIsSendingInvite] = useState(false)
+  const [copiedInviteLink, setCopiedInviteLink] = useState(false)
+
+  // Phase 4: Practice Operational Queue & Partner Vault Recovery state
+  const [opsQueue, setOpsQueue] = useState(null)
+  const [storageHealth, setStorageHealth] = useState(null)
+  const [integrityReport, setIntegrityReport] = useState(null)
+  const [opsLoading, setOpsLoading] = useState(false)
+  const [opsError, setOpsError] = useState(null)
+  const [backupNotice, setBackupNotice] = useState(null)
+  const [isExportingBackup, setIsExportingBackup] = useState(false)
+
+  const loadOperationsAndStorage = async () => {
+    if (!authSession?.access_token) return
+    setOpsLoading(true)
+    setOpsError(null)
+    try {
+      const q = await apiClient.getOperationsQueue()
+      setOpsQueue(q)
+      if (isPartner) {
+        const sh = await apiClient.getStorageHealth().catch(() => null)
+        setStorageHealth(sh)
+      }
+    } catch (err) {
+      setOpsError(err?.message || 'Unable to load practice operational queue.')
+    } finally {
+      setOpsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'OPERATIONS' && authSession?.access_token) {
+      loadOperationsAndStorage()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, authSession?.access_token, isPartner])
+
+  const handleVerifyIntegrity = async () => {
+    setOpsError(null)
+    setBackupNotice(null)
+    try {
+      const report = await apiClient.verifyFirmStorageIntegrity()
+      setIntegrityReport(report)
+      setBackupNotice(`Storage integrity check: ${report.verified_ok || 0} artifact(s) verified clean (${report.status}).`)
+    } catch (err) {
+      setOpsError(err?.message || 'Storage integrity sweep failed.')
+    }
+  }
+
+  const handleExportBackup = async () => {
+    setIsExportingBackup(true)
+    setOpsError(null)
+    setBackupNotice(null)
+    try {
+      const res = await apiClient.exportBackupArchive()
+      const url = URL.createObjectURL(res.blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = res.filename
+      link.click()
+      URL.revokeObjectURL(url)
+      setBackupNotice(
+        `Exported recovery backup "${res.filename}" (SHA-256: ${res.sha256 ? res.sha256.slice(0, 16) : 'verified'}...).`
+      )
+    } catch (err) {
+      setOpsError(err?.message || 'Failed to generate recovery backup.')
+    } finally {
+      setIsExportingBackup(false)
+    }
+  }
+
   useEffect(() => {
     if (searchParams.get('action') === 'add' || searchParams.get('action') === 'new') {
       setIsAddClientOpen(true)
       searchParams.delete('action')
       setSearchParams(searchParams, { replace: true })
+    }
+    const urlTab = (searchParams.get('tab') || '').toUpperCase()
+    if (urlTab && ['CLIENTS', 'TEAM', 'CONSENT', 'OPERATIONS'].includes(urlTab)) {
+      setActiveTab(urlTab)
     }
   }, [searchParams, setSearchParams])
 
@@ -128,6 +238,11 @@ export default function FirmClientsModule() {
     city: 'Mumbai',
     state: 'Maharashtra',
     pincode: '400001',
+    assessmentYear: 'AY 2026-27',
+    incomeSources: ['salary'],
+    gstin: '',
+    accountingBasis: 'PRESUMPTIVE_44AD',
+    dpdpConsentAccepted: true,
   })
 
   // Real-time PAN format & duplicate PAN validation
@@ -170,7 +285,29 @@ export default function FirmClientsModule() {
     }
     setIsOnboardingSubmit(true)
     try {
-      const newlyCreated = await addClient({ ...formData, pan: panUpperInput, name: formData.name.trim() })
+      const srcs = new Set(formData.incomeSources || [])
+      const tailoredDiscovery = {
+        assessment_year: (formData.assessmentYear || 'AY 2026-27').replace(/^AY\s*/i, ''),
+        incomeSources: Array.from(srcs),
+        accounting_basis: formData.accountingBasis,
+        salary: { hasIncome: srcs.has('salary') ? 'YES' : 'NO', employers: [] },
+        houseProperty: { hasIncome: srcs.has('house_property') ? 'YES' : 'NO', properties: [] },
+        businessProfession: {
+          hasIncome: srcs.has('business') || srcs.has('profession') || formData.legalType === 'COMPANY' ? 'YES' : 'NO',
+          businessName: formData.employer || '',
+          accountingBasis: formData.accountingBasis,
+          gstin: formData.gstin || '',
+        },
+        capitalGains: { hasIncome: srcs.has('capital_gains') ? 'YES' : 'NO' },
+        otherSources: { hasIncome: srcs.has('interest') ? 'YES' : 'NO' },
+        deductions: {},
+      }
+      const newlyCreated = await addClient({
+        ...formData,
+        pan: panUpperInput,
+        name: formData.name.trim(),
+        intakeDiscovery: tailoredDiscovery,
+      })
       setIsAddClientOpen(false)
       setOnboardError(null)
       setFormData({
@@ -201,6 +338,11 @@ export default function FirmClientsModule() {
         city: 'Mumbai',
         state: 'Maharashtra',
         pincode: '400001',
+        assessmentYear: 'AY 2026-27',
+        incomeSources: ['salary'],
+        gstin: '',
+        accountingBasis: 'PRESUMPTIVE_44AD',
+        dpdpConsentAccepted: true,
       })
       setSelectedClientForView(newlyCreated)
       // Prompt CA to proceed directly into Step 2 Tax Discovery
@@ -337,11 +479,205 @@ export default function FirmClientsModule() {
           <ShieldCheck className="w-4 h-4" />
           <span>{t('tab_consent')} ({consents.length})</span>
         </button>
+
+        {authSession?.access_token && (
+          <button
+            type="button"
+            data-testid="tab-operations-queue"
+            onClick={() => setActiveTab('OPERATIONS')}
+            className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+              activeTab === 'OPERATIONS'
+                ? 'border-slate-900 text-slate-900'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Activity className="w-4 h-4" />
+            <span>Practice Queue &amp; Storage</span>
+          </button>
+        )}
       </div>
 
       {/* TAB 1: CLIENTS DIRECTORY */}
       {activeTab === 'CLIENTS' && (
         <div className="space-y-4">
+          {authSession?.access_token && (
+            <div className="bg-slate-50/90 border border-slate-200 rounded-xl p-4 space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                    <span className="text-xs font-bold text-slate-900">
+                      Investor Demo Sandbox
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${investorDemoMode ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-white text-slate-600 border-slate-200'}`}>
+                      {investorDemoMode ? 'SYNTHETIC DEMO VIEW ACTIVE' : 'REAL FIRM DIRECTORY'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    Test all 4 end-to-end customer journeys from empty cases (zero pre-filled income or tax figures). Synthetic demo profiles remain strictly isolated from real 10-character PAN clients.
+                  </p>
+                  {demoError && (
+                    <p className="text-[11px] text-rose-700 font-medium">{demoError}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button
+                    type="button"
+                    data-testid="toggle-investor-demo-btn"
+                    onClick={() => toggleInvestorDemoMode(!investorDemoMode)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      investorDemoMode
+                        ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {investorDemoMode ? 'Switch to Real Clients' : 'View Demo Sandbox'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="bootstrap-investor-demo-btn"
+                    disabled={isBootstrappingDemo}
+                    onClick={() => bootstrapInvestorDemo(null)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#142B4A] text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Database className="w-3.5 h-3.5" />
+                    <span>{isBootstrappingDemo ? 'Initializing...' : 'Initialize Demo Cases'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="launcher-guided-demo-btn"
+                    onClick={() => setIsGuidedDemoOpen?.(true)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6366F1] text-white hover:bg-indigo-700 transition-colors cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Guided Demo</span>
+                  </button>
+                  {investorDemoMode && (
+                    <button
+                      type="button"
+                      data-testid="reset-investor-demo-btn"
+                      disabled={isBootstrappingDemo}
+                      onClick={() => {
+                        if (window.confirm('Reset ALL 4 synthetic demo cases back to empty intake state? Real client PAN records will not be touched.')) {
+                          resetInvestorDemo(null)
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#DC2626] border border-rose-200 hover:bg-rose-50 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Reset All Demo</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {investorDemoMode && (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-2 border-t border-slate-200/80" data-testid="investor-scenario-cards">
+                  {[
+                    {
+                      key: '01_salary',
+                      title: 'Salaried Individual',
+                      sub: 'Case 01 • AY 2026-27 • ITR-1',
+                      sampleDocs: 'Form 16 A & B, 26AS, AIS, TIS, Bank CSV (6 files)',
+                      complexity: 'Multi-employer TDS & interest consolidation',
+                      problem: '₹2,000 Form 16 vs 26AS TDS variance & AIS/TIS duplication',
+                      workflow: 'Upload -> Extract -> Recon -> Regime Optimizer -> Worksheet',
+                    },
+                    {
+                      key: '02_shopkeeper',
+                      title: 'Retail Proprietorship',
+                      sub: 'Case 02 • AY 2026-27 • ITR-3',
+                      sampleDocs: 'P&L, Sales CSV, Expense CSV, Bank, Rent, Municipal Receipt (12 files)',
+                      complexity: 'Books vs 44AD + rental property + bank loan proceeds',
+                      problem: 'Exclude ₹50k loan from turnover & require municipal tax proof',
+                      workflow: 'Initial -> Follow-Up -> Recon -> HP Correction -> Prep PDF',
+                    },
+                    {
+                      key: '03_company',
+                      title: 'Domestic Company',
+                      sub: 'Case 03 • AY 2026-27 • ITR-6 Preview',
+                      sampleDocs: 'P&L, Balance Sheet, GST Summary, Bank, Invoice PDF (8 files)',
+                      complexity: 'Corporate P&L + BS + unposted GSTR-1 invoice',
+                      problem: 'Detect ₹1.5L GST revenue gap & tag UNSUPPORTED Sec 32/MAT',
+                      workflow: 'Upload -> Extract -> GST Recon -> BS/P&L Excel Preview',
+                    },
+                    {
+                      key: '04_student',
+                      title: 'Student & Freelancer',
+                      sub: 'Case 04 • AY 2026-27 • ITR-3',
+                      sampleDocs: 'Freelance Invoices, Bank CSV, AIS, Family Declaration (6 files)',
+                      complexity: 'Freelance receipts + personal family gift transfer',
+                      problem: 'Separate ₹20k family transfer & evaluate 44ADA vs books',
+                      workflow: 'Upload -> Extract -> Transfer Exclusion -> ITR-3 Worksheet',
+                    },
+                  ].map((sc) => {
+                    const matched = clients.find(
+                      (c) => c.syntheticCaseKey === sc.key || c.synthetic_case_key === sc.key
+                    )
+                    return (
+                      <div
+                        key={sc.key}
+                        data-testid={`scenario-card-${sc.key}`}
+                        className="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between gap-2.5 shadow-2xs"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-[#142B4A]">{sc.title}</span>
+                            <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                              {sc.key}
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-semibold text-[#2563EB]">{sc.sub}</p>
+                          <div className="text-[10.5px] text-slate-600 space-y-1">
+                            <p><strong className="text-slate-800">Sample Docs:</strong> {sc.sampleDocs}</p>
+                            <p><strong className="text-slate-800">Complexity:</strong> {sc.complexity}</p>
+                            <p><strong className="text-slate-800">Problem:</strong> {sc.problem}</p>
+                            <p><strong className="text-slate-800">Workflow:</strong> {sc.workflow}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (matched) {
+                                setActiveClientId(matched.id)
+                                navigate('/document-intelligence?tab=VAULT&stage=2')
+                              } else {
+                                const res = await bootstrapInvestorDemo(sc.key)
+                                const created = Array.isArray(res) ? res.find((c) => c.synthetic_case_key === sc.key) : null
+                                if (created?.id) setActiveClientId(created.id)
+                                navigate('/document-intelligence?tab=VAULT&stage=2')
+                              }
+                            }}
+                            className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#142B4A] hover:bg-slate-800 text-white text-[10.5px] font-semibold cursor-pointer text-center"
+                          >
+                            {matched ? 'Open in Vault →' : 'Start Scenario →'}
+                          </button>
+                          {matched && (
+                            <button
+                              type="button"
+                              data-testid={`reset-scenario-${sc.key}`}
+                              disabled={isBootstrappingDemo}
+                              onClick={async () => {
+                                if (window.confirm(`Reset only "${sc.title}" (${sc.key}) back to empty state?`)) {
+                                  await resetInvestorDemo(sc.key)
+                                }
+                              }}
+                              title="Reset only this synthetic demo case"
+                              className="py-1.5 px-2 rounded-lg border border-rose-200 text-[#DC2626] hover:bg-rose-50 text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Search & Filter Bar */}
           <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
             <div className="relative flex-1">
@@ -507,8 +843,13 @@ export default function FirmClientsModule() {
                                       </span>
                                     )}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 font-mono">
+                                  <p className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5 flex-wrap">
                                     <span className="font-semibold text-slate-700">{client.pan}</span>
+                                    {(client.isSyntheticDemo || String(client.pan || '').startsWith('DEMO-')) && (
+                                      <span className="text-[9px] font-sans px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                                        Synthetic Demo Ref
+                                      </span>
+                                    )}
                                   </p>
                                 </div>
                               </div>
@@ -612,6 +953,24 @@ export default function FirmClientsModule() {
                                 >
                                   Profile
                                 </button>
+                                {authSession?.access_token && isPartner && (
+                                  <button
+                                    type="button"
+                                    data-testid={`btn-invite-client-${client.id}`}
+                                    onClick={() => {
+                                      setInviteModalClient(client)
+                                      setInviteEmail(client.email || '')
+                                      setInviteResult(null)
+                                      setInviteError(null)
+                                      setCopiedInviteLink(false)
+                                    }}
+                                    title="Generate single-use Client Portal invitation link"
+                                    className="px-2 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1"
+                                  >
+                                    <Mail className="w-3 h-3 text-indigo-600" />
+                                    <span>Invite</span>
+                                  </button>
+                                )}
                                 <button
                                   onClick={() => {
                                     if (confirm(`Remove taxpayer "${client.name}" (${client.pan}) from firm directory?`)) {
@@ -644,78 +1003,252 @@ export default function FirmClientsModule() {
             <div>
               <h3 className="text-sm font-bold text-slate-900">{firmDetails.firmName}</h3>
               <p className="text-xs text-slate-500">
-                ICAI Firm Registration: {firmDetails.registrationNo} • Head Office: {firmDetails.headOffice}
+                ICAI Firm Registration: {firmDetails.registrationNo || 'Pending FRN'} • Head Office: {firmDetails.headOffice}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
-                CA Partner + Customer Mode (Staff Empty)
-              </span>
+              {authSession?.access_token ? (
+                <>
+                  <span className="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                    {firmUsers?.length || 0} Active Firm Member{(firmUsers?.length || 0) === 1 ? '' : 's'}
+                  </span>
+                  {isPartner && (
+                    <button
+                      type="button"
+                      data-testid="btn-open-add-staff"
+                      onClick={() => {
+                        setStaffForm({ full_name: '', email: '', password: '', role: 'CA_STAFF' })
+                        setStaffFormError(null)
+                        setIsAddTeamMemberOpen(true)
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Add Staff / Partner</span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                <span className="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                  CA Partner + Customer Mode (Offline Preview)
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600">
-            Staff roles and multi-associate seats are currently left empty as requested — every client file is reviewed directly by the Chartered Accountant Partner.
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {team.map((member) => (
-              <div key={member.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
-                      {member.role}
-                    </span>
-                    <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      {member.status}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3 mb-3">
-                    <img
-                      src={member.avatar}
-                      alt=""
-                      className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
-                    />
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{member.name}</h4>
-                      <p className="text-xs text-slate-500 font-mono">{member.membershipNo}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 text-xs text-slate-600 mb-4">
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{member.email}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{member.phone}</span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-slate-100 pt-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                      Authorized Permissions
-                    </p>
-                    <div className="flex flex-wrap gap-1">
-                      {member.permissions.map((perm, idx) => (
-                        <span key={idx} className="text-[10px] px-2 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200 font-medium">
-                          {perm}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Assigned Cases:</span>
-                  <span className="font-bold text-slate-800">{member.assignedCases} clients</span>
-                </div>
+          {authSession?.access_token ? (
+            <>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-700">
+                {isPartner
+                  ? 'CA Partner Controls Active: Add CA Staff associates, assign client tax cases cleanly, and oversee statutory sign-offs.'
+                  : 'CA Staff View: You have preparer access strictly scoped to your assigned tax cases below. Only a CA Partner can modify team seats or grant final return sign-off.'}
               </div>
-            ))}
-          </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(firmUsers || []).map((member) => (
+                  <div
+                    key={member.id}
+                    className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span
+                          className={`text-xs font-bold px-2 py-0.5 rounded border ${
+                            member.role === 'CA_PARTNER'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-slate-100 text-slate-800 border-slate-200'
+                          }`}
+                        >
+                          {member.role === 'CA_PARTNER' ? 'CA Partner (Sign-Off)' : 'CA Staff (Preparer)'}
+                        </span>
+                        <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              member.is_active !== false ? 'bg-emerald-500' : 'bg-slate-400'
+                            }`}
+                          />
+                          {member.is_active !== false ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+
+                      <h4 className="font-bold text-slate-900 text-sm">{member.full_name}</h4>
+                      <div className="mt-2 space-y-1 text-xs text-slate-600">
+                        <div className="flex items-center gap-2">
+                          <Mail className="w-3.5 h-3.5 text-slate-400" />
+                          <span className="truncate">{member.email}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+                      <span>Authority</span>
+                      <span className="font-semibold text-slate-800">
+                        {member.role === 'CA_PARTNER' ? 'Partner Sign-Off & Team' : 'Assigned Case Prep'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tax Case Assignment Table */}
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">Tax Case Assignments (AY {firmCases?.[0]?.assessment_year || '2025-26'})</h4>
+                    <p className="text-[11px] text-slate-500">
+                      Assign specific cases to CA Staff members. Staff access is strictly enforced server-side.
+                    </p>
+                  </div>
+                  {assignmentFeedback && (
+                    <span className="text-[11px] font-medium px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {assignmentFeedback}
+                    </span>
+                  )}
+                </div>
+                {(!firmCases || firmCases.length === 0) ? (
+                  <div className="p-6 text-center text-xs text-slate-500">
+                    No active tax cases found in this firm scope yet.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50/70 text-[11px] text-slate-500 border-b border-slate-200">
+                        <tr>
+                          <th className="py-2.5 px-4 font-semibold">Taxpayer & PAN</th>
+                          <th className="py-2.5 px-3 font-semibold">Form & AY</th>
+                          <th className="py-2.5 px-3 font-semibold">Case Status</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Assigned Staff Preparer</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {firmCases.map((tc) => {
+                          const staffChoices = (firmUsers || []).filter((u) => u.role === 'CA_STAFF')
+                          return (
+                            <tr key={tc.id} className="hover:bg-slate-50/70">
+                              <td className="py-2.5 px-4">
+                                <p className="font-semibold text-slate-900">{tc.client_name || tc.client_id}</p>
+                                <p className="text-[11px] text-slate-500 font-mono">{tc.client_pan || tc.id}</p>
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-700">
+                                {tc.itr_form_type || 'ITR-1'} • {tc.assessment_year}
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-[11px]">
+                                  {tc.status || 'OPEN'}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-4 text-right">
+                                {isPartner ? (
+                                  <select
+                                    aria-label={`Assign staff for ${tc.client_name || tc.id}`}
+                                    disabled={assigningCaseId === tc.id || staffChoices.length === 0}
+                                    value={tc.assigned_staff_id || ''}
+                                    onChange={async (e) => {
+                                      const staffId = e.target.value
+                                      if (!staffId) return
+                                      setAssigningCaseId(tc.id)
+                                      setAssignmentFeedback(null)
+                                      try {
+                                        await assignStaffToTaxCase(tc.id, staffId)
+                                        setAssignmentFeedback(`Assigned case ${tc.client_pan || tc.id} cleanly.`)
+                                      } catch (err) {
+                                        setAssignmentFeedback(err?.message || 'Failed to assign staff member.')
+                                      } finally {
+                                        setAssigningCaseId(null)
+                                      }
+                                    }}
+                                    className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 cursor-pointer disabled:opacity-50"
+                                  >
+                                    <option value="">
+                                      {staffChoices.length === 0 ? 'Add CA Staff first...' : 'Unassigned (Partner Only)'}
+                                    </option>
+                                    {staffChoices.map((u) => (
+                                      <option key={u.id} value={u.id}>
+                                        {u.full_name} ({u.email})
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span className="text-xs font-medium text-slate-700">
+                                    {tc.assigned_staff_name || 'Assigned to You'}
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600">
+                Sign in with a CA Partner backend account to create real CA Staff accounts, assign tax cases, and manage firm tenancy.
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {team.map((member) => (
+                  <div key={member.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                          {member.role}
+                        </span>
+                        <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          {member.status}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3 mb-3">
+                        <img
+                          src={member.avatar}
+                          alt=""
+                          className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
+                        />
+                        <div>
+                          <h4 className="font-bold text-slate-900 text-sm">{member.name}</h4>
+                          <p className="text-xs text-slate-500 font-mono">{member.membershipNo}</p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs text-slate-600 mb-4">
+                        <div className="flex items-center gap-2">
+                          <Mail className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{member.email}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{member.phone}</span>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-slate-100 pt-3">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                          Authorized Permissions
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {member.permissions.map((perm, idx) => (
+                            <span key={idx} className="text-[10px] px-2 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200 font-medium">
+                              {perm}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                      <span>Assigned Cases:</span>
+                      <span className="font-bold text-slate-800">{member.assignedCases} clients</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -832,6 +1365,176 @@ export default function FirmClientsModule() {
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB 4: OPERATIONS QUEUE & STORAGE GOVERNANCE */}
+      {activeTab === 'OPERATIONS' && authSession?.access_token && (
+        <div className="space-y-4" data-testid="operations-queue-panel">
+          {opsError && (
+            <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              {opsError}
+            </div>
+          )}
+          {backupNotice && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+              {backupNotice}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Active Cases</span>
+              <span className="text-xl font-bold text-slate-900 mt-1 block">{opsQueue?.summary?.total_cases ?? 0}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Awaiting Consent</span>
+              <span className="text-xl font-bold text-amber-700 mt-1 block">{opsQueue?.summary?.awaiting_consent ?? 0}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Missing Docs</span>
+              <span className="text-xl font-bold text-amber-700 mt-1 block">{opsQueue?.summary?.awaiting_documents ?? 0}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Client Clarifications</span>
+              <span className="text-xl font-bold text-slate-900 mt-1 block">
+                {(opsQueue?.summary?.open_clarifications ?? 0) + (opsQueue?.summary?.answered_clarifications ?? 0)}
+              </span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Partner Review</span>
+              <span className="text-xl font-bold text-slate-900 mt-1 block">{opsQueue?.summary?.awaiting_partner_review ?? 0}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5">
+              <span className="text-slate-500 block">Verified Filed</span>
+              <span className="text-xl font-bold text-emerald-700 mt-1 block">{opsQueue?.summary?.verified_filed ?? 0}</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Firm Case Operational Queue</h3>
+                <p className="text-[11px] text-slate-500">
+                  Live bottleneck tracker across DPDP consents, client uploads, clarifications, Partner approvals &amp; e-verification.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadOperationsAndStorage}
+                disabled={opsLoading}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${opsLoading ? 'animate-spin' : ''}`} />
+                <span>Refresh Queue</span>
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500">
+                    <th className="py-2.5 px-4">Taxpayer / Profile</th>
+                    <th className="py-2.5 px-3">ITR / Lifecycle</th>
+                    <th className="py-2.5 px-3">Docs / Clarifications</th>
+                    <th className="py-2.5 px-4">Next Operational Step</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(opsQueue?.items || []).map((row) => (
+                    <tr key={row.case_id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4">
+                        <p className="font-bold text-slate-900">{row.client_name}</p>
+                        <p className="text-[11px] font-mono text-slate-500">
+                          {row.client_pan} • {row.occupation_profile}
+                        </p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-semibold text-slate-800">{row.selected_itr_form}</p>
+                        <span className="inline-block text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono mt-0.5">
+                          {row.filing_status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-[11px] text-slate-600">
+                        <p>{row.documents_total} doc(s) ({row.documents_verified} verified)</p>
+                        <p>
+                          Clarifications: {row.open_clarifications} open / {row.answered_clarifications} answered
+                        </p>
+                      </td>
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveClientId(row.client_id)
+                            setActiveTab('CLIENTS')
+                          }}
+                          className="text-left font-semibold text-slate-800 hover:underline cursor-pointer"
+                        >
+                          {row.next_action_label}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {!opsQueue?.items?.length && (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-500">
+                        No assigned cases found in operational queue.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {isPartner && (
+            <div
+              data-testid="storage-backup-card"
+              className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Database className="w-4 h-4 text-slate-700" />
+                  <span>Private Vault Integrity, Configurable Retention &amp; Recovery</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Files stored outside static web roots ({storageHealth?.documents_total ?? 0} document(s),{' '}
+                  Vault Encryption: {storageHealth?.encryption_at_rest_configured ? 'Enabled' : 'SHA-256 Confined'},{' '}
+                  Backup Encryption: {storageHealth?.backup_encryption_configured ? `Independent Key (${storageHealth?.backup_key_provider || 'Server Secret/KMS'})` : 'Not Configured'},{' '}
+                  Internal Default: {storageHealth?.default_retention_years ?? 6} yrs by category/AY,{' '}
+                  Legal Hold: {storageHealth?.documents_under_legal_hold ?? 0}).
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Internal firm retention schedule is configured per document category and assessment year, separate from statutory reopening limits under Sec 149/153. Raw master keys are never sent over HTTP; temp-file overwrite is best-effort only (SSDs/cloud rely on encryption-at-rest &amp; KMS).
+                </p>
+                {integrityReport && (
+                  <p className="text-[11px] font-mono text-emerald-700">
+                    Last Audit Sweep: {integrityReport.status} ({integrityReport.verified_ok} verified, {integrityReport.failure_count} issues)
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-testid="btn-verify-storage-integrity"
+                  onClick={handleVerifyIntegrity}
+                  className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Verify Vault Integrity</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="btn-export-recovery-backup"
+                  onClick={handleExportBackup}
+                  disabled={isExportingBackup}
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{isExportingBackup ? 'Creating ZIP...' : 'Export Recovery Backup'}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1089,6 +1792,98 @@ export default function FirmClientsModule() {
                 </div>
               </div>
             )}
+
+            {/* Conditional Business / Freelancer Fields (when Shopkeeper, Business, Freelancer or Student) */}
+            {formData.legalType === 'INDIVIDUAL' && ['SHOPKEEPER_RETAIL', 'BUSINESS_OWNER', 'FREELANCER_PROFESSIONAL', 'STUDENT'].includes(formData.occupationProfile) && (
+              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {formData.occupationProfile === 'STUDENT' || formData.occupationProfile === 'FREELANCER_PROFESSIONAL' ? 'Practice / Freelance Trade Name' : 'Shop / Business Name'}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Shri Ganesh Kirana Store"
+                    value={formData.employer}
+                    onChange={(e) => setFormData({ ...formData, employer: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Books / Presumptive Basis</label>
+                  <select
+                    value={formData.accountingBasis}
+                    onChange={(e) => setFormData({ ...formData, accountingBasis: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs cursor-pointer"
+                  >
+                    <option value="ACTUAL_BOOKS">Actual Books (P&amp;L Maintained)</option>
+                    <option value="PRESUMPTIVE_44AD">Section 44AD (Retail / Business)</option>
+                    <option value="PRESUMPTIVE_44ADA">Section 44ADA (Professionals)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">GSTIN / Udyam (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 27ABCDE1234F1Z5"
+                    value={formData.gstin}
+                    onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })}
+                    className="w-full uppercase font-mono bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Assessment Year & Income Source Selection */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Assessment Year *</label>
+                <select
+                  value={formData.assessmentYear}
+                  onChange={(e) => setFormData({ ...formData, assessmentYear: e.target.value })}
+                  className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                >
+                  <option value="AY 2026-27">AY 2026-27 (FY 2025-26)</option>
+                  <option value="AY 2025-26">AY 2025-26 (FY 2024-25)</option>
+                  <option value="AY 2024-25">AY 2024-25 (FY 2023-24)</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-slate-700 mb-1">Declared Income Sources (Tailors Document Checklist)</label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'salary', label: 'Salary' },
+                    { id: 'house_property', label: 'House Property' },
+                    { id: 'business', label: 'Business / Retail' },
+                    { id: 'profession', label: 'Freelance / Profession' },
+                    { id: 'capital_gains', label: 'Capital Gains' },
+                    { id: 'interest', label: 'Bank Interest' },
+                  ].map((src) => {
+                    const checked = (formData.incomeSources || []).includes(src.id)
+                    return (
+                      <label
+                        key={src.id}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                          checked ? 'bg-blue-50 border-[#2563EB] text-[#142B4A]' : 'bg-white border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const curr = new Set(formData.incomeSources || [])
+                            if (e.target.checked) curr.add(src.id)
+                            else curr.delete(src.id)
+                            setFormData({ ...formData, incomeSources: Array.from(curr) })
+                          }}
+                          className="accent-[#2563EB]"
+                        />
+                        <span>{src.label}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Section 3: Contact & Service Assignment */}
@@ -1151,9 +1946,22 @@ export default function FirmClientsModule() {
             </div>
           </div>
 
+          <div className="p-3 rounded-lg bg-[#F5F7FB] border border-slate-200 flex items-start gap-2.5">
+            <input
+              id="dpdp-consent-check"
+              type="checkbox"
+              checked={Boolean(formData.dpdpConsentAccepted)}
+              onChange={(e) => setFormData({ ...formData, dpdpConsentAccepted: e.target.checked })}
+              className="mt-0.5 accent-[#2563EB]"
+            />
+            <label htmlFor="dpdp-consent-check" className="text-[11px] text-slate-700 leading-snug cursor-pointer">
+              <strong>Customer Data Processing Consent & Empty Financial Guarantee:</strong> Record explicit DPDP Act 2023 processing authorization. Newly created cases always start with empty financial values (₹0 / None) until documents are extracted and verified.
+            </label>
+          </div>
+
           <div className="flex items-center justify-between pt-3 border-t border-slate-100">
             <span className="text-[11px] text-slate-500">
-              * Onboarding automatically provisions DPDP Act 2023 digital consent log and links case to AY 2025-26.
+              * Automatically builds tailored document checklist for {formData.assessmentYear}.
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -1387,15 +2195,21 @@ export default function FirmClientsModule() {
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between text-slate-500">
-                  <div>
-                    <span className="font-semibold text-slate-800">AY 2024-25 (Prior Year)</span>
-                    <p className="text-[11px]">ITR-1 Filed & Verified • Refund ₹18,400 Credited</p>
+                {selectedClientForView?.isBackendSynced || selectedClientForView?.isSyntheticDemo ? (
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-[11px]">
+                    No prior-year archived return record uploaded for this taxpayer profile.
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                    Archived ✓
-                  </span>
-                </div>
+                ) : (
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between text-slate-500">
+                    <div>
+                      <span className="font-semibold text-slate-800">AY 2024-25 (Prior Year)</span>
+                      <p className="text-[11px]">Offline sample archive record</p>
+                    </div>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      Preview ✓
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1415,16 +2229,48 @@ export default function FirmClientsModule() {
       <Modal
         isOpen={isAddTeamMemberOpen}
         onClose={() => setIsAddTeamMemberOpen(false)}
-        title="Invite CA Firm Staff Member"
-        subtitle="Provision role-based access for Chartered Accountants, Senior Associates, or Clerks"
+        title="Provision CA Firm Team Member"
+        subtitle="Create a backend-authenticated CA Staff preparer or co-Partner seat"
         maxWidth="max-w-md"
       >
-        <div className="space-y-3 text-xs">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setStaffFormError(null)
+            if (!staffForm.full_name.trim() || !staffForm.email.trim() || staffForm.password.length < 8) {
+              setStaffFormError('Enter name, firm email, and a password of at least 8 characters.')
+              return
+            }
+            setIsCreatingStaff(true)
+            try {
+              await addFirmStaffMember({
+                full_name: staffForm.full_name.trim(),
+                email: staffForm.email.trim(),
+                password: staffForm.password,
+                role: staffForm.role,
+              })
+              setIsAddTeamMemberOpen(false)
+            } catch (err) {
+              setStaffFormError(err?.message || 'Unable to provision team account.')
+            } finally {
+              setIsCreatingStaff(false)
+            }
+          }}
+          className="space-y-3 text-xs"
+        >
+          {staffFormError && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+              {staffFormError}
+            </div>
+          )}
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Staff Member Name</label>
+            <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
             <input
               type="text"
-              placeholder="e.g. Vikram Joshi"
+              required
+              value={staffForm.full_name}
+              onChange={(e) => setStaffForm((p) => ({ ...p, full_name: e.target.value }))}
+              placeholder="e.g. Riya Kulkarni (Associate)"
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
             />
           </div>
@@ -1432,35 +2278,161 @@ export default function FirmClientsModule() {
             <label className="block font-semibold text-slate-700 mb-1">Firm Email</label>
             <input
               type="email"
-              placeholder="vikram@sharmaca.in"
+              required
+              value={staffForm.email}
+              onChange={(e) => setStaffForm((p) => ({ ...p, email: e.target.value }))}
+              placeholder="riya@firm.in"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Initial Password (min 8 chars)</label>
+            <input
+              type="password"
+              required
+              value={staffForm.password}
+              onChange={(e) => setStaffForm((p) => ({ ...p, password: e.target.value }))}
+              placeholder="Create temporary password"
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
             />
           </div>
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Role & Authority</label>
-            <select className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden cursor-pointer">
-              <option value="Senior Associate">Senior Associate (ACA)</option>
-              <option value="Tax Clerk / Junior">Tax Clerk / Junior (Semi-Qualified)</option>
-              <option value="CA Partner">CA Partner (FCA Sign-off)</option>
+            <select
+              value={staffForm.role}
+              onChange={(e) => setStaffForm((p) => ({ ...p, role: e.target.value }))}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden cursor-pointer"
+            >
+              <option value="CA_STAFF">CA Staff (Preparer — Scoped to Assigned Cases)</option>
+              <option value="CA_PARTNER">CA Partner (Full Firm & Sign-Off Authority)</option>
             </select>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button
+              type="button"
               onClick={() => setIsAddTeamMemberOpen(false)}
               className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
-              onClick={() => {
-                alert('Staff invitation email dispatched with multi-factor token.')
-                setIsAddTeamMemberOpen(false)
-              }}
-              className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer active:scale-98 transition-all"
+              type="submit"
+              disabled={isCreatingStaff}
+              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer active:scale-98 transition-all disabled:opacity-50"
             >
-              Send Invite
+              {isCreatingStaff ? 'Creating...' : 'Create Staff Account'}
             </button>
           </div>
+        </form>
+      </Modal>
+
+      {/* MODAL: CLIENT PORTAL INVITE */}
+      <Modal
+        isOpen={Boolean(inviteModalClient)}
+        onClose={() => setInviteModalClient(null)}
+        title="Invite Client to Secure Portal"
+        subtitle={
+          inviteModalClient
+            ? `Generate a single-use Client Portal activation link for ${inviteModalClient.name} (${inviteModalClient.pan})`
+            : ''
+        }
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-3 text-xs">
+          {inviteError && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+              {inviteError}
+            </div>
+          )}
+
+          {!inviteResult ? (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault()
+                if (!inviteModalClient) return
+                setInviteError(null)
+                setIsSendingInvite(true)
+                try {
+                  const res = await inviteClientPortal(inviteModalClient.id, {
+                    email: inviteEmail.trim() || undefined,
+                  })
+                  setInviteResult(res)
+                } catch (err) {
+                  setInviteError(err?.message || 'Unable to generate client portal invitation.')
+                } finally {
+                  setIsSendingInvite(false)
+                }
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Client Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  placeholder="client@example.com"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
+                />
+              </div>
+              <p className="text-[11px] text-slate-500">
+                The client will activate their password, review DPDP consent, confirm bank details, and view their tax summary — without seeing internal CA notes.
+              </p>
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setInviteModalClient(null)}
+                  className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSendingInvite}
+                  className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {isSendingInvite ? 'Generating Link...' : 'Generate Invite Link'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-3">
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                <p className="font-semibold">Single-Use Invitation Ready</p>
+                <p className="text-[11px] mt-0.5 text-emerald-700">
+                  Share this link directly with {inviteModalClient?.name}. It expires once activated.
+                </p>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] break-all text-slate-800">
+                {`${typeof window !== 'undefined' ? window.location.origin : ''}/invite/${inviteResult.invite_token}`}
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const link = `${typeof window !== 'undefined' ? window.location.origin : ''}/invite/${inviteResult.invite_token}`
+                    if (navigator?.clipboard?.writeText) {
+                      navigator.clipboard.writeText(link)
+                    }
+                    setCopiedInviteLink(true)
+                    setTimeout(() => setCopiedInviteLink(false), 2000)
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedInviteLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedInviteLink ? 'Copied!' : 'Copy Invite Link'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInviteModalClient(null)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </Modal>
 

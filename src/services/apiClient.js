@@ -279,6 +279,73 @@ class ApiClient {
     return session
   }
 
+  async loginWithPassword({ email, password }) {
+    const session = await this._request('/api/auth/login', {
+      method: 'POST',
+      requiresAuth: false,
+      clearSessionOn401: false,
+      body: {
+        email: (email || '').trim(),
+        password: password || '',
+      },
+    })
+    this.setSession(session)
+    return session
+  }
+
+  async registerFirm({ firmName, icaiFrn, partnerName, email, password, icaiMembershipNo, phone }) {
+    const session = await this._request('/api/auth/register-firm', {
+      method: 'POST',
+      requiresAuth: false,
+      clearSessionOn401: false,
+      body: {
+        firm_name: firmName,
+        icai_frn: icaiFrn || null,
+        partner_name: partnerName,
+        email: (email || '').trim(),
+        password,
+        icai_membership_no: icaiMembershipNo || null,
+        phone: phone || null,
+      },
+    })
+    this.setSession(session)
+    return session
+  }
+
+  async getAuthMe() {
+    return this._request('/api/auth/me')
+  }
+
+  async logoutSession() {
+    if (!this.getAccessToken()) return null
+    return this._request('/api/auth/logout', {
+      method: 'POST',
+      clearSessionOn401: false,
+    })
+  }
+
+  async previewInvitation(token) {
+    return this._request(`/api/auth/invitations/${encodeURIComponent(token)}`, {
+      requiresAuth: false,
+      clearSessionOn401: false,
+    })
+  }
+
+  async acceptInvitation({ token, password, fullName = null }) {
+    const session = await this._request('/api/auth/invitations/accept', {
+      method: 'POST',
+      requiresAuth: false,
+      clearSessionOn401: false,
+      body: {
+        token: token.trim(),
+        password,
+        ...(fullName ? { full_name: fullName } : {}),
+      },
+    })
+    this.setSession(session)
+    return session
+  }
+
   // ---------------------------------------------------------------------------
   // 2. Client Master & Step 01 Tax Discovery Intake
   // ---------------------------------------------------------------------------
@@ -648,6 +715,571 @@ class ApiClient {
 
   async getAuditLogs() {
     return this._request('/api/audit/logs')
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. Firm Administration, Staff Assignments & Client Portal APIs (Phase 1)
+  // ---------------------------------------------------------------------------
+  async getFirmProfile() {
+    return this._request('/api/firm')
+  }
+
+  async listFirmUsers() {
+    return this._request('/api/firm/users')
+  }
+
+  async createFirmUser({ fullName, email, password, role = 'CA_STAFF', icaiMembershipNo = null, phone = null }) {
+    return this._request('/api/firm/users', {
+      method: 'POST',
+      body: {
+        full_name: fullName,
+        email,
+        password,
+        role,
+        icai_membership_no: icaiMembershipNo,
+        phone,
+      },
+    })
+  }
+
+  async updateFirmUser(userId, payload) {
+    return this._request(`/api/firm/users/${encodeURIComponent(userId)}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+  }
+
+  async listFirmCases() {
+    return this._request('/api/firm/cases')
+  }
+
+  async createFirmCase(payload) {
+    return this._request('/api/firm/cases', {
+      method: 'POST',
+      body: payload,
+    })
+  }
+
+  async assignCaseStaff(caseId, staffUserId, assignmentRole = 'STAFF') {
+    return this._request(`/api/firm/cases/${encodeURIComponent(caseId)}/assign`, {
+      method: 'POST',
+      body: {
+        staff_user_id: staffUserId,
+        assignment_role: assignmentRole,
+      },
+    })
+  }
+
+  async inviteClientToPortal(clientId, { email = null, caseId = null } = {}) {
+    return this._request(`/api/firm/clients/${encodeURIComponent(clientId)}/invite`, {
+      method: 'POST',
+      body: {
+        ...(email ? { email } : {}),
+        ...(caseId ? { case_id: caseId } : {}),
+      },
+    })
+  }
+
+  async getPortalMe() {
+    return this._request('/api/portal/me')
+  }
+
+  async getPortalCase(caseId) {
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}`)
+  }
+
+  async updatePortalProfile(caseId, payload) {
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}/profile`, {
+      method: 'PUT',
+      body: payload,
+    })
+  }
+
+  async submitPortalQuestionnaire(caseId, payload) {
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}/questionnaire`, {
+      method: 'PUT',
+      body: payload,
+    })
+  }
+
+  async downloadPortalDocument(caseId, docId) {
+    const response = await this._fetchRaw(
+      `/api/portal/cases/${encodeURIComponent(caseId)}/documents/${encodeURIComponent(docId)}/download`,
+      { method: 'GET' }
+    )
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `${docId}.pdf`,
+      sha256: response.headers.get('X-File-SHA256') || null,
+    }
+  }
+
+  async grantPortalConsent(caseId, payload = { otp_confirmed: true }) {
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}/consent`, {
+      method: 'POST',
+      body: payload,
+    })
+  }
+
+  async respondPortalClarification(caseId, clarificationId, { responseText, submittedValue = null }) {
+    return this._request(
+      `/api/portal/cases/${encodeURIComponent(caseId)}/clarifications/${encodeURIComponent(clarificationId)}`,
+      {
+        method: 'PUT',
+        body: {
+          response_text: responseText,
+          ...(submittedValue !== null && submittedValue !== undefined ? { submitted_value: submittedValue } : {}),
+        },
+      }
+    )
+  }
+
+  async confirmPortalIncome(caseId, updates, note = null) {
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}/income-confirm`, {
+      method: 'PUT',
+      body: {
+        updates,
+        ...(note ? { note } : {}),
+      },
+    })
+  }
+
+  async uploadPortalDocument(caseId, file, category = 'OTHER_PROOF') {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('category', category)
+    return this._request(`/api/portal/cases/${encodeURIComponent(caseId)}/documents`, {
+      method: 'POST',
+      isMultipart: true,
+      body: formData,
+    })
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 2: Canonical ITR Preparation Workbench & Registry
+  // ---------------------------------------------------------------------------
+  async listRegistryVersions() {
+    return this._request('/api/workbench/registry/versions')
+  }
+
+  async getRegistrySchedules(itrForm = 'ITR-1', assessmentYear = '2025-26') {
+    const qs = new URLSearchParams({ itr_form: itrForm, assessment_year: assessmentYear }).toString()
+    return this._request(`/api/workbench/registry/schedules?${qs}`)
+  }
+
+  async getWorkbenchByClient(clientId, caseId = null, itrForm = null) {
+    const params = new URLSearchParams()
+    if (caseId) params.set('case_id', caseId)
+    if (itrForm) params.set('itr_form', itrForm)
+    const qs = params.toString()
+    return this._request(`/api/workbench/client/${encodeURIComponent(clientId)}${qs ? `?${qs}` : ''}`)
+  }
+
+  async getWorkbenchByCase(caseId, itrForm = null) {
+    const qs = itrForm ? `?itr_form=${encodeURIComponent(itrForm)}` : ''
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}${qs}`)
+  }
+
+  async updateWorkbenchField(caseId, { fieldPath, action = 'CORRECT', value = null, reason = null }) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/fields`, {
+      method: 'PATCH',
+      body: {
+        field_path: fieldPath,
+        action,
+        value,
+        reason,
+      },
+    })
+  }
+
+  async recalculateWorkbenchCase(caseId) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/recalculate`, {
+      method: 'POST',
+    })
+  }
+
+  async createCaseClarification(caseId, { fieldPath, questionTitle, questionPrompt, caInternalNotes = null }) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/clarifications`, {
+      method: 'POST',
+      body: {
+        field_path: fieldPath,
+        question_title: questionTitle,
+        question_prompt: questionPrompt,
+        ...(caInternalNotes ? { ca_internal_notes: caInternalNotes } : {}),
+      },
+    })
+  }
+
+  async acceptCaseClarification(caseId, clarificationId, { applyValue = null, caInternalNotes = null } = {}) {
+    return this._request(
+      `/api/workbench/cases/${encodeURIComponent(caseId)}/clarifications/${encodeURIComponent(clarificationId)}/accept`,
+      {
+        method: 'POST',
+        body: {
+          ...(applyValue !== null && applyValue !== undefined ? { apply_value: applyValue } : {}),
+          ...(caInternalNotes ? { ca_internal_notes: caInternalNotes } : {}),
+        },
+      }
+    )
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 3: Official CBDT Schema Validation, Partner Governance & 11-State Lifecycle
+  // ---------------------------------------------------------------------------
+  async listOfficialSchemas(assessmentYear = null) {
+    return this._request('/api/filing/schemas', {
+      query: assessmentYear ? { assessment_year: assessmentYear } : null,
+    })
+  }
+
+  async validateWorkbenchPackage(caseId) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/validate-package`, {
+      method: 'POST',
+    })
+  }
+
+  async submitCaseForPartnerReview(caseId, remarks = '') {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/submit-for-review`, {
+      method: 'POST',
+      body: { remarks },
+    })
+  }
+
+  async partnerApproveCase(caseId, remarks) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/approve`, {
+      method: 'POST',
+      body: { remarks },
+    })
+  }
+
+  async partnerReturnCase(caseId, remarks) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/return`, {
+      method: 'POST',
+      body: { remarks },
+    })
+  }
+
+  async partnerRejectCase(caseId, remarks) {
+    return this._request(`/api/workbench/cases/${encodeURIComponent(caseId)}/reject`, {
+      method: 'POST',
+      body: { remarks },
+    })
+  }
+
+  async getFilingLifecycle(caseId) {
+    return this._request(`/api/filing/cases/${encodeURIComponent(caseId)}/lifecycle`)
+  }
+
+  async markCaseReadyForFiling(caseId, remarks = 'Approved package released for offline portal utility upload.') {
+    return this._request(`/api/filing/cases/${encodeURIComponent(caseId)}/ready-for-filing`, {
+      method: 'POST',
+      body: { remarks },
+    })
+  }
+
+  async exportOfflineUtilityJson(caseId) {
+    const response = await this._fetchRaw(
+      `/api/filing/cases/${encodeURIComponent(caseId)}/export-offline-json`,
+      { method: 'POST' }
+    )
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `ITR_Official_${caseId}.json`,
+      lifecycleStatus: response.headers.get('X-Filing-Lifecycle-Status') || 'EXPORTED_FOR_OFFLINE_UTILITY',
+      packageChecksum: response.headers.get('X-Package-Checksum') || null,
+    }
+  }
+
+  async recordExternalSubmission(
+    caseId,
+    {
+      acknowledgement_number,
+      submission_date,
+      submission_mode = 'INCOME_TAX_PORTAL_OFFLINE_JSON',
+      filing_type = 'ORIGINAL_139_1',
+      remarks = '',
+      move_to_awaiting_verification = true,
+    }
+  ) {
+    return this._request(`/api/filing/cases/${encodeURIComponent(caseId)}/record-submission`, {
+      method: 'POST',
+      body: {
+        acknowledgement_number,
+        submission_date,
+        submission_mode,
+        filing_type,
+        remarks,
+        move_to_awaiting_verification,
+      },
+    })
+  }
+
+  async uploadAcknowledgementPdf(caseId, file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return this._request(`/api/filing/cases/${encodeURIComponent(caseId)}/upload-acknowledgement`, {
+      method: 'POST',
+      body: formData,
+    })
+  }
+
+  async recordVerificationStatus(
+    caseId,
+    {
+      target_status,
+      verification_mode = 'AADHAAR_OTP',
+      verification_date = null,
+      transaction_id = null,
+      portal_outcome_confirmed = false,
+      evidence_source = 'CA_REVIEWED_PORTAL_RECEIPT',
+      evidence_checksum = null,
+      late_filing_consequences = null,
+      condonation_approved = false,
+      condonation_reason = null,
+      condonation_decision = null,
+      condonation_decision_date = null,
+      condonation_evidence_ref = null,
+      defect_notice_ref = null,
+      remarks = '',
+    }
+  ) {
+    return this._request(`/api/filing/cases/${encodeURIComponent(caseId)}/record-verification`, {
+      method: 'POST',
+      body: {
+        target_status,
+        verification_mode,
+        ...(verification_date ? { verification_date } : {}),
+        ...(transaction_id ? { transaction_id } : {}),
+        portal_outcome_confirmed: Boolean(portal_outcome_confirmed),
+        evidence_source,
+        ...(evidence_checksum ? { evidence_checksum } : {}),
+        ...(late_filing_consequences ? { late_filing_consequences } : {}),
+        condonation_approved: Boolean(condonation_approved),
+        ...(condonation_reason ? { condonation_reason } : {}),
+        ...(condonation_decision ? { condonation_decision } : {}),
+        ...(condonation_decision_date ? { condonation_decision_date } : {}),
+        ...(condonation_evidence_ref ? { condonation_evidence_ref } : {}),
+        ...(defect_notice_ref ? { defect_notice_ref } : {}),
+        remarks,
+      },
+    })
+  }
+
+  async downloadAcknowledgementPdf(caseId) {
+    const response = await this._fetchRaw(
+      `/api/filing/cases/${encodeURIComponent(caseId)}/acknowledgement/download`,
+      { method: 'GET' }
+    )
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `ITRV_${caseId}.pdf`,
+      sha256: response.headers.get('X-File-SHA256') || null,
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 4: Operational Queue, Recon Clarifications, Private Storage & Audit Export
+  // ---------------------------------------------------------------------------
+  async getOperationsQueue() {
+    return this._request('/api/firm/operations/queue')
+  }
+
+  async createClarificationFromReconRow(
+    clientId,
+    rowId,
+    { caseId = null, questionPrompt = null, caInternalNotes = null } = {}
+  ) {
+    return this._request(
+      `/api/reconcile/client/${encodeURIComponent(clientId)}/rows/${encodeURIComponent(rowId)}/clarify`,
+      {
+        method: 'POST',
+        body: {
+          ...(caseId ? { case_id: caseId } : {}),
+          ...(questionPrompt ? { question_prompt: questionPrompt } : {}),
+          ...(caInternalNotes ? { ca_internal_notes: caInternalNotes } : {}),
+        },
+      }
+    )
+  }
+
+  async downloadVaultDocument(docId) {
+    const response = await this._fetchRaw(`/api/documents/${encodeURIComponent(docId)}/download`, {
+      method: 'GET',
+    })
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `${docId}.pdf`,
+      sha256: response.headers.get('X-File-SHA256') || null,
+    }
+  }
+
+  async getStorageHealth() {
+    return this._request('/api/storage/health')
+  }
+
+  async verifyFirmStorageIntegrity() {
+    return this._request('/api/storage/verify-integrity')
+  }
+
+  async exportBackupArchive() {
+    const response = await this._fetchRaw('/api/storage/backup', { method: 'POST' })
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : 'ca_bharat_backup.zip',
+      sha256: response.headers.get('X-Backup-Archive-SHA256') || null,
+    }
+  }
+
+  async getFirmRetentionPolicy() {
+    return this._request('/api/storage/retention/policy')
+  }
+
+  async updateFirmRetentionPolicy({ defaultYears = 6, categoryYears, assessmentYearOverrides, note }) {
+    return this._request('/api/storage/retention/policy', {
+      method: 'PUT',
+      body: {
+        default_years: Number(defaultYears) || 6,
+        category_years: categoryYears,
+        assessment_year_overrides: assessmentYearOverrides,
+        note,
+      },
+    })
+  }
+
+  async updateCaseRetention(caseId, { legalHold, retentionYears = 6, documentCategory, reason }) {
+    return this._request(`/api/storage/retention/cases/${encodeURIComponent(caseId)}`, {
+      method: 'PATCH',
+      body: {
+        legal_hold: Boolean(legalHold),
+        retention_years: Number(retentionYears) || 6,
+        document_category: documentCategory || undefined,
+        reason,
+      },
+    })
+  }
+
+  async exportCaseAuditBundle(caseId) {
+    const response = await this._fetchRaw(`/api/audit/export/${encodeURIComponent(caseId)}`, {
+      method: 'GET',
+    })
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `audit_trail_${caseId}.json`,
+      sha256: response.headers.get('X-Audit-Bundle-SHA256') || null,
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Sprint 01: Isolated Investor Demo Sandbox, Document Preview & Exports
+  // ---------------------------------------------------------------------------
+  async getDemoClients() {
+    return this._request('/api/demo/clients')
+  }
+
+  async bootstrapDemoClients(caseKey = null) {
+    return this._request('/api/demo/bootstrap', {
+      method: 'POST',
+      query: caseKey ? { case_key: caseKey } : null,
+    })
+  }
+
+  async resetDemoClients(caseKey = null) {
+    return this._request('/api/demo/reset', {
+      method: 'POST',
+      query: caseKey ? { case_key: caseKey } : null,
+    })
+  }
+
+  async getDemoManifest() {
+    return this._request('/api/demo/manifest')
+  }
+
+  async downloadDemoSampleFile(relativePath) {
+    const response = await this._fetchRaw('/api/demo/sample-file', {
+      method: 'GET',
+      query: { relative_path: relativePath },
+    })
+    const blob = await response.blob()
+    const fname = String(relativePath || 'sample.pdf').split(/[\\/]/).pop() || 'sample.pdf'
+    return new File([blob], fname, { type: blob.type || 'application/octet-stream' })
+  }
+
+  async getDocumentPreview(docId) {
+    return this._request(`/api/documents/${encodeURIComponent(docId)}/preview`)
+  }
+
+  async getDocumentPageImageBlob(docId, pageNum = 1) {
+    const response = await this._fetchRaw(
+      `/api/documents/${encodeURIComponent(docId)}/page/${encodeURIComponent(pageNum)}`,
+      { method: 'GET' }
+    )
+    return response.blob()
+  }
+
+  async downloadPreparationPdf(caseId, itrForm = null) {
+    const response = await this._fetchRaw(
+      `/api/workbench/cases/${encodeURIComponent(caseId)}/preparation-pdf`,
+      {
+        method: 'GET',
+        query: itrForm ? { itr_form: itrForm } : null,
+      }
+    )
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `CA_ITR_Preparation_Report_${caseId}.pdf`,
+    }
+  }
+
+  async downloadFilingWorksheetPdf(caseId, itrForm = null) {
+    const response = await this._fetchRaw(
+      `/api/workbench/cases/${encodeURIComponent(caseId)}/filing-worksheet-pdf`,
+      {
+        method: 'GET',
+        query: itrForm ? { itr_form: itrForm } : null,
+      }
+    )
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `Filing_Worksheet_${caseId}.pdf`,
+    }
+  }
+
+  async downloadExcelWorkpaperBundle(pan, caseId = null) {
+    const response = await this._fetchRaw(`/api/export/workpaper/${encodeURIComponent(pan)}`, {
+      method: 'GET',
+      query: caseId ? { case_id: caseId } : null,
+    })
+    const blob = await response.blob()
+    const disp = response.headers.get('Content-Disposition') || ''
+    const match = disp.match(/filename="?([^"]+)"?/i)
+    return {
+      blob,
+      filename: match ? match[1] : `CA_Audit_Workpaper_${pan}.xlsx`,
+    }
   }
 }
 

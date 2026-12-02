@@ -95,24 +95,24 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
       {/* Left: Mobile Toggle, Brand on Mobile, Global Search & FY Selector */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex items-center gap-2.5 flex-1 min-w-0">
         {/* Mobile menu button */}
         <button
           onClick={onToggleMobileMenu}
-          className="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          className="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Brand Icon on Mobile (when sidebar is hidden) */}
-        <div className="flex md:hidden items-center gap-2 mr-1">
+        <div className="flex md:hidden items-center gap-2 mr-1 shrink-0">
           <LogoMark size={28} />
           <span className="font-bold text-sm text-slate-900 tracking-tight">CA Bharat</span>
         </div>
 
         {/* Global Search */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0 max-w-xs">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -298,14 +298,14 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
             onClick={() => setShowUserMenu(!showUserMenu)}
             className="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
           >
-            <div className="w-7 h-7 rounded-full bg-[#0B132B] text-amber-400 border border-amber-400/40 flex items-center justify-center text-xs font-bold shadow-xs">
+            <div className="w-7 h-7 rounded-full bg-[#0B132B] text-amber-400 border border-amber-400/40 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
               RS
             </div>
-            <div className="text-left hidden md:block">
-              <p className="text-xs font-semibold text-slate-800 leading-tight">
+            <div className="text-left hidden 2xl:block">
+              <p className="text-xs font-semibold text-slate-800 leading-tight whitespace-nowrap">
                 {authSession?.actor_name || 'CA Rajesh Sharma'}
               </p>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[10px] text-slate-500 leading-tight whitespace-nowrap">
                 {authSession?.role ? `Backend Role: ${authSession.role}` : 'Unauthenticated Preview'}
               </p>
             </div>
@@ -322,18 +322,35 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
                   {authSession?.role ? `Verified Role: ${authSession.role}` : 'Sign in for live backend operations'}
                 </p>
                 <span className="inline-block mt-1 px-1.5 py-0.5 text-[10px] bg-amber-50 text-amber-800 border border-amber-200/80 font-medium rounded">
-                  FCA #DEMO049281 • Prototype Demo
+                  {authSession?.firm_id ? `Tenant: ${authSession.firm_id}` : 'FCA #DEMO049281 • Prototype Demo'}
                 </span>
               </div>
               <div className="py-1">
-                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between cursor-pointer">
+                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between">
                   <span>Current Firm:</span>
-                  <span className="font-semibold text-slate-800">Sharma & Co.</span>
+                  <span className="font-semibold text-slate-800 truncate max-w-[110px]">
+                    {authSession?.firm_name || (authSession?.firm_id === 'firm-sharma-01' ? 'Sharma & Co.' : authSession?.firm_id) || 'Sharma & Co.'}
+                  </span>
                 </div>
-                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between cursor-pointer">
+                <div className="px-3 py-1.5 text-slate-600 hover:bg-slate-50 flex items-center justify-between">
                   <span>Active Role:</span>
-                  <span className="font-semibold text-emerald-700">CA Partner (Sign-Off)</span>
+                  <span className={`font-semibold ${authSession?.role === 'CA_PARTNER' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {authSession?.role === 'CA_PARTNER'
+                      ? 'CA Partner (Sign-Off)'
+                      : authSession?.role === 'CA_STAFF'
+                        ? 'CA Staff (Preparer)'
+                        : authSession?.role === 'CLIENT'
+                          ? 'Client Portal User'
+                          : 'Offline Preview'}
+                  </span>
                 </div>
+                <a
+                  href="/portal"
+                  className="mt-1 mx-2 mb-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium flex items-center justify-between transition-colors"
+                >
+                  <span>Client Portal</span>
+                  <span className="text-[10px] text-indigo-600 font-semibold">/portal →</span>
+                </a>
               </div>
               <div className="border-t border-slate-100 pt-1">
                 <Link

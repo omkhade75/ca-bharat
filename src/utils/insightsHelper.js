@@ -1,15 +1,42 @@
 // Insights & Financial Intelligence Helper for Module 4 (Engine 2)
-// Generates client-specific financial metrics, insights, charts, and compliance schedules.
-// All recommendations and assumptions are illustrative and require CA certification.
+// Derives metrics strictly from canonical backend financials, reconciliation findings, and verified tax records.
+// Never invents historical trajectory multiples, unverified savings, or fake corporate tax liabilities.
 
 import { formatINR } from './formatters'
 import { normalizeDocumentCategory } from './documentMapper'
 
 /**
- * Checks whether the client's tax case has sufficient data to generate insights.
+ * Checks whether the active client's case lacks extracted/backend financial data.
  */
-export function isClientDataIncomplete(client, taxCase, clientDocs = []) {
-  if (!client || !taxCase) return true
+export function isClientDataIncomplete(
+  client,
+  taxCase,
+  clientDocs = [],
+  backendTaxComparison = null,
+  backendReconciliation = null
+) {
+  if (!client) return true
+
+  const hasBackendParsedDocs = (clientDocs || []).some(
+    (d) => d.processingStatus === 'PARSED'
+  )
+  const hasBackendTax = Boolean(
+    backendTaxComparison &&
+      (backendTaxComparison.isCorporatePreview ||
+        Number(backendTaxComparison.incomeSummary?.grossTotalIncome || 0) > 0 ||
+        Number(backendTaxComparison.businessFinancials?.gross_revenue || 0) > 0 ||
+        Number(backendTaxComparison.tdsPaid || 0) > 0)
+  )
+  const hasBackendRecon = Boolean(
+    backendReconciliation?.rows?.length > 0 ||
+      backendReconciliation?.validationSummary?.parsed_docs > 0
+  )
+
+  if (hasBackendTax || hasBackendRecon || hasBackendParsedDocs) {
+    return false
+  }
+
+  if (!taxCase) return true
   if (
     client.status === 'Onboarding' ||
     client.status === 'Documents Pending' ||
@@ -24,6 +51,7 @@ export function isClientDataIncomplete(client, taxCase, clientDocs = []) {
 
   const totalIncomes =
     (taxCase.incomes?.salary || 0) +
+    (taxCase.incomes?.businessProfession || 0) +
     (taxCase.incomes?.otherSources || 0) +
     (taxCase.incomes?.capitalGainsLTCG || 0) +
     (taxCase.incomes?.capitalGainsSTCG || 0)
@@ -31,18 +59,35 @@ export function isClientDataIncomplete(client, taxCase, clientDocs = []) {
 }
 
 /**
- * Derives consistent financial snapshot figures for the active client.
+ * Derives truthful financial & CA review metrics from backend canonical outputs.
  */
-export function deriveClientFinancialSnapshot(client, taxCase, clientDocs = []) {
-  if (!client || !taxCase || isClientDataIncomplete(client, taxCase, clientDocs)) {
-    // Determine missing documents
-    const uploadedCategories = new Set((clientDocs || []).map((d) => normalizeDocumentCategory(d.category)))
+export function deriveClientFinancialSnapshot(
+  client,
+  taxCase,
+  clientDocs = [],
+  backendTaxComparison = null,
+  backendReconciliation = null
+) {
+  const incomplete = isClientDataIncomplete(
+    client,
+    taxCase,
+    clientDocs,
+    backendTaxComparison,
+    backendReconciliation
+  )
+
+  if (incomplete) {
+    const uploadedCategories = new Set(
+      (clientDocs || []).map((d) => normalizeDocumentCategory(d.category))
+    )
     const missingDocs = []
-    if (!uploadedCategories.has('Form 16')) missingDocs.push('Form 16 (Part A & B)')
+    if (!uploadedCategories.has('Form 16') && client?.occupationProfile === 'SALARIED') {
+      missingDocs.push('Form 16 (Part A & B)')
+    }
     if (!uploadedCategories.has('Form 26AS')) missingDocs.push('TRACES Form 26AS')
     if (!uploadedCategories.has('AIS / TIS')) missingDocs.push('AIS / TIS Statement')
     if (!uploadedCategories.has('Bank Statement / Certificate')) {
-      missingDocs.push(client?.category?.includes('Professional') ? 'Clinic P&L / Receipts Statement' : 'Bank Statement / Sec 24(b) Certificate')
+      missingDocs.push('Bank Statement / Books / Financial Records')
     }
 
     return {
@@ -50,301 +95,395 @@ export function deriveClientFinancialSnapshot(client, taxCase, clientDocs = []) 
       clientName: client?.name || 'Selected Client',
       pan: client?.pan || '—',
       grossIncome: 0,
+      grossRevenue: 0,
+      totalExpenses: 0,
+      bookProfit: null,
       taxPaid: 0,
-      savingsAndInvestments: 0,
-      estimatedExpenses: 0,
-      effectiveTaxRate: '0.0',
-      savingsRate: '0.0',
-      savingsInterest: 0,
-      ltcgUtilized: 0,
-      missingDocs: missingDocs.length > 0 ? missingDocs : ['Form 16 (Part A & B)', 'AIS / TIS Statement', 'Supporting Certificates'],
+      taxLiability: null,
+      refundAmount: 0,
+      taxDueAmount: 0,
+      isCorporatePreview: Boolean(client?.legalType === 'COMPANY'),
+      isCaApproved: false,
+      effectiveTaxRate: null,
+      openDiscrepanciesCount: 0,
+      totalFindingsCount: 0,
+      missingIncomeIdentified: 0,
+      discrepanciesResolvedCount: 0,
+      incomeBreakdown: { salary: 0, hp: 0, pgbp: 0, cg: 0, os: 0 },
+      missingDocs: missingDocs.length > 0 ? missingDocs : ['Source Financial Statements (PDF / XLSX / CSV)'],
       assumptions: [
-        'Client profile in incomplete intake state. Awaiting required statutory tax documents.',
+        'Awaiting uploaded and extracted source documents before displaying financial totals.',
       ],
     }
   }
 
-  const grossIncome =
-    (taxCase.incomes?.salary || 0) +
-    (taxCase.incomes?.otherSources || 0) +
-    (taxCase.incomes?.capitalGainsLTCG || 0) +
-    (taxCase.incomes?.capitalGainsSTCG || 0)
+  const bt = backendTaxComparison
+  const reconRows = backendReconciliation?.rows || []
+  const findings =
+    backendReconciliation?.validationSummary?.findings ||
+    bt?.financialValidation?.findings ||
+    []
 
-  const taxPaid =
-    taxCase.taxesPaid?.totalTds ||
-    taxCase.taxesPaid?.advanceTax ||
-    taxCase.taxesPaid?.tdsSalary ||
-    0
+  const isCorp = Boolean(bt?.isCorporatePreview || client?.legalType === 'COMPANY')
+  const incSum = bt?.incomeSummary || {}
+  const bizFin = bt?.businessFinancials || {}
 
-  const sec80C = taxCase.deductions?.sec80C || 0
-  const sec80CCD1B = taxCase.deductions?.sec80CCD1B || 0
-  const sec24bPrincipal = taxCase.deductions?.sec24b ? 84000 : 0
-  const equityMfInvestments =
-    taxCase.incomes?.capitalGainsLTCG || taxCase.incomes?.capitalGainsSTCG
-      ? 151000
-      : client.category?.includes('Professional')
-      ? 100000
-      : 50000
+  const salaryInc = Number(incSum.salary ?? taxCase?.incomes?.salary ?? 0)
+  const hpInc = Number(incSum.houseProperty ?? taxCase?.incomes?.houseProperty ?? 0)
+  const pgbpInc = Number(incSum.pgbp ?? taxCase?.incomes?.businessProfession ?? 0)
+  const cgInc = Number(
+    incSum.capitalGains ??
+      ((taxCase?.incomes?.capitalGainsLTCG || 0) + (taxCase?.incomes?.capitalGainsSTCG || 0))
+  )
+  const osInc = Number(incSum.otherSources ?? taxCase?.incomes?.otherSources ?? 0)
+  const gti = Number(
+    incSum.grossTotalIncome || salaryInc + hpInc + pgbpInc + cgInc + osInc
+  )
 
-  const savingsAndInvestments = sec80C + sec80CCD1B + sec24bPrincipal + equityMfInvestments
-  const estimatedExpenses = Math.max(0, grossIncome - taxPaid - savingsAndInvestments)
+  const grossRevenue = Number(bizFin.gross_revenue || 0)
+  const totalExpenses = Number(bizFin.total_expenses || 0)
+  const hasActualBooks = Boolean(bizFin.has_actual_books || isCorp || grossRevenue > 0)
+  const bookProfit =
+    hasActualBooks && bizFin.book_profit !== null && bizFin.book_profit !== undefined
+      ? Number(bizFin.book_profit)
+      : null
+  const profReceipts = Number(
+    bizFin.gross_professional_receipts ||
+      incSum.grossProfessionalReceipts ||
+      (!hasActualBooks && pgbpInc > 0 ? pgbpInc : 0)
+  )
 
-  const effectiveTaxRate = grossIncome > 0 ? ((taxPaid / grossIncome) * 100).toFixed(1) : '0.0'
-  const savingsRate = grossIncome > 0 ? ((savingsAndInvestments / grossIncome) * 100).toFixed(1) : '0.0'
+  const headlineGross = grossRevenue > gti ? grossRevenue : gti
+  const taxPaid = Number(
+    bt?.totalPrepaidTax ??
+      bt?.tdsPaid ??
+      (taxCase?.taxesPaid?.totalTds || 0) + (taxCase?.taxesPaid?.advanceTax || 0)
+  )
 
-  // Extract savings interest from AIS/other sources for idle cash analysis
-  let savingsInterest = 0
-  if (taxCase.incomes?.otherSources > 0) {
-    if (client.id === 'cli-001') savingsInterest = 46000
-    else if (client.id === 'cli-002') savingsInterest = 14000
-    else if (client.id === 'cli-003') savingsInterest = 18000
-    else if (client.id === 'cli-004') savingsInterest = 28000
-    else if (client.id === 'cli-005') savingsInterest = 65000
-    else savingsInterest = Math.min(50000, Math.round(taxCase.incomes.otherSources * 0.5))
-  }
+  const taxLiability = isCorp
+    ? null
+    : bt?.activeTaxLiability !== null && bt?.activeTaxLiability !== undefined
+    ? Number(bt.activeTaxLiability)
+    : null
 
-  const ltcgUtilized = taxCase.incomes?.capitalGainsLTCG || 0
+  const refundAmount = isCorp ? 0 : Number(bt?.refundAmount ?? 0)
+  const taxDueAmount = isCorp ? 0 : Number(bt?.taxDueAmount ?? 0)
+  const effectiveTaxRate =
+    !isCorp && gti > 0 && taxLiability !== null
+      ? ((taxLiability / gti) * 100).toFixed(1)
+      : null
 
-  const assumptions = [
-    'Living Expenses (Est.) = Gross Total Earnings minus Total Taxes and Documented Savings/Investments.',
-    'Effective Tax Rate = Total Tax Deposited divided by Gross Annual Earnings.',
-    'Savings & Wealth Ratio = Documented Statutory Deductions & Investments divided by Gross Annual Earnings.',
-    'Idle cash estimates assume an average savings bank yield of 3.0% p.a. vs 7.0% p.a. auto-sweep FD rate.',
-  ]
+  const openRows = reconRows.filter((r) => !r.isResolved && !r.isAccepted)
+  const resolvedRows = reconRows.filter(
+    (r) => (r.isResolved || r.isAccepted) && r.matchStatus !== 'MATCHED'
+  )
+  const nonPassedFindings = findings.filter(
+    (f) => String(f.status || f.classification || '').toUpperCase() !== 'PASSED'
+  )
+  const missingIncomeIdentified = reconRows
+    .filter((r) => Math.abs(Number(r.signedDifference ?? r.variance ?? 0)) > 0)
+    .reduce((acc, r) => acc + Math.abs(Number(r.signedDifference ?? r.variance ?? 0)), 0)
+
+  const sec80C = Number(bt?.deductionsSummary?.sec_80c ?? taxCase?.deductions?.sec80C ?? 0)
+  const sec80CCD1B = Number(
+    bt?.deductionsSummary?.sec_80ccd_1b_nps ?? taxCase?.deductions?.sec80CCD1B ?? 0
+  )
+  const sec80D = Number(bt?.deductionsSummary?.sec_80d_health ?? taxCase?.deductions?.sec80D ?? 0)
+  const savingsInterest = Number(osInc || 0)
+  const isCaApproved = Boolean(
+    bt?.caSignOffStatus === 'CA_APPROVED' || taxCase?.approval?.isApproved
+  )
+
+  const occUpper = String(client?.occupationProfile || client?.legalType || 'INDIVIDUAL').toUpperCase()
+  const customerSegment = isCorp
+    ? 'COMPANY'
+    : occUpper.includes('SHOP') || occUpper.includes('BUSINESS') || grossRevenue > 0
+    ? 'SHOPKEEPER_BUSINESS'
+    : occUpper.includes('STUDENT') || occUpper.includes('FREELANC') || occUpper.includes('PROFESSION') || (!hasActualBooks && profReceipts > 0)
+    ? 'FREELANCER_STUDENT'
+    : 'SALARIED'
 
   return {
     isIncomplete: false,
-    grossIncome,
+    clientName: client?.name || 'Taxpayer',
+    pan: client?.pan || '—',
+    isSyntheticDemo: Boolean(client?.isSyntheticDemo),
+    taxpayerProfile: client?.occupationProfile || client?.legalType || 'INDIVIDUAL',
+    customerSegment,
+    hasActualBooks,
+    isCorporatePreview: isCorp,
+    isCaApproved,
+    caReviewStatus: bt?.caReviewStatus || bt?.caSignOffStatus || 'DRAFT',
+    selectedItrForm: bt?.selectedItrForm || client?.itrType || 'ITR-1',
+    recommendedRegime: bt?.recommendedRegime || 'New Regime',
+    grossIncome: headlineGross,
+    grossTotalIncome: gti,
+    grossRevenue,
+    profReceipts,
+    taxableProfit: pgbpInc,
+    totalExpenses,
+    bookProfit,
     taxPaid,
-    savingsAndInvestments,
-    estimatedExpenses,
+    taxLiability,
+    refundAmount,
+    taxDueAmount,
     effectiveTaxRate,
-    savingsRate,
+    estimatedExpenses: totalExpenses,
+    savingsAndInvestments: sec80C + sec80CCD1B + sec80D,
     savingsInterest,
-    ltcgUtilized,
+    ltcgUtilized: cgInc,
     sec80C,
     sec80CCD1B,
-    sec24bPrincipal,
-    equityMfInvestments,
-    assumptions,
+    sec80D,
+    openDiscrepanciesCount: openRows.length,
+    discrepanciesResolvedCount: resolvedRows.length,
+    totalFindingsCount: nonPassedFindings.length,
+    missingIncomeIdentified,
+    incomeBreakdown: {
+      salary: salaryInc,
+      hp: hpInc,
+      pgbp: pgbpInc,
+      cg: cgInc,
+      os: osInc,
+    },
+    findings,
+    reconRows,
+    assumptions: [
+      'All income, revenue, expense, and tax credit figures come directly from validated backend documents and canonical records.',
+      isCorp
+        ? 'ITR-6 Preview: Book Profit (PBT) reflects P&L revenue minus operating expenses; Statutory Sec 32 depreciation & Sec 115BAA/MAT tax remain pending CA adjustment.'
+        : 'Book Profit (where books exist) and Gross Receipts are strictly distinguished from Taxable Profit / GTI under Income Tax Act rules.',
+    ],
   }
 }
 
 /**
- * Generates client-specific 3-Year Trajectory data for the Bar Chart.
+ * Generates Bar Chart data strictly from current AY canonical financial streams (no fabricated multi-year multipliers).
  */
 export function generateYoYData(client, snapshot) {
-  if (snapshot.isIncomplete || snapshot.grossIncome === 0) {
-    return []
+  if (!snapshot || snapshot.isIncomplete) return []
+
+  const rows = []
+  const profile = String(snapshot.taxpayerProfile || '').toUpperCase()
+  if (snapshot.isCorporatePreview || profile === 'COMPANY') {
+    rows.push({
+      year: 'Corporate Revenue',
+      income: snapshot.grossRevenue || 0,
+      tax: 0,
+      savings: 0,
+    })
+    rows.push({
+      year: 'Operating Expenses',
+      income: snapshot.totalExpenses || 0,
+      tax: 0,
+      savings: 0,
+    })
+    rows.push({
+      year: 'Pre-Tax Profit (PBT)',
+      income: snapshot.bookProfit ?? 0,
+      tax: 0,
+      savings: snapshot.taxPaid || 0,
+    })
+    return rows
   }
 
-  const currentIncome = snapshot.grossIncome
-  const currentTax = snapshot.taxPaid
-  const currentSavings = snapshot.savingsAndInvestments
+  if (snapshot.grossRevenue > 0) {
+    rows.push({
+      year: profile.includes('STUDENT') || profile.includes('FREELANC') ? 'Prof. Receipts' : 'Shop Sales',
+      income: snapshot.grossRevenue,
+      tax: 0,
+      savings: 0,
+    })
+    if (snapshot.totalExpenses > 0) {
+      rows.push({
+        year: 'Operating Expenses',
+        income: snapshot.totalExpenses,
+        tax: 0,
+        savings: 0,
+      })
+    }
+    if (snapshot.bookProfit !== null) {
+      rows.push({
+        year: 'Net Book Profit / PGBP',
+        income: snapshot.bookProfit,
+        tax: 0,
+        savings: 0,
+      })
+    }
+    if ((snapshot.incomeBreakdown?.hp || 0) > 0 || (snapshot.incomeBreakdown?.os || 0) > 0) {
+      rows.push({
+        year: 'Rent & Interest',
+        income: (snapshot.incomeBreakdown?.hp || 0) + (snapshot.incomeBreakdown?.os || 0),
+        tax: 0,
+        savings: 0,
+      })
+    }
+  } else {
+    rows.push({
+      year: 'Gross Salary / GTI',
+      income: snapshot.grossTotalIncome || snapshot.grossIncome || 0,
+      tax: 0,
+      savings: snapshot.savingsAndInvestments || 0,
+    })
+  }
 
-  return [
-    {
-      year: 'FY 2022-23',
-      income: Math.round(currentIncome * 0.78),
-      tax: Math.round(currentTax * 0.82),
-      savings: Math.round(currentSavings * 0.72),
-    },
-    {
-      year: 'FY 2023-24',
-      income: Math.round(currentIncome * 0.88),
-      tax: Math.round(currentTax * 0.92),
-      savings: Math.round(currentSavings * 0.85),
-    },
-    {
-      year: 'FY 2024-25',
-      income: currentIncome,
-      tax: currentTax,
-      savings: currentSavings,
-    },
-  ]
+  rows.push({
+    year: 'Tax vs Credits',
+    income: 0,
+    tax: snapshot.taxLiability ?? 0,
+    savings: snapshot.taxPaid || 0,
+  })
+  return rows
 }
 
 /**
- * Generates client-specific Income Allocation data for the Pie Chart.
+ * Generates Pie Chart data strictly from actual populated income / revenue heads.
  */
 export function generateAllocationData(client, snapshot) {
-  if (snapshot.isIncomplete || snapshot.grossIncome === 0) {
-    return []
+  if (!snapshot || snapshot.isIncomplete) return []
+
+  const items = []
+  const b = snapshot.incomeBreakdown || {}
+  if (b.salary > 0) items.push({ name: 'Salary Income', value: b.salary, color: '#0f2b46' })
+  if (b.pgbp > 0) items.push({ name: 'Business / PGBP', value: b.pgbp, color: '#0d9488' })
+  if (b.hp > 0) items.push({ name: 'House Property', value: b.hp, color: '#3b82f6' })
+  if (b.cg > 0) items.push({ name: 'Capital Gains', value: b.cg, color: '#8b5cf6' })
+  if (b.os > 0) items.push({ name: 'Other Sources (Interest/Div)', value: b.os, color: '#f59e0b' })
+  if (items.length === 0 && snapshot.grossIncome > 0) {
+    items.push({ name: 'Gross Revenue / Income', value: snapshot.grossIncome, color: '#0f2b46' })
   }
-
-  const items = [
-    { name: 'Living Expenses', value: snapshot.estimatedExpenses, color: '#64748b' },
-    { name: 'Tax Liability', value: snapshot.taxPaid, color: '#ef4444' },
-    { name: 'Section 80C Deductions', value: snapshot.sec80C || 150000, color: '#0d9488' },
-  ]
-
-  if (snapshot.sec24bPrincipal > 0) {
-    items.push({ name: 'Home Loan Principal', value: snapshot.sec24bPrincipal, color: '#3b82f6' })
-  }
-
-  if (snapshot.sec80CCD1B > 0) {
-    items.push({ name: 'NPS Tier-1 (80CCD)', value: snapshot.sec80CCD1B, color: '#f59e0b' })
-  }
-
-  if (snapshot.equityMfInvestments > 0) {
-    items.push({ name: 'Mutual Funds / Equity', value: snapshot.equityMfInvestments, color: '#8b5cf6' })
-  }
-
   return items
 }
 
 /**
- * Generates client-tailored 3 Critical Wealth Action Insights.
+ * Generates 3 genuine CA Audit, Discrepancy & Compliance Insights grounded in real validation/reconciliation items.
  */
 export function generateClientWealthInsights(client, taxCase, snapshot) {
-  if (snapshot.isIncomplete) return []
+  if (!snapshot || snapshot.isIncomplete) return []
 
-  const clientName = client.name || 'Client'
-  const isProfessional = client.category?.includes('Professional')
+  const insights = []
+  const findings = snapshot.findings || []
+  const reconRows = snapshot.reconRows || []
 
-  // --- Insight 1: NPS Deduction Opportunity ---
-  let npsTitle = ''
-  let npsNarrative = ''
-  let npsAction = ''
-
-  if (snapshot.sec80CCD1B > 0) {
-    npsTitle = `1. NPS Section 80CCD(1B): Optimized (₹${formatINR(snapshot.sec80CCD1B)} Claimed)`
-    npsNarrative = `${clientName} has actively utilized Section 80CCD(1B) Tier-1 National Pension System deduction of ₹${formatINR(snapshot.sec80CCD1B)}. If continuing under Old Regime, maintain this annual contribution; if evaluating the New Regime u/s 115BAC, note that employee 80CCD(1B) is non-deductible while employer 80CCD(2) remains allowable up to 14% of salary.`
-    npsAction = 'CA Check: Review corporate Section 80CCD(2) employer restructuring'
-  } else {
-    const potentialSaving = Math.round(50000 * (snapshot.effectiveTaxRate > 15 ? 0.312 : 0.208))
-    npsTitle = `1. Potential NPS Opportunity: Up to ₹${formatINR(potentialSaving)} Tax Relief`
-    npsNarrative = `${clientName} utilized ₹${formatINR(snapshot.sec80C)} under Section 80C, but did not claim Section 80CCD(1B) Tier-1 NPS deduction. Subject to choosing the Old Tax Regime and eligibility criteria, an additional contribution of up to ₹50,000 could yield an estimated potential tax reduction of ~₹${formatINR(potentialSaving)}. (Hypothetical illustration only; not guaranteed).`
-    npsAction = 'CA Review: Assess Old vs New Regime suitability before NPS contribution'
-  }
-
-  // --- Insight 2: Idle Cash Analysis & Auto-Sweep ---
-  const assumedSavingsRate = 3.0 // 3.0% p.a.
-  const assumedFdRate = 7.0 // 7.0% p.a.
-  const incrementalYieldRate = assumedFdRate - assumedSavingsRate // 4.0%
-  const estimatedBalance = snapshot.savingsInterest > 0
-    ? Math.round(snapshot.savingsInterest / (assumedSavingsRate / 100))
-    : 300000
-  const hypotheticalIncrementalReturn = Math.round(estimatedBalance * (incrementalYieldRate / 100))
-
-  const idleCashTitle = `2. Idle Cash Analysis: ~${formatINR(estimatedBalance, { compact: true })} in Low-Yield Savings`
-  const idleCashNarrative = `AIS/Form 26AS reports savings bank interest of ₹${formatINR(snapshot.savingsInterest)}. Based on an assumed 3.0% p.a. savings rate, this indicates an estimated average balance of ~₹${formatINR(estimatedBalance)}. Activating an automated bank 2-in-1 auto-sweep FD at an assumed 7.0% p.a. could hypothetically generate ~₹${formatINR(hypotheticalIncrementalReturn)} in additional annual interest (subject to applicable marginal tax under Section 56(2)).`
-  const idleCashAction = 'Action: Inquire with banker regarding auto-sweep deposit facility'
-
-  // --- Insight 3: Advance Tax & Compliance Check ---
-  let advanceTaxTitle = ''
-  let advanceTaxNarrative = ''
-  let advanceTaxAction = ''
-
-  if (isProfessional) {
-    advanceTaxTitle = '3. Section 44ADA Quarterly Advance Tax Compliance Check'
-    advanceTaxNarrative = `For professionals filing under Section 44ADA with gross receipts of ₹${formatINR(snapshot.grossIncome)}, Section 211 allows paying 100% of advance tax in a single installment on or before March 15. The client has deposited advance tax of ₹${formatINR(snapshot.taxPaid)}, mitigating penal interest under Sections 234B and 234C.`
-    advanceTaxAction = 'CA Audit: Reconcile Q4 turnover receipts against Form 26AS Part C'
-  } else if (snapshot.ltcgUtilized > 0 || taxCase.incomes?.capitalGainsSTCG > 0) {
-    advanceTaxTitle = '3. Capital Gains Advance Tax Timing Compliance Check'
-    advanceTaxNarrative = `Capital market transactions triggered ₹${formatINR(snapshot.ltcgUtilized + (taxCase.incomes?.capitalGainsSTCG || 0))} in gains. Under the proviso to Section 234C, advance tax on capital gains is payable in remaining installments after the date of realization. Verifying transaction dates ensures protection against unexpected automated demand notices.`
-    advanceTaxAction = 'CA Audit: Verify STT broker transaction ledger against AIS dates'
-  } else {
-    advanceTaxTitle = '3. Statutory Advance Tax Threshold Check (Sec 208)'
-    advanceTaxNarrative = `Under Section 208, advance tax applies if net tax liability after TDS exceeds ₹10,000. With salary TDS of ₹${formatINR(snapshot.taxPaid)}, ${clientName}'s employer deductions cover the primary liability. A compliance check confirms minimal interest risk under Section 234B, provided non-salary earnings remain within projected estimates.`
-    advanceTaxAction = 'CA Audit: Confirm non-salary interest remains within 80TTA limit'
-  }
-
-  return [
-    {
-      id: 'ins-1',
+  // Insight 1: Primary Discrepancy / Missing Income / Corporate Preview Status
+  const firstOpen = reconRows.find((r) => !r.isResolved && !r.isAccepted) || findings.find((f) => f.status !== 'PASSED')
+  if (firstOpen) {
+    insights.push({
+      id: 'ins-recon',
       dotColor: 'bg-rose-400',
-      title: npsTitle,
-      narrative: npsNarrative,
-      action: npsAction,
-      badge: 'Tax Planning Opportunity',
-    },
-    {
-      id: 'ins-2',
+      title: `1. ${firstOpen.fieldLabel || firstOpen.title || 'Reconciliation Finding'}`,
+      narrative:
+        firstOpen.simpleExplanation ||
+        firstOpen.explanation ||
+        'Cross-document discrepancy flagged for CA review before approval.',
+      action:
+        firstOpen.recommendedAction ||
+        'CA Action: Review & resolve variance in Reconciliation Matrix',
+      badge: 'Discrepancy / Missing Info Identified',
+    })
+  } else {
+    insights.push({
+      id: 'ins-recon-clean',
+      dotColor: 'bg-emerald-400',
+      title: '1. Cross-Document Reconciliation Complete',
+      narrative: `${reconRows.length} financial cross-check(s) verified across uploaded primary records, bank statements, and government tax credits (${snapshot.discrepanciesResolvedCount} variance(s) resolved).`,
+      action: 'Ready for Workbench review & Final CA Preparation PDF generation',
+      badge: 'Verified Multi-Source Integrity',
+    })
+  }
+
+  // Insight 2: Regime / Corporate Preview Tax Insight
+  if (snapshot.isCorporatePreview) {
+    insights.push({
+      id: 'ins-tax',
       dotColor: 'bg-amber-400',
-      title: idleCashTitle,
-      narrative: idleCashNarrative,
-      action: idleCashAction,
-      breakout: {
-        assumedRate: `${assumedSavingsRate}% p.a.`,
-        estimatedBalance: formatINR(estimatedBalance),
-        hypotheticalGain: `+${formatINR(hypotheticalIncrementalReturn)}/yr`,
-      },
-      badge: 'Hypothetical Cashflow Model',
-    },
-    {
-      id: 'ins-3',
-      dotColor: 'bg-blue-400',
-      title: advanceTaxTitle,
-      narrative: advanceTaxNarrative,
-      action: advanceTaxAction,
-      badge: 'Compliance & Audit Check',
-    },
-  ]
+      title: '2. Corporate Return Preview (ITR-6 Unsupported)',
+      narrative: `P&L (${formatINR(snapshot.grossRevenue)} revenue, ${formatINR(snapshot.bookProfit ?? 0)} pre-tax profit) is extracted cleanly. Corporate tax calculation under Sec 115BAA or MAT u/s 115JB and Sec 32 tax depreciation require certified CA adjustments.`,
+      action: 'Review P&L / Part A-BS schedules & export 19-sheet Excel workpaper',
+      badge: 'Corporate Advisory Scope',
+    })
+  } else {
+    const balanceLine =
+      snapshot.refundAmount > 0
+        ? `Estimated net refund due: ${formatINR(snapshot.refundAmount)}.`
+        : `Estimated net tax payable: ${formatINR(snapshot.taxDueAmount)}.`
+    insights.push({
+      id: 'ins-tax',
+      dotColor: 'bg-sky-400',
+      title: `2. ${snapshot.selectedItrForm} • ${snapshot.recommendedRegime}`,
+      narrative: `Gross Total Income is ${formatINR(snapshot.grossTotalIncome)} with computed tax liability of ${formatINR(snapshot.taxLiability ?? 0)} and prepaid tax credits of ${formatINR(snapshot.taxPaid)}. ${balanceLine}`,
+      action: `Confirm schedule fields inside ${snapshot.selectedItrForm} Workbench`,
+      badge: 'Deterministic Tax Position',
+    })
+  }
+
+  // Insight 3: Governance / Non-Revenue & Source Evidence Status
+  insights.push({
+    id: 'ins-gov',
+    dotColor: snapshot.isCaApproved ? 'bg-emerald-400' : 'bg-amber-400',
+    title: snapshot.isCaApproved
+      ? '3. CA Partner Governance: Approved'
+      : '3. Governance State: Draft Workpaper',
+    narrative: `Current snapshot is ${snapshot.isCaApproved ? 'CA Partner Approved' : 'in Draft preparation'}. Non-revenue credits (loan proceeds, family transfers) and missing receipts remain explicitly separated from taxable income.`,
+    action: snapshot.isCaApproved
+      ? 'Download Final Preparation PDF & 19-Sheet Workpaper'
+      : 'Complete missing items & Partner sign-off before external utility filing',
+    badge: snapshot.isCaApproved ? 'Partner Sign-Off Recorded' : 'Draft Review Pending',
+  })
+
+  return insights
 }
 
 /**
- * Generates tailored Advance Tax Schedule based on client tax liability.
+ * Generates Advance Tax Schedule strictly from actual prepaid / computed liability.
  */
 export function generateAdvanceTaxSchedule(client, snapshot) {
-  if (snapshot.isIncomplete || snapshot.taxPaid === 0) {
+  if (!snapshot || snapshot.isIncomplete || snapshot.isCorporatePreview || !snapshot.taxLiability) {
     return [
-      { quarter: 'Q1 (June 15)', percentage: '15%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 June 2024' },
-      { quarter: 'Q2 (Sept 15)', percentage: '45%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 Sept 2024' },
-      { quarter: 'Q3 (Dec 15)', percentage: '75%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 Dec 2024' },
-      { quarter: 'Q4 (March 15)', percentage: '100%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 March 2025' },
+      { quarter: 'Q1 (June 15)', percentage: '15%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 June' },
+      { quarter: 'Q2 (Sept 15)', percentage: '45%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 Sept' },
+      { quarter: 'Q3 (Dec 15)', percentage: '75%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 Dec' },
+      { quarter: 'Q4 (March 15)', percentage: '100%', targetAmount: 0, paidAmount: 0, status: 'N/A', dueDate: '15 March' },
     ]
   }
 
-  const total = snapshot.taxPaid
-  const isProfessional = client.category?.includes('Professional')
-
-  if (isProfessional) {
-    // 44ADA allowed 100% on March 15
-    return [
-      { quarter: 'Q1 (June 15)', percentage: '—', targetAmount: 0, paidAmount: 0, status: 'EXEMPT', dueDate: 'Sec 44ADA Relief' },
-      { quarter: 'Q2 (Sept 15)', percentage: '—', targetAmount: 0, paidAmount: 0, status: 'EXEMPT', dueDate: 'Sec 44ADA Relief' },
-      { quarter: 'Q3 (Dec 15)', percentage: '—', targetAmount: 0, paidAmount: 0, status: 'EXEMPT', dueDate: 'Sec 44ADA Relief' },
-      { quarter: 'Q4 (March 15)', percentage: '100%', targetAmount: total, paidAmount: total, status: 'PAID', dueDate: '15 March 2025' },
-    ]
-  }
-
+  const netNeeded = Math.max(0, Number(snapshot.taxLiability || 0))
+  const paid = Number(snapshot.taxPaid || 0)
   return [
-    { quarter: 'Q1 (June 15)', percentage: '15%', targetAmount: Math.round(total * 0.15), paidAmount: Math.round(total * 0.15), status: 'PAID', dueDate: '15 June 2024' },
-    { quarter: 'Q2 (Sept 15)', percentage: '45%', targetAmount: Math.round(total * 0.45), paidAmount: Math.round(total * 0.45), status: 'PAID', dueDate: '15 Sept 2024' },
-    { quarter: 'Q3 (Dec 15)', percentage: '75%', targetAmount: Math.round(total * 0.75), paidAmount: Math.round(total * 0.75), status: 'PAID', dueDate: '15 Dec 2024' },
-    { quarter: 'Q4 (March 15)', percentage: '100%', targetAmount: total, paidAmount: total, status: 'PAID', dueDate: '15 March 2025' },
+    { quarter: 'Q1 (June 15)', percentage: '15%', targetAmount: Math.round(netNeeded * 0.15), paidAmount: Math.min(paid, Math.round(netNeeded * 0.15)), status: paid >= netNeeded * 0.15 ? 'COVERED' : 'CHECK_234C', dueDate: '15 June' },
+    { quarter: 'Q2 (Sept 15)', percentage: '45%', targetAmount: Math.round(netNeeded * 0.45), paidAmount: Math.min(paid, Math.round(netNeeded * 0.45)), status: paid >= netNeeded * 0.45 ? 'COVERED' : 'CHECK_234C', dueDate: '15 Sept' },
+    { quarter: 'Q3 (Dec 15)', percentage: '75%', targetAmount: Math.round(netNeeded * 0.75), paidAmount: Math.min(paid, Math.round(netNeeded * 0.75)), status: paid >= netNeeded * 0.75 ? 'COVERED' : 'CHECK_234C', dueDate: '15 Dec' },
+    { quarter: 'Q4 (March 15)', percentage: '100%', targetAmount: netNeeded, paidAmount: paid, status: paid >= netNeeded ? 'COVERED' : 'BALANCE_DUE', dueDate: '15 March' },
   ]
 }
 
 /**
- * Generates client-tailored communication drafts.
+ * Generates client-tailored communication drafts referencing genuine status and findings.
  */
 export function generateClientCommsDrafts(client, taxCase, snapshot, firmDetails, activeAy) {
   const clientName = client?.name || 'Taxpayer'
-  const clientPhone = client?.phone || '+91 90000 00000'
-  const clientEmail = client?.email || 'client.demo@example.com'
-  const clientId = client?.id || 'cli-001'
-  const refundAmount = client?.refundExpected || 0
+  const clientPhone = client?.phone || 'On File'
+  const clientEmail = client?.email || 'On File'
+  const openCount = snapshot?.openDiscrepanciesCount || 0
 
   return {
     MISSING_DOCS: {
-      title: `Missing Document Request (${clientName})`,
-      channel: 'WhatsApp Business API',
-      recipient: `${clientName} (${clientPhone})`,
-      message: `Dear ${clientName},\n\nGreetings from ${firmDetails.firmName}.\n\nDuring our reconciliation review for ${activeAy}, our audit team noted that supporting statements or TDS documentation for your file are currently pending.\n\nPlease upload them securely at our demo client portal: https://demo.sharmaca.in/vault/${clientId}\n\nOur system processes documents in simulated memory without storing passwords.\n\nWarm regards,\nCA Rajesh Sharma, FCA (Demo Partner)`,
+      title: `Missing Information / Clarification Request (${clientName})`,
+      channel: 'Client Portal & Email',
+      recipient: `${clientName} (${clientEmail})`,
+      message: `Dear ${clientName},\n\nGreetings from ${firmDetails.firmName}.\n\nWhile preparing your return for ${activeAy}, our team noted ${openCount > 0 ? `${openCount} open verification item(s)` : 'supporting tax statements'} requiring your confirmation or updated document upload via the Client Portal.\n\nWarm regards,\n${firmDetails.firmName}`,
     },
     DISCREPANCY_ALERT: {
-      title: `AIS Tax Reconciliation Notice (${clientName})`,
-      channel: 'WhatsApp Business API',
+      title: `Reconciliation Findings Summary (${clientName})`,
+      channel: 'Client Portal & WhatsApp',
       recipient: `${clientName} (${clientPhone})`,
-      message: `Dear ${clientName},\n\nWe have completed cross-referencing your documents against your official AIS statement from the Income Tax Department for ${activeAy}.\n\nKey Findings:\n• Reported Savings Interest: ₹${formatINR(snapshot.savingsInterest)}\n• Reported Capital Gains: ₹${formatINR(snapshot.ltcgUtilized)}\n• Estimated Illustrative Refund: ₹${formatINR(refundAmount)}\n\nTo ensure complete compliance and avoid defective notices under Section 139(9), we have reconciled all figures in your 3-way matrix.\n\nRegards,\n${firmDetails.firmName}`,
+      message: `Dear ${clientName},\n\nWe have reconciled your uploaded records for ${activeAy}.\n\nKey Metrics:\n• Total Income / Revenue: ${formatINR(snapshot?.grossIncome || 0)}\n• Variance / Missing Items Flagged: ${formatINR(snapshot?.missingIncomeIdentified || 0)}\n• Open Items Awaiting Confirmation: ${openCount}\n\nPlease respond on your Client Portal so we can finalize your return.\n\nRegards,\n${firmDetails.firmName}`,
     },
     FILING_READY: {
-      title: `ITR Filing Pack Signed Off (${clientName})`,
-      channel: 'Email & WhatsApp',
+      title: `ITR Preparation Summary Ready (${clientName})`,
+      channel: 'Email',
       recipient: `${clientName} (${clientEmail})`,
-      message: `Dear ${clientName},\n\nCA Rajesh Sharma (Demo Partner • FCA #DEMO049281) has reviewed and completed simulated sign-off on your ${client?.itrType || 'ITR'} filing pack for ${activeAy}.\n\nKey Highlights:\n• Assessee Name: ${clientName} (${client?.pan})\n• Gross Total Earnings: ₹${formatINR(snapshot.grossIncome)}\n• Illustrative Refund Due: ₹${formatINR(refundAmount)}\n• Demonstration Digest Hash: ${taxCase?.approval?.sha256Hash || 'demo-sha256-e3b0c44298fc1c14'}\n\nPlease review your sample 2-Page Visual Financial Eye-Opener report attached.\n\nRegards,\n${firmDetails.firmName}`,
+      message: `Dear ${clientName},\n\nYour ${snapshot?.selectedItrForm || client?.itrType || 'ITR'} preparation workpaper for ${activeAy} (${snapshot?.isCaApproved ? 'CA Partner Approved' : 'Draft Review'}) is ready.\n\nHighlights:\n• Gross Total Income / Revenue: ${formatINR(snapshot?.grossIncome || 0)}\n• Prepaid Tax Credits: ${formatINR(snapshot?.taxPaid || 0)}\n• ${snapshot?.isCorporatePreview ? 'Corporate Tax: Pending CA Adjustment' : snapshot?.refundAmount > 0 ? `Estimated Refund: ${formatINR(snapshot.refundAmount)}` : `Net Payable: ${formatINR(snapshot?.taxDueAmount || 0)}`}\n\nRegards,\n${firmDetails.firmName}`,
     },
   }
 }

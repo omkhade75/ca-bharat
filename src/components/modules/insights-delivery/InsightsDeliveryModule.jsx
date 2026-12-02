@@ -42,7 +42,17 @@ import {
 
 export default function InsightsDeliveryModule() {
   const navigate = useNavigate()
-  const { activeClient, activeTaxCase, activeClientDocs, recordReportGenerated, auditLogs, firmDetails, activeAy } = useApp()
+  const {
+    activeClient,
+    activeTaxCase,
+    activeClientDocs,
+    backendTaxComparison,
+    backendReconciliation,
+    recordReportGenerated,
+    auditLogs,
+    firmDetails,
+    activeAy,
+  } = useApp()
 
   const [activeTab, setActiveTab] = useState('EYE_OPENER') // 'EYE_OPENER', 'GOLD_ADVISORY', 'COMMS', 'AUDIT'
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
@@ -50,8 +60,14 @@ export default function InsightsDeliveryModule() {
   const [copiedCommsId, setCopiedCommsId] = useState(null)
   const [selectedCommsTemplate, setSelectedCommsTemplate] = useState('MISSING_DOCS')
 
-  // Derive client-specific financial snapshot & intelligence with actual client docs
-  const snapshot = deriveClientFinancialSnapshot(activeClient, activeTaxCase, activeClientDocs)
+  // Derive client-specific financial snapshot & intelligence strictly from live canonical backend outputs
+  const snapshot = deriveClientFinancialSnapshot(
+    activeClient,
+    activeTaxCase,
+    activeClientDocs,
+    backendTaxComparison,
+    backendReconciliation
+  )
   const yoyData = generateYoYData(activeClient, snapshot)
   const allocationData = generateAllocationData(activeClient, snapshot)
   const clientInsights = generateClientWealthInsights(activeClient, activeTaxCase, snapshot)
@@ -106,7 +122,19 @@ export default function InsightsDeliveryModule() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {!snapshot.isIncomplete && (
+            <span
+              data-testid="insights-approval-badge"
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg border ${
+                snapshot.isCaApproved
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
+              }`}
+            >
+              {snapshot.isCaApproved ? 'CA-Approved Insights ✓' : 'Draft Insights (Pre-Approval)'}
+            </span>
+          )}
           <button
             onClick={() => {
               if (snapshot.isIncomplete) {
@@ -238,94 +266,140 @@ export default function InsightsDeliveryModule() {
             </div>
           ) : (
             <>
-              {/* Executive Eye-Opener Scorecard */}
+              {/* Executive Scorecard strictly tailored to Customer Profile (Book Profit separated from Taxable Income) */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-xs">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                    Total Annual Earnings
+                    {snapshot.grossRevenue > 0
+                      ? 'Gross Business Turnover'
+                      : snapshot.customerSegment === 'FREELANCER_STUDENT'
+                      ? 'Gross Professional Receipts & Income'
+                      : 'Gross Total Income'}
                   </span>
-                  <div className="text-2xl font-bold text-slate-900 mt-1 font-mono">
+                  <div className="text-2xl font-bold text-[#142B4A] mt-1 font-mono tabular-nums">
                     {formatINR(snapshot.grossIncome)}
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">Salary + Other Sources + Gains</p>
+                  <p className="text-[11px] text-slate-600 mt-1">
+                    {snapshot.bookProfit !== null ? (
+                      <>
+                        Book Profit (PBT): <strong className="text-slate-900">{formatINR(snapshot.bookProfit)}</strong>
+                        {!snapshot.isCorporatePreview && (
+                          <> • Taxable GTI: <strong className="text-slate-900">{formatINR(snapshot.grossTotalIncome)}</strong></>
+                        )}
+                      </>
+                    ) : snapshot.customerSegment === 'FREELANCER_STUDENT' ? (
+                      <>
+                        Receipts: <strong>{formatINR(snapshot.profReceipts)}</strong> • Bank Interest: <strong>{formatINR(snapshot.savingsInterest)}</strong>
+                      </>
+                    ) : (
+                      <>GTI across active heads ({snapshot.selectedItrForm})</>
+                    )}
+                  </p>
                 </div>
 
                 <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-xs">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                    Effective Tax Rate
+                    {snapshot.isCorporatePreview ? 'Corporate Tax (Preview)' : 'Tax Liability & Prepaid Credits'}
                   </span>
-                  <div className="text-2xl font-bold text-teal-700 mt-1 font-mono">
-                    {snapshot.effectiveTaxRate}%
+                  <div className="text-2xl font-bold text-[#142B4A] mt-1 font-mono tabular-nums">
+                    {snapshot.isCorporatePreview
+                      ? 'Pending CA'
+                      : snapshot.taxLiability !== null
+                      ? formatINR(snapshot.taxLiability)
+                      : 'Pending'}
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">Total Tax: {formatINR(snapshot.taxPaid)}</p>
+                  <p className="text-[11px] text-slate-600 mt-1">
+                    Prepaid Credits: {formatINR(snapshot.taxPaid)}
+                    {snapshot.effectiveTaxRate ? ` • Eff. Rate: ${snapshot.effectiveTaxRate}%` : ''}
+                  </p>
                 </div>
 
                 <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-xs">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                    Savings & Wealth Ratio
+                    Reconciliation &amp; Exclusions
                   </span>
-                  <div className="text-2xl font-bold text-emerald-600 mt-1 font-mono">
-                    {snapshot.savingsRate}%
+                  <div className={`text-2xl font-bold mt-1 font-mono tabular-nums ${snapshot.openDiscrepanciesCount > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'}`}>
+                    {snapshot.openDiscrepanciesCount} Open / {snapshot.discrepanciesResolvedCount} Resolved
                   </div>
-                  <p className="text-[11px] text-emerald-600 font-medium mt-1">Documented Deductions & Wealth</p>
+                  <p className="text-[11px] text-slate-600 mt-1">
+                    Variance Reviewed: {formatINR(snapshot.missingIncomeIdentified)}
+                  </p>
                 </div>
 
                 <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-xs">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                    Living Expenses (Est.)
+                    Governance &amp; Status
                   </span>
-                  <div className="text-2xl font-bold text-slate-700 mt-1 font-mono">
-                    {formatINR(snapshot.estimatedExpenses)}
+                  <div className={`text-xl font-bold mt-1 ${snapshot.isCaApproved ? 'text-[#10B981]' : 'text-[#142B4A]'}`}>
+                    {snapshot.isCaApproved ? 'CA-Approved ✓' : 'Draft Review'}
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">~{formatINR(Math.round(snapshot.estimatedExpenses / 12))}/month</p>
+                  <p className="text-[11px] text-slate-600 mt-1">
+                    {snapshot.selectedItrForm} • {snapshot.recommendedRegime}
+                  </p>
                 </div>
               </div>
 
-              {/* Calculation Methodology & Visible Assumptions Card */}
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs">
+              {/* Calculation Basis Card (Explicit Book Profit vs Taxable Profit & Non-Revenue Distinction) */}
+              <div className="bg-[#F5F7FB] rounded-xl p-4 border border-slate-200 text-xs">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-slate-500" />
-                    <span className="font-bold text-slate-800">Calculation Methodology & Visible Assumptions</span>
+                    <Info className="w-4 h-4 text-[#2563EB]" />
+                    <span className="font-bold text-[#142B4A]">Book Profit vs Taxable Profit &amp; Accounting Scope</span>
                   </div>
-                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
-                    Client Context: {activeClient?.name}
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                    Profile: {snapshot.customerSegment.replace(/_/g, ' ')}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-600 text-[11px] pt-1">
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="font-semibold text-slate-800 block mb-0.5">Living Expenses Formula</span>
-                    <span>Gross Earnings ({formatINR(snapshot.grossIncome)}) − Taxes ({formatINR(snapshot.taxPaid)}) − Documented Savings ({formatINR(snapshot.savingsAndInvestments)}) = <strong className="text-slate-900">{formatINR(snapshot.estimatedExpenses)}</strong></span>
+                    <span className="font-semibold text-slate-800 block mb-0.5">
+                      {snapshot.bookProfit !== null ? 'Book Profit (P&L) vs Taxable Profit' : 'Receipts & Income Head Basis'}
+                    </span>
+                    <span>
+                      {snapshot.bookProfit !== null
+                        ? `Revenue (${formatINR(snapshot.grossRevenue)}) − Expenses (${formatINR(snapshot.totalExpenses)}) = Book Profit (${formatINR(snapshot.bookProfit)}); ${snapshot.isCorporatePreview ? 'Taxable profit pending Sec 32/MAT CA compute.' : `Taxable PGBP Adopted: ${formatINR(snapshot.taxableProfit)}.`}`
+                        : snapshot.customerSegment === 'FREELANCER_STUDENT'
+                        ? `Gross Professional Receipts: ${formatINR(snapshot.profReceipts)} (Book Profit N/A — actual ledger/44ADA evaluation applies separately from family transfers).`
+                        : `Salary / Other Heads Taxable Base: ${formatINR(snapshot.grossTotalIncome)} per Form 16 & AIS.`}
+                    </span>
                   </div>
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="font-semibold text-slate-800 block mb-0.5">Effective Tax Rate Formula</span>
-                    <span>Total Tax Deposited ({formatINR(snapshot.taxPaid)}) ÷ Gross Earnings ({formatINR(snapshot.grossIncome)}) = <strong className="text-teal-700">{snapshot.effectiveTaxRate}%</strong></span>
+                    <span className="font-semibold text-slate-800 block mb-0.5">Tax Position Breakdown</span>
+                    <span>
+                      {snapshot.isCorporatePreview
+                        ? 'Corporate tax calculation awaits statutory CA depreciation & Sec 115BAA/MAT inputs.'
+                        : snapshot.refundAmount > 0
+                        ? `Prepaid Tax (${formatINR(snapshot.taxPaid)}) exceeds Liability (${formatINR(snapshot.taxLiability ?? 0)}) -> Refund ${formatINR(snapshot.refundAmount)}`
+                        : `Net Payable after Credits: ${formatINR(snapshot.taxDueAmount)}`}
+                    </span>
                   </div>
                   <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                    <span className="font-semibold text-slate-800 block mb-0.5">Idle Cash Assumption</span>
-                    <span>Assumed 3.0% p.a. savings bank interest vs 7.0% p.a. auto-sweep FD rate. Illustrative model subject to Section 56(2) taxation.</span>
+                    <span className="font-semibold text-slate-800 block mb-0.5">Evidence &amp; Non-Income Separation</span>
+                    <span>
+                      {snapshot.totalFindingsCount} validation finding(s), {snapshot.openDiscrepanciesCount} open reconciliation row(s). Loan receipts &amp; family transfers excluded from income.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* 3 Critical Wealth Insights (The Differentiator) */}
+              {/* 3 Real CA Action Insights */}
               <div className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-teal-400 bg-teal-500/20 px-2 py-0.5 rounded border border-teal-500/30">
-                        Engine 2 Prototype Intelligence
+                        Deterministic CA Audit Intelligence
                       </span>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
-                        Illustrative Examples • Requires CA Review
+                        Canonical Data • Subject to CA Review
                       </span>
                     </div>
                     <h3 className="text-base font-bold text-white mt-1">
-                      3 Critical Wealth Action Insights for {activeClient?.name}
+                      Key Findings &amp; Return Readiness Insights for {activeClient?.name}
                     </h3>
                   </div>
                   <span className="text-xs text-slate-400 hidden sm:inline">
-                    Simulated from {activeClient?.name}'s AIS & Form 16 Records
+                    Derived from {activeClientDocs?.length || 0} Vault Document(s)
                   </span>
                 </div>
 
@@ -383,24 +457,24 @@ export default function InsightsDeliveryModule() {
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">
-                        3-Year Financial Trajectory — {activeClient?.name}
+                        Extracted Income, Profit &amp; Tax Breakdown — {activeClient?.name}
                       </h3>
-                      <p className="text-xs text-slate-500">Gross Income vs Taxes Paid vs Wealth Creation ({activeAy})</p>
+                      <p className="text-xs text-slate-500">Real canonical streams, prepaid tax credits &amp; tax liability ({activeAy})</p>
                     </div>
                   </div>
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={yoyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                         <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                        <YAxis tickFormatter={(val) => `₹${val / 100000}L`} tick={{ fontSize: 11 }} />
+                        <YAxis tickFormatter={(val) => `₹${(val / 100000).toFixed(1)}L`} tick={{ fontSize: 11 }} />
                         <Tooltip
                           formatter={(val) => formatINR(val)}
                           contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '11px' }}
                         />
                         <Legend wrapperStyle={{ fontSize: '11px' }} />
-                        <Bar dataKey="income" name="Gross Income" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="savings" name="Savings & Investments" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="tax" name="Taxes Paid" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="income" name="Income / Revenue / Profit" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="savings" name="Credits / Deductions" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="tax" name="Tax Liability" fill="#f43f5e" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -411,9 +485,9 @@ export default function InsightsDeliveryModule() {
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">
-                        Income Allocation — Where {activeClient?.name}'s {formatINR(snapshot.grossIncome)} Goes
+                        Head-Wise Composition — {activeClient?.name} ({formatINR(snapshot.grossIncome)})
                       </h3>
-                      <p className="text-xs text-slate-500">Living expenses, tax payments & statutory deductions</p>
+                      <p className="text-xs text-slate-500">Breakdown by extracted statutory income head</p>
                     </div>
                   </div>
                   <div className="h-64 w-full flex items-center justify-center">
@@ -769,34 +843,78 @@ export default function InsightsDeliveryModule() {
                 <p className="font-mono font-bold text-slate-900 text-sm">{formatINR(snapshot.grossIncome)}</p>
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 uppercase font-semibold">Illustrative Tax Refund</span>
-                <p className="font-mono font-bold text-emerald-700 text-sm">{formatINR(activeClient?.refundExpected || 0)}</p>
+                <span className="text-[10px] text-slate-500 uppercase font-semibold">
+                  {snapshot.isCorporatePreview
+                    ? 'Corporate Tax Status'
+                    : snapshot.refundAmount > 0
+                    ? 'Verified Refund'
+                    : snapshot.taxDueAmount > 0
+                    ? 'Net Tax Payable'
+                    : 'Net Tax Balance'}
+                </span>
+                <p
+                  className={`font-mono font-bold text-sm ${
+                    snapshot.isCorporatePreview
+                      ? 'text-amber-700'
+                      : snapshot.refundAmount > 0
+                      ? 'text-emerald-700'
+                      : snapshot.taxDueAmount > 0
+                      ? 'text-rose-700'
+                      : 'text-slate-900'
+                  }`}
+                >
+                  {snapshot.isCorporatePreview
+                    ? 'Pending CA Adj.'
+                    : formatINR(
+                        snapshot.refundAmount > 0
+                          ? snapshot.refundAmount
+                          : snapshot.taxDueAmount
+                      )}
+                </p>
               </div>
             </div>
 
-            {/* Financial Health Indicators */}
+            {/* Financial & Reconciliation Indicators */}
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                 <span className="text-slate-500 text-[10px] uppercase font-semibold block">Effective Tax Rate</span>
-                <span className="text-base font-bold text-teal-700 font-mono">{snapshot.effectiveTaxRate}%</span>
+                <span className="text-base font-bold text-teal-700 font-mono">
+                  {snapshot.isCorporatePreview
+                    ? 'Pending'
+                    : snapshot.effectiveTaxRate !== null
+                    ? `${snapshot.effectiveTaxRate}%`
+                    : '0.0%'}
+                </span>
                 <span className="text-[10px] text-slate-400 block mt-0.5">Tax Paid: {formatINR(snapshot.taxPaid)}</span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-slate-500 text-[10px] uppercase font-semibold block">Savings & Wealth Ratio</span>
-                <span className="text-base font-bold text-emerald-600 font-mono">{snapshot.savingsRate}%</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">Documented: {formatINR(snapshot.savingsAndInvestments)}</span>
+                <span className="text-slate-500 text-[10px] uppercase font-semibold block">Open Discrepancies</span>
+                <span className="text-base font-bold text-amber-700 font-mono">{snapshot.openDiscrepanciesCount}</span>
+                <span className="text-[10px] text-slate-400 block mt-0.5">
+                  Resolved: {snapshot.discrepanciesResolvedCount} • Checks: {snapshot.totalFindingsCount}
+                </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-slate-500 text-[10px] uppercase font-semibold block">Est. Living Expenses</span>
-                <span className="text-base font-bold text-slate-700 font-mono">{formatINR(snapshot.estimatedExpenses)}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">~{formatINR(Math.round(snapshot.estimatedExpenses / 12))}/mo</span>
+                <span className="text-slate-500 text-[10px] uppercase font-semibold block">Reconciled Variances</span>
+                <span className="text-base font-bold text-slate-700 font-mono">{formatINR(snapshot.missingIncomeIdentified)}</span>
+                <span className="text-[10px] text-slate-400 block mt-0.5">
+                  {snapshot.selectedItrForm} • {snapshot.recommendedRegime}
+                </span>
               </div>
             </div>
 
             <div className="border border-slate-200 rounded-lg p-4 space-y-2">
-              <h4 className="font-bold text-slate-900">Tax Optimization & Statutory Deductions Breakdown</h4>
+              <h4 className="font-bold text-slate-900">Statutory Tax Computation & Reconciliation Summary</h4>
               <p className="text-slate-600 leading-relaxed text-[11px]">
-                By filing under the statutory optimized regime with verified deductions, {activeClient?.name} retained maximum capital. With total TDS/Advance tax paid of {formatINR(snapshot.taxPaid)}, an illustrative electronic refund of <b>{formatINR(activeClient?.refundExpected || 0)}</b> is indicated. (Sample tax computation for demonstration only).
+                {snapshot.isCorporatePreview
+                  ? `${activeClient?.name} is evaluated in ITR-6 Preview mode. Revenue (${formatINR(snapshot.grossRevenue)}), expenses (${formatINR(snapshot.totalExpenses)}), and pre-tax profit (${formatINR(snapshot.bookProfit ?? 0)}) come from validated Trial Balance, Bank, and GST sources; corporate tax under Sec 115BAA / MAT 115JB remains pending CA input.`
+                  : `Computed under ${snapshot.recommendedRegime} (${snapshot.selectedItrForm}) on validated canonical financial records for ${activeClient?.name}. Total prepaid TDS/advance tax recorded is ${formatINR(snapshot.taxPaid)} against verified tax liability of ${formatINR(snapshot.taxLiability ?? 0)}${
+                      snapshot.refundAmount > 0
+                        ? `, indicating an estimated refund of ${formatINR(snapshot.refundAmount)}.`
+                        : snapshot.taxDueAmount > 0
+                        ? `, indicating net tax payable of ${formatINR(snapshot.taxDueAmount)}.`
+                        : ', with nil net balance due.'
+                    }`}
               </p>
             </div>
 
@@ -815,12 +933,12 @@ export default function InsightsDeliveryModule() {
 
             {/* Visible Assumptions Callout */}
             <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-[10.5px] text-slate-500 space-y-1">
-              <span className="font-semibold text-slate-700 block">Report Assumptions:</span>
+              <span className="font-semibold text-slate-700 block">Report Basis & Statutory Guardrails:</span>
               <ul className="list-disc pl-4 space-y-0.5">
-                <li>Living Expenses = Gross Annual Earnings minus Taxes Paid and Documented Savings/Investments.</li>
-                <li>Effective Tax Rate = Total Tax Deposited divided by Gross Annual Earnings.</li>
-                <li>Savings interest model assumes 3.0% savings yield vs 7.0% auto-sweep FD rate. Not guaranteed.</li>
-                <li>All tax computations and regime choices require certification by a licensed CA.</li>
+                {(snapshot.assumptions || []).map((a, idx) => (
+                  <li key={idx}>{a}</li>
+                ))}
+                <li>All tax computations, reconciliations, and regime choices require final sign-off by a licensed Chartered Accountant.</li>
               </ul>
             </div>
           </div>
