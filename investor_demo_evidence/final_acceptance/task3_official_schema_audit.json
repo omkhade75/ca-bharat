@@ -1,0 +1,223 @@
+[
+  {
+    "form": "ITR-1",
+    "official_schema_id": "CBDT-ITR1-AY2026-27-V1.1",
+    "official_schema_version": "ITR-1_2026_Main_V1.1",
+    "schema_file_present": true,
+    "checksum_verified": true,
+    "supported_for_validation": true,
+    "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT_e-Filing_ITR%201_Validation%20Rules_AY%202026-27.pdf",
+    "total_registry_fields": 54,
+    "exact_schema_path_matches": 0,
+    "mismatched_registry_paths_count": 54,
+    "sample_mismatched_paths": [
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.PAN",
+        "label": "Permanent Account Number (PAN)",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.PAN"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.AssesseeName",
+        "label": "Taxpayer Legal Name",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.AssesseeName"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.DOB",
+        "label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.DOB"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.FatherName",
+        "label": "Father's Name (Verification Declaration)",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.FatherName"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.Address",
+        "label": "Street / Flat / Locality Address",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.Address"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.City",
+        "label": "City / Town / District",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.City"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.StateCode",
+        "label": "State Code (CBDT 01-37)",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.StateCode"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.PinCode",
+        "label": "PIN Code (6 digits)",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.PinCode"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.EmailAddress",
+        "label": "Registered Email",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.EmailAddress"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.MobileNo",
+        "label": "Mobile Number",
+        "registry_json_path": "ITR.ITR1.PersonalInfo.MobileNo"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.ResidentialStatus",
+        "label": "Residential Status",
+        "registry_json_path": "ITR.ITR1.FilingStatus.ResidentialStatus"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.ReturnFileSec",
+        "label": "Filing Section (139(1)/139(4))",
+        "registry_json_path": "ITR.ITR1.FilingStatus.ReturnFileSec"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.OptOutNewTaxRegime",
+        "label": "Tax Regime Selection",
+        "registry_json_path": "ITR.ITR1.FilingStatus.OptOutNewTaxRegime"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.TaxYear",
+        "label": "Assessment Year / Tax Year",
+        "registry_json_path": "ITR.ITR1.FilingStatus.TaxYear"
+      },
+      {
+        "schedule_id": "Schedule_S",
+        "field_id": "ScheduleS.SalaryUs17_1",
+        "label": "Salary u/s 17(1)",
+        "registry_json_path": "ITR.ITR1.ScheduleS.SalaryUs17_1"
+      }
+    ]
+  },
+  {
+    "form": "ITR-3",
+    "official_schema_id": "CBDT-ITR3-AY2026-27-V1.1",
+    "official_schema_version": "ITR-3_2026_Main_V1.1",
+    "schema_file_present": true,
+    "checksum_verified": true,
+    "supported_for_validation": true,
+    "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/CBDT_e-filing_ITR-3_Validation%20Rules_V1.0_AY%2026-27.pdf",
+    "total_registry_fields": 74,
+    "exact_schema_path_matches": 0,
+    "mismatched_registry_paths_count": 74,
+    "sample_mismatched_paths": [
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.PAN",
+        "label": "Permanent Account Number (PAN)",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.PAN"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.AssesseeName",
+        "label": "Taxpayer Legal Name",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.AssesseeName"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.DOB",
+        "label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.DOB"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.FatherName",
+        "label": "Father's Name (Verification Declaration)",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.FatherName"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.Address",
+        "label": "Street / Flat / Locality Address",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.Address"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.City",
+        "label": "City / Town / District",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.City"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.StateCode",
+        "label": "State Code (CBDT 01-37)",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.StateCode"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.PinCode",
+        "label": "PIN Code (6 digits)",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.PinCode"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.EmailAddress",
+        "label": "Registered Email",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.EmailAddress"
+      },
+      {
+        "schedule_id": "PartA_GEN",
+        "field_id": "PersonalInfo.MobileNo",
+        "label": "Mobile Number",
+        "registry_json_path": "ITR.ITR3.PersonalInfo.MobileNo"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.ResidentialStatus",
+        "label": "Residential Status",
+        "registry_json_path": "ITR.ITR3.FilingStatus.ResidentialStatus"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.ReturnFileSec",
+        "label": "Filing Section (139(1)/139(4))",
+        "registry_json_path": "ITR.ITR3.FilingStatus.ReturnFileSec"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.OptOutNewTaxRegime",
+        "label": "Tax Regime Selection",
+        "registry_json_path": "ITR.ITR3.FilingStatus.OptOutNewTaxRegime"
+      },
+      {
+        "schedule_id": "FilingStatus",
+        "field_id": "FilingStatus.TaxYear",
+        "label": "Assessment Year / Tax Year",
+        "registry_json_path": "ITR.ITR3.FilingStatus.TaxYear"
+      },
+      {
+        "schedule_id": "Schedule_S",
+        "field_id": "ScheduleS.SalaryUs17_1",
+        "label": "Salary u/s 17(1)",
+        "registry_json_path": "ITR.ITR3.ScheduleS.SalaryUs17_1"
+      }
+    ]
+  },
+  {
+    "form": "ITR-6",
+    "official_schema_id": "UNSUPPORTED-ITR-6-AY2026-27",
+    "official_schema_version": "ITR-6_2026_Main_V1.0",
+    "schema_file_present": false,
+    "checksum_verified": false,
+    "supported_for_validation": false,
+    "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/CBDT__e-Filing_ITR-6_Validation%20Rules_Version%201.0_AY%202026-27.pdf",
+    "total_registry_fields": 67,
+    "exact_schema_path_matches": "N/A (schema not bundled)",
+    "mismatched_registry_paths_count": "N/A",
+    "sample_mismatched_paths": []
+  }
+]

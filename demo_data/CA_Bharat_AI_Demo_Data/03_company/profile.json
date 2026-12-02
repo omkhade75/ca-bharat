@@ -1,0 +1,19 @@
+{
+  "id": "03_company",
+  "name": "Apex Technologies Demo Pvt. Ltd.",
+  "taxpayer_type": "domestic private limited company",
+  "taxpayer_id": "DEMO-03",
+  "assessment_year": "2026-27",
+  "financial_year": "2025-26",
+  "synthetic": true,
+  "candidate_itr": "ITR-6 preparation preview ONLY",
+  "income_sources": [
+    "business"
+  ],
+  "accounting_basis": "mercantile",
+  "regime_preference": "not selected; CA decision required",
+  "address": "Demo locality, Mumbai, Maharashtra",
+  "bank_account": "DEMO-ACCOUNT-03",
+  "company_id": "DEMO-CIN-03",
+  "is_section_11_exempt": false
+}

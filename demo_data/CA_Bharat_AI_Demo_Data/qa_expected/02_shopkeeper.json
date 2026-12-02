@@ -1,0 +1,52 @@
+{
+  "case_id": "02_shopkeeper",
+  "initial_values": {
+    "sales": 4200000,
+    "expenses": 3100000,
+    "book_profit": 1100000,
+    "bank_credits": 4268000,
+    "bank_interest": 18000,
+    "declared_interest": 12000,
+    "gross_rent": 180000
+  },
+  "expected_review_items": [
+    {
+      "id": "SHOP-INT",
+      "field": "Interest income",
+      "source_a": 12000,
+      "source_b": 18000,
+      "difference_b_minus_a": 6000,
+      "expected_action": "Confirm interest certificate."
+    },
+    {
+      "id": "SHOP-BANK",
+      "field": "Bank credits vs sales",
+      "source_a": 4200000,
+      "source_b": 4268000,
+      "difference_b_minus_a": 68000,
+      "expected_action": "Classify 50000 loan and 18000 interest separately; not missing shop sales."
+    },
+    {
+      "id": "SHOP-HP",
+      "field": "Municipal tax evidence",
+      "source_a": null,
+      "source_b": null,
+      "difference_b_minus_a": null,
+      "expected_action": "Request paid tax receipt; no unsupported deduction."
+    }
+  ],
+  "after_ca_resolution": {
+    "sales": 4200000,
+    "expenses": 3100000,
+    "book_profit": 1100000,
+    "gross_rent": 180000,
+    "municipal_tax_paid": 12000,
+    "net_annual_value_before_statutory_deduction": 168000,
+    "interest": 18000,
+    "loan_receipt_excluded_from_income": 50000
+  },
+  "notes": [
+    "Book profit is not automatically taxable business profit. Full balance sheet, advance tax/TDS and additional tax particulars may require CA input."
+  ],
+  "not_a_statutory_tax_oracle": true
+}

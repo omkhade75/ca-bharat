@@ -1,0 +1,210 @@
+[
+  {
+    "case_id": "01_salary",
+    "before": [
+      {
+        "id": "row-salary-gross",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Gross Salary u/s 17(1) + 17(2)",
+        "source_a": 960000.0,
+        "source_b": 960000.0,
+        "diff": null,
+        "is_resolved": true
+      },
+      {
+        "id": "row-tds-192",
+        "discrepancy_category": "Tax credit mismatch",
+        "field_label": "Salary TDS Credit u/s 192",
+        "source_a": 48000.0,
+        "source_b": 46000.0,
+        "diff": -2000.0,
+        "is_resolved": false
+      }
+    ],
+    "after": [
+      {
+        "id": "row-salary-gross",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Gross Salary u/s 17(1) + 17(2)",
+        "source_a": 960000.0,
+        "source_b": 960000.0,
+        "resolved_value": 960000.0,
+        "action": "NO_ACTION",
+        "is_resolved": true,
+        "ca_notes": null
+      },
+      {
+        "id": "row-tds-192",
+        "discrepancy_category": "Tax credit mismatch",
+        "field_label": "Salary TDS Credit u/s 192",
+        "source_a": 48000.0,
+        "source_b": 46000.0,
+        "resolved_value": 48000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Verified corrected TRACES Form 26AS Rs 48,000."
+      }
+    ]
+  },
+  {
+    "case_id": "02_shopkeeper",
+    "before": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 12000.0,
+        "source_b": 18000.0,
+        "diff": 6000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-shop-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs sales",
+        "source_a": 4200000.0,
+        "source_b": 4268000.0,
+        "diff": 68000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-shop-municipal-tax",
+        "discrepancy_category": "Missing supporting evidence",
+        "field_label": "Municipal tax evidence",
+        "source_a": null,
+        "source_b": null,
+        "diff": null,
+        "is_resolved": false
+      }
+    ],
+    "after": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 12000.0,
+        "source_b": 18000.0,
+        "resolved_value": 18000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Confirmed savings interest certificate Rs 18,000."
+      },
+      {
+        "id": "row-shop-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs sales",
+        "source_a": 4200000.0,
+        "source_b": 4268000.0,
+        "resolved_value": 4200000.0,
+        "action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "ca_notes": "Excluded Rs 50,000 loan & Rs 18,000 interest from shop turnover."
+      },
+      {
+        "id": "row-shop-municipal-tax",
+        "discrepancy_category": "Missing supporting evidence",
+        "field_label": "Municipal tax evidence",
+        "source_a": null,
+        "source_b": 12000.0,
+        "resolved_value": 12000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Verified municipal tax receipt Rs 12,000."
+      }
+    ]
+  },
+  {
+    "case_id": "03_company",
+    "before": [
+      {
+        "id": "row-company-revenue",
+        "discrepancy_category": "Unrecorded business invoice",
+        "field_label": "Revenue reconciliation",
+        "source_a": 8500000.0,
+        "source_b": 8650000.0,
+        "diff": 150000.0,
+        "is_resolved": false
+      }
+    ],
+    "after": [
+      {
+        "id": "row-company-revenue",
+        "discrepancy_category": "Unrecorded business invoice",
+        "field_label": "Revenue reconciliation",
+        "source_a": 8500000.0,
+        "source_b": 8650000.0,
+        "resolved_value": 8650000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Booked unposted invoice INV-150 (1,50,000) to Revenue & Receivables."
+      }
+    ]
+  },
+  {
+    "case_id": "04_student",
+    "before": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 8000.0,
+        "source_b": 8000.0,
+        "diff": 0.0,
+        "is_resolved": true
+      },
+      {
+        "id": "row-student-receipts",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Professional receipts",
+        "source_a": 300000.0,
+        "source_b": 320000.0,
+        "diff": 20000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-student-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs invoices",
+        "source_a": 320000.0,
+        "source_b": 348000.0,
+        "diff": 28000.0,
+        "is_resolved": false
+      }
+    ],
+    "after": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 8000.0,
+        "source_b": 8000.0,
+        "resolved_value": 8000.0,
+        "action": "NO_ACTION",
+        "is_resolved": true,
+        "ca_notes": null
+      },
+      {
+        "id": "row-student-receipts",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Professional receipts",
+        "source_a": 300000.0,
+        "source_b": 320000.0,
+        "resolved_value": 320000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Confirmed Rs 3,20,000 freelance receipts per invoice register."
+      },
+      {
+        "id": "row-student-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs invoices",
+        "source_a": 320000.0,
+        "source_b": 348000.0,
+        "resolved_value": 320000.0,
+        "action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "ca_notes": "Excluded Rs 20,000 family maintenance transfer + Rs 8,000 interest."
+      }
+    ]
+  }
+]

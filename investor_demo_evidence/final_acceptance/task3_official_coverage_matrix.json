@@ -1,0 +1,2748 @@
+{
+  "01_salary": {
+    "summary": {
+      "case_id": "01_salary",
+      "itr_form": "ITR-1",
+      "official_schema_version": "ITR-1_2026_Main_V1.1",
+      "schema_file_present": true,
+      "total_fields": 54,
+      "verified_official_schema_paths": 52,
+      "internal_workflow_only_fields": 2,
+      "schema_path_mismatches": 0
+    },
+    "fields": [
+      {
+        "official_field_label": "Permanent Account Number (PAN)",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.PAN",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "DEMO-01",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Taxpayer Legal Name",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.AssesseeName.SurNameOrOrgName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Rahul Sharma",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.DOB",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Father's Name (Verification Declaration)",
+        "official_field_identifier": "ITR.ITR1.Verification.Declaration.FatherName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Street / Flat / Locality Address",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.LocalityOrArea",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Demo locality, Pune, Maharashtra",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "City / Town / District",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.CityOrTownOrDistrict",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "State Code (CBDT 01-37)",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.StateCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "27",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "PIN Code (6 digits)",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.PinCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Registered Email",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.EmailAddress",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Mobile Number",
+        "official_field_identifier": "ITR.ITR1.PersonalInfo.Address.MobileNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Residential Status",
+        "official_field_identifier": "ResidentialStatus (Internal CA/Preview)",
+        "schema_verification": "INTERNAL_WORKFLOW_ONLY",
+        "schedule": "FilingStatus",
+        "prepared_value": "RESIDENT",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Filing Section (139(1)/139(4))",
+        "official_field_identifier": "ITR.ITR1.FilingStatus.ReturnFileSec",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "139(1) - On or Before Due Date",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Regime Selection",
+        "official_field_identifier": "ITR.ITR1.FilingStatus.OptOutNewTaxRegime",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "NEW_REGIME_115BAC",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Assessment Year / Tax Year",
+        "official_field_identifier": "ITR.ITR1.Form_ITR1.AssessmentYear",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "AY 2026-27 (1961_AY2026_27)",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Salary u/s 17(1)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.Salary",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "960000",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Value of Perquisites u/s 17(2)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.PerquisitesValue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Exempt Allowances u/s 10 (HRA/LTA)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.AllwncExemptUs10.TotalAllwncExemptUs10",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Standard Deduction u/s 16(ia)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.DeductionUs16ia",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "75000",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Professional Tax u/s 16(iii)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.ProfessionalTaxUs16iii",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Income Chargeable under Head Salaries",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.IncomeFromSal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "885000",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Annual Rent Received",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.PropertyDetails[].Rentdetails.AnnualLetableValue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Municipal Taxes Paid",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.PropertyDetails[].Rentdetails.LocalTaxes",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Home Loan Interest u/s 24(b)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.PropertyDetails[].Rentdetails.IntOnBorwCap",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Net Income / (Loss) from House Property",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.TotalIncomeChargeableUnHP",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Savings Bank Interest",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.OthersInc.OthersIncDtlsOthSrc[].OthSrcOthAmount",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Deposit / Other Interest",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.OthersInc.OthersIncDtlsOthSrc[].OthSrcOthAmount",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Dividend Income",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.OthersInc.OthersIncDtlsOthSrc[].DividendInc.DateRange.Upto15Of6",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Income from Other Sources",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.IncomeOthSrc",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80C (PPF, ELSS, LIC, EPF)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.UsrDeductUndChapVIA.Section80C",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80CCD(1B) NPS",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.UsrDeductUndChapVIA.Section80CCD1B",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80D Health Insurance",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.UsrDeductUndChapVIA.Section80D",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "form16_part_b.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80TTA/80TTB Interest Deduction",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.UsrDeductUndChapVIA.Section80TTA",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS on Salary (Sec 192 / Form 16)",
+        "official_field_identifier": "ITR.ITR1.TDSonSalaries.TotalTDSonSalaries",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "48000",
+        "source_evidence": "form26as.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS Non-Salary (194A / 194J / Other)",
+        "official_field_identifier": "ITR.ITR1.TDSonOthThanSals.TotalTDSonOthThanSals",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "form26as.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TCS Collected (Form 26AS)",
+        "official_field_identifier": "ITR.ITR1.ScheduleTCS.TotalSchTCS",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "form26as.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Advance Tax Paid",
+        "official_field_identifier": "ITR.ITR1.TaxPaid.TaxesPaid.AdvanceTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "form26as.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Self-Assessment Tax Paid",
+        "official_field_identifier": "ITR.ITR1.TaxPaid.TaxesPaid.SelfAssessmentTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "form26as.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Prepaid Taxes",
+        "official_field_identifier": "ITR.ITR1.TaxPaid.TaxesPaid.TotalTaxesPaid",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "48000",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Total Income (5 Heads)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.GrossTotIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "960000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Deductions Allowed (Chosen Regime)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.DeductUndChapVIA.TotalChapVIADeductions",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "75000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Taxable Total Income (Sec 288A)",
+        "official_field_identifier": "ITR.ITR1.ITR1_IncomeDeductions.TotalIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "885000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Payable on Total Income",
+        "official_field_identifier": "ITR.ITR1.ITR1_TaxComputation.TotalTaxPayable",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "28500",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Rebate u/s 87A",
+        "official_field_identifier": "ITR.ITR1.ITR1_TaxComputation.Rebate87A",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "28500",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Health & Education Cess (4%)",
+        "official_field_identifier": "ITR.ITR1.ITR1_TaxComputation.EducationCess",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Tax Liability",
+        "official_field_identifier": "ITR.ITR1.ITR1_TaxComputation.GrossTaxLiability",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Tax Payable (Sec 288B)",
+        "official_field_identifier": "ITR.ITR1.TaxPaid.BalTaxPayable",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Direct Tax Refund Due",
+        "official_field_identifier": "ITR.ITR1.Refund.RefundDue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "48000",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Primary Bank Name",
+        "official_field_identifier": "ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[].BankName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "Synthetic Demo Bank",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "IFSC Code (11 chars)",
+        "official_field_identifier": "ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[].IFSCCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "MISSING",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Refund Bank Account Number",
+        "official_field_identifier": "ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[].BankAccountNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "DEMO-ACCOUNT-01",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Account Type (SB/CA)",
+        "official_field_identifier": "ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[].AccountType",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "SB",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Capacity (Self / Karta / Partner / Director)",
+        "official_field_identifier": "ITR.ITR1.Verification.Capacity",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "Self",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Place",
+        "official_field_identifier": "ITR.ITR1.Verification.Place",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "India",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "CA Review & Partner Sign-Off Status",
+        "official_field_identifier": "CAReviewStatus (Internal CA/Preview)",
+        "schema_verification": "INTERNAL_WORKFLOW_ONLY",
+        "schedule": "Verification",
+        "prepared_value": "PENDING_CA_REVIEW",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      }
+    ]
+  },
+  "02_shopkeeper": {
+    "summary": {
+      "case_id": "02_shopkeeper",
+      "itr_form": "ITR-3",
+      "official_schema_version": "ITR-3_2026_Main_V1.1",
+      "schema_file_present": true,
+      "total_fields": 74,
+      "verified_official_schema_paths": 73,
+      "internal_workflow_only_fields": 1,
+      "schema_path_mismatches": 0
+    },
+    "fields": [
+      {
+        "official_field_label": "Permanent Account Number (PAN)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.PAN",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "DEMO-02",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Taxpayer Legal Name",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.AssesseeName.SurNameOrOrgName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Amit Patil",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.DOB",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Father's Name (Verification Declaration)",
+        "official_field_identifier": "ITR.ITR3.Verification.Declaration.FatherName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Street / Flat / Locality Address",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.LocalityOrArea",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Demo locality, Kolhapur, Maharashtra",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "City / Town / District",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.CityOrTownOrDistrict",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "State Code (CBDT 01-37)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.StateCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "27",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "PIN Code (6 digits)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.PinCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Registered Email",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.EmailAddress",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Mobile Number",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.MobileNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Residential Status",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.ResidentialStatus",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "RESIDENT",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Filing Section (139(1)/139(4))",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.ReturnFileSec",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "139(1) - On or Before Due Date",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Regime Selection",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.IncFrmBusOrProf",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "NEW_REGIME_115BAC",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Assessment Year / Tax Year",
+        "official_field_identifier": "ITR.ITR3.Form_ITR3.AssessmentYear",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "AY 2026-27 (1961_AY2026_27)",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Salary u/s 17(1)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.Salaries[].Salarys.Salary",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Value of Perquisites u/s 17(2)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.Salaries[].Salarys.ValueOfPerquisites",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Exempt Allowances u/s 10 (HRA/LTA)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.AllwncExemptUs10.AllwncExemptUs10Dtls[].SalOthAmount",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Standard Deduction u/s 16(ia)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.DeductionUnderSection16ia",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Professional Tax u/s 16(iii)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.ProfessionalTaxUs16iii",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Income Chargeable under Head Salaries",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.TotIncUnderHeadSalaries",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Annual Rent Received",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.AnnualLetableValue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "180000",
+        "source_evidence": "rent_statement.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Municipal Taxes Paid",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.LocalTaxes",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "12000",
+        "source_evidence": "rent_statement.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Home Loan Interest u/s 24(b)",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.IntOnBorwCap",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "rent_statement.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Income / (Loss) from House Property",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.TotalIncomeChargeableUnHP",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "117600",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Business Turnover / Revenue / Receipts",
+        "official_field_identifier": "ITR.ITR3.TradingAccount.SalesGrossReceiptsTotal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "4200000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Recorded Business Expenses",
+        "official_field_identifier": "ITR.ITR3.TradingAccount.DirectExpensesTotal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "3100000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Digital / UPI / Bank Turnover",
+        "official_field_identifier": "ITR.ITR3.PARTA_PL.NoBooksOfAccPL.GrsRcptAccPayeeOrBankMode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Cash Turnover / Counter Sales",
+        "official_field_identifier": "ITR.ITR3.PARTA_PL.NoBooksOfAccPL.GrsRcptOtherMode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Book Profit / Declared Presumptive Profit",
+        "official_field_identifier": "ITR.ITR3.ITR3ScheduleBP.BusinessIncOthThanSpec.ProfBfrTaxPL",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "1100000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Assets (Net Block)",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.FixedAsset.NetBlock",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Trade Receivables / Sundry Debtors",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrAsset.SndryDebtors",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Bank & Cash Balances",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrAsset.CashOrBankBal.TotCashOrBankBal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Application of Funds (Assets)",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.TotFundApply",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Share Capital / Proprietor Capital",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.PropFund.PropCap",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Borrowings / Loan Funds",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.LoanFunds.TotLoanFund",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Trade Payables / Current Liabilities",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrLiabilitiesProv.CurrLiabilities.SundryCred",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Liabilities & Equity",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.TotFundSrc",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Short-Term Capital Gains (u/s 111A Equity)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.CurrYrLosses.InStcg20Per.CurrYrCapGain",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (u/s 112A Listed Equity)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.LongTermCapGain23.SaleOfEquityShareUs112A.CapgainonAssets",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (Property / Other u/s 112)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.LongTermCapGain23.SaleofLandBuild.TotalLTCGImmblPrprty",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "ais.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Capital Gains",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.TotScheduleCGFor23",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Savings Bank Interest",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmSavingBank",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "18000",
+        "source_evidence": "bank_receipts.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Deposit / Other Interest",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmTermDeposit",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "bank_receipts.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Dividend Income",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.DividendGross",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "bank_receipts.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Income from Other Sources",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.GrossIncChrgblTaxAtAppRate",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "18000",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80C (PPF, ELSS, LIC, EPF)",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80C",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80CCD(1B) NPS",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80CCD1B",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80D Health Insurance",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80D",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80TTA/80TTB Interest Deduction",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80TTA",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "10000",
+        "source_evidence": "bank_receipts.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS on Salary (Sec 192 / Form 16)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTDS1.TotalTDSonSalaries",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Engine (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS Non-Salary (194A / 194J / Other)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTDS2.TotalTDSonOthThanSals",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TCS Collected (Form 26AS)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTCS.TotalSchTCS",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Advance Tax Paid",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.AdvanceTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Self-Assessment Tax Paid",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.SelfAssessmentTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Prepaid Taxes",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.TotalTaxesPaid",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Directorship in Any Company",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.CompDirectorPrvYrFlg",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Held Unlisted Equity Shares",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.HeldUnlistedEqShrPrYrFlg",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Foreign Assets / Foreign Income",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.AssetOutIndiaFlag",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Gross Total Income (5 Heads)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.GrossTotalIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "1235600",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Deductions Allowed (Chosen Regime)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.DeductionsUndSchVIADtl.TotDeductUndSchVIA",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Taxable Total Income (Sec 288A)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.TotalIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "1235600",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Payable on Total Income",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.TaxPayableOnTotInc",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "65340",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Rebate u/s 87A",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.Rebate87A",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "29740",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Health & Education Cess (4%)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.EducationCess",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "1424",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Tax Liability",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.GrossTaxLiability",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "37024",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Tax Payable (Sec 288B)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.BalTaxPayable",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "37020",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Direct Tax Refund Due",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.RefundDue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Primary Bank Name",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "Synthetic Demo Bank",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "IFSC Code (11 chars)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].IFSCCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "MISSING",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Refund Bank Account Number",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankAccountNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "DEMO-ACCOUNT-02",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Account Type (SB/CA)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].AccountType",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "SB",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Capacity (Self / Karta / Partner / Director)",
+        "official_field_identifier": "ITR.ITR3.Verification.Capacity",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "Self",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Place",
+        "official_field_identifier": "ITR.ITR3.Verification.Place",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "India",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "CA Review & Partner Sign-Off Status",
+        "official_field_identifier": "CAReviewStatus (Internal CA/Preview)",
+        "schema_verification": "INTERNAL_WORKFLOW_ONLY",
+        "schedule": "Verification",
+        "prepared_value": "PENDING_CA_REVIEW",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      }
+    ]
+  },
+  "03_company": {
+    "summary": {
+      "case_id": "03_company",
+      "itr_form": "ITR-6",
+      "official_schema_version": "ITR-6_2026_Main_V1.0",
+      "schema_file_present": false,
+      "total_fields": 67,
+      "verified_official_schema_paths": 0,
+      "internal_workflow_only_fields": 0,
+      "schema_path_mismatches": 0
+    },
+    "fields": [
+      {
+        "official_field_label": "Permanent Account Number (PAN)",
+        "official_field_identifier": "PAN (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "DEMO-03",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Taxpayer Legal Name",
+        "official_field_identifier": "AssesseeName (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Apex Technologies Demo Pvt. Ltd.",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "official_field_identifier": "DOB (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Father's Name (Verification Declaration)",
+        "official_field_identifier": "FatherName (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Street / Flat / Locality Address",
+        "official_field_identifier": "Address (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Demo locality, Mumbai, Maharashtra",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "City / Town / District",
+        "official_field_identifier": "City (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "State Code (CBDT 01-37)",
+        "official_field_identifier": "StateCode (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "27",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "PIN Code (6 digits)",
+        "official_field_identifier": "PinCode (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Registered Email",
+        "official_field_identifier": "EmailAddress (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Mobile Number",
+        "official_field_identifier": "MobileNo (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Residential Status",
+        "official_field_identifier": "ResidentialStatus (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "FilingStatus",
+        "prepared_value": "RESIDENT",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Filing Section (139(1)/139(4))",
+        "official_field_identifier": "ReturnFileSec (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "FilingStatus",
+        "prepared_value": "139(1) - On or Before Due Date",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Regime Selection",
+        "official_field_identifier": "OptOutNewTaxRegime (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "FilingStatus",
+        "prepared_value": "CORPORATE_PENDING_CA_INPUT",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Assessment Year / Tax Year",
+        "official_field_identifier": "TaxYear (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "FilingStatus",
+        "prepared_value": "AY 2026-27 (1961_AY2026_27)",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Annual Rent Received",
+        "official_field_identifier": "AnnualRentReceived (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Municipal Taxes Paid",
+        "official_field_identifier": "MunicipalTaxPaid (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_HP",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Home Loan Interest u/s 24(b)",
+        "official_field_identifier": "InterestBorrowedCapital24b (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Net Income / (Loss) from House Property",
+        "official_field_identifier": "NetHousePropertyIncome (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Business Turnover / Revenue / Receipts",
+        "official_field_identifier": "PartA_PL.1 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_BP",
+        "prepared_value": "8650000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Recorded Business Expenses",
+        "official_field_identifier": "PartA_PL.TotExp (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_BP",
+        "prepared_value": "7100000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Digital / UPI / Bank Turnover",
+        "official_field_identifier": "E2(i) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Cash Turnover / Counter Sales",
+        "official_field_identifier": "E2(ii) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Book Profit / Declared Presumptive Profit",
+        "official_field_identifier": "BP.A1 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_BP",
+        "prepared_value": "1550000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Assets (Net Block)",
+        "official_field_identifier": "II.1 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "2000000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Trade Receivables / Sundry Debtors",
+        "official_field_identifier": "II.3(b)(ii) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "2350000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Bank & Cash Balances",
+        "official_field_identifier": "II.3(b)(iii) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "1800000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Application of Funds (Assets)",
+        "official_field_identifier": "II.Total (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "6150000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Share Capital / Proprietor Capital",
+        "official_field_identifier": "I.1(a) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "2000000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Borrowings / Loan Funds",
+        "official_field_identifier": "I.2 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "1500000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Trade Payables / Current Liabilities",
+        "official_field_identifier": "II.3(c)(i) (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "1100000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Liabilities & Equity",
+        "official_field_identifier": "I.Total (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartA_BS",
+        "prepared_value": "6150000",
+        "source_evidence": "profit_loss.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Income-tax Act Depreciation u/s 32 (Unsupported Preview)",
+        "official_field_identifier": "TaxDepreciation32 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "ITR6_StatutoryPending",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "ITR-6 Statutory Corporate Compute (Unsupported \u2014 Schedule DEP / MAT / 115BAA)",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Minimum Alternate Tax u/s 115JB / 115BAA Election (Unsupported Preview)",
+        "official_field_identifier": "BookProfit115JB (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "ITR6_StatutoryPending",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "ITR-6 Statutory Corporate Compute (Unsupported \u2014 Schedule DEP / MAT / 115BAA)",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Short-Term Capital Gains (u/s 111A Equity)",
+        "official_field_identifier": "STCG111A (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Engine (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (u/s 112A Listed Equity)",
+        "official_field_identifier": "LTCG112A (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Engine (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (Property / Other u/s 112)",
+        "official_field_identifier": "LTCG112 (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Engine (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Capital Gains",
+        "official_field_identifier": "TotalCapitalGains (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Savings Bank Interest",
+        "official_field_identifier": "SavingsInterest (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Deposit / Other Interest",
+        "official_field_identifier": "FDAndOtherInterest (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Dividend Income",
+        "official_field_identifier": "DividendIncome (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Income from Other Sources",
+        "official_field_identifier": "TotalOtherSources (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80C (PPF, ELSS, LIC, EPF)",
+        "official_field_identifier": "Sec80C (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80CCD(1B) NPS",
+        "official_field_identifier": "Sec80CCD1B (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80D Health Insurance",
+        "official_field_identifier": "Sec80D (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80TTA/80TTB Interest Deduction",
+        "official_field_identifier": "Sec80TTA (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS on Salary (Sec 192 / Form 16)",
+        "official_field_identifier": "TDSSalary (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS Non-Salary (194A / 194J / Other)",
+        "official_field_identifier": "TDSNonSalary (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TCS Collected (Form 26AS)",
+        "official_field_identifier": "TCSCredits (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Advance Tax Paid",
+        "official_field_identifier": "AdvanceTax (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Self-Assessment Tax Paid",
+        "official_field_identifier": "SelfAssessmentTax (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Prepaid Taxes",
+        "official_field_identifier": "TotalTaxesPaid (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Total Income (5 Heads)",
+        "official_field_identifier": "GrossTotalIncome (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TI",
+        "prepared_value": "1550000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Deductions Allowed (Chosen Regime)",
+        "official_field_identifier": "TotalDeductionsApplied (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Net Taxable Total Income (Sec 288A)",
+        "official_field_identifier": "TotalIncome (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Tax Payable on Total Income",
+        "official_field_identifier": "BasicTax (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Rebate u/s 87A",
+        "official_field_identifier": "Rebate87A (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Health & Education Cess (4%)",
+        "official_field_identifier": "Cess4Pct (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Gross Tax Liability",
+        "official_field_identifier": "TotalTaxLiability (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Net Tax Payable (Sec 288B)",
+        "official_field_identifier": "NetTaxPayable (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Direct Tax Refund Due",
+        "official_field_identifier": "RefundDue (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "PartB_TTI",
+        "prepared_value": "UNSUPPORTED",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "UNSUPPORTED",
+        "missing_or_unsupported_status": "UNSUPPORTED"
+      },
+      {
+        "official_field_label": "Primary Bank Name",
+        "official_field_identifier": "BankName (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "Synthetic Demo Bank",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "IFSC Code (11 chars)",
+        "official_field_identifier": "IFSCCode (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "MISSING",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Refund Bank Account Number",
+        "official_field_identifier": "BankAccountNo (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "DEMO-ACCOUNT-03",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Account Type (SB/CA)",
+        "official_field_identifier": "AccountType (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "SB",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Capacity (Self / Karta / Partner / Director)",
+        "official_field_identifier": "Capacity (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Verification",
+        "prepared_value": "Self",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Place",
+        "official_field_identifier": "Place (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Verification",
+        "prepared_value": "India",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "CA Review & Partner Sign-Off Status",
+        "official_field_identifier": "CAReviewStatus (Internal CA/Preview)",
+        "schema_verification": "UNBUNDLED_OFFICIAL_SCHEMA (ITR-6 Preview)",
+        "schedule": "Verification",
+        "prepared_value": "PENDING_CA_REVIEW",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      }
+    ]
+  },
+  "04_student": {
+    "summary": {
+      "case_id": "04_student",
+      "itr_form": "ITR-3",
+      "official_schema_version": "ITR-3_2026_Main_V1.1",
+      "schema_file_present": true,
+      "total_fields": 74,
+      "verified_official_schema_paths": 73,
+      "internal_workflow_only_fields": 1,
+      "schema_path_mismatches": 0
+    },
+    "fields": [
+      {
+        "official_field_label": "Permanent Account Number (PAN)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.PAN",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "DEMO-04",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Taxpayer Legal Name",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.AssesseeName.SurNameOrOrgName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Rohan Deshmukh",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.DOB",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Father's Name (Verification Declaration)",
+        "official_field_identifier": "ITR.ITR3.Verification.Declaration.FatherName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Street / Flat / Locality Address",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.LocalityOrArea",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "Demo locality, Solapur, Maharashtra",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "City / Town / District",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.CityOrTownOrDistrict",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "State Code (CBDT 01-37)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.StateCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "27",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "PIN Code (6 digits)",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.PinCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Registered Email",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.EmailAddress",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Mobile Number",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.PersonalInfo.Address.MobileNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_GEN",
+        "prepared_value": "MISSING",
+        "source_evidence": "Part A \u2014 General Information",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Residential Status",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.ResidentialStatus",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "RESIDENT",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Filing Section (139(1)/139(4))",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.ReturnFileSec",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "139(1) - On or Before Due Date",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Regime Selection",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.IncFrmBusOrProf",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "NEW_REGIME_115BAC",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Assessment Year / Tax Year",
+        "official_field_identifier": "ITR.ITR3.Form_ITR3.AssessmentYear",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "FilingStatus",
+        "prepared_value": "AY 2026-27 (1961_AY2026_27)",
+        "source_evidence": "Part A \u2014 Filing Status & Regime Option",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Salary u/s 17(1)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.Salaries[].Salarys.Salary",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Value of Perquisites u/s 17(2)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.Salaries[].Salarys.ValueOfPerquisites",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Exempt Allowances u/s 10 (HRA/LTA)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.AllwncExemptUs10.AllwncExemptUs10Dtls[].SalOthAmount",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Standard Deduction u/s 16(ia)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.DeductionUnderSection16ia",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Professional Tax u/s 16(iii)",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.ProfessionalTaxUs16iii",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Income Chargeable under Head Salaries",
+        "official_field_identifier": "ITR.ITR3.ScheduleS.TotIncUnderHeadSalaries",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_S",
+        "prepared_value": "0",
+        "source_evidence": "Schedule S \u2014 Details of Income from Salary",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Annual Rent Received",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.AnnualLetableValue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Municipal Taxes Paid",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.LocalTaxes",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Home Loan Interest u/s 24(b)",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.PropertyDetails[].Rentdetails.IntOnBorwCap",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Net Income / (Loss) from House Property",
+        "official_field_identifier": "ITR.ITR3.ScheduleHP.TotalIncomeChargeableUnHP",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_HP",
+        "prepared_value": "0",
+        "source_evidence": "Schedule HP \u2014 Details of Income from House Property",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Business Turnover / Revenue / Receipts",
+        "official_field_identifier": "ITR.ITR3.TradingAccount.SalesGrossReceiptsTotal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "348000",
+        "source_evidence": "freelance_invoices.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Recorded Business Expenses",
+        "official_field_identifier": "ITR.ITR3.TradingAccount.DirectExpensesTotal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "freelance_invoices.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Digital / UPI / Bank Turnover",
+        "official_field_identifier": "ITR.ITR3.PARTA_PL.NoBooksOfAccPL.GrsRcptAccPayeeOrBankMode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "freelance_invoices.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Cash Turnover / Counter Sales",
+        "official_field_identifier": "ITR.ITR3.PARTA_PL.NoBooksOfAccPL.GrsRcptOtherMode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "0",
+        "source_evidence": "freelance_invoices.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Book Profit / Declared Presumptive Profit",
+        "official_field_identifier": "ITR.ITR3.ITR3ScheduleBP.BusinessIncOthThanSpec.ProfBfrTaxPL",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_BP",
+        "prepared_value": "320000",
+        "source_evidence": "freelance_invoices.pdf (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Assets (Net Block)",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.FixedAsset.NetBlock",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Trade Receivables / Sundry Debtors",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrAsset.SndryDebtors",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Bank & Cash Balances",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrAsset.CashOrBankBal.TotCashOrBankBal",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Application of Funds (Assets)",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.TotFundApply",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Share Capital / Proprietor Capital",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.PropFund.PropCap",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Borrowings / Loan Funds",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.LoanFunds.TotLoanFund",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Trade Payables / Current Liabilities",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundApply.CurrAssetLoanAdv.CurrLiabilitiesProv.CurrLiabilities.SundryCred",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Total Liabilities & Equity",
+        "official_field_identifier": "ITR.ITR3.PARTA_BS.FundSrc.TotFundSrc",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartA_BS",
+        "prepared_value": "NOT_APPLICABLE",
+        "source_evidence": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)",
+        "applicability": "NOT_APPLICABLE",
+        "missing_or_unsupported_status": "NOT_APPLICABLE"
+      },
+      {
+        "official_field_label": "Short-Term Capital Gains (u/s 111A Equity)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.CurrYrLosses.InStcg20Per.CurrYrCapGain",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (u/s 112A Listed Equity)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.LongTermCapGain23.SaleOfEquityShareUs112A.CapgainonAssets",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Long-Term Capital Gains (Property / Other u/s 112)",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.LongTermCapGain23.SaleofLandBuild.TotalLTCGImmblPrprty",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Capital Gains",
+        "official_field_identifier": "ITR.ITR3.ScheduleCGFor23.TotScheduleCGFor23",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_CG",
+        "prepared_value": "0",
+        "source_evidence": "Schedule CG \u2014 Capital Gains",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Savings Bank Interest",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmSavingBank",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "8000",
+        "source_evidence": "bank_transactions.csv (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Fixed Deposit / Other Interest",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmTermDeposit",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "bank_transactions.csv (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Dividend Income",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.DividendGross",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "0",
+        "source_evidence": "bank_transactions.csv (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Income from Other Sources",
+        "official_field_identifier": "ITR.ITR3.ScheduleOS.IncOthThanOwnRaceHorse.GrossIncChrgblTaxAtAppRate",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_OS",
+        "prepared_value": "8000",
+        "source_evidence": "Schedule OS \u2014 Income from Other Sources",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80C (PPF, ELSS, LIC, EPF)",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80C",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80CCD(1B) NPS",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80CCD1B",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80D Health Insurance",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80D",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "0",
+        "source_evidence": "Schedule VI-A \u2014 Chapter VI-A Deductions",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Section 80TTA/80TTB Interest Deduction",
+        "official_field_identifier": "ITR.ITR3.ScheduleVIA.UsrDeductUndChapVIA.Section80TTA",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_VIA",
+        "prepared_value": "8000",
+        "source_evidence": "bank_transactions.csv (p.1)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS on Salary (Sec 192 / Form 16)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTDS1.TotalTDSonSalaries",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TDS Non-Salary (194A / 194J / Other)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTDS2.TotalTDSonOthThanSals",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "TCS Collected (Form 26AS)",
+        "official_field_identifier": "ITR.ITR3.ScheduleTCS.TotalSchTCS",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Advance Tax Paid",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.AdvanceTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Self-Assessment Tax Paid",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.SelfAssessmentTax",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Prepaid Taxes",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.TaxesPaid.TotalTaxesPaid",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_TaxesPaid",
+        "prepared_value": "0",
+        "source_evidence": "Schedule TDS / TCS / IT \u2014 Taxes Paid",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Directorship in Any Company",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.CompDirectorPrvYrFlg",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Held Unlisted Equity Shares",
+        "official_field_identifier": "ITR.ITR3.PartA_GEN1.FilingStatus.HeldUnlistedEqShrPrYrFlg",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Foreign Assets / Foreign Income",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.AssetOutIndiaFlag",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_FA_Disclosures",
+        "prepared_value": "MANUAL_INPUT_REQUIRED",
+        "source_evidence": "Schedule FA / AL / Directorship Disclosures",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MANUAL_INPUT_REQUIRED"
+      },
+      {
+        "official_field_label": "Gross Total Income (5 Heads)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.GrossTotalIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "328000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Total Deductions Allowed (Chosen Regime)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.DeductionsUndSchVIADtl.TotDeductUndSchVIA",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Taxable Total Income (Sec 288A)",
+        "official_field_identifier": "ITR.ITR3.PartB-TI.TotalIncome",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TI",
+        "prepared_value": "328000",
+        "source_evidence": "Part B-TI \u2014 Computation of Total Income",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Tax Payable on Total Income",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.TaxPayableOnTotInc",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Rebate u/s 87A",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.Rebate87A",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Health & Education Cess (4%)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.EducationCess",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Gross Tax Liability",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.GrossTaxLiability",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Net Tax Payable (Sec 288B)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.TaxPaid.BalTaxPayable",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Direct Tax Refund Due",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.RefundDue",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "PartB_TTI",
+        "prepared_value": "0",
+        "source_evidence": "Part B-TTI \u2014 Computation of Tax Liability",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Primary Bank Name",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankName",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "Synthetic Demo Bank",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "IFSC Code (11 chars)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].IFSCCode",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "MISSING",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "MISSING"
+      },
+      {
+        "official_field_label": "Refund Bank Account Number",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankAccountNo",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "DEMO-ACCOUNT-04",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Account Type (SB/CA)",
+        "official_field_identifier": "ITR.ITR3.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].AccountType",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Schedule_Bank",
+        "prepared_value": "SB",
+        "source_evidence": "Schedule Bank Details (Refund Mandate)",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Capacity (Self / Karta / Partner / Director)",
+        "official_field_identifier": "ITR.ITR3.Verification.Capacity",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "Self",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "Verification Place",
+        "official_field_identifier": "ITR.ITR3.Verification.Place",
+        "schema_verification": "VERIFIED_OFFICIAL_SCHEMA_PATH",
+        "schedule": "Verification",
+        "prepared_value": "India",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      },
+      {
+        "official_field_label": "CA Review & Partner Sign-Off Status",
+        "official_field_identifier": "CAReviewStatus (Internal CA/Preview)",
+        "schema_verification": "INTERNAL_WORKFLOW_ONLY",
+        "schedule": "Verification",
+        "prepared_value": "PENDING_CA_REVIEW",
+        "source_evidence": "Verification & Statutory Sign-Off",
+        "applicability": "APPLICABLE",
+        "missing_or_unsupported_status": "POPULATED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+[
+  {
+    "case_id": "01_salary",
+    "excel_sheets": 27,
+    "prep_pdf_pages": 11,
+    "filing_worksheet_pdf_pages": 3,
+    "all_passed": true,
+    "checks": [
+      {
+        "metric": "Gross Salary",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Basic Salary Component (7,20,000 in Extracted Sheet)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": false,
+        "passed": true
+      },
+      {
+        "metric": "HRA Component (1,80,000 in Extracted Sheet)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": false,
+        "passed": true
+      },
+      {
+        "metric": "TDS u/s 192 Reconciled",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "New Regime Liability",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "case_id": "02_shopkeeper",
+    "excel_sheets": 27,
+    "prep_pdf_pages": 13,
+    "filing_worksheet_pdf_pages": 3,
+    "all_passed": true,
+    "checks": [
+      {
+        "metric": "Business Turnover / Sales",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Business Expenses",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Book Profit",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Gross Rent Received",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Municipal Tax Paid",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Net House Property Income",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Interest Income (AIS/Cert)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Loan Excluded from Income",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Recommended New Tax Liability",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "case_id": "03_company",
+    "excel_sheets": 27,
+    "prep_pdf_pages": 12,
+    "filing_worksheet_pdf_pages": 4,
+    "all_passed": true,
+    "checks": [
+      {
+        "metric": "Corporate Revenue (Reconciled w/ Missing Invoice)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Operating Expenses",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Pre-Tax Book Profit (PBT)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Trade Receivables (Adjusted)",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Total Assets / Liabilities & Equity",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Missing Invoice Variance",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "case_id": "04_student",
+    "excel_sheets": 27,
+    "prep_pdf_pages": 13,
+    "filing_worksheet_pdf_pages": 3,
+    "all_passed": true,
+    "checks": [
+      {
+        "metric": "Freelance Professional Receipts",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Bank Interest Income",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "Family Transfer Excluded",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      },
+      {
+        "metric": "New Regime Tax Liability",
+        "in_excel": true,
+        "in_prep_pdf": true,
+        "in_filing_worksheet_pdf": true,
+        "passed": true
+      }
+    ]
+  }
+]

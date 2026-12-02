@@ -1,0 +1,1715 @@
+[
+  {
+    "case_id": "01_salary",
+    "client_name": "Rahul Sharma",
+    "pan": "DEMO-01",
+    "itr_form": "ITR-1 (Sahaj)",
+    "expected": {
+      "case_id": "01_salary",
+      "initial_values": {
+        "gross_salary": 960000,
+        "form16_tds": 48000,
+        "form26as_tds": 46000
+      },
+      "expected_review_items": [
+        {
+          "id": "SAL-TDS",
+          "field": "TDS credit",
+          "source_a": 48000,
+          "source_b": 46000,
+          "difference_b_minus_a": -2000,
+          "expected_action": "Obtain corrected credit statement; do not silently claim extra credit."
+        }
+      ],
+      "after_ca_resolution": {
+        "gross_salary": 960000,
+        "tds_credit": 48000
+      },
+      "notes": [
+        "Salary-only case. Deduplicate salary across Form 16, AIS and TIS. Tax deductions and liability are calculated by the AY-specific engine."
+      ],
+      "not_a_statutory_tax_oracle": true
+    },
+    "before_financials": {
+      "gross_salary": 960000.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "other_sources_interest": 0.0,
+      "gross_revenue": 0.0,
+      "total_expenses": 0.0,
+      "book_profit": null,
+      "prof_receipts": 0.0,
+      "total_assets": null,
+      "tds_credit": 46000.0,
+      "new_regime_tax": 0.0
+    },
+    "after_financials": {
+      "gross_salary": 960000.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "net_hp_income": 0.0,
+      "other_sources_interest": 0.0,
+      "gross_revenue": 0.0,
+      "total_expenses": 0.0,
+      "book_profit": null,
+      "prof_receipts": 0.0,
+      "is_44ada_active": false,
+      "total_assets": null,
+      "receivables": null,
+      "tds_credit": 48000.0,
+      "new_regime_tax": 0.0,
+      "old_regime_tax": 98280.0,
+      "recommended_regime": "NEW_REGIME_115BAC"
+    },
+    "reconciliation_before": [
+      {
+        "id": "row-salary-gross",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Gross Salary u/s 17(1) + 17(2)",
+        "source_a": 960000.0,
+        "source_b": 960000.0,
+        "diff": null,
+        "is_resolved": true
+      },
+      {
+        "id": "row-tds-192",
+        "discrepancy_category": "Tax credit mismatch",
+        "field_label": "Salary TDS Credit u/s 192",
+        "source_a": 48000.0,
+        "source_b": 46000.0,
+        "diff": -2000.0,
+        "is_resolved": false
+      }
+    ],
+    "reconciliation_after": [
+      {
+        "id": "row-salary-gross",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Gross Salary u/s 17(1) + 17(2)",
+        "source_a": 960000.0,
+        "source_b": 960000.0,
+        "resolved_value": 960000.0,
+        "action": "NO_ACTION",
+        "is_resolved": true,
+        "ca_notes": null
+      },
+      {
+        "id": "row-tds-192",
+        "discrepancy_category": "Tax credit mismatch",
+        "field_label": "Salary TDS Credit u/s 192",
+        "source_a": 48000.0,
+        "source_b": 46000.0,
+        "resolved_value": 48000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Verified corrected TRACES Form 26AS Rs 48,000."
+      }
+    ],
+    "workbench_coverage": {
+      "completeness_pct": 85.2,
+      "total_fields": 54,
+      "applicable_fields": 54,
+      "populated_fields": 46,
+      "missing_fields_count": 6,
+      "manual_input_required_count": 2,
+      "unsupported_fields_count": 0,
+      "not_applicable_fields_count": 0,
+      "state_counts": {
+        "EXTRACTED": 31,
+        "MANUAL_INPUT_REQUIRED": 2,
+        "MISSING": 6,
+        "CALCULATED": 15
+      },
+      "schedules": [
+        {
+          "schedule_id": "PartA_GEN",
+          "title": "Personal Information",
+          "total": 10,
+          "applicable": 10,
+          "populated": 4,
+          "missing": 4,
+          "manual": 2,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 40.0,
+          "official_reference_section": "Part A \u2014 General Information"
+        },
+        {
+          "schedule_id": "FilingStatus",
+          "title": "Filing & Residential Status",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A \u2014 Filing Status & Regime Option"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "title": "Salary",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule S \u2014 Details of Income from Salary"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "title": "House Property",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule HP \u2014 Details of Income from House Property"
+        },
+        {
+          "schedule_id": "Schedule_OS",
+          "title": "Other Sources",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule OS \u2014 Income from Other Sources"
+        },
+        {
+          "schedule_id": "Schedule_VIA",
+          "title": "Deductions (Chapter VI-A)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule VI-A \u2014 Chapter VI-A Deductions"
+        },
+        {
+          "schedule_id": "Schedule_TaxesPaid",
+          "title": "Tax Paid (TDS / TCS / Advance Tax)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule TDS / TCS / IT \u2014 Taxes Paid"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "title": "Total Income (Part B - TI)",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TI \u2014 Computation of Total Income"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "title": "Tax Computation (Part B - TTI)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TTI \u2014 Computation of Tax Liability"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "title": "Bank Account (Refund Mandate)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule Bank Details (Refund Mandate)"
+        },
+        {
+          "schedule_id": "Verification",
+          "title": "Verification & Statutory Declaration",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Verification & Statutory Sign-Off"
+        }
+      ],
+      "unsupported_fields": [],
+      "missing_manual_fields": [
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.dob_or_doi",
+          "field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.father_name",
+          "field_label": "Father's Name (Verification Declaration)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.city",
+          "field_label": "City / Town / District",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.pin_code",
+          "field_label": "PIN Code (6 digits)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.email",
+          "field_label": "Registered Email",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.mobile",
+          "field_label": "Mobile Number",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "field_path": "house_property.municipal_tax_paid",
+          "field_label": "Municipal Taxes Paid",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "field_path": "bank_details.ifsc_code",
+          "field_label": "IFSC Code (11 chars)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        }
+      ]
+    },
+    "deliverables": {
+      "excel_sheets": 26,
+      "excel_formula_sheets": 10,
+      "excel_extracted_rows": 23,
+      "pdf_pages": 10,
+      "pdf_has_demo_watermark": true
+    }
+  },
+  {
+    "case_id": "02_shopkeeper",
+    "client_name": "Amit Patil",
+    "pan": "DEMO-02",
+    "itr_form": "ITR-3",
+    "expected": {
+      "case_id": "02_shopkeeper",
+      "initial_values": {
+        "sales": 4200000,
+        "expenses": 3100000,
+        "book_profit": 1100000,
+        "bank_credits": 4268000,
+        "bank_interest": 18000,
+        "declared_interest": 12000,
+        "gross_rent": 180000
+      },
+      "expected_review_items": [
+        {
+          "id": "SHOP-INT",
+          "field": "Interest income",
+          "source_a": 12000,
+          "source_b": 18000,
+          "difference_b_minus_a": 6000,
+          "expected_action": "Confirm interest certificate."
+        },
+        {
+          "id": "SHOP-BANK",
+          "field": "Bank credits vs sales",
+          "source_a": 4200000,
+          "source_b": 4268000,
+          "difference_b_minus_a": 68000,
+          "expected_action": "Classify 50000 loan and 18000 interest separately; not missing shop sales."
+        },
+        {
+          "id": "SHOP-HP",
+          "field": "Municipal tax evidence",
+          "source_a": null,
+          "source_b": null,
+          "difference_b_minus_a": null,
+          "expected_action": "Request paid tax receipt; no unsupported deduction."
+        }
+      ],
+      "after_ca_resolution": {
+        "sales": 4200000,
+        "expenses": 3100000,
+        "book_profit": 1100000,
+        "gross_rent": 180000,
+        "municipal_tax_paid": 12000,
+        "net_annual_value_before_statutory_deduction": 168000,
+        "interest": 18000,
+        "loan_receipt_excluded_from_income": 50000
+      },
+      "notes": [
+        "Book profit is not automatically taxable business profit. Full balance sheet, advance tax/TDS and additional tax particulars may require CA input."
+      ],
+      "not_a_statutory_tax_oracle": true
+    },
+    "before_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 180000.0,
+      "municipal_tax_paid": null,
+      "other_sources_interest": 18000.0,
+      "gross_revenue": 4200000.0,
+      "total_expenses": 3100000.0,
+      "book_profit": 1100000.0,
+      "prof_receipts": 0.0,
+      "total_assets": null,
+      "tds_credit": 0.0,
+      "new_regime_tax": 45760.0
+    },
+    "after_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 180000.0,
+      "municipal_tax_paid": 12000.0,
+      "net_hp_income": 117600.0,
+      "other_sources_interest": 18000.0,
+      "gross_revenue": 4200000.0,
+      "total_expenses": 3100000.0,
+      "book_profit": 1100000.0,
+      "prof_receipts": 0.0,
+      "is_44ada_active": false,
+      "total_assets": null,
+      "receivables": null,
+      "tds_credit": 0.0,
+      "new_regime_tax": 37024.0,
+      "old_regime_tax": 187387.0,
+      "recommended_regime": "NEW_REGIME_115BAC"
+    },
+    "reconciliation_before": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 12000.0,
+        "source_b": 18000.0,
+        "diff": 6000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-shop-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs sales",
+        "source_a": 4200000.0,
+        "source_b": 4268000.0,
+        "diff": 68000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-shop-municipal-tax",
+        "discrepancy_category": "Missing supporting evidence",
+        "field_label": "Municipal tax evidence",
+        "source_a": null,
+        "source_b": null,
+        "diff": null,
+        "is_resolved": false
+      }
+    ],
+    "reconciliation_after": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 12000.0,
+        "source_b": 18000.0,
+        "resolved_value": 18000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Confirmed savings interest certificate Rs 18,000."
+      },
+      {
+        "id": "row-shop-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs sales",
+        "source_a": 4200000.0,
+        "source_b": 4268000.0,
+        "resolved_value": 4200000.0,
+        "action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "ca_notes": "Excluded Rs 50,000 loan & Rs 18,000 interest from shop turnover."
+      },
+      {
+        "id": "row-shop-municipal-tax",
+        "discrepancy_category": "Missing supporting evidence",
+        "field_label": "Municipal tax evidence",
+        "source_a": null,
+        "source_b": 12000.0,
+        "resolved_value": 12000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Verified municipal tax receipt Rs 12,000."
+      }
+    ],
+    "workbench_coverage": {
+      "completeness_pct": 77.3,
+      "total_fields": 74,
+      "applicable_fields": 66,
+      "populated_fields": 51,
+      "missing_fields_count": 10,
+      "manual_input_required_count": 5,
+      "unsupported_fields_count": 0,
+      "not_applicable_fields_count": 8,
+      "state_counts": {
+        "EXTRACTED": 35,
+        "MANUAL_INPUT_REQUIRED": 5,
+        "MISSING": 10,
+        "CALCULATED": 16,
+        "NOT_APPLICABLE": 8
+      },
+      "schedules": [
+        {
+          "schedule_id": "PartA_GEN",
+          "title": "Personal Information",
+          "total": 10,
+          "applicable": 10,
+          "populated": 4,
+          "missing": 4,
+          "manual": 2,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 40.0,
+          "official_reference_section": "Part A \u2014 General Information"
+        },
+        {
+          "schedule_id": "FilingStatus",
+          "title": "Filing & Residential Status",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A \u2014 Filing Status & Regime Option"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "title": "Salary",
+          "total": 6,
+          "applicable": 6,
+          "populated": 1,
+          "missing": 5,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 16.7,
+          "official_reference_section": "Schedule S \u2014 Details of Income from Salary"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "title": "House Property",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule HP \u2014 Details of Income from House Property"
+        },
+        {
+          "schedule_id": "Schedule_BP",
+          "title": "Business / Profession (PGBP)",
+          "total": 5,
+          "applicable": 5,
+          "populated": 5,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A-P&L & Schedule BP \u2014 Business or Profession"
+        },
+        {
+          "schedule_id": "PartA_BS",
+          "title": "Part A - Balance Sheet (Assets, Liabilities & Equity)",
+          "total": 8,
+          "applicable": 0,
+          "populated": 0,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 8,
+          "completeness_pct": 0.0,
+          "official_reference_section": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)"
+        },
+        {
+          "schedule_id": "Schedule_CG",
+          "title": "Capital Gains",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule CG \u2014 Capital Gains"
+        },
+        {
+          "schedule_id": "Schedule_OS",
+          "title": "Other Sources",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule OS \u2014 Income from Other Sources"
+        },
+        {
+          "schedule_id": "Schedule_VIA",
+          "title": "Deductions (Chapter VI-A)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule VI-A \u2014 Chapter VI-A Deductions"
+        },
+        {
+          "schedule_id": "Schedule_TaxesPaid",
+          "title": "Tax Paid (TDS / TCS / Advance Tax)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule TDS / TCS / IT \u2014 Taxes Paid"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "title": "Directorship, Unlisted Equity & Foreign Assets",
+          "total": 3,
+          "applicable": 3,
+          "populated": 0,
+          "missing": 0,
+          "manual": 3,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 0.0,
+          "official_reference_section": "Schedule FA / AL / Directorship Disclosures"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "title": "Total Income (Part B - TI)",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TI \u2014 Computation of Total Income"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "title": "Tax Computation (Part B - TTI)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TTI \u2014 Computation of Tax Liability"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "title": "Bank Account (Refund Mandate)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule Bank Details (Refund Mandate)"
+        },
+        {
+          "schedule_id": "Verification",
+          "title": "Verification & Statutory Declaration",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Verification & Statutory Sign-Off"
+        }
+      ],
+      "unsupported_fields": [],
+      "missing_manual_fields": [
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.dob_or_doi",
+          "field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.father_name",
+          "field_label": "Father's Name (Verification Declaration)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.city",
+          "field_label": "City / Town / District",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.pin_code",
+          "field_label": "PIN Code (6 digits)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.email",
+          "field_label": "Registered Email",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.mobile",
+          "field_label": "Mobile Number",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.salary_17_1",
+          "field_label": "Salary u/s 17(1)",
+          "state": "MISSING",
+          "requirement": "CONDITIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.perquisites_17_2",
+          "field_label": "Value of Perquisites u/s 17(2)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.exemptions_us_10",
+          "field_label": "Exempt Allowances u/s 10 (HRA/LTA)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.standard_deduction_16ia",
+          "field_label": "Standard Deduction u/s 16(ia)",
+          "state": "MISSING",
+          "requirement": "CONDITIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.professional_tax_16iii",
+          "field_label": "Professional Tax u/s 16(iii)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.is_director",
+          "field_label": "Directorship in Any Company",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.holds_unlisted_equity",
+          "field_label": "Held Unlisted Equity Shares",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.has_foreign_assets",
+          "field_label": "Foreign Assets / Foreign Income",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "field_path": "bank_details.ifsc_code",
+          "field_label": "IFSC Code (11 chars)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        }
+      ]
+    },
+    "deliverables": {
+      "excel_sheets": 26,
+      "excel_formula_sheets": 10,
+      "excel_extracted_rows": 32,
+      "pdf_pages": 13,
+      "pdf_has_demo_watermark": true
+    }
+  },
+  {
+    "case_id": "03_company",
+    "client_name": "Apex Technologies Demo Pvt. Ltd.",
+    "pan": "DEMO-03",
+    "itr_form": "ITR-6",
+    "expected": {
+      "case_id": "03_company",
+      "initial_values": {
+        "book_revenue": 8500000,
+        "gst_taxable_supplies": 8650000,
+        "expenses": 7100000,
+        "profit_before_tax": 1400000,
+        "assets": 6000000,
+        "liabilities_and_equity": 6000000
+      },
+      "expected_review_items": [
+        {
+          "id": "CO-REV",
+          "field": "Revenue reconciliation",
+          "source_a": 8500000,
+          "source_b": 8650000,
+          "difference_b_minus_a": 150000,
+          "expected_action": "Verify unposted invoice and post approved revenue/receivable correction."
+        }
+      ],
+      "after_ca_resolution": {
+        "revenue": 8650000,
+        "expenses": 7100000,
+        "profit_before_tax": 1550000,
+        "receivables": 2350000,
+        "assets_pre_tax": 6150000,
+        "liabilities_and_equity_pre_tax": 6150000
+      },
+      "notes": [
+        "Do not treat book profit as statutory taxable income. ITR-6 full statutory coverage, regime choice and corporate tax calculation not certified."
+      ],
+      "not_a_statutory_tax_oracle": true
+    },
+    "before_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "other_sources_interest": 0.0,
+      "gross_revenue": 8500000.0,
+      "total_expenses": 7100000.0,
+      "book_profit": 1400000.0,
+      "prof_receipts": 0.0,
+      "total_assets": 6000000.0,
+      "tds_credit": null,
+      "new_regime_tax": null
+    },
+    "after_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "net_hp_income": 0.0,
+      "other_sources_interest": 0.0,
+      "gross_revenue": 8650000.0,
+      "total_expenses": 7100000.0,
+      "book_profit": 1550000.0,
+      "prof_receipts": 0.0,
+      "is_44ada_active": false,
+      "total_assets": 6150000.0,
+      "receivables": 2350000.0,
+      "tds_credit": null,
+      "new_regime_tax": null,
+      "old_regime_tax": null,
+      "recommended_regime": "CORPORATE_PENDING_CA_INPUT"
+    },
+    "reconciliation_before": [
+      {
+        "id": "row-company-revenue",
+        "discrepancy_category": "Unrecorded business invoice",
+        "field_label": "Revenue reconciliation",
+        "source_a": 8500000.0,
+        "source_b": 8650000.0,
+        "diff": 150000.0,
+        "is_resolved": false
+      }
+    ],
+    "reconciliation_after": [
+      {
+        "id": "row-company-revenue",
+        "discrepancy_category": "Unrecorded business invoice",
+        "field_label": "Revenue reconciliation",
+        "source_a": 8500000.0,
+        "source_b": 8650000.0,
+        "resolved_value": 8650000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Booked unposted invoice INV-150 (1,50,000) to Revenue & Receivables."
+      }
+    ],
+    "workbench_coverage": {
+      "completeness_pct": 86.0,
+      "total_fields": 67,
+      "applicable_fields": 57,
+      "populated_fields": 49,
+      "missing_fields_count": 6,
+      "manual_input_required_count": 2,
+      "unsupported_fields_count": 10,
+      "not_applicable_fields_count": 0,
+      "state_counts": {
+        "EXTRACTED": 42,
+        "MANUAL_INPUT_REQUIRED": 2,
+        "MISSING": 6,
+        "CALCULATED": 7,
+        "UNSUPPORTED": 10
+      },
+      "schedules": [
+        {
+          "schedule_id": "PartA_GEN",
+          "title": "Personal Information",
+          "total": 10,
+          "applicable": 10,
+          "populated": 4,
+          "missing": 4,
+          "manual": 2,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 40.0,
+          "official_reference_section": "Part A \u2014 General Information"
+        },
+        {
+          "schedule_id": "FilingStatus",
+          "title": "Filing & Residential Status",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A \u2014 Filing Status & Regime Option"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "title": "House Property",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule HP \u2014 Details of Income from House Property"
+        },
+        {
+          "schedule_id": "Schedule_BP",
+          "title": "Business / Profession (PGBP)",
+          "total": 5,
+          "applicable": 5,
+          "populated": 5,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A-P&L & Schedule BP \u2014 Business or Profession"
+        },
+        {
+          "schedule_id": "PartA_BS",
+          "title": "Part A - Balance Sheet (Assets, Liabilities & Equity)",
+          "total": 8,
+          "applicable": 8,
+          "populated": 8,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)"
+        },
+        {
+          "schedule_id": "ITR6_StatutoryPending",
+          "title": "ITR-6 Statutory Corporate Schedules (Pending CA / Unsupported)",
+          "total": 2,
+          "applicable": 0,
+          "populated": 0,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 2,
+          "not_applicable": 0,
+          "completeness_pct": 0.0,
+          "official_reference_section": "ITR-6 Statutory Corporate Compute (Unsupported \u2014 Schedule DEP / MAT / 115BAA)"
+        },
+        {
+          "schedule_id": "Schedule_CG",
+          "title": "Capital Gains",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule CG \u2014 Capital Gains"
+        },
+        {
+          "schedule_id": "Schedule_OS",
+          "title": "Other Sources",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule OS \u2014 Income from Other Sources"
+        },
+        {
+          "schedule_id": "Schedule_VIA",
+          "title": "Deductions (Chapter VI-A)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule VI-A \u2014 Chapter VI-A Deductions"
+        },
+        {
+          "schedule_id": "Schedule_TaxesPaid",
+          "title": "Tax Paid (TDS / TCS / Advance Tax)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule TDS / TCS / IT \u2014 Taxes Paid"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "title": "Total Income (Part B - TI)",
+          "total": 3,
+          "applicable": 1,
+          "populated": 1,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 2,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TI \u2014 Computation of Total Income"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "title": "Tax Computation (Part B - TTI)",
+          "total": 6,
+          "applicable": 0,
+          "populated": 0,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 6,
+          "not_applicable": 0,
+          "completeness_pct": 0.0,
+          "official_reference_section": "Part B-TTI \u2014 Computation of Tax Liability"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "title": "Bank Account (Refund Mandate)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule Bank Details (Refund Mandate)"
+        },
+        {
+          "schedule_id": "Verification",
+          "title": "Verification & Statutory Declaration",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Verification & Statutory Sign-Off"
+        }
+      ],
+      "unsupported_fields": [
+        {
+          "schedule_id": "ITR6_StatutoryPending",
+          "field_path": "corporate.tax_depreciation_32",
+          "field_label": "Income-tax Act Depreciation u/s 32 (Unsupported Preview)",
+          "official_field_number": "TaxDepreciation32"
+        },
+        {
+          "schedule_id": "ITR6_StatutoryPending",
+          "field_path": "corporate.mat_115jb_or_115baa",
+          "field_label": "Minimum Alternate Tax u/s 115JB / 115BAA Election (Unsupported Preview)",
+          "official_field_number": "BookProfit115JB"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "field_path": "tax_computation.chosen_total_deductions",
+          "field_label": "Total Deductions Allowed (Chosen Regime)",
+          "official_field_number": "TotalDeductionsApplied"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "field_path": "tax_computation.chosen_taxable_income",
+          "field_label": "Net Taxable Total Income (Sec 288A)",
+          "official_field_number": "TotalIncome"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.chosen_basic_tax",
+          "field_label": "Tax Payable on Total Income",
+          "official_field_number": "BasicTax"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.chosen_rebate_87a",
+          "field_label": "Rebate u/s 87A",
+          "official_field_number": "Rebate87A"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.chosen_cess",
+          "field_label": "Health & Education Cess (4%)",
+          "official_field_number": "Cess4Pct"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.chosen_tax_liability",
+          "field_label": "Gross Tax Liability",
+          "official_field_number": "TotalTaxLiability"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.net_tax_payable",
+          "field_label": "Net Tax Payable (Sec 288B)",
+          "official_field_number": "NetTaxPayable"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "field_path": "tax_computation.refund_due",
+          "field_label": "Direct Tax Refund Due",
+          "official_field_number": "RefundDue"
+        }
+      ],
+      "missing_manual_fields": [
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.dob_or_doi",
+          "field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.father_name",
+          "field_label": "Father's Name (Verification Declaration)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.city",
+          "field_label": "City / Town / District",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.pin_code",
+          "field_label": "PIN Code (6 digits)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.email",
+          "field_label": "Registered Email",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.mobile",
+          "field_label": "Mobile Number",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "field_path": "house_property.municipal_tax_paid",
+          "field_label": "Municipal Taxes Paid",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "field_path": "bank_details.ifsc_code",
+          "field_label": "IFSC Code (11 chars)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        }
+      ]
+    },
+    "deliverables": {
+      "excel_sheets": 26,
+      "excel_formula_sheets": 10,
+      "excel_extracted_rows": 34,
+      "pdf_pages": 13,
+      "pdf_has_demo_watermark": true
+    }
+  },
+  {
+    "case_id": "04_student",
+    "client_name": "Rohan Deshmukh",
+    "pan": "DEMO-04",
+    "itr_form": "ITR-3",
+    "expected": {
+      "case_id": "04_student",
+      "initial_values": {
+        "declared_professional_receipts": 300000,
+        "invoice_total": 320000,
+        "bank_total_credits": 348000,
+        "bank_interest": 8000,
+        "family_transfer": 20000
+      },
+      "expected_review_items": [
+        {
+          "id": "STU-REC",
+          "field": "Professional receipts",
+          "source_a": 300000,
+          "source_b": 320000,
+          "difference_b_minus_a": 20000,
+          "expected_action": "Confirm invoice register."
+        },
+        {
+          "id": "STU-BANK",
+          "field": "Bank credits vs invoices",
+          "source_a": 320000,
+          "source_b": 348000,
+          "difference_b_minus_a": 28000,
+          "expected_action": "Classify family transfer and interest separately; review gift treatment."
+        }
+      ],
+      "after_ca_resolution": {
+        "professional_receipts": 320000,
+        "interest": 8000,
+        "family_transfer_separate": 20000,
+        "illustrative_presumptive_profit_if_44ADA_eligible_and_elected": 160000
+      },
+      "notes": [
+        "No automatic presumptive selection. Confirm eligibility, actual tax credits, and tax treatment with CA."
+      ],
+      "not_a_statutory_tax_oracle": true
+    },
+    "before_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "other_sources_interest": 8000.0,
+      "gross_revenue": 0.0,
+      "total_expenses": 0.0,
+      "book_profit": null,
+      "prof_receipts": 300000.0,
+      "total_assets": null,
+      "tds_credit": 0.0,
+      "new_regime_tax": 0.0
+    },
+    "after_financials": {
+      "gross_salary": 0.0,
+      "gross_rent": 0.0,
+      "municipal_tax_paid": null,
+      "net_hp_income": 0.0,
+      "other_sources_interest": 8000.0,
+      "gross_revenue": 0.0,
+      "total_expenses": 0.0,
+      "book_profit": null,
+      "prof_receipts": 320000.0,
+      "is_44ada_active": false,
+      "total_assets": null,
+      "receivables": null,
+      "tds_credit": 0.0,
+      "new_regime_tax": 0.0,
+      "old_regime_tax": 0.0,
+      "recommended_regime": "NEW_REGIME_115BAC"
+    },
+    "reconciliation_before": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 8000.0,
+        "source_b": 8000.0,
+        "diff": 0.0,
+        "is_resolved": true
+      },
+      {
+        "id": "row-student-receipts",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Professional receipts",
+        "source_a": 300000.0,
+        "source_b": 320000.0,
+        "diff": 20000.0,
+        "is_resolved": false
+      },
+      {
+        "id": "row-student-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs invoices",
+        "source_a": 320000.0,
+        "source_b": 348000.0,
+        "diff": 28000.0,
+        "is_resolved": false
+      }
+    ],
+    "reconciliation_after": [
+      {
+        "id": "row-shop-interest",
+        "discrepancy_category": "Matched / Verified",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a": 8000.0,
+        "source_b": 8000.0,
+        "resolved_value": 8000.0,
+        "action": "NO_ACTION",
+        "is_resolved": true,
+        "ca_notes": null
+      },
+      {
+        "id": "row-student-receipts",
+        "discrepancy_category": "Potential missing income",
+        "field_label": "Professional receipts",
+        "source_a": 300000.0,
+        "source_b": 320000.0,
+        "resolved_value": 320000.0,
+        "action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "ca_notes": "Confirmed Rs 3,20,000 freelance receipts per invoice register."
+      },
+      {
+        "id": "row-student-bank-credits",
+        "discrepancy_category": "Non-income transaction",
+        "field_label": "Bank credits vs invoices",
+        "source_a": 320000.0,
+        "source_b": 348000.0,
+        "resolved_value": 320000.0,
+        "action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "ca_notes": "Excluded Rs 20,000 family maintenance transfer + Rs 8,000 interest."
+      }
+    ],
+    "workbench_coverage": {
+      "completeness_pct": 75.8,
+      "total_fields": 74,
+      "applicable_fields": 66,
+      "populated_fields": 50,
+      "missing_fields_count": 11,
+      "manual_input_required_count": 5,
+      "unsupported_fields_count": 0,
+      "not_applicable_fields_count": 8,
+      "state_counts": {
+        "EXTRACTED": 34,
+        "MANUAL_INPUT_REQUIRED": 5,
+        "MISSING": 11,
+        "CALCULATED": 16,
+        "NOT_APPLICABLE": 8
+      },
+      "schedules": [
+        {
+          "schedule_id": "PartA_GEN",
+          "title": "Personal Information",
+          "total": 10,
+          "applicable": 10,
+          "populated": 4,
+          "missing": 4,
+          "manual": 2,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 40.0,
+          "official_reference_section": "Part A \u2014 General Information"
+        },
+        {
+          "schedule_id": "FilingStatus",
+          "title": "Filing & Residential Status",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A \u2014 Filing Status & Regime Option"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "title": "Salary",
+          "total": 6,
+          "applicable": 6,
+          "populated": 1,
+          "missing": 5,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 16.7,
+          "official_reference_section": "Schedule S \u2014 Details of Income from Salary"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "title": "House Property",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule HP \u2014 Details of Income from House Property"
+        },
+        {
+          "schedule_id": "Schedule_BP",
+          "title": "Business / Profession (PGBP)",
+          "total": 5,
+          "applicable": 5,
+          "populated": 5,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part A-P&L & Schedule BP \u2014 Business or Profession"
+        },
+        {
+          "schedule_id": "PartA_BS",
+          "title": "Part A - Balance Sheet (Assets, Liabilities & Equity)",
+          "total": 8,
+          "applicable": 0,
+          "populated": 0,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 8,
+          "completeness_pct": 0.0,
+          "official_reference_section": "Part A-BS \u2014 Balance Sheet (Assets, Liabilities & Equity)"
+        },
+        {
+          "schedule_id": "Schedule_CG",
+          "title": "Capital Gains",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule CG \u2014 Capital Gains"
+        },
+        {
+          "schedule_id": "Schedule_OS",
+          "title": "Other Sources",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule OS \u2014 Income from Other Sources"
+        },
+        {
+          "schedule_id": "Schedule_VIA",
+          "title": "Deductions (Chapter VI-A)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 4,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule VI-A \u2014 Chapter VI-A Deductions"
+        },
+        {
+          "schedule_id": "Schedule_TaxesPaid",
+          "title": "Tax Paid (TDS / TCS / Advance Tax)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Schedule TDS / TCS / IT \u2014 Taxes Paid"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "title": "Directorship, Unlisted Equity & Foreign Assets",
+          "total": 3,
+          "applicable": 3,
+          "populated": 0,
+          "missing": 0,
+          "manual": 3,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 0.0,
+          "official_reference_section": "Schedule FA / AL / Directorship Disclosures"
+        },
+        {
+          "schedule_id": "PartB_TI",
+          "title": "Total Income (Part B - TI)",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TI \u2014 Computation of Total Income"
+        },
+        {
+          "schedule_id": "PartB_TTI",
+          "title": "Tax Computation (Part B - TTI)",
+          "total": 6,
+          "applicable": 6,
+          "populated": 6,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Part B-TTI \u2014 Computation of Tax Liability"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "title": "Bank Account (Refund Mandate)",
+          "total": 4,
+          "applicable": 4,
+          "populated": 3,
+          "missing": 1,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 75.0,
+          "official_reference_section": "Schedule Bank Details (Refund Mandate)"
+        },
+        {
+          "schedule_id": "Verification",
+          "title": "Verification & Statutory Declaration",
+          "total": 3,
+          "applicable": 3,
+          "populated": 3,
+          "missing": 0,
+          "manual": 0,
+          "unsupported": 0,
+          "not_applicable": 0,
+          "completeness_pct": 100.0,
+          "official_reference_section": "Verification & Statutory Sign-Off"
+        }
+      ],
+      "unsupported_fields": [],
+      "missing_manual_fields": [
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.dob_or_doi",
+          "field_label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.father_name",
+          "field_label": "Father's Name (Verification Declaration)",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.city",
+          "field_label": "City / Town / District",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.pin_code",
+          "field_label": "PIN Code (6 digits)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.email",
+          "field_label": "Registered Email",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "PartA_GEN",
+          "field_path": "personal_info.mobile",
+          "field_label": "Mobile Number",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.salary_17_1",
+          "field_label": "Salary u/s 17(1)",
+          "state": "MISSING",
+          "requirement": "CONDITIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.perquisites_17_2",
+          "field_label": "Value of Perquisites u/s 17(2)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.exemptions_us_10",
+          "field_label": "Exempt Allowances u/s 10 (HRA/LTA)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.standard_deduction_16ia",
+          "field_label": "Standard Deduction u/s 16(ia)",
+          "state": "MISSING",
+          "requirement": "CONDITIONAL"
+        },
+        {
+          "schedule_id": "Schedule_S",
+          "field_path": "salary.professional_tax_16iii",
+          "field_label": "Professional Tax u/s 16(iii)",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_HP",
+          "field_path": "house_property.municipal_tax_paid",
+          "field_label": "Municipal Taxes Paid",
+          "state": "MISSING",
+          "requirement": "OPTIONAL"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.is_director",
+          "field_label": "Directorship in Any Company",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.holds_unlisted_equity",
+          "field_label": "Held Unlisted Equity Shares",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_FA_Disclosures",
+          "field_path": "disclosures.has_foreign_assets",
+          "field_label": "Foreign Assets / Foreign Income",
+          "state": "MANUAL_INPUT_REQUIRED",
+          "requirement": "MANDATORY"
+        },
+        {
+          "schedule_id": "Schedule_Bank",
+          "field_path": "bank_details.ifsc_code",
+          "field_label": "IFSC Code (11 chars)",
+          "state": "MISSING",
+          "requirement": "MANDATORY"
+        }
+      ]
+    },
+    "deliverables": {
+      "excel_sheets": 26,
+      "excel_formula_sheets": 10,
+      "excel_extracted_rows": 20,
+      "pdf_pages": 13,
+      "pdf_has_demo_watermark": true
+    }
+  }
+]

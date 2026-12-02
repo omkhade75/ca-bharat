@@ -1,0 +1,38 @@
+{
+  "case_id": "04_student",
+  "initial_values": {
+    "declared_professional_receipts": 300000,
+    "invoice_total": 320000,
+    "bank_total_credits": 348000,
+    "bank_interest": 8000,
+    "family_transfer": 20000
+  },
+  "expected_review_items": [
+    {
+      "id": "STU-REC",
+      "field": "Professional receipts",
+      "source_a": 300000,
+      "source_b": 320000,
+      "difference_b_minus_a": 20000,
+      "expected_action": "Confirm invoice register."
+    },
+    {
+      "id": "STU-BANK",
+      "field": "Bank credits vs invoices",
+      "source_a": 320000,
+      "source_b": 348000,
+      "difference_b_minus_a": 28000,
+      "expected_action": "Classify family transfer and interest separately; review gift treatment."
+    }
+  ],
+  "after_ca_resolution": {
+    "professional_receipts": 320000,
+    "interest": 8000,
+    "family_transfer_separate": 20000,
+    "illustrative_presumptive_profit_if_44ADA_eligible_and_elected": 160000
+  },
+  "notes": [
+    "No automatic presumptive selection. Confirm eligibility, actual tax credits, and tax treatment with CA."
+  ],
+  "not_a_statutory_tax_oracle": true
+}
