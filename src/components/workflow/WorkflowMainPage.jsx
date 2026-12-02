@@ -4,27 +4,22 @@ import {
   ArrowRight,
   Briefcase,
   Building2,
-  Calendar,
-  Check,
   CheckCircle2,
-  ChevronRight,
   Compass,
-  Eye,
+  Crown,
   FileCheck2,
-  FileSpreadsheet,
   FileText,
   FolderOpen,
   Globe,
   KeyRound,
   Landmark,
-  Layers,
-  Lock,
   LogOut,
   Menu,
   PlayCircle,
   Scale,
   Search,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
   UserCheck,
   UserPlus,
@@ -35,204 +30,115 @@ import { AppContext } from '../../context/AppContext'
 import Logo from '../common/Logo'
 import Modal from '../common/Modal'
 import BackendAuthModal from '../common/BackendAuthModal'
+import GuidedDemoDrawer from '../common/GuidedDemoDrawer'
 import { SUPPORTED_LANGUAGES, translate } from '../../i18n/translations'
 
 const NAV_LINKS = [
-  { id: 'home', label: 'Home' },
-  { id: 'solutions', label: 'Our Solutions' },
+  { id: 'solutions', label: 'Solutions' },
   { id: 'how-it-works', label: 'How It Works' },
-  { id: 'financial-intelligence', label: 'Financial Intelligence' },
-  { id: 'about-us', label: 'About Us' },
-]
-
-const CA_PROBLEMS = [
-  {
-    icon: FolderOpen,
-    accent: 'text-[#2563EB] bg-blue-50 border-blue-200',
-    title: 'Scattered client documents.',
-    description:
-      'Salary proofs, bank statements, sales registers, and tax credit files arrive across emails, messages, and spreadsheets with missing pages.',
-  },
-  {
-    icon: Layers,
-    accent: 'text-[#0D9488] bg-teal-50 border-teal-200',
-    title: 'Repetitive financial data entry.',
-    description:
-      'Manually keying figures from multi-page certificates, statements, and business ledgers takes valuable review time away from complex client matters.',
-  },
-  {
-    icon: Scale,
-    accent: 'text-[#F59E0B] bg-amber-50 border-amber-200',
-    title: 'Time-consuming discrepancy checking.',
-    description:
-      'Cross-verifying salary, interest, GST supplies, bank credits, and tax deductions across different statements slows every filing cycle.',
-  },
-  {
-    icon: Calendar,
-    accent: 'text-[#6366F1] bg-indigo-50 border-indigo-200',
-    title: 'Limited client engagement beyond tax season.',
-    description:
-      'After filing finishes, practices rarely have clear, client-ready annual financial summaries to turn compliance work into year-round advisory.',
-  },
+  { id: 'our-vision', label: 'Our Vision' },
 ]
 
 const HOW_IT_WORKS_STEPS = [
   {
-    step: 'STEP 01',
-    title: 'Collect',
-    description: "Collect your client's financial documents.",
+    step: '01',
+    title: 'COLLECT',
+    summary: 'Gather client statements, invoices, and tax certificates in one vault.',
     icon: FolderOpen,
-    tone: 'bg-blue-50 text-[#2563EB] border-blue-200',
+    gradient: 'from-[#2563EB] to-[#6155F5]',
   },
   {
-    step: 'STEP 02',
-    title: 'Understand',
-    description: 'Organize financial information and identify discrepancies.',
+    step: '02',
+    title: 'UNDERSTAND',
+    summary: 'Organize records clearly and spotlight mismatches before filing.',
     icon: Search,
-    tone: 'bg-teal-50 text-[#0D9488] border-teal-200',
+    gradient: 'from-[#6155F5] to-[#0D9488]',
   },
   {
-    step: 'STEP 03',
-    title: 'Prepare',
-    description: 'Review financial calculations and prepare the applicable income tax return.',
+    step: '03',
+    title: 'PREPARE',
+    summary: 'Review tax calculations and complete draft return schedules.',
     icon: FileCheck2,
-    tone: 'bg-[#10243E] text-white border-[#10243E]',
+    gradient: 'from-[#0D9488] to-[#10B981]',
   },
   {
-    step: 'STEP 04',
-    title: 'Advise',
-    description: 'Deliver financial insights and strengthen client relationships.',
+    step: '04',
+    title: 'ADVISE',
+    summary: 'Deliver annual financial insights that deepen year-round trust.',
     icon: TrendingUp,
-    tone: 'bg-emerald-50 text-[#10B981] border-emerald-200',
+    gradient: 'from-[#10B981] to-[#5EEAD4]',
   },
 ]
 
 const CLIENT_SEGMENTS = [
   {
-    label: 'SALARIED INDIVIDUALS',
-    title: 'Salaried Employees & Executives',
-    description:
-      'Salary certificates, tax credits, interest income and personal income tax preparation.',
+    caseKey: '01_salary',
+    label: 'Salaried individuals',
     icon: UserCheck,
-    accent: 'bg-blue-50 text-[#2563EB] border-blue-200',
-    badge: 'Supported ITR-1 / ITR-2',
-    badgeTone: 'bg-blue-50 text-[#2563EB] border-blue-200',
+    tag: 'ITR-1 Draft',
+    accent: 'text-[#5EEAD4] border-[#5EEAD4]/30 bg-[#5EEAD4]/10',
   },
   {
-    label: 'BUSINESS OWNERS',
-    title: 'Proprietors & Retail Merchants',
-    description: 'Sales, expenses, business profitability and financial discrepancies.',
+    caseKey: '02_shopkeeper',
+    label: 'Business owners',
     icon: Landmark,
-    accent: 'bg-teal-50 text-[#0D9488] border-teal-200',
-    badge: 'Supported ITR-3 / ITR-4',
-    badgeTone: 'bg-teal-50 text-[#0D9488] border-teal-200',
+    tag: 'Proprietorship',
+    accent: 'text-blue-200 border-blue-400/30 bg-blue-500/10',
   },
   {
-    label: 'COMPANIES',
-    title: 'Private Limited Companies',
-    description: 'Financial statements, revenue reconciliation and corporate preparation preview.',
+    caseKey: '03_company',
+    label: 'Companies',
     icon: Building2,
-    accent: 'bg-amber-50 text-amber-800 border-amber-200',
-    badge: 'Preparation Preview Only',
-    badgeTone: 'bg-amber-50 text-amber-800 border-amber-200',
+    tag: 'Preview',
+    accent: 'text-amber-200 border-amber-400/35 bg-amber-500/15',
   },
   {
-    label: 'FREELANCERS & PROFESSIONALS',
-    title: 'Independent Consultants & Practices',
-    description: 'Professional receipts, business expenses and financial records.',
+    caseKey: '04_student',
+    label: 'Freelancers',
     icon: Briefcase,
-    accent: 'bg-indigo-50 text-[#6366F1] border-indigo-200',
-    badge: 'Supported ITR-3 / ITR-4',
-    badgeTone: 'bg-indigo-50 text-[#6366F1] border-indigo-200',
-  },
-]
-
-const PRODUCT_SHOWCASE_TABS = [
-  {
-    id: 'clients',
-    label: 'Client management',
-    title: 'Client Directory & Practice Overview',
-    caption:
-      'Keep every client profile, assessment period, document checklist, and review status organized in one place. Screen shown uses synthetic demonstration profiles.',
-    image: '/previews/client-management.png',
-    alt: 'CA Bharat AI client directory showing synthetic taxpayer profiles and scenario workspace',
-  },
-  {
-    id: 'documents',
-    label: 'Document review',
-    title: 'Tailored Document Collection & Review',
-    caption:
-      'Track required documents by client income profile, inspect extracted amounts next to their source pages, and highlight missing evidence before filing.',
-    image: '/previews/document-review.png',
-    alt: 'CA Bharat AI document review screen displaying synthetic client document checklist and extracted summary',
-  },
-  {
-    id: 'reconciliation',
-    label: 'Financial reconciliation',
-    title: 'Cross-Document Financial Reconciliation',
-    caption:
-      'Compare reported income, deductions, and bank or sales activity side by side so mismatched interest, rent, or tax credit differences stand out early.',
-    image: '/previews/financial-reconciliation.png',
-    alt: 'CA Bharat AI financial reconciliation screen comparing synthetic business figures and tax calculations',
-  },
-  {
-    id: 'itr',
-    label: 'ITR preparation',
-    title: 'Schedule-by-Schedule ITR Preparation',
-    caption:
-      'Review source pages alongside prepared return schedules, copy clean figures for portal entry, and spot incomplete or manual review fields immediately.',
-    image: '/previews/itr-preparation.png',
-    alt: 'CA Bharat AI ITR preparation studio showing source document preview and return schedules for synthetic case',
-  },
-  {
-    id: 'insights',
-    label: 'Annual financial insights',
-    title: 'Annual Financial Eye-Opener for Clients',
-    caption:
-      'Turn reviewed annual tax records into clear visual summaries covering gross income, tax posture, and key financial takeaways clients can act on.',
-    image: '/previews/annual-insights.png',
-    alt: 'CA Bharat AI annual financial insights view summarizing synthetic income, tax credits, and governance status',
+    tag: 'Professionals',
+    accent: 'text-indigo-200 border-indigo-400/30 bg-indigo-500/10',
   },
 ]
 
 const VISION_TIERS = [
   {
     tier: 'SILVER',
-    badge: 'Current prototype',
-    badgeStyle: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    cardAccent: 'border-t-4 border-t-[#10B981]',
-    title: 'Annual Financial Eye-Opener.',
-    items: [
-      'Income tax preparation.',
-      'Annual financial review.',
-      'Financial snapshot.',
-      'Customer-friendly reports.',
+    badge: 'Current Prototype',
+    subtitle: 'Annual Financial Eye-Opener.',
+    surface: 'bg-gradient-to-b from-[#EDF4FF] to-[#F8FAFC] border-slate-300 text-[#081B33]',
+    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    iconClass: 'text-[#0D9488]',
+    benefits: [
+      'Reviewed tax preparation workpapers',
+      'Annual income and tax posture snapshot',
+      'Client-friendly year-end summary report',
     ],
   },
   {
     tier: 'GOLD',
-    badge: 'Future offering',
-    badgeStyle: 'bg-slate-100 text-slate-700 border-slate-200',
-    cardAccent: 'border-t-4 border-t-[#2563EB]',
-    title: 'Monthly Financial Intelligence.',
-    items: [
-      'Monthly financial overview.',
-      'Expense analysis.',
-      'Cash flow insights.',
-      'Financial observations.',
+    badge: 'Future Offering',
+    subtitle: 'Monthly Financial Intelligence.',
+    surface: 'bg-gradient-to-b from-[#FFFDF7] via-[#FAF3DF] to-[#F6E8C6] border-[#DFC070] text-[#1E1605]',
+    badgeClass: 'bg-[#F5E6B8] text-[#784F09] border-[#D8B458]',
+    iconClass: 'text-[#B45309]',
+    benefits: [
+      'Monthly revenue and expense visibility',
+      'Ongoing cash flow observations',
+      'Proactive year-round tax readiness',
     ],
   },
   {
     tier: 'PLATINUM',
-    badge: 'Future offering',
-    badgeStyle: 'bg-slate-100 text-slate-700 border-slate-200',
-    cardAccent: 'border-t-4 border-t-[#10243E]',
-    title: 'Connected Wealth Guidance.',
-    items: [
-      'Comprehensive financial overview.',
-      'Financial planning.',
-      'Investment visibility.',
-      'Compliant advisory partnerships.',
+    badge: 'Future Offering',
+    subtitle: 'Connected Wealth Guidance.',
+    surface: 'bg-gradient-to-br from-[#0F173A] via-[#1C2359] to-[#3B339B] border-[#818CF8]/45 text-white',
+    badgeClass: 'bg-white/15 text-[#E0E7FF] border-white/25',
+    iconClass: 'text-[#5EEAD4]',
+    benefits: [
+      'Comprehensive household & business view',
+      'Goal-aligned financial planning visibility',
+      'Compliant CA-led advisory partnerships',
     ],
   },
 ]
@@ -244,6 +150,7 @@ export default function WorkflowMainPage() {
   const activeClient = appContext?.activeClient || null
   const setActiveClientId = appContext?.setActiveClientId || (() => {})
   const authSession = appContext?.authSession || null
+  const setIsGuidedDemoOpen = appContext?.setIsGuidedDemoOpen || null
 
   const [fallbackLang, setFallbackLang] = useState(() => {
     try {
@@ -268,13 +175,11 @@ export default function WorkflowMainPage() {
   const t = (key) => (appContext?.t ? appContext.t(key) : translate(language, key))
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [activeProductTab, setActiveProductTab] = useState('itr')
   const [showSignInModal, setShowSignInModal] = useState(false)
   const [showCustomersModal, setShowCustomersModal] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [customerSearch, setCustomerSearch] = useState('')
 
-  // Login & Firm Registration modal state (preserves full existing auth capabilities)
   const [panelTab, setPanelTab] = useState('SIGN_IN') // SIGN_IN | REGISTER | PORTAL
   const [loginUsername, setLoginUsername] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
@@ -309,8 +214,19 @@ export default function WorkflowMainPage() {
     }
   }
 
-  const handleOpenDemo = () => {
+  const handleOpenDemo = (caseKey = null) => {
     setMobileMenuOpen(false)
+    if (caseKey) {
+      try {
+        window.sessionStorage.setItem('ca_bharat_demo_case_key', caseKey)
+      } catch {
+        // ignore
+      }
+    }
+    if (setIsGuidedDemoOpen) {
+      setIsGuidedDemoOpen(true)
+      return
+    }
     navigate('/firm-clients?tab=CLIENTS')
   }
 
@@ -390,25 +306,22 @@ export default function WorkflowMainPage() {
     navigate('/tax-reconciliation')
   }
 
-  const activeShowcase =
-    PRODUCT_SHOWCASE_TABS.find((tab) => tab.id === activeProductTab) || PRODUCT_SHOWCASE_TABS[0]
-
   return (
-    <div className="min-h-screen bg-[#F5F7FB] text-[#172B45] font-sans flex flex-col justify-between antialiased">
-      {/* SECTION 1 — PREMIUM NAVIGATION */}
-      <header className="border-b border-[#E2E8F0] bg-white/95 backdrop-blur-xs sticky top-0 z-30">
+    <div className="min-h-screen bg-[#081B33] text-[#172B45] font-sans flex flex-col justify-between antialiased">
+      {/* SIMPLIFIED NAVIGATION BAR */}
+      <header className="border-b border-white/10 bg-[#081B33]/92 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => scrollToSection('home')}
+            onClick={() => scrollToSection('hero')}
             className="text-left focus:outline-hidden cursor-pointer shrink-0"
             aria-label="CA Bharat AI Home"
           >
-            <Logo size="md" theme="light" showSubtitle={false} />
+            <Logo size="md" theme="dark" showSubtitle={false} />
           </button>
 
-          {/* Center Section Links */}
-          <nav aria-label="Primary sections" className="hidden lg:flex items-center gap-6">
+          {/* Center 3 Section Links */}
+          <nav aria-label="Primary sections" className="hidden md:flex items-center gap-7">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -417,28 +330,28 @@ export default function WorkflowMainPage() {
                   e.preventDefault()
                   scrollToSection(link.id)
                 }}
-                className="text-xs font-semibold text-[#172B45] hover:text-[#2563EB] transition-colors whitespace-nowrap"
+                className="text-xs font-semibold text-slate-200 hover:text-[#5EEAD4] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Actions */}
+          {/* Right Auth & Demo Actions */}
           <div className="hidden md:flex items-center gap-2.5 shrink-0">
             {authSession?.access_token ? (
               <>
                 <button
                   type="button"
                   onClick={handleExploreWorkspace}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F5F7FB] text-[#10243E] transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-white/20 bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
                 >
                   Open Workspace
                 </button>
                 <button
                   type="button"
                   onClick={() => appContext?.signOutBackendSession?.()}
-                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] text-[#64748B] hover:text-[#DC2626] hover:bg-red-50 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-white/15 text-slate-300 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -453,7 +366,7 @@ export default function WorkflowMainPage() {
                   setPanelTab('SIGN_IN')
                   setShowSignInModal(true)
                 }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F5F7FB] text-[#10243E] transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 Sign In
               </button>
@@ -461,19 +374,22 @@ export default function WorkflowMainPage() {
             <button
               type="button"
               data-testid="landing-explore-demo-btn"
-              onClick={handleOpenDemo}
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                navigate('/firm-clients?tab=CLIENTS')
+              }}
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-[#2563EB] to-[#6155F5] hover:opacity-95 text-white transition-opacity inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
-              <PlayCircle className="w-3.5 h-3.5 text-[#10B981]" />
+              <PlayCircle className="w-3.5 h-3.5 text-[#5EEAD4]" />
               <span>Explore Demo</span>
             </button>
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 rounded-lg text-[#10243E] hover:bg-[#F5F7FB] border border-[#E2E8F0] cursor-pointer"
+            className="md:hidden p-2 rounded-lg text-white hover:bg-white/10 border border-white/15 cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -481,9 +397,9 @@ export default function WorkflowMainPage() {
           </button>
         </div>
 
-        {/* Mobile Drawer Menu */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3 shadow-sm">
+          <div className="md:hidden border-t border-white/10 bg-[#081B33] px-4 py-4 space-y-3 shadow-lg">
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {NAV_LINKS.map((link) => (
                 <a
@@ -493,18 +409,18 @@ export default function WorkflowMainPage() {
                     e.preventDefault()
                     scrollToSection(link.id)
                   }}
-                  className="px-3 py-2 rounded-lg text-sm font-semibold text-[#172B45] hover:bg-[#F5F7FB] hover:text-[#2563EB]"
+                  className="px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-[#5EEAD4]"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
-            <div className="pt-2 border-t border-[#E2E8F0] flex flex-col sm:flex-row gap-2">
+            <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row gap-2">
               {authSession?.access_token ? (
                 <button
                   type="button"
                   onClick={handleExploreWorkspace}
-                  className="flex-1 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-[#10243E] text-xs font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg border border-white/20 bg-white/10 text-white text-xs font-bold cursor-pointer"
                 >
                   Open Workspace
                 </button>
@@ -516,15 +432,18 @@ export default function WorkflowMainPage() {
                     setPanelTab('SIGN_IN')
                     setShowSignInModal(true)
                   }}
-                  className="flex-1 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-[#10243E] text-xs font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg border border-white/20 bg-white/5 text-white text-xs font-bold cursor-pointer"
                 >
                   Sign In
                 </button>
               )}
               <button
                 type="button"
-                onClick={handleOpenDemo}
-                className="flex-1 py-2.5 rounded-lg bg-[#10243E] text-white text-xs font-bold cursor-pointer"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  navigate('/firm-clients?tab=CLIENTS')
+                }}
+                className="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-[#2563EB] to-[#6155F5] text-white text-xs font-bold cursor-pointer"
               >
                 Explore Demo
               </button>
@@ -534,40 +453,42 @@ export default function WorkflowMainPage() {
       </header>
 
       <main className="flex-1">
-        {/* SECTION 2 — HERO */}
+        {/* SECTION ONE — OUTSTANDING DARK NAVY HERO */}
         <section
-          id="home"
-          className="scroll-mt-20 bg-[#FAF9F6] border-b border-[#E2E8F0] relative overflow-hidden"
+          id="hero"
+          className="scroll-mt-16 bg-[#081B33] text-white relative overflow-hidden"
         >
+          {/* Radial fintech atmospheric illumination */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-45"
+            className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 45%), radial-gradient(circle at 85% 20%, rgba(13, 148, 136, 0.08), transparent 40%)',
+                'radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.28), transparent 48%), radial-gradient(circle at 82% 28%, rgba(97, 85, 245, 0.26), transparent 46%), radial-gradient(circle at 65% 82%, rgba(16, 185, 129, 0.18), transparent 45%)',
             }}
           />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Hero Left Copy */}
-              <div className="lg:col-span-6 space-y-6">
-                <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-bold tracking-wider uppercase text-[#0D9488] shadow-2xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-                  <span>BUILT FOR INDIA&apos;S CHARTERED ACCOUNTANTS</span>
-                </p>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+              {/* Left Copy Column */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-[#5EEAD4]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                  <span>Built for India&apos;s Chartered Accountants</span>
+                </div>
 
-                <h1 className="text-4xl sm:text-5xl font-extrabold text-[#10243E] font-display tracking-tight leading-[1.08]">
-                  Less paperwork.
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold font-display tracking-tight leading-[1.06]">
+                  Your expertise.
                   <br />
-                  More practice.
+                  Our intelligence.
                   <br />
-                  Greater client value.
+                  <span className="bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#5EEAD4] bg-clip-text text-transparent">
+                    Unlimited possibilities.
+                  </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-[#172B45]/90 leading-relaxed max-w-xl">
-                  Simplify tax preparation, uncover financial discrepancies and deliver meaningful
-                  financial insights to every client — all from one intelligent workspace.
+                <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-md">
+                  Simplify tax preparation. Understand client finances. Grow your practice.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -575,380 +496,380 @@ export default function WorkflowMainPage() {
                     type="button"
                     data-testid="hero-explore-workspace-btn"
                     onClick={handleExploreWorkspace}
-                    className="px-6 py-3 rounded-xl bg-[#10243E] hover:bg-[#17375B] text-white text-sm font-bold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+                    className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] hover:opacity-95 text-white text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-950/50 cursor-pointer"
                   >
-                    <span>Explore Your Workspace</span>
-                    <ArrowRight className="w-4 h-4 text-[#10B981]" />
+                    <span>Explore CA Bharat AI</span>
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
                   </button>
 
                   <button
                     type="button"
                     data-testid="hero-experience-demo-btn"
-                    onClick={handleOpenDemo}
-                    className="px-6 py-3 rounded-xl bg-white hover:bg-[#F5F7FB] text-[#10243E] border border-[#E2E8F0] text-sm font-bold inline-flex items-center gap-2 shadow-2xs transition-colors cursor-pointer"
+                    onClick={() => handleOpenDemo()}
+                    className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                   >
-                    <PlayCircle className="w-4 h-4 text-[#2563EB]" />
+                    <PlayCircle className="w-4 h-4 text-[#5EEAD4]" />
                     <span>Experience a Demo</span>
                   </button>
                 </div>
 
-                <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                  <span className="font-bold text-[#2563EB]">
-                    File better. Understand more. Advise all year.
-                  </span>
-                  <span className="hidden sm:inline text-[#64748B]" aria-hidden="true">•</span>
-                  <span className="text-[#64748B] font-medium">
-                    AI assists · Rules calculate · CA decides
-                  </span>
-                </div>
-
-                {/* Accessible Client Management Entry Links */}
-                <div className="pt-2 flex flex-wrap items-center gap-3 text-xs border-t border-[#E2E8F0]/80">
-                  <button
-                    type="button"
-                    data-testid="btn-add-new-customer"
-                    onClick={() => navigate('/firm-clients?action=add')}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#10243E] hover:text-[#2563EB] transition-colors cursor-pointer py-1"
-                  >
-                    <UserPlus className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>{t('add_new_customer')}</span>
-                  </button>
-                  <span className="text-[#E2E8F0]">|</span>
-                  <button
-                    type="button"
-                    data-testid="btn-existing-customers"
-                    onClick={() => setShowCustomersModal(true)}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#10243E] hover:text-[#2563EB] transition-colors cursor-pointer py-1"
-                  >
-                    <Users className="w-3.5 h-3.5 text-[#0D9488]" />
-                    <span>{t('existing_customers')}</span>
-                  </button>
-                </div>
+                <p className="text-xs font-medium text-slate-400 pt-1">
+                  File better. Understand more. Advise all year. &nbsp;·&nbsp; AI assists · Rules calculate · CA decides
+                </p>
               </div>
 
-              {/* Hero Right Real Workspace Showcase */}
-              <div className="lg:col-span-6">
-                <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden">
-                  <div className="px-4 py-2.5 bg-[#10243E] text-white flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                    </div>
-                    <span className="text-[11px] font-medium text-slate-300 truncate">
-                      CA Bharat AI Workspace · Synthetic Case Preview
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[#17375B] text-[10px] font-semibold text-emerald-300 whitespace-nowrap shrink-0">
-                      CA Reviewed
-                    </span>
-                  </div>
-                  <div className="bg-[#F5F7FB] p-2 sm:p-3">
-                    <img
-                      src="/previews/itr-preparation.png"
-                      alt="CA Bharat AI preparation studio displaying source financial document alongside return schedules"
-                      width={1024}
-                      height={640}
-                      className="w-full h-auto rounded-lg border border-[#E2E8F0] object-cover"
+              {/* Right Visual Composition Column */}
+              <div className="lg:col-span-7 relative">
+                <div className="relative mx-auto max-w-2xl pt-4 pb-6 sm:px-4">
+                  {/* Subtle connecting lines behind cards (desktop/tablet) */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 640 420"
+                    className="hidden sm:block pointer-events-none absolute inset-0 w-full h-full opacity-45"
+                  >
+                    <path
+                      d="M 90 60 C 170 60, 175 130, 235 140"
+                      fill="none"
+                      stroke="#5EEAD4"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 4"
                     />
-                  </div>
-                  <div className="px-4 py-3 bg-white border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
-                    <span>Actual workspace view showing synthetic client review</span>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection('product-showcase')}
-                      className="font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>View all workspace screens</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+                    <path
+                      d="M 160 355 C 245 355, 290 305, 370 295"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 4"
+                    />
+                  </svg>
 
-        {/* SECTION 3 — UNDERSTAND THE CA'S PROBLEMS */}
-        <section className="py-16 sm:py-20 bg-white border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-3xl space-y-3">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                Your expertise deserves more than paperwork.
-              </h2>
-              <p className="text-base text-[#64748B] leading-relaxed">
-                Every tax season brings hours of collecting documents, checking financial records,
-                resolving discrepancies and preparing returns. CA Bharat AI helps simplify this work
-                so you can focus on professional judgment and client relationships.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {CA_PROBLEMS.map((problem) => {
-                const Icon = problem.icon
-                return (
-                  <article
-                    key={problem.title}
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#FAF9F6] p-6 flex flex-col justify-between gap-4 hover:border-[#2563EB]/40 transition-colors"
-                  >
-                    <div className="space-y-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl border flex items-center justify-center ${problem.accent}`}
-                      >
-                        <Icon className="w-5 h-5" />
+                  {/* Top-Left Floating Document Card */}
+                  <div className="sm:absolute sm:top-0 sm:left-0 z-20 mb-3 sm:mb-0 rounded-xl bg-[#0F2747]/95 backdrop-blur-md border border-[#5EEAD4]/35 px-4 py-3 shadow-xl cb-float max-w-xs">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#0D9488]/25 border border-[#5EEAD4]/40 flex items-center justify-center text-[#5EEAD4]">
+                        <FileText className="w-4 h-4" />
                       </div>
-                      <h3 className="text-base font-bold text-[#10243E] font-display leading-snug">
-                        {problem.title}
-                      </h3>
-                      <p className="text-sm text-[#64748B] leading-relaxed">
-                        {problem.description}
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+                          Documents Organized
+                        </p>
+                        <p className="text-xs font-semibold text-white">
+                          Form 16 · 26AS · AIS/TIS · ₹9,60,000
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Center Main Frosted Composition Card (Cropped Actual ITR-1 + Regime Chart) */}
+                  <div className="relative z-10 rounded-2xl bg-white/98 text-[#081B33] border border-white/25 shadow-2xl overflow-hidden sm:mt-8">
+                    <div className="px-4 py-2.5 bg-[#0F2747] text-white flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white font-bold text-[10px] shrink-0">
+                          ITR-1
+                        </span>
+                        <span className="font-semibold truncate">
+                          Rahul Sharma · AY 2026-27
+                        </span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        Synthetic Draft Preview
+                      </span>
+                    </div>
+
+                    <div className="p-3 sm:p-4 space-y-3 bg-[#EDF4FF]/65">
+                      <img
+                        src="/previews/v2-studio-kpi-crop.png"
+                        alt="Actual preparation studio readiness cards for synthetic ITR-1 case Rahul Sharma AY 2026-27"
+                        width={746}
+                        height={106}
+                        className="w-full h-auto rounded-lg border border-[#E2E8F0] bg-white shadow-2xs"
+                      />
+                      <img
+                        src="/previews/v2-recon-chart-crop.png"
+                        alt="Side-by-side Old vs New Tax Regime comparison chart for synthetic ITR-1 case"
+                        width={746}
+                        height={259}
+                        className="w-full h-auto rounded-lg border border-[#E2E8F0] bg-white shadow-2xs"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Bottom Floating Financial Review Indicator */}
+                  <div className="sm:absolute sm:-bottom-2 sm:left-4 z-20 mt-3 sm:mt-0 rounded-xl bg-[#0F2747]/95 backdrop-blur-md border border-[#10B981]/45 px-4 py-2.5 shadow-xl cb-float-delayed inline-flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-[#10B981]/20 border border-[#10B981]/45 flex items-center justify-center text-[#10B981]">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-300">
+                        Financial Review Match
+                      </p>
+                      <p className="text-xs font-semibold text-white">
+                        TDS Variance Reconciled · ₹48,000 Credit
                       </p>
                     </div>
-                  </article>
-                )
-              })}
+                  </div>
+
+                  {/* Bottom-Right Floating Annual Insights Mini Card */}
+                  <div className="hidden sm:block sm:absolute sm:-bottom-3 sm:right-0 z-20 w-44 rounded-xl bg-white border border-indigo-200 p-2 shadow-2xl cb-float">
+                    <img
+                      src="/previews/v2-insights-donut-crop.png"
+                      alt="Annual income composition chart preview for Rahul Sharma"
+                      loading="lazy"
+                      decoding="async"
+                      width={378}
+                      height={335}
+                      className="w-full h-auto rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 4 — OUR SOLUTIONS (Bento Layout) */}
-        <section id="solutions" className="scroll-mt-20 py-16 sm:py-20 bg-[#F5F7FB] border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-3xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                Our Solutions
+        {/* SECTION TWO — WHAT WE DO (Colorful Asymmetric Bento Grid) */}
+        <section id="what-we-do" className="scroll-mt-16 py-14 sm:py-18 bg-[#EDF4FF]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                  What We Do
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+                  Less paperwork. More possibilities.
+                </h2>
+              </div>
+              <p className="text-sm text-slate-600 max-w-md">
+                Eliminate scattered client documents, manual re-entry, and tedious mismatch checks.
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                One intelligent workspace for your entire practice.
-              </h2>
             </div>
 
+            {/* 4 Colorful Asymmetric Bento Feature Blocks */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-              {/* Card 1: Wide feature with Document preview */}
-              <div className="md:col-span-7 cb-card p-6 sm:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-2.5 max-w-xl">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200 flex items-center justify-center">
-                    <FolderOpen className="w-5 h-5" />
+              {/* 1. Document Intelligence (Midnight Navy -> Electric Blue) */}
+              <div className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#081B33] via-[#102E5C] to-[#2563EB] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2 max-w-lg">
+                    <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
+                      <FolderOpen className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-xl font-bold font-display">Document Intelligence</h3>
+                    <p className="text-sm text-blue-100">
+                      Turn scattered salary slips, bank statements, and business records into structured client figures automatically.
+                    </p>
                   </div>
-                  <h3 className="text-xl font-bold text-[#10243E] font-display">
-                    Effortless Document Handling
-                  </h3>
-                  <p className="text-sm text-[#64748B] leading-relaxed">
-                    Organize information from salary certificates, bank statements, invoices and
-                    business records.
-                  </p>
                 </div>
-                <div className="rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#FAF9F6]">
+                <div className="rounded-xl bg-white/95 p-2 border border-white/25 shadow-sm">
                   <img
-                    src="/previews/document-review.png"
-                    alt="Organized client document checklist preview"
+                    src="/previews/v2-docs-kpi-crop.png"
+                    alt="Document collection and extraction metrics card"
                     loading="lazy"
                     decoding="async"
-                    width={1024}
-                    height={640}
-                    className="w-full h-52 sm:h-60 object-cover object-top"
+                    width={746}
+                    height={96}
+                    className="w-full h-auto rounded-lg"
                   />
                 </div>
               </div>
 
-              {/* Card 2 + Card 3 stacked right */}
-              <div className="md:col-span-5 flex flex-col gap-5">
-                <div className="cb-card p-6 sm:p-7 flex-1 flex flex-col justify-center space-y-3 bg-white">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] border border-teal-200 flex items-center justify-center">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#10243E] font-display">
-                    Financial Accuracy
-                  </h3>
-                  <p className="text-sm text-[#64748B] leading-relaxed">
-                    Identify missing information, inconsistencies and duplicate entries before
-                    preparing returns.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-[#17375B] bg-[#10243E] text-white shadow-xs p-6 sm:p-7 flex-1 flex flex-col justify-center space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#17375B] text-[#10B981] border border-[#2B4C7E] flex items-center justify-center">
+              {/* 2. Financial Review (Royal Indigo) */}
+              <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#4338CA] to-[#6155F5] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+                <div className="space-y-2">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
                     <Scale className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-white font-display">
-                    Smart Financial Review
-                  </h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Compare financial records and resolve mismatched income, expenses and tax
-                    credits.
+                  <h3 className="text-xl font-bold font-display">Financial Review</h3>
+                  <p className="text-sm text-indigo-100">
+                    Spot missing documents, duplicates, and tax credit mismatches before returns are prepared.
                   </p>
+                </div>
+
+                {/* Clean visual discrepancy comparison widget */}
+                <div className="rounded-xl bg-[#081B33]/55 border border-white/15 p-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between text-indigo-100">
+                    <span>Salary Credit Check</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#10B981]/25 text-[#5EEAD4] font-bold text-[10px]">
+                      Resolved
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+                    <div className="rounded-lg bg-white/10 p-2">
+                      <span className="text-indigo-200 block text-[10px]">Form 16</span>
+                      <strong className="text-white">₹48,000</strong>
+                    </div>
+                    <div className="rounded-lg bg-white/10 p-2">
+                      <span className="text-indigo-200 block text-[10px]">Initial 26AS</span>
+                      <strong className="text-amber-200">₹46,000</strong>
+                    </div>
+                    <div className="rounded-lg bg-[#10B981]/25 border border-[#5EEAD4]/35 p-2">
+                      <span className="text-[#5EEAD4] block text-[10px]">Verified</span>
+                      <strong className="text-white">₹48,000</strong>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Card 4: Simplified Tax Preparation */}
-              <div className="md:col-span-5 cb-card p-6 sm:p-7 flex flex-col justify-between gap-4 bg-white">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200 flex items-center justify-center">
+              {/* 3. Tax Preparation (Crisp Ice/White with Electric Blue border depth) */}
+              <div className="md:col-span-5 rounded-2xl bg-white border border-blue-200/80 p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-sm">
+                <div className="space-y-2">
+                  <div className="w-10 h-10 rounded-xl bg-[#EDF4FF] border border-blue-200 flex items-center justify-center text-[#2563EB]">
                     <FileCheck2 className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#10243E] font-display">
-                    Simplified Tax Preparation
-                  </h3>
-                  <p className="text-sm text-[#64748B] leading-relaxed">
-                    Review organized calculations and prepare applicable income tax returns with
-                    greater ease.
+                  <h3 className="text-xl font-bold text-[#081B33] font-display">Tax Preparation</h3>
+                  <p className="text-sm text-slate-600">
+                    Compare tax regimes clearly and prepare accurate, CA-reviewed return schedules faster.
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
-                  <span>Side-by-side source review &amp; edit history</span>
-                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+                <div className="rounded-xl bg-[#EDF4FF]/80 p-2 border border-blue-100">
+                  <img
+                    src="/previews/v2-studio-kpi-crop.png"
+                    alt="ITR-1 preparation completeness and net refund summary"
+                    loading="lazy"
+                    decoding="async"
+                    width={746}
+                    height={106}
+                    className="w-full h-auto rounded-lg"
+                  />
                 </div>
               </div>
 
-              {/* Card 5: Ready-to-Review Financial Reports */}
-              <div className="md:col-span-4 cb-card p-6 sm:p-7 flex flex-col justify-between gap-4 bg-white">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#10B981] border border-emerald-200 flex items-center justify-center">
-                    <FileSpreadsheet className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#10243E] font-display">
-                    Ready-to-Review Financial Reports
-                  </h3>
-                  <p className="text-sm text-[#64748B] leading-relaxed">
-                    Receive organized financial workpapers, preparation reports and filing
-                    worksheets.
-                  </p>
-                </div>
-                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
-                  <span>Prepared for CA verification</span>
-                  <FileText className="w-4 h-4 text-[#0D9488]" />
-                </div>
-              </div>
-
-              {/* Card 6: Financial Intelligence */}
-              <div className="md:col-span-3 cb-card p-6 sm:p-7 flex flex-col justify-between gap-4 bg-[#FAF9F6]">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] border border-teal-200 flex items-center justify-center">
+              {/* 4. Financial Insights (Emerald -> Mint Teal) */}
+              <div className="md:col-span-7 rounded-2xl bg-gradient-to-br from-[#065F46] via-[#0D9488] to-[#10B981] text-white p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-md">
+                <div className="space-y-2 max-w-lg">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-[#5EEAD4]">
                     <TrendingUp className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#10243E] font-display">
-                    Financial Intelligence
-                  </h3>
-                  <p className="text-sm text-[#64748B] leading-relaxed">
-                    Help clients understand their income, expenses, profitability and overall
-                    financial position.
+                  <h3 className="text-xl font-bold font-display">Financial Insights</h3>
+                  <p className="text-sm text-emerald-50">
+                    Help clients understand income, tax posture, and financial health beyond annual compliance.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('financial-intelligence')}
-                  className="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 cursor-pointer self-start"
-                >
-                  <span>Explore Advisory Vision</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="rounded-xl bg-white/95 p-2 border border-white/25 shadow-sm">
+                  <img
+                    src="/previews/v2-insights-kpi-crop.png"
+                    alt="Annual financial insights KPI snapshot showing synthetic gross income and tax credits"
+                    loading="lazy"
+                    decoding="async"
+                    width={746}
+                    height={144}
+                    className="w-full h-auto rounded-lg"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 5 — TWO CONNECTED SOLUTIONS */}
-        <section className="py-16 sm:py-20 bg-[#FAF9F6] border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                Connected Practice Growth
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                One relationship. Two opportunities.
+        {/* SECTION THREE — TWO POWERFUL SOLUTIONS */}
+        <section id="solutions" className="scroll-mt-16 py-14 sm:py-18 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#6155F5]">
+                Core Solutions
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+                One platform. Two powerful solutions.
               </h2>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Solution One — Intelligent Tax Preparation */}
-              <div className="rounded-2xl bg-white border border-[#E2E8F0] border-t-4 border-t-[#2563EB] p-7 sm:p-8 shadow-xs flex flex-col justify-between space-y-6">
+              {/* Solution 1 — Intelligent Tax Preparation */}
+              <div className="rounded-3xl bg-gradient-to-br from-[#081B33] via-[#173978] to-[#2563EB] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded-md bg-blue-50 text-[#2563EB] border border-blue-200 text-[11px] font-bold uppercase tracking-wider">
-                      Solution One
+                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
+                    Intelligent Tax Preparation
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug">
+                    From client documents to reviewed income tax returns.
+                  </h3>
+
+                  {/* Visual Document -> Review -> Prepared ITR Journey */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold">
+                    <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20">
+                      1. Client Docs
                     </span>
-                    <FileCheck2 className="w-5 h-5 text-[#2563EB]" />
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
+                    <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20">
+                      2. Financial Review
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
+                    <span className="px-3 py-1.5 rounded-lg bg-[#5EEAD4] text-[#081B33] font-bold">
+                      3. Prepared ITR
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-[#10243E] font-display">
-                      Intelligent Tax Preparation
-                    </h3>
-                    <p className="text-sm font-medium text-[#2563EB] mt-1">
-                      From client documents to reviewed income tax returns.
-                    </p>
-                  </div>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                    {[
-                      'Client onboarding.',
-                      'Document collection.',
-                      'Financial information organization.',
-                      'Financial discrepancy identification.',
-                      'Tax calculations.',
-                      'ITR preparation.',
-                      'Professional review.',
-                      'Filing workpapers.',
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm text-[#172B45]">
-                        <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0]">
+                <div className="rounded-2xl bg-white p-2.5 shadow-md">
+                  <img
+                    src="/previews/v2-recon-chart-crop.png"
+                    alt="New vs Old tax regime computation preview for Rahul Sharma ITR-1"
+                    loading="lazy"
+                    decoding="async"
+                    width={746}
+                    height={259}
+                    className="w-full h-auto rounded-lg"
+                  />
+                </div>
+
+                <div>
                   <button
                     type="button"
                     onClick={() => navigate('/tax-reconciliation')}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:text-blue-700 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
-                    <span>Open Tax Preparation Workspace</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>Open Tax Preparation</span>
+                    <ArrowRight className="w-4 h-4 text-[#2563EB]" />
                   </button>
                 </div>
               </div>
 
-              {/* Solution Two — Financial Intelligence */}
-              <div className="rounded-2xl bg-white border border-[#E2E8F0] border-t-4 border-t-[#0D9488] p-7 sm:p-8 shadow-xs flex flex-col justify-between space-y-6">
+              {/* Solution 2 — Financial Intelligence */}
+              <div className="rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#0D9488] to-[#10B981] text-white p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-lg">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded-md bg-teal-50 text-[#0D9488] border border-teal-200 text-[11px] font-bold uppercase tracking-wider">
-                      Solution Two
-                    </span>
-                    <TrendingUp className="w-5 h-5 text-[#0D9488]" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-extrabold text-[#10243E] font-display">
-                      Financial Intelligence
-                    </h3>
-                    <p className="text-sm font-medium text-[#0D9488] mt-1">
-                      Beyond tax filing. Towards year-round client value.
-                    </p>
-                  </div>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                    {[
-                      'Annual financial overview.',
-                      'Income and expense insights.',
-                      'Business profitability.',
-                      'Tax position.',
-                      'Customer-friendly financial reports.',
-                      'Future monthly financial monitoring.',
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm text-[#172B45]">
-                        <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <span className="inline-flex px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold tracking-wider uppercase text-[#5EEAD4]">
+                    Financial Intelligence
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold font-display leading-snug">
+                    Turn tax season into year-round client value.
+                  </h3>
+                  <p className="text-sm text-emerald-50">
+                    Deliver annual financial snapshots, income composition charts, and clear takeaways clients act on.
+                  </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0]">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center rounded-2xl bg-white p-3 shadow-md">
+                  <div className="sm:col-span-7">
+                    <img
+                      src="/previews/v2-insights-kpi-crop.png"
+                      alt="Annual financial overview summary tiles for synthetic case"
+                      loading="lazy"
+                      decoding="async"
+                      width={746}
+                      height={144}
+                      className="w-full h-auto rounded-lg"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <img
+                      src="/previews/v2-insights-donut-crop.png"
+                      alt="Income composition chart in Financial Insights"
+                      loading="lazy"
+                      decoding="async"
+                      width={378}
+                      height={335}
+                      className="w-full max-h-40 object-contain rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                <div>
                   <button
                     type="button"
                     onClick={() => navigate('/insights-delivery')}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D9488] hover:text-teal-800 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[#081B33] text-white hover:bg-[#102E5C] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-xs"
                   >
-                    <span>Open Financial Insights</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>Explore Financial Insights</span>
+                    <ArrowRight className="w-4 h-4 text-[#5EEAD4]" />
                   </button>
                 </div>
               </div>
@@ -956,53 +877,51 @@ export default function WorkflowMainPage() {
           </div>
         </section>
 
-        {/* SECTION 6 — HOW IT WORKS (Horizontal Desktop / Vertical Mobile) */}
-        <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-20 bg-white border-b border-[#E2E8F0]">
+        {/* SECTION FOUR — HOW IT WORKS + COMPACT CUSTOMER SEGMENT STRIP */}
+        <section id="how-it-works" className="scroll-mt-16 py-14 sm:py-18 bg-[#081B33] text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                How It Works
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                Four simple steps to a smarter practice.
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5EEAD4]">
+                Workflow
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight">
+                Simple from start to finish.
               </h2>
             </div>
 
+            {/* 4 Connected Visual Steps */}
             <div className="relative">
-              {/* Desktop horizontal connector */}
               <div
                 aria-hidden="true"
-                className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-0.5 bg-[#E2E8F0]"
+                className="hidden md:block absolute top-8 left-[14%] right-[14%] h-0.5 bg-gradient-to-r from-[#2563EB] via-[#6155F5] to-[#5EEAD4] opacity-55"
               />
-
-              {/* Mobile vertical timeline spine */}
               <div
                 aria-hidden="true"
-                className="lg:hidden absolute top-6 bottom-6 left-6 w-0.5 bg-[#E2E8F0]"
+                className="md:hidden absolute top-6 bottom-6 left-7 w-0.5 bg-gradient-to-b from-[#2563EB] via-[#6155F5] to-[#5EEAD4] opacity-55"
               />
 
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 relative">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
                 {HOW_IT_WORKS_STEPS.map((item) => {
                   const Icon = item.icon
                   return (
                     <div
-                      key={item.step}
-                      className="flex lg:flex-col items-start lg:items-stretch gap-4 lg:gap-4"
+                      key={item.title}
+                      className="flex md:flex-col items-start md:items-center md:text-center gap-4"
                     >
                       <div
-                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 relative z-10 shadow-2xs ${item.tone}`}
+                        className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.gradient} p-0.5 shadow-lg relative z-10 shrink-0`}
                       >
-                        <Icon className="w-5 h-5" />
+                        <div className="w-full h-full rounded-[14px] bg-[#081B33]/40 flex items-center justify-center text-white">
+                          <Icon className="w-6 h-6" />
+                        </div>
                       </div>
-                      <div className="cb-card p-5 flex-1 w-full bg-[#FAF9F6]">
-                        <span className="text-[11px] font-bold tracking-wider uppercase text-[#2563EB] block mb-1">
-                          {item.step}
-                        </span>
-                        <h3 className="text-lg font-bold text-[#10243E] font-display">
+
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-bold tracking-widest text-[#5EEAD4]">
                           {item.title}
-                        </h3>
-                        <p className="text-sm text-[#64748B] mt-1.5 leading-relaxed">
-                          {item.description}
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
+                          {item.summary}
                         </p>
                       </div>
                     </div>
@@ -1010,207 +929,88 @@ export default function WorkflowMainPage() {
                 })}
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* SECTION 7 — BUILT FOR DIFFERENT CLIENTS */}
-        <section className="py-16 sm:py-20 bg-[#F5F7FB] border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                  Client Coverage
-                </p>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                  Every client is different. Your workspace should understand that.
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleOpenDemo}
-                className="px-5 py-2.5 rounded-xl bg-[#10243E] hover:bg-[#17375B] text-white text-xs font-bold inline-flex items-center gap-2 self-start md:self-auto cursor-pointer shrink-0"
-              >
-                <PlayCircle className="w-4 h-4 text-[#10B981]" />
-                <span>Explore Demo</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {CLIENT_SEGMENTS.map((segment) => {
-                const Icon = segment.icon
-                return (
-                  <div
-                    key={segment.label}
-                    className="cb-card p-6 flex flex-col justify-between gap-5 bg-white hover:border-[#2563EB]/40 transition-colors"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div
-                          className={`w-10 h-10 rounded-xl border flex items-center justify-center ${segment.accent}`}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span
-                          className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${segment.badgeTone}`}
-                        >
-                          {segment.badge}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-bold tracking-wider uppercase text-[#64748B] pt-1">
-                        {segment.label}
-                      </p>
-                      <h3 className="text-base font-bold text-[#10243E] font-display leading-snug">
-                        {segment.title}
-                      </h3>
-                      <p className="text-sm text-[#64748B] leading-relaxed">
-                        {segment.description}
-                      </p>
-                    </div>
-
+            {/* Compact Customer Segment Strip */}
+            <div className="pt-4 border-t border-white/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {CLIENT_SEGMENTS.map((seg) => {
+                  const Icon = seg.icon
+                  return (
                     <button
+                      key={seg.caseKey}
                       type="button"
-                      onClick={handleOpenDemo}
-                      className="text-xs font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1 cursor-pointer self-start"
+                      data-testid={`segment-${seg.caseKey}`}
+                      onClick={() => handleOpenDemo(seg.caseKey)}
+                      className="rounded-xl bg-white/6 hover:bg-white/12 border border-white/12 px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
                     >
-                      <span>Explore Demo Scenario</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${seg.accent}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold text-white block truncate">
+                            {seg.label}
+                          </span>
+                          <span className="text-[10.5px] font-semibold text-slate-300">
+                            {seg.tag}
+                          </span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#5EEAD4] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </button>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 8 — SHOW THE PRODUCT */}
-        <section id="product-showcase" className="scroll-mt-20 py-16 sm:py-20 bg-white border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                Product Preview
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                See what a smarter CA practice looks like.
-              </h2>
-            </div>
-
-            {/* Interactive Tabs */}
-            <div
-              role="tablist"
-              aria-label="CA Bharat AI product screens"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {PRODUCT_SHOWCASE_TABS.map((tab) => {
-                const selected = tab.id === activeShowcase.id
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={selected}
-                    onClick={() => setActiveProductTab(tab.id)}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                      selected
-                        ? 'bg-[#10243E] text-white border-[#10243E] shadow-xs'
-                        : 'bg-[#F5F7FB] text-[#172B45] border-[#E2E8F0] hover:bg-slate-100'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Desktop Browser Frame */}
-            <div
-              role="tabpanel"
-              aria-label={activeShowcase.title}
-              className="rounded-2xl border border-[#E2E8F0] bg-[#FAF9F6] shadow-lg overflow-hidden"
-            >
-              <div className="px-4 py-3 bg-[#10243E] text-white flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/70" />
-                  <span className="ml-2 text-xs font-semibold text-white">{activeShowcase.title}</span>
-                </div>
-                <span className="text-[11px] px-2.5 py-0.5 rounded bg-[#17375B] text-slate-200 border border-[#2B4C7E]">
-                  Synthetic Client Sample
-                </span>
-              </div>
-
-              <div className="p-3 sm:p-5 bg-[#F5F7FB]">
-                <img
-                  src={activeShowcase.image}
-                  alt={activeShowcase.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width={1024}
-                  height={640}
-                  className="w-full h-auto rounded-xl border border-[#E2E8F0] shadow-xs"
-                />
-              </div>
-
-              <div className="px-5 py-4 bg-white border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm text-[#64748B]">{activeShowcase.caption}</p>
-                <button
-                  type="button"
-                  onClick={handleExploreWorkspace}
-                  className="text-xs font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
-                >
-                  <span>Open in Workspace</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                  )
+                })}
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 9 — OUR LONG-TERM VISION */}
+        {/* SECTION FIVE — BEYOND TAX SEASON */}
         <section
-          id="financial-intelligence"
-          className="scroll-mt-20 py-16 sm:py-20 bg-[#FAF9F6] border-b border-[#E2E8F0]"
+          id="our-vision"
+          className="scroll-mt-16 py-14 sm:py-18 bg-gradient-to-b from-[#EDF4FF] to-white"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-3xl space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                Financial Intelligence Vision
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                Beyond tax season. With your clients all year.
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                Our Vision
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#081B33] font-display tracking-tight">
+                Be more than a tax preparer.
               </h2>
-              <p className="text-base text-[#64748B] leading-relaxed">
-                CA Bharat AI aims to help Chartered Accountants build stronger, continuous financial
-                relationships with their clients.
+              <p className="text-sm sm:text-base text-slate-600">
+                Build stronger financial relationships with your clients throughout the year.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {VISION_TIERS.map((card) => (
+              {VISION_TIERS.map((tier) => (
                 <div
-                  key={card.tier}
-                  className={`cb-card p-7 bg-white flex flex-col justify-between gap-6 ${card.cardAccent}`}
+                  key={tier.tier}
+                  className={`rounded-3xl border p-7 flex flex-col justify-between gap-6 shadow-sm ${tier.surface}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold tracking-widest text-[#10243E]">
-                        {card.tier}
+                      <span className="text-xs font-extrabold tracking-widest inline-flex items-center gap-1.5">
+                        <Crown className={`w-3.5 h-3.5 ${tier.iconClass}`} />
+                        <span>{tier.tier}</span>
                       </span>
                       <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${card.badgeStyle}`}
+                        className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${tier.badgeClass}`}
                       >
-                        {card.badge}
+                        {tier.badge}
                       </span>
                     </div>
 
-                    <h3 className="text-xl font-bold text-[#10243E] font-display">{card.title}</h3>
+                    <h3 className="text-xl font-extrabold font-display">{tier.subtitle}</h3>
 
-                    <ul className="space-y-2.5 pt-2 border-t border-[#E2E8F0]">
-                      {card.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 text-sm text-[#172B45]">
-                          <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
-                          <span>{item}</span>
+                    <ul className="space-y-2.5 pt-2 border-t border-current/10">
+                      {tier.benefits.map((b) => (
+                        <li key={b} className="flex items-start gap-2.5 text-sm">
+                          <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${tier.iconClass}`} />
+                          <span>{b}</span>
                         </li>
                       ))}
                     </ul>
@@ -1221,231 +1021,131 @@ export default function WorkflowMainPage() {
           </div>
         </section>
 
-        {/* SECTION 10 — PROFESSIONAL CONTROL AND TRUST */}
-        <section id="about-us" className="scroll-mt-20 py-16 sm:py-20 bg-white border-b border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              <div className="lg:col-span-5 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                  Governance &amp; Trust
-                </p>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#10243E] font-display tracking-tight">
-                  Your judgment. Always in control.
-                </h2>
-                <p className="text-base text-[#64748B] leading-relaxed">
-                  CA Bharat AI assists with financial preparation while keeping professional
-                  verification, corrections, approval and filing decisions with the Chartered
-                  Accountant.
-                </p>
-              </div>
-
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  {
-                    icon: ShieldCheck,
-                    title: 'CA-led review.',
-                    detail: 'Every tax position and adjustment remains under partner oversight.',
-                  },
-                  {
-                    icon: Eye,
-                    title: 'Traceable financial information.',
-                    detail: 'Extracted values stay linked to source pages and review notes.',
-                  },
-                  {
-                    icon: Lock,
-                    title: 'Controlled client access.',
-                    detail: 'Separate client portal access keeps practice work organized.',
-                  },
-                  {
-                    icon: CheckCircle2,
-                    title: 'Review before filing.',
-                    detail: 'Structured pre-filing checklists ensure nothing leaves unverified.',
-                  },
-                  {
-                    icon: Compass,
-                    title: 'Client consent and confidentiality.',
-                    detail: 'Designed around explicit client consent and clear record boundaries.',
-                  },
-                ].map((pillar) => {
-                  const Icon = pillar.icon
-                  return (
-                    <div
-                      key={pillar.title}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-5 flex items-start gap-3.5"
-                    >
-                      <div className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] text-[#0D9488] flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="space-y-1">
-                        <h3 className="text-sm font-bold text-[#10243E]">{pillar.title}</h3>
-                        <p className="text-xs text-[#64748B] leading-relaxed">{pillar.detail}</p>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 11 — FINAL CALL TO ACTION */}
-        <section className="py-16 sm:py-20 bg-[#10243E] text-white">
+        {/* SECTION SIX — FINAL CTA AND TRUST */}
+        <section className="py-16 sm:py-20 bg-gradient-to-r from-[#081B33] via-[#132F6B] to-[#6155F5] text-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight">
-              The future of your CA practice starts here.
+            <h2 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight leading-[1.1]">
+              File better.
+              <br />
+              Understand more.
+              <br />
+              <span className="text-[#5EEAD4]">Advise all year.</span>
             </h2>
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Spend less time preparing financial information and more time delivering value to your
-              clients.
+
+            <p className="text-base sm:text-lg text-blue-100">
+              Your expertise. Our assistance. Greater client value.
             </p>
+
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
+                data-testid="final-cta-experience-btn"
                 onClick={handleExploreWorkspace}
-                className="px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-600 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] text-sm font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer"
               >
-                <span>Explore CA Bharat AI</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenDemo}
-                className="px-6 py-3 rounded-xl bg-[#17375B] hover:bg-[#1E4470] border border-[#2B4C7E] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <PlayCircle className="w-4 h-4 text-[#10B981]" />
-                <span>Experience a Demo</span>
+                <span>Experience CA Bharat AI</span>
+                <ArrowRight className="w-4 h-4 text-[#2563EB]" />
               </button>
             </div>
-            <p className="text-xs font-semibold text-emerald-300 tracking-wide pt-1">
-              File better. Understand more. Advise all year.
-            </p>
+
+            <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-blue-100">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                CA-led review
+              </span>
+              <span className="opacity-45">|</span>
+              <span>Traceable information</span>
+              <span className="opacity-45">|</span>
+              <span>Client consent</span>
+              <span className="opacity-45">|</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                Professional control
+              </span>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* SECTION 12 — PROFESSIONAL FOOTER */}
-      <footer className="border-t border-[#E2E8F0] bg-white py-10 text-xs text-[#64748B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-            <div className="md:col-span-5 space-y-3">
-              <Logo size="md" theme="light" showSubtitle={false} />
-              <p className="text-xs text-[#64748B] leading-relaxed max-w-sm">
-                An intelligent, CA-led tax preparation and financial intelligence workspace built to
-                help practicing Chartered Accountants in India organize client finances and deliver
-                clear advice all year.
+      {/* COMPACT FOOTER WITH DISCLOSURES & ACCESSIBILITY UTILITIES */}
+      <footer className="bg-[#061325] text-slate-300 border-t border-white/10 py-8 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-md">
+              <Logo size="sm" theme="dark" showSubtitle={false} />
+              <p className="text-[11.5px] text-slate-400 leading-relaxed">
+                Prototype preparation platform built to assist Chartered Accountants in India. Not affiliated with the Income Tax Department, Government of India.
               </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                  <Globe className="w-3.5 h-3.5 text-[#64748B]" />
-                  <select
-                    aria-label={t('language_label')}
-                    data-testid="landing-language-switcher"
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="bg-transparent text-xs font-semibold text-[#172B45] focus:outline-hidden cursor-pointer"
-                  >
-                    {SUPPORTED_LANGUAGES.map((lang) => (
-                      <option key={lang.code} value={lang.code}>
-                        {lang.nativeLabel}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5">
-              <h4 className="font-bold text-[#10243E] uppercase tracking-wider text-[11px]">
-                Platform
-              </h4>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="#solutions"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      scrollToSection('solutions')
-                    }}
-                    className="hover:text-[#2563EB]"
-                  >
-                    Our Solutions
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#how-it-works"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      scrollToSection('how-it-works')
-                    }}
-                    className="hover:text-[#2563EB]"
-                  >
-                    How It Works
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#financial-intelligence"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      scrollToSection('financial-intelligence')
-                    }}
-                    className="hover:text-[#2563EB]"
-                  >
-                    Financial Intelligence
-                  </a>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPanelTab('SIGN_IN')
-                      setShowSignInModal(true)
-                    }}
-                    className="hover:text-[#2563EB] cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/portal')}
-                    className="hover:text-[#2563EB] cursor-pointer"
-                  >
-                    Client Portal
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div className="md:col-span-4 space-y-2.5">
-              <h4 className="font-bold text-[#10243E] uppercase tracking-wider text-[11px]">
-                Practice Resources &amp; Disclosure
-              </h4>
-              <ul className="space-y-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/help')}
-                    className="hover:text-[#2563EB] cursor-pointer"
-                  >
-                    Privacy &amp; Compliance Guide
-                  </button>
-                </li>
-              </ul>
-              <p className="text-[11.5px] leading-relaxed text-[#64748B] pt-1">
-                CA Bharat AI assists Chartered Accountants in preparing client financial records
-                and tax reviews. It does not perform automated return filing and is not affiliated
-                with the Income Tax Department, Government of India.
-              </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold text-slate-200">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    scrollToSection(link.id)
+                  }}
+                  className="hover:text-[#5EEAD4]"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => navigate('/portal')}
+                className="hover:text-[#5EEAD4] cursor-pointer"
+              >
+                Client Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/help')}
+                className="hover:text-[#5EEAD4] cursor-pointer"
+              >
+                Privacy &amp; Compliance
+              </button>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-[#10243E]">
-              CA Bharat AI · File better. Understand more. Advise all year.
-            </span>
+          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-200">
+                <Globe className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                <select
+                  aria-label={t('language_label')}
+                  data-testid="landing-language-switcher"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="bg-transparent text-xs font-semibold text-slate-200 focus:outline-hidden cursor-pointer [&>option]:text-[#081B33]"
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.nativeLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                data-testid="btn-add-new-customer"
+                onClick={() => navigate('/firm-clients?action=add')}
+                className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+              >
+                <UserPlus className="w-3 h-3 text-[#5EEAD4]" />
+                <span>{t('add_new_customer')}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="btn-existing-customers"
+                onClick={() => setShowCustomersModal(true)}
+                className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+              >
+                <Users className="w-3 h-3 text-[#5EEAD4]" />
+                <span>{t('existing_customers')}</span>
+              </button>
+            </div>
             <span>AI assists · Rules calculate · CA decides</span>
           </div>
         </div>
@@ -1460,7 +1160,7 @@ export default function WorkflowMainPage() {
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
-          <div className="flex border border-[#E2E8F0] rounded-xl p-1 bg-[#F5F7FB] gap-1 text-xs">
+          <div className="flex border border-[#E2E8F0] rounded-xl p-1 bg-[#EDF4FF] gap-1 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -1469,7 +1169,7 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'SIGN_IN'
-                  ? 'bg-white text-[#10243E] shadow-2xs border border-[#E2E8F0]'
+                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
                   : 'text-[#64748B]'
               }`}
             >
@@ -1483,7 +1183,7 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'REGISTER'
-                  ? 'bg-white text-[#10243E] shadow-2xs border border-[#E2E8F0]'
+                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
                   : 'text-[#64748B]'
               }`}
             >
@@ -1497,7 +1197,7 @@ export default function WorkflowMainPage() {
               }}
               className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 panelTab === 'PORTAL'
-                  ? 'bg-white text-[#10243E] shadow-2xs border border-[#E2E8F0]'
+                  ? 'bg-white text-[#081B33] shadow-2xs border border-[#E2E8F0]'
                   : 'text-[#64748B]'
               }`}
             >
@@ -1628,7 +1328,7 @@ export default function WorkflowMainPage() {
               <button
                 type="submit"
                 disabled={panelBusy}
-                className="w-full py-2.5 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 rounded-lg bg-[#081B33] hover:bg-[#17375B] text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>{panelBusy ? 'Creating Firm Workspace...' : 'Create CA Firm & Partner Account'}</span>
@@ -1638,8 +1338,8 @@ export default function WorkflowMainPage() {
 
           {panelTab === 'PORTAL' && (
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E2E8F0] space-y-1.5">
-                <div className="flex items-center gap-2 font-bold text-[#10243E]">
+              <div className="p-3.5 rounded-xl bg-[#EDF4FF] border border-blue-200 space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-[#081B33]">
                   <UserCheck className="w-4 h-4 text-[#0D9488]" />
                   <span>Taxpayer Self-Service Portal</span>
                 </div>
@@ -1688,7 +1388,7 @@ export default function WorkflowMainPage() {
           <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto border border-[#E2E8F0] rounded-xl">
             {clients.length === 0 ? (
               <div className="p-6 text-center space-y-3">
-                <p className="font-bold text-[#10243E] text-sm">No Customers Loaded Yet</p>
+                <p className="font-bold text-[#081B33] text-sm">No Customers Loaded Yet</p>
                 <p className="text-xs text-[#64748B] max-w-md mx-auto leading-relaxed">
                   {!authSession?.access_token
                     ? 'Sign in to load saved customers from your firm workspace, or explore our synthetic demonstration cases.'
@@ -1702,7 +1402,7 @@ export default function WorkflowMainPage() {
                         setShowCustomersModal(false)
                         setShowAuthModal(true)
                       }}
-                      className="px-3.5 py-2 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-[#081B33] hover:bg-[#17375B] text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       <span>Sign In</span>
@@ -1731,14 +1431,14 @@ export default function WorkflowMainPage() {
                 return (
                   <div
                     key={client.id}
-                    className={`p-3.5 hover:bg-[#F5F7FB] flex items-center justify-between gap-3 transition-colors ${
+                    className={`p-3.5 hover:bg-[#EDF4FF]/50 flex items-center justify-between gap-3 transition-colors ${
                       isCurrentActive ? 'bg-blue-50/50' : ''
                     }`}
                   >
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-[#10243E] truncate">{client.name}</span>
-                        <span className="font-mono text-[11px] font-semibold text-[#172B45] bg-[#F5F7FB] px-1.5 py-0.2 rounded border border-[#E2E8F0]">
+                        <span className="font-bold text-[#081B33] truncate">{client.name}</span>
+                        <span className="font-mono text-[11px] font-semibold text-[#172B45] bg-[#EDF4FF] px-1.5 py-0.2 rounded border border-[#E2E8F0]">
                           {client.pan}
                         </span>
                         {isCurrentActive && (
@@ -1787,7 +1487,7 @@ export default function WorkflowMainPage() {
                 setShowCustomersModal(false)
                 navigate('/firm-clients')
               }}
-              className="text-xs font-semibold text-[#10243E] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#081B33] hover:underline cursor-pointer"
             >
               Open Full Customer Directory
             </button>
@@ -1795,7 +1495,12 @@ export default function WorkflowMainPage() {
         </div>
       </Modal>
 
-      {appContext && <BackendAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />}
+      {appContext && (
+        <>
+          <BackendAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+          <GuidedDemoDrawer />
+        </>
+      )}
     </div>
   )
 }

@@ -64,6 +64,15 @@ export default function GuidedDemoDrawer() {
 
   useEffect(() => {
     if (!isGuidedDemoOpen) return undefined
+    try {
+      const requestedCase = window.sessionStorage.getItem('ca_bharat_demo_case_key')
+      if (requestedCase && CASE_OPTIONS.some((c) => c.key === requestedCase)) {
+        setSelectedCaseKey(requestedCase)
+        window.sessionStorage.removeItem('ca_bharat_demo_case_key')
+      }
+    } catch {
+      // ignore storage errors
+    }
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && setIsGuidedDemoOpen) {
         setIsGuidedDemoOpen(false)

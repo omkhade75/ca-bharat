@@ -2,12 +2,14 @@
 
 @layer base {
   :root {
-    --cb-navy: #10243E;
+    --cb-navy: #081B33;
     --cb-navy-secondary: #17375B;
     --cb-royal: #2563EB;
-    --cb-indigo: #6366F1;
+    --cb-indigo: #6155F5;
     --cb-emerald: #10B981;
     --cb-teal: #0D9488;
+    --cb-mint: #5EEAD4;
+    --cb-ice: #EDF4FF;
     --cb-amber: #F59E0B;
     --cb-red: #DC2626;
     --cb-cream: #FAF9F6;
@@ -113,6 +115,30 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+
+@keyframes cbFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.cb-float {
+  animation: cbFloat 6s ease-in-out infinite;
+}
+
+.cb-float-delayed {
+  animation: cbFloat 7.5s ease-in-out 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-float,
+  .cb-float-delayed {
+    animation: none;
+  }
 }
 
 /* Purposeful composite transitions for interactive controls */

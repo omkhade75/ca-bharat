@@ -180,44 +180,45 @@ describe('ITR Selection & Filing Workflow', () => {
     })
   })
 
-  it('renders CA-facing public landing page without technical jargon and preserves primary actions', async () => {
-    const user = userEvent.setup()
+  it('renders V2 CA-facing landing page with 6 fintech sections and zero technical jargon', () => {
     render(
       <MemoryRouter>
         <WorkflowMainPage />
       </MemoryRouter>
     )
 
-    // Check brand positioning and hero copy
+    // Hero headline & primary CTAs
     expect(screen.getAllByText(/CA Bharat AI/i).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText(/Less paperwork\./i)).toBeInTheDocument()
-    expect(screen.getAllByText(/File better\. Understand more\. Advise all year\./i).length).toBeGreaterThanOrEqual(1)
-
-    // Check 4-step public workflow & core CA sections
-    expect(screen.getByText(/Four simple steps to a smarter practice\./i)).toBeInTheDocument()
-    expect(screen.getByText(/^Collect$/i)).toBeInTheDocument()
-    expect(screen.getByText(/^Understand$/i)).toBeInTheDocument()
-    expect(screen.getByText(/^Prepare$/i)).toBeInTheDocument()
-    expect(screen.getByText(/^Advise$/i)).toBeInTheDocument()
-    expect(screen.getByText(/One relationship\. Two opportunities\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Beyond tax season\. With your clients all year\./i)).toBeInTheDocument()
-    expect(screen.getByText(/Your judgment\. Always in control\./i)).toBeInTheDocument()
-
-    // Ensure no technical stack or legacy 8-stage copy leaks onto public page
-    const pageText = document.body.textContent || ''
-    expect(pageText).not.toMatch(/\bFastAPI\b|\bSHA-256\b|\b8-Stage\b|\bEight Workflow\b/i)
-
-    // Check interactive product showcase tabs
-    await user.click(screen.getByRole('tab', { name: /Financial reconciliation/i }))
-    expect(screen.getByText(/Cross-Document Financial Reconciliation/i)).toBeInTheDocument()
-
-    // Check key CTAs & preserved client/login/demo actions
+    const heroHeading = screen.getByRole('heading', { level: 1 })
+    expect(heroHeading).toHaveTextContent(/Your expertise\./i)
+    expect(heroHeading).toHaveTextContent(/Our intelligence\./i)
+    expect(heroHeading).toHaveTextContent(/Unlimited possibilities\./i)
     expect(screen.getByTestId('hero-explore-workspace-btn')).toBeInTheDocument()
     expect(screen.getByTestId('hero-experience-demo-btn')).toBeInTheDocument()
+
+    // Core 6 sections & customer segment strip
+    expect(screen.getByText(/Less paperwork\. More possibilities\./i)).toBeInTheDocument()
+    expect(screen.getByText(/One platform\. Two powerful solutions\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Simple from start to finish\./i)).toBeInTheDocument()
+    expect(screen.getByText(/^COLLECT$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^UNDERSTAND$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^PREPARE$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^ADVISE$/i)).toBeInTheDocument()
+    expect(screen.getByTestId('segment-01_salary')).toBeInTheDocument()
+    expect(screen.getByTestId('segment-03_company')).toHaveTextContent(/Preview/i)
+    expect(screen.getByText(/Be more than a tax preparer\./i)).toBeInTheDocument()
+    expect(screen.getByText(/^SILVER$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^GOLD$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^PLATINUM$/i)).toBeInTheDocument()
+
+    // Ensure zero technical jargon leaks onto public page
+    const pageText = document.body.textContent || ''
+    expect(pageText).not.toMatch(/\bFastAPI\b|\bSHA-256\b|\b8-Stage\b|\bPython\b|\bPostgreSQL\b|\bSQLite\b/i)
+
+    // Preserved navigation/auth/demo actions
     expect(screen.getByTestId('landing-signin-btn')).toBeInTheDocument()
     expect(screen.getByTestId('landing-explore-demo-btn')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Add New Customer/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Existing Customers/i })).toBeInTheDocument()
+    expect(screen.getByTestId('final-cta-experience-btn')).toBeInTheDocument()
   })
 
   it('renders Deterministic ITR Selection tab with Rule 12 decision tree and satisfied conditions', async () => {
