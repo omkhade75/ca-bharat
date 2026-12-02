@@ -43,5 +43,7 @@ venv/
 *.bak
 backend/app/storage/uploads/*
 !backend/app/storage/uploads/.gitkeep
+backend/data/private_vault/
+backend/data/acknowledgements/
 
 
