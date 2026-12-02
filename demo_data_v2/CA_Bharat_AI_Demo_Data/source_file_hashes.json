@@ -1,0 +1,142 @@
+[
+  {
+    "file": "01_salary/follow_up/corrected_form26as.pdf",
+    "sha256": "514edb181584a5b3bd0a6afe7c10a2f62f629577347aadf99e963b2ffe140896"
+  },
+  {
+    "file": "01_salary/optional_parser_tests/form16_part_b_scan.pdf",
+    "sha256": "95c9077ae90213d69a4fc815b33d7fded03c35af4efc6e22adda8c90c33ceba9"
+  },
+  {
+    "file": "01_salary/upload_first/ais.pdf",
+    "sha256": "6c669f81bf8a6b9a90bf4eb0fc3e1e8b27d71517d8a5015681cfb69059ba733b"
+  },
+  {
+    "file": "01_salary/upload_first/form16_part_a.pdf",
+    "sha256": "52f2b39a55102c2146814fd44afaa0b0d33504bec802439fa6a0da898601a2eb"
+  },
+  {
+    "file": "01_salary/upload_first/form16_part_b.pdf",
+    "sha256": "4198184ee913837f1f46846eb34fa3ab0bef43361c0d469331e1cebabb52d89c"
+  },
+  {
+    "file": "01_salary/upload_first/form26as.pdf",
+    "sha256": "c8e11c3d4da0499ac14f2f7d30967d11bf56d66fef34f322235b9bfbdf5bfa34"
+  },
+  {
+    "file": "01_salary/upload_first/tis.pdf",
+    "sha256": "afdcee3bd95f7a61dc7c9299205babb12c704b2bd3613b8a40eec8de7bcb6014"
+  },
+  {
+    "file": "02_shopkeeper/follow_up/interest_certificate.pdf",
+    "sha256": "516e13fd878bab1f6ba52df39ad81042dbcbb4bfa100cd4e7fab0c31cd980fe4"
+  },
+  {
+    "file": "02_shopkeeper/follow_up/loan_confirmation.pdf",
+    "sha256": "6b554d0e8b87788ce0ab5f24d785b4df4b5b88f451cd685f9a52806edd8bbff2"
+  },
+  {
+    "file": "02_shopkeeper/follow_up/municipal_tax_receipt.pdf",
+    "sha256": "023ab94377402b0a68803580cefed1e7ba776f6b278db60eac46e9ccc49fb301"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/ais.pdf",
+    "sha256": "ca67fce6968b5a1a30c45cd32896cbf0f52cafb616cb68fa852e2693bc9f632e"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/bank_receipts.pdf",
+    "sha256": "d72de4ecc5979a238fc574ddc0df1022e12ee209ef9429294ad74f14886c808d"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/declared_income.pdf",
+    "sha256": "501ecb1725e0591eaa2891b5870910e43c497476eda2a7974c7ce175ff0da8ee"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/expense_ledger.csv",
+    "sha256": "86b93b0a26d5a8c3a7f11fcd49eb8f1f3d2a09c9500324ae68a67be89051d26e"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/expense_ledger.xlsx",
+    "sha256": "f5ce5f6204f5f5c4f71b039b69ae518e5e9870ae298c41ed03523ef45cf4c37f"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/profit_loss.pdf",
+    "sha256": "8055c5cb18221bffbffcef2499028633480c082f5a419d12e850521f7f12b337"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/rent_statement.pdf",
+    "sha256": "b728c7ab5e815513d3372f89185860cbba627f8f79e1f8813e8853b228174125"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/sales_register.csv",
+    "sha256": "4cc47fd3d68bd0f92a3a692f061f0f90a6ddff0be082ed9d72ee64e26fde55c7"
+  },
+  {
+    "file": "02_shopkeeper/upload_first/sales_register.xlsx",
+    "sha256": "2d2951df7abd84e01d666e35d2fbf8910770986640007bcfb899fc70bbdaa725"
+  },
+  {
+    "file": "03_company/follow_up/missing_invoice.pdf",
+    "sha256": "d01bfef06087bd532929e158efa074a950d09b603991c340eaf414169107e5f4"
+  },
+  {
+    "file": "03_company/upload_first/balance_sheet.pdf",
+    "sha256": "6bb745b604ae6a7aa5ea864cc5af9dc9b369f87d042a438b47e20979dea0f140"
+  },
+  {
+    "file": "03_company/upload_first/expense_ledger.csv",
+    "sha256": "d381ed3f4bfb80e7026ecd05eeca0b40089ca946aacefbe46871a1e229e7e537"
+  },
+  {
+    "file": "03_company/upload_first/expense_ledger.xlsx",
+    "sha256": "267a9cf4eeeafd3b55120c18bc21df50dac6175abcb291b93e0aa6f58926a1ad"
+  },
+  {
+    "file": "03_company/upload_first/gst_summary.pdf",
+    "sha256": "c36c41b03bb9361bef9cc0a807b2f9670ea9416d373b984c3d14024c56ada9cd"
+  },
+  {
+    "file": "03_company/upload_first/invoice_register.csv",
+    "sha256": "d427f479b22d25d7fd40ac38f856cd96f2d72795b7c597fd60f3806a4fac0f02"
+  },
+  {
+    "file": "03_company/upload_first/invoice_register.xlsx",
+    "sha256": "ececf654d4fbd5c3941175baaf2c114a433abe84658a1c56a6dbdc6805664453"
+  },
+  {
+    "file": "03_company/upload_first/profit_loss.pdf",
+    "sha256": "b103a95cebdf0a2fb5d840b771bff675c0f462b9e7ae5d15bf5441c6986f2fc5"
+  },
+  {
+    "file": "04_student/follow_up/family_transfer_confirmation.pdf",
+    "sha256": "73d69ec5284d0f13018b4c51ed92557437cc7e3dd9b6cb17079af97ee8d0502f"
+  },
+  {
+    "file": "04_student/optional_parser_tests/form16a_non_salary_tds.pdf",
+    "sha256": "c6abce0e883c5d146be41fd1f54d5cda9fd65962ffec277bfb19aa9eb60bec00"
+  },
+  {
+    "file": "04_student/optional_parser_tests/form26as_non_salary_tds.pdf",
+    "sha256": "8e5c2e058075ace4b5fcca75477122ce5f4b37653ada4a0f45d4ef7e2b3a5518"
+  },
+  {
+    "file": "04_student/upload_first/bank_summary.pdf",
+    "sha256": "ad7bc241f32e24c5663179f5f41e9dad1b7130ca2275379b82fbbdc1b5d0b2f0"
+  },
+  {
+    "file": "04_student/upload_first/bank_transactions.csv",
+    "sha256": "8c0566e2daffbb096f07fe94fd6fd33eb17b8e90ae08e8d6754fd7d29993944a"
+  },
+  {
+    "file": "04_student/upload_first/bank_transactions.xlsx",
+    "sha256": "6cc26ed5c803742297d08883262bf8e3b3396cd05e4b803bd91c399bda6659a9"
+  },
+  {
+    "file": "04_student/upload_first/declaration.pdf",
+    "sha256": "e24134dad7beb1ec2a504b5b1e46dd6c4b361117d411b81f9132b1366cf109a2"
+  },
+  {
+    "file": "04_student/upload_first/freelance_invoices.pdf",
+    "sha256": "d65f2d500a378a682f6f82214959b687f09081da16d7c8047b0fd19ff2598aa5"
+  }
+]

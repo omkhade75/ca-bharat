@@ -1,0 +1,6 @@
+Invoice ref,Period,Taxable value (INR),Posted to books
+DEMO-A1,Q1,2100000,Yes
+DEMO-A2,Q2,2150000,Yes
+DEMO-A3,Q3,2150000,Yes
+DEMO-A4,Q4,2100000,Yes
+DEMO-A5,Q4,150000,No

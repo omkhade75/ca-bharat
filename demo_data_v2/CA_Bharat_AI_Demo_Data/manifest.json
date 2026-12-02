@@ -1,0 +1,199 @@
+[
+  {
+    "case": "01_salary",
+    "file": "01_salary/upload_first/form16_part_b.pdf",
+    "phase": "initial",
+    "document_type": "Form 16 - Part B style salary statement"
+  },
+  {
+    "case": "01_salary",
+    "file": "01_salary/upload_first/form16_part_a.pdf",
+    "phase": "initial",
+    "document_type": "Form 16 - Part A style TDS certificate"
+  },
+  {
+    "case": "01_salary",
+    "file": "01_salary/upload_first/form26as.pdf",
+    "phase": "initial",
+    "document_type": "Form 26AS style tax credit statement"
+  },
+  {
+    "case": "01_salary",
+    "file": "01_salary/upload_first/ais.pdf",
+    "phase": "initial",
+    "document_type": "AIS style annual information statement"
+  },
+  {
+    "case": "01_salary",
+    "file": "01_salary/upload_first/tis.pdf",
+    "phase": "initial",
+    "document_type": "TIS style taxpayer information summary"
+  },
+  {
+    "case": "01_salary",
+    "file": "01_salary/follow_up/corrected_form26as.pdf",
+    "phase": "follow_up",
+    "document_type": "Corrected Form 26AS style statement"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/profit_loss.pdf",
+    "phase": "initial",
+    "document_type": "Proprietorship profit and loss statement"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/sales_register.csv",
+    "phase": "initial",
+    "document_type": "sales_register.csv"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/expense_ledger.csv",
+    "phase": "initial",
+    "document_type": "expense_ledger.csv"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/bank_receipts.pdf",
+    "phase": "initial",
+    "document_type": "Bank receipts summary"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/declared_income.pdf",
+    "phase": "initial",
+    "document_type": "Taxpayer declaration of other income"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/ais.pdf",
+    "phase": "initial",
+    "document_type": "AIS style transaction summary"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/rent_statement.pdf",
+    "phase": "initial",
+    "document_type": "Annual rental statement"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/follow_up/municipal_tax_receipt.pdf",
+    "phase": "follow_up",
+    "document_type": "Municipal tax payment record"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/follow_up/interest_certificate.pdf",
+    "phase": "follow_up",
+    "document_type": "Savings interest certificate"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/follow_up/loan_confirmation.pdf",
+    "phase": "follow_up",
+    "document_type": "Loan disbursement confirmation"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/profit_loss.pdf",
+    "phase": "initial",
+    "document_type": "Company profit and loss statement - draft"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/expense_ledger.csv",
+    "phase": "initial",
+    "document_type": "expense_ledger.csv"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/balance_sheet.pdf",
+    "phase": "initial",
+    "document_type": "Company balance sheet - draft pre-tax"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/gst_summary.pdf",
+    "phase": "initial",
+    "document_type": "GST outward taxable supplies summary"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/invoice_register.csv",
+    "phase": "initial",
+    "document_type": "invoice_register.csv"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/follow_up/missing_invoice.pdf",
+    "phase": "follow_up",
+    "document_type": "Unposted service invoice"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/upload_first/freelance_invoices.pdf",
+    "phase": "initial",
+    "document_type": "Freelance consulting invoice register"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/upload_first/bank_transactions.csv",
+    "phase": "initial",
+    "document_type": "bank_transactions.csv"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/upload_first/bank_summary.pdf",
+    "phase": "initial",
+    "document_type": "Annual bank credit summary"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/upload_first/declaration.pdf",
+    "phase": "initial",
+    "document_type": "Student taxpayer income declaration"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/follow_up/family_transfer_confirmation.pdf",
+    "phase": "follow_up",
+    "document_type": "Family support confirmation"
+  },
+  {
+    "case": "04_student",
+    "file": "04_student/upload_first/bank_transactions.xlsx",
+    "phase": "initial",
+    "document_type": "spreadsheet source ledger",
+    "duplicate_of": "04_student/upload_first/bank_transactions.csv"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/sales_register.xlsx",
+    "phase": "initial",
+    "document_type": "spreadsheet source ledger",
+    "duplicate_of": "02_shopkeeper/upload_first/sales_register.csv"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/upload_first/expense_ledger.xlsx",
+    "phase": "initial",
+    "document_type": "spreadsheet source ledger",
+    "duplicate_of": "02_shopkeeper/upload_first/expense_ledger.csv"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/expense_ledger.xlsx",
+    "phase": "initial",
+    "document_type": "spreadsheet source ledger",
+    "duplicate_of": "03_company/upload_first/expense_ledger.csv"
+  },
+  {
+    "case": "03_company",
+    "file": "03_company/upload_first/invoice_register.xlsx",
+    "phase": "initial",
+    "document_type": "spreadsheet source ledger",
+    "duplicate_of": "03_company/upload_first/invoice_register.csv"
+  }
+]

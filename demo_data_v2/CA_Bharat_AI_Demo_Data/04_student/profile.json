@@ -1,0 +1,20 @@
+{
+  "id": "04_student",
+  "name": "Rohan Deshmukh",
+  "taxpayer_type": "resident individual",
+  "taxpayer_id": "DEMO-04",
+  "assessment_year": "2026-27",
+  "financial_year": "2025-26",
+  "synthetic": true,
+  "candidate_itr": "ITR-4 candidate if eligible; otherwise ITR-3",
+  "age": 22,
+  "occupation": "Student and freelance software/IT consultant",
+  "income_sources": [
+    "profession",
+    "interest"
+  ],
+  "regime_preference": "new",
+  "presumptive_election": "CA to confirm 44ADA eligibility and election",
+  "address": "Demo locality, Solapur, Maharashtra",
+  "bank_account": "DEMO-ACCOUNT-04"
+}
