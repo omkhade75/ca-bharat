@@ -180,27 +180,42 @@ describe('ITR Selection & Filing Workflow', () => {
     })
   })
 
-  it('renders minimal landing page with visual workflow and two primary actions', () => {
+  it('renders CA-facing public landing page without technical jargon and preserves primary actions', async () => {
+    const user = userEvent.setup()
     render(
       <MemoryRouter>
         <WorkflowMainPage />
       </MemoryRouter>
     )
 
-    // Check product name and branding
-    expect(screen.getAllByText(/CA Bharat/i).length).toBeGreaterThanOrEqual(1)
+    // Check brand positioning and hero copy
+    expect(screen.getAllByText(/CA Bharat AI/i).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText(/Less paperwork\./i)).toBeInTheDocument()
+    expect(screen.getAllByText(/File better\. Understand more\. Advise all year\./i).length).toBeGreaterThanOrEqual(1)
 
-    // Check visual workflow stages are visible
-    expect(screen.getByText(/Client Onboarding/i)).toBeInTheDocument()
-    expect(screen.getByText(/Taxpayer & Income Details/i)).toBeInTheDocument()
-    expect(screen.getByText(/Document Collection/i)).toBeInTheDocument()
-    expect(screen.getByText(/Document Extraction & Validation/i)).toBeInTheDocument()
-    expect(screen.getByText(/^Reconciliation$/i)).toBeInTheDocument()
-    expect(screen.getByText(/ITR Selection & Tax Computation/i)).toBeInTheDocument()
-    expect(screen.getByText(/CA Review & Approval/i)).toBeInTheDocument()
-    expect(screen.getByText(/ITR Filing Preparation/i)).toBeInTheDocument()
+    // Check 4-step public workflow & core CA sections
+    expect(screen.getByText(/Four simple steps to a smarter practice\./i)).toBeInTheDocument()
+    expect(screen.getByText(/^Collect$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Understand$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Prepare$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Advise$/i)).toBeInTheDocument()
+    expect(screen.getByText(/One relationship\. Two opportunities\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Beyond tax season\. With your clients all year\./i)).toBeInTheDocument()
+    expect(screen.getByText(/Your judgment\. Always in control\./i)).toBeInTheDocument()
 
-    // Check two primary choices
+    // Ensure no technical stack or legacy 8-stage copy leaks onto public page
+    const pageText = document.body.textContent || ''
+    expect(pageText).not.toMatch(/\bFastAPI\b|\bSHA-256\b|\b8-Stage\b|\bEight Workflow\b/i)
+
+    // Check interactive product showcase tabs
+    await user.click(screen.getByRole('tab', { name: /Financial reconciliation/i }))
+    expect(screen.getByText(/Cross-Document Financial Reconciliation/i)).toBeInTheDocument()
+
+    // Check key CTAs & preserved client/login/demo actions
+    expect(screen.getByTestId('hero-explore-workspace-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('hero-experience-demo-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('landing-signin-btn')).toBeInTheDocument()
+    expect(screen.getByTestId('landing-explore-demo-btn')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add New Customer/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Existing Customers/i })).toBeInTheDocument()
   })

@@ -10,6 +10,7 @@
     --cb-teal: #0D9488;
     --cb-amber: #F59E0B;
     --cb-red: #DC2626;
+    --cb-cream: #FAF9F6;
     --cb-bg: #F5F7FB;
     --cb-card: #FFFFFF;
     --cb-border: #E2E8F0;
@@ -29,6 +30,16 @@
     --surface-card: #FFFFFF;
     --brand-gold: #F59E0B;
     --brand-azure: #2563EB;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -59,27 +70,29 @@
   }
 }
 
-/* Reusable Fintech Surface & Table Primitives */
-.cb-card {
-  background-color: var(--cb-card);
-  border: 1px solid var(--cb-border);
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04);
-}
+@layer components {
+  /* Reusable Fintech Surface & Table Primitives */
+  .cb-card {
+    background-color: var(--cb-card);
+    border: 1px solid var(--cb-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04);
+  }
 
-.cb-card-interactive {
-  background-color: var(--cb-card);
-  border: 1px solid var(--cb-border);
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04);
-  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .cb-card-interactive {
+    background-color: var(--cb-card);
+    border: 1px solid var(--cb-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04);
+    transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.cb-card-interactive:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(16, 36, 62, 0.07);
+  .cb-card-interactive:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(16, 36, 62, 0.07);
+  }
 }
 
 .cb-num {
