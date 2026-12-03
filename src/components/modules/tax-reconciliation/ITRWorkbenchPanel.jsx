@@ -952,7 +952,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <FileCode2 className="w-3.5 h-3.5" />
-              <span>{previewLoading ? 'Loading JSON...' : 'Draft Filing JSON'}</span>
+              <span>{previewLoading ? 'Loading...' : 'Return Package Preview'}</span>
             </button>
 
             <button
@@ -1037,15 +1037,15 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
 
       {/* Status / Error Alerts */}
       {bannerMessage && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-xs text-emerald-900 flex items-center justify-between gap-3">
+        <div className="cb-card px-4 py-3 text-xs text-[var(--cb-text)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#D8A47F] shrink-0" />
             <span>{bannerMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-emerald-700 hover:underline font-medium cursor-pointer"
+            className="text-[var(--cb-royal)] hover:underline font-medium cursor-pointer"
           >
             Dismiss
           </button>
@@ -1069,12 +1069,12 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
       )}
 
       {workbench.validation_errors?.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950">
+        <div className="cb-card p-4 text-xs text-[var(--cb-text)]">
           <div className="flex items-center gap-2 font-semibold mb-1.5">
-            <ShieldAlert className="w-4 h-4 text-amber-700" />
-            <span>Mandatory Registry Rule Checks ({workbench.validation_errors.length})</span>
+            <ShieldAlert className="w-4 h-4 text-amber-600" />
+            <span>Items to Check ({workbench.validation_errors.length})</span>
           </div>
-          <ul className="list-disc pl-5 space-y-0.5 text-amber-900">
+          <ul className="list-disc pl-5 space-y-0.5 text-[var(--cb-text-secondary)]">
             {workbench.validation_errors.slice(0, 6).map((msg, idx) => (
               <li key={idx}>{msg}</li>
             ))}
@@ -2075,7 +2075,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download Official CBDT JSON (Offline Utility)</span>
+                  <span>Download Return File</span>
                 </button>
               )}
 
@@ -2124,12 +2124,12 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   <li>
                     <strong>Primary Intended Handoff (Direct Portal Upload):</strong> Sign in on{' '}
                     <strong>incometax.gov.in</strong> (&ldquo;e-File &rarr; Income Tax Returns &rarr; File Income Tax Return &rarr; Offline&rdquo;) and upload the{' '}
-                    <code className="font-mono">{normalizeFormCode(workbench?.selected_itr_form)}</code> JSON package. Live acceptance requires a registered ERI / vendor{' '}
+                    <code className="font-mono">{normalizeFormCode(workbench?.selected_itr_form)}</code> package. Live acceptance requires a registered ERI / vendor{' '}
                     <code className="font-mono">SWCreatedBy</code> ID and has <strong>not</strong> been verified against the live government portal by CI.
                   </li>
                   <li>
                     <strong>Official Offline Desktop Utility Limitation:</strong> CBDT&apos;s <code className="font-mono">ITDe-Filing-2026</code> utility natively accepts{' '}
-                    <strong>Download Pre-filled</strong>, <strong>Import Pre-filled JSON</strong>, or <strong>Import Draft ITR filled in Online Mode</strong>. Direct import of arbitrary third-party JSONs into the desktop utility has <strong>not</strong> been tested.
+                    <strong>Download Pre-filled</strong>, <strong>Import Pre-filled JSON</strong>, or <strong>Import Draft ITR filled in Online Mode</strong>. Direct import of arbitrary third-party files into the desktop utility has <strong>not</strong> been tested.
                   </li>
                   <li>
                     After manual portal submission, obtain the genuine <strong>15-digit Acknowledgement Number</strong> &amp; ITR-V PDF receipt from incometax.gov.in.

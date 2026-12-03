@@ -158,22 +158,16 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)] text-[var(--cb-text)] text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--cb-royal)]" />
               <span>Recommended Return:</span>
-              <span className="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px] font-mono">
+              <span className="bg-[#10243E] dark:bg-[#8B5CF6] text-white px-2 py-0.5 rounded text-[11px] font-mono">
                 {liveRecommendedItr}
               </span>
             </div>
             <button
-              onClick={handleSaveDiscovery}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              Save & Link to Case
-            </button>
-            <button
               onClick={onClose}
+              aria-label="Close Tax Discovery"
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -934,10 +928,10 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
             </button>
             <button
               onClick={handleSaveDiscovery}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#10243E] dark:bg-[#8B5CF6] hover:opacity-95 text-white text-xs font-semibold shadow-xs cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Apply Discovery & Update Checklist
+              Save Profile &amp; Checklist
             </button>
           </div>
         </div>

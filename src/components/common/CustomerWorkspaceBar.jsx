@@ -76,16 +76,6 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
           >
             Select or Add Customer
           </button>
-          {onOpenGuidedDemo && (
-            <button
-              type="button"
-              onClick={onOpenGuidedDemo}
-              className="px-3.5 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] border border-indigo-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-            >
-              <PlayCircle className="w-3.5 h-3.5" />
-              Guided Demo
-            </button>
-          )}
         </div>
       </div>
     )
@@ -121,47 +111,50 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
       className="bg-[var(--cb-card)] border border-[var(--cb-border)] rounded-2xl shadow-xs dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.11),0_10px_28px_rgba(0,0,0,0.5)] overflow-hidden"
     >
       {/* Top Customer Summary Header */}
-      <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#211F1B] dark:to-[#151412] text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-transparent dark:border-[#302D27]">
+      <div className="bg-[#10243E] dark:bg-gradient-to-br dark:from-[#261821] dark:via-[#1E151B] dark:to-[#160F14] text-white px-3.5 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-transparent dark:border-[#382831]">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold tracking-tight truncate font-display">{activeClient.name}</h2>
-              <span className="px-2 py-0.5 rounded bg-[#17375B] dark:bg-white dark:text-[#09090B] border border-[#2B4C7E] dark:border-white text-[11px] font-mono font-bold text-blue-100">
+              <span className="px-2 py-0.5 rounded bg-[#17375B] dark:bg-[#8B5CF6]/25 dark:text-[#EDE9FE] border border-[#2B4C7E] dark:border-[#A78BFA]/45 text-[11px] font-mono font-bold text-blue-100">
                 {activeClient.pan}
               </span>
               {activeClient.isSyntheticDemo && (
-                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wide">
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 dark:bg-[#D8A47F]/20 dark:text-[#F0C9A4] border border-amber-400/40 dark:border-[#D8A47F]/40 text-[10px] font-bold uppercase tracking-wide">
                   Demo Sandbox
                 </span>
               )}
-              <span className="px-2 py-0.5 rounded bg-[#2563EB]/25 dark:bg-[#27241F] text-blue-100 dark:text-[#F5F2EB] border border-blue-400/35 dark:border-[#454139] text-[10.5px] font-semibold">
+              <span className="px-2 py-0.5 rounded bg-[#2563EB]/25 dark:bg-[#2F202A] text-blue-100 dark:text-[#FAF5F0] border border-blue-400/35 dark:border-[#533C4A] text-[10.5px] font-semibold">
                 {selectedItr}
               </span>
-              <span className="px-2 py-0.5 rounded bg-[#17375B] dark:bg-[#27241F] text-slate-200 dark:text-[#EAE6DC] border border-[#2B4C7E] dark:border-[#454139] text-[10.5px] font-medium">
+              <span className="px-2 py-0.5 rounded bg-[#17375B] dark:bg-[#2F202A] text-slate-200 dark:text-[#E6DBD5] border border-[#2B4C7E] dark:border-[#533C4A] text-[10.5px] font-medium">
                 {ayLabel}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-[11px] text-slate-300 dark:text-[#D9D3C7]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-[11px] text-slate-300 dark:text-[#E6DBD5]">
               <span>
                 Type: <strong className="text-white">{activeClient.category || activeClient.legalType || 'Individual'}</strong>
               </span>
               <span>
                 Assigned: <strong className="text-white">{stageSummary.assignedStaffName}</strong>
               </span>
-              <span>
-                Stage: <strong className="text-[#34D399]">{activeWorkflowMeta?.label || `Step ${currentStageNumber}/10`}</strong>
+              <span className="cb-num">
+                Docs: <strong className="text-white">{docsUploaded}/{firmQueueItem?.required_docs_total ?? docsRequired}</strong>
+              </span>
+              <span className="cb-num">
+                Progress: <strong className="text-white">{stageSummary.completedCount}/10</strong>
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Controls: Switcher, Back, Continue & Guided Demo */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Right Controls: Switcher, Back & Continue */}
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <select
             aria-label="Switch Active Customer"
             value={activeClient.id}
             onChange={(e) => setActiveClientId(e.target.value)}
-            className="bg-[#17375B] dark:bg-[#11100E] border border-[#2B4C7E] dark:border-[#454139] text-white text-xs rounded-lg px-2.5 py-1.5 max-w-[210px] truncate focus:outline-hidden cursor-pointer [&>option]:text-[#172B45] dark:[&>option]:text-white"
+            className="bg-[#17375B] dark:bg-[#140E12] border border-[#2B4C7E] dark:border-[#4D3744] text-white text-xs rounded-lg px-2.5 py-1.5 w-full sm:w-auto sm:max-w-[210px] truncate focus:outline-hidden cursor-pointer [&>option]:text-[#172B45] dark:[&>option]:text-white"
           >
             {clients.map((c) => (
               <option key={c.id} value={c.id}>
@@ -175,7 +168,7 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
               type="button"
               data-testid="workspace-back-btn"
               onClick={() => navigate(prevStage.to)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#17375B] dark:bg-[#26231E] hover:bg-[#1E436E] dark:hover:bg-[#322E29] border border-[#2B4C7E] dark:border-[#454139] text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-[#17375B] dark:bg-[#2B1D26] hover:bg-[#1E436E] dark:hover:bg-[#382632] border border-[#2B4C7E] dark:border-[#533C4A] text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back
@@ -186,68 +179,12 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
               type="button"
               data-testid="workspace-continue-btn"
               onClick={() => navigate(nextStage.to)}
-              className="px-3 py-1.5 rounded-lg bg-[#2563EB] dark:bg-white hover:bg-blue-500 dark:hover:bg-[#F2EFE9] text-white dark:text-[#09090B] text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-blue-500 dark:hover:opacity-95 text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
             >
               Continue: {nextStage.shortLabel.replace(/^\d+\.\s*/, '')}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
-          {onOpenGuidedDemo && (
-            <button
-              type="button"
-              data-testid="open-guided-demo-btn"
-              onClick={onOpenGuidedDemo}
-              className="px-2.5 py-1.5 rounded-lg bg-[#6366F1] hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Guided Demo
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Live Backend Status Strip */}
-      <div className="px-4 sm:px-5 py-2 bg-[var(--cb-bg-subtle)] border-b border-[var(--cb-border)] flex flex-wrap items-center justify-between gap-3 text-[11px]">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-1.5 text-[var(--cb-text-secondary)] font-medium cb-num">
-            <FileText className="w-3.5 h-3.5 text-[var(--cb-royal)]" />
-            Docs:{' '}
-            <strong className="text-[var(--cb-text)]">
-              {docsUploaded}/{firmQueueItem?.required_docs_total ?? docsRequired} ({stageSummary.extractedDocCount} extracted
-              {firmQueueItem?.missing_required_docs_count > 0
-                ? `, ${firmQueueItem.missing_required_docs_count} req missing`
-                : ''}
-              )
-            </strong>
-          </span>
-
-          <span className="flex items-center gap-1.5 text-[var(--cb-text-secondary)] font-medium">
-            {stageSummary.outstandingIssuesCount > 0 ? (
-              <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B]" />
-            ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
-            )}
-            Financial Review:{' '}
-            <strong className={stageSummary.outstandingIssuesCount > 0 ? 'text-[var(--cb-warning-text)]' : 'text-[var(--cb-success-text)]'}>
-              {stageSummary.reviewStatus}
-            </strong>
-          </span>
-
-          <span className="flex items-center gap-1.5 text-[var(--cb-text-secondary)] font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-[var(--cb-teal)]" />
-            Preparation Status:{' '}
-            <strong className="text-[var(--cb-text)]">
-              {stageSummary.isApproved
-                ? 'CA Partner Approved'
-                : stageSummary.prepStatus === 'PREPARED_DRAFT'
-                ? 'Workpaper Draft Ready'
-                : 'Preparation In Progress'}
-            </strong>
-          </span>
-        </div>
-
-        <div className="text-[var(--cb-text-secondary)] font-semibold cb-num">
-          Backend Readiness: {stageSummary.completedCount}/10 Stages Verified
         </div>
       </div>
 
@@ -282,28 +219,22 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
               aria-current={isCurrent ? 'step' : undefined}
               className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer ${
                 isCurrent
-                  ? 'bg-[#10243E] dark:bg-white text-white dark:text-[#09090B] border-[#10243E] dark:border-white shadow-xs font-bold'
+                  ? 'bg-[#10243E] dark:bg-[#8B5CF6] text-white border-[#10243E] dark:border-[#A78BFA]/60 shadow-xs font-bold'
                   : isDone
-                  ? 'bg-[var(--cb-success-bg)] text-[var(--cb-success-text)] border-[var(--cb-success-border)] hover:opacity-90'
+                  ? 'bg-[var(--cb-card)] text-[var(--cb-text)] border-[var(--cb-border)] hover:bg-[var(--cb-bg-subtle)]'
                   : isBlocked
                   ? 'bg-[var(--cb-error-bg)] text-[var(--cb-error-text)] border-[var(--cb-error-border)] hover:opacity-90'
-                  : isAttention
-                  ? 'bg-[var(--cb-warning-bg)] text-[var(--cb-warning-text)] border-[var(--cb-warning-border)] hover:opacity-90'
-                  : isInProgress
-                  ? 'bg-[var(--cb-info-bg)] text-[var(--cb-info-text)] border-[var(--cb-info-border)] hover:opacity-90'
                   : 'bg-[var(--cb-bg-subtle)] text-[var(--cb-text-secondary)] border-[var(--cb-border)] hover:bg-[var(--cb-surface-elevated)] hover:text-[var(--cb-text)]'
               }`}
             >
               <span
                 className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
                   isCurrent
-                    ? 'bg-[#2563EB] dark:bg-[#09090B] text-white'
+                    ? 'bg-[#2563EB] dark:bg-white text-white dark:text-[#6D28D9]'
                     : isDone
-                    ? 'bg-[#10B981] text-white'
+                    ? 'bg-[var(--cb-surface-elevated)] text-[#059669] dark:text-[#D8A47F] border border-[var(--cb-border-strong)]'
                     : isBlocked
                     ? 'bg-[#DC2626] text-white'
-                    : isAttention
-                    ? 'bg-[#F59E0B] text-[#10243E]'
                     : 'bg-[var(--cb-border-strong)] text-[var(--cb-text)]'
                 }`}
               >

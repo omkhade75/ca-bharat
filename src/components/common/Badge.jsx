@@ -14,13 +14,13 @@ export default function Badge({ children, variant = 'default', size = 'sm', clas
     {
       default: 'bg-[var(--cb-surface-elevated)] text-[var(--cb-text)] border-[var(--cb-border)]',
       primary: 'bg-[var(--cb-info-bg)] text-[var(--cb-info-text)] border-[var(--cb-info-border)]',
-      navy: 'bg-[#10243E] dark:bg-white text-white dark:text-[#09090B] border-[#17375B] dark:border-white font-semibold',
-      indigo: 'bg-indigo-50 text-[#6366F1] border-indigo-200 dark:bg-white/10 dark:text-white dark:border-white/25',
+      navy: 'bg-[#10243E] dark:bg-[#8B5CF6] text-white border-[#17375B] dark:border-[#A78BFA]/50 font-semibold',
+      indigo: 'bg-indigo-50 text-[#6366F1] border-indigo-200 dark:bg-[#8B5CF6]/20 dark:text-[#DDD6FE] dark:border-[#A78BFA]/40',
       success: 'bg-[var(--cb-success-bg)] text-[var(--cb-success-text)] border-[var(--cb-success-border)]',
       warning: 'bg-[var(--cb-warning-bg)] text-[var(--cb-warning-text)] border-[var(--cb-warning-border)]',
       danger: 'bg-[var(--cb-error-bg)] text-[var(--cb-error-text)] border-[var(--cb-error-border)]',
-      teal: 'bg-teal-50 text-[#0D9488] border-teal-200 dark:bg-[#5EEAD4]/15 dark:text-[#5EEAD4] dark:border-[#5EEAD4]/35',
-      purple: 'bg-indigo-50 text-[#6366F1] border-indigo-200 dark:bg-[#6155F5]/20 dark:text-[#C7D2FE] dark:border-[#A5A0FF]/40',
+      teal: 'bg-teal-50 text-[#0D9488] border-teal-200 dark:bg-[#D8A47F]/18 dark:text-[#F0C9A4] dark:border-[#D8A47F]/40',
+      purple: 'bg-indigo-50 text-[#6366F1] border-indigo-200 dark:bg-[#7C3AED]/22 dark:text-[#DDD6FE] dark:border-[#A78BFA]/45',
       gold: 'bg-[var(--cb-warning-bg)] text-[var(--cb-warning-text)] border-[var(--cb-warning-border)] font-semibold',
       azure: 'bg-[var(--cb-info-bg)] text-[var(--cb-info-text)] border-[var(--cb-info-border)] font-medium',
     }[variant] || 'bg-[var(--cb-surface-elevated)] text-[var(--cb-text)] border-[var(--cb-border)]'

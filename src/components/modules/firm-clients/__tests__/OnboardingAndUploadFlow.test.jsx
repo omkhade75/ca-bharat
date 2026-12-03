@@ -141,8 +141,8 @@ describe('Onboarding PAN Validation, Backend Sync & Upload Integration', () => {
       expect(body.pan).toBe('ABCPK9918F')
     })
 
-    // Close discovery modal
-    const saveDiscoveryBtn = await screen.findByRole('button', { name: /Save & Link to Case/i })
+    // Save & close discovery modal
+    const saveDiscoveryBtn = await screen.findByRole('button', { name: /Save Profile & Checklist/i })
     await user.click(saveDiscoveryBtn)
 
     await waitFor(() => {

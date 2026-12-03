@@ -422,10 +422,11 @@ export default function WorkbenchOfficialFormPanel({
                                   <span className="text-rose-600 ml-0.5">*</span>
                                 )}
                               </div>
-                              <div className="text-[9.5px] font-mono text-slate-400 truncate">
-                                {fld.official_field_number ? `${fld.official_field_number} • ` : ''}
-                                {fld.json_schema_path || fld.field_path}
-                              </div>
+                              {fld.official_field_number && (
+                                <div className="text-[9.5px] font-mono text-slate-400 truncate">
+                                  Line {fld.official_field_number}
+                                </div>
+                              )}
                             </div>
                             <span
                               className={`text-[9px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${stateStyle}`}

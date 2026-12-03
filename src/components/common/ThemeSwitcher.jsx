@@ -82,7 +82,7 @@ export default function ThemeSwitcher({
         >
           <ActiveIcon
             className={`w-3.5 h-3.5 shrink-0 ${
-              resolvedTheme === 'dark' ? 'text-[#5EEAD4]' : 'text-[#2563EB]'
+              resolvedTheme === 'dark' ? 'text-[#C4B5FD]' : 'text-[#2563EB]'
             }`}
           />
           {showLabels && <span className="hidden sm:inline">{activeOption.label}</span>}
@@ -139,7 +139,7 @@ export default function ThemeSwitcher({
       data-testid={testId}
       className={`inline-flex items-center rounded-xl border p-0.5 ${
         isDarkSurface
-          ? 'bg-[#09090B]/90 border-[#3A3730]'
+          ? 'bg-[#171115]/90 border-[#4A3542]'
           : 'bg-[var(--cb-bg-subtle)] border-[var(--cb-border)]'
       } ${className}`}
     >
@@ -166,10 +166,10 @@ export default function ThemeSwitcher({
             } ${
               isSelected
                 ? isDarkSurface
-                  ? 'bg-white text-[#09090B] shadow-xs'
-                  : 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] border border-[var(--cb-border)] dark:border-white shadow-2xs'
+                  ? 'bg-[#8B5CF6] text-white shadow-xs'
+                  : 'bg-[var(--cb-card)] dark:bg-[#8B5CF6] text-[var(--cb-text)] dark:text-white border border-[var(--cb-border)] dark:border-[#A78BFA]/50 shadow-2xs'
                 : isDarkSurface
-                  ? 'text-[#D6D0C4] hover:text-white hover:bg-white/10 border border-transparent'
+                  ? 'text-[#E6DBD5] hover:text-white hover:bg-white/10 border border-transparent'
                   : 'text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)] border border-transparent'
             }`}
           >
@@ -178,7 +178,7 @@ export default function ThemeSwitcher({
                 isSelected
                   ? opt.id === 'light' && !isDarkSurface
                     ? 'text-amber-500'
-                    : 'text-[#09090B]'
+                    : 'text-white'
                   : ''
               }`}
             />

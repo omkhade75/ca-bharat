@@ -110,7 +110,8 @@ describe('Sprint 03 Frontend Workspace, Copy, Dashboard & Insights Suite', () =>
       expect(screen.getByTestId(`stage-step-${i}`)).toBeTruthy()
     }
     // 0 docs uploaded, 0 recon, no CA approval -> only Step 1 (Profile) is verified complete
-    expect(screen.getByText(/Backend Readiness: 1\/10 Stages Verified/i)).toBeTruthy()
+    expect(screen.getByText(/Progress:/i)).toBeTruthy()
+    expect(screen.getByText(/1\/10/i)).toBeTruthy()
     expect(screen.getByTestId('workspace-back-btn')).toBeTruthy()
     expect(screen.getByTestId('workspace-continue-btn')).toBeTruthy()
 

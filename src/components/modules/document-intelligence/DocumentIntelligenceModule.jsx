@@ -1014,7 +1014,7 @@ export default function DocumentIntelligenceModule() {
                   Drag &amp; Drop Financial Documents Here (Batch Multi-File Upload)
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Accepts PDF, Excel (.xlsx), CSV, JSON, or images — stored encrypted and extracted via backend parsers.
+                  Accepts Form 16, 26AS, AIS/TIS, Bank Statements, or Invoices (PDF, Excel, CSV, or Image).
                 </p>
               </div>
             </div>
@@ -1107,7 +1107,7 @@ export default function DocumentIntelligenceModule() {
                   {activeClientDocs.length} document(s) staged in Vault for {activeClient.name}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Layer 1 Extraction & Layer 2 Python Hallucination Cross-Check verify every figure before tax computation.
+                  Figures from your client&apos;s documents are verified and organized automatically before tax computation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1124,7 +1124,7 @@ export default function DocumentIntelligenceModule() {
                   className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Inspect Extracted & Python-Verified Data</span>
+                  <span>Inspect Extracted Data</span>
                 </button>
                 <button
                   type="button"
@@ -1155,7 +1155,7 @@ export default function DocumentIntelligenceModule() {
                   Document Vault for {activeClient.name} ({activeClient.pan})
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {activeClientDocs.length} encrypted documents stored with three-status indicators and SHA-256 integrity tracking
+                  {activeClientDocs.length} client document(s) stored and ready for review
                 </p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200">

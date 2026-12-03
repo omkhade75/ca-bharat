@@ -20,18 +20,18 @@ const LIGHT_CHART_TOKENS = {
 }
 
 const DARK_CHART_TOKENS = {
-  grid: '#302D27',
-  axis: '#F5F2EB',
-  tooltipBg: '#11100E',
-  tooltipBorder: '#454139',
-  tooltipText: '#FFFFFF',
-  legendText: '#EAE6DC',
-  primary: '#60A5FA',
-  secondary: '#5EEAD4',
+  grid: '#3B2B34',
+  axis: '#FAF5F0',
+  tooltipBg: '#161014',
+  tooltipBorder: '#573F4D',
+  tooltipText: '#FAF5F0',
+  legendText: '#E6DBD5',
+  primary: '#A78BFA',
+  secondary: '#D8A47F',
   indigo: '#C4B5FD',
-  emerald: '#34D399',
-  navy: '#F5F2EB',
-  neutralBar: '#D6D0C4',
+  emerald: '#E2B485',
+  navy: '#FAF5F0',
+  neutralBar: '#C7B8B0',
   amber: '#FCD34D',
 }
 

@@ -36,8 +36,8 @@ export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
         width="42"
         height="42"
         rx="12"
-        fill={isDark ? '#181715' : '#0F172A'}
-        stroke={isDark ? '#3F3B34' : '#1E293B'}
+        fill={isDark ? '#1B1218' : '#0F172A'}
+        stroke={isDark ? '#4E3845' : '#1E293B'}
         strokeWidth="1.5"
       />
 
@@ -59,7 +59,7 @@ export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
       />
       <path
         d="M 27.6 25 L 34 25"
-        stroke="#60A5FA"
+        stroke={isDark ? '#A78BFA' : '#60A5FA'}
         strokeWidth="2.1"
         strokeLinecap="round"
       />
@@ -121,7 +121,7 @@ export default function Logo({
           <span
             className={`text-[9.5px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded-md ${
               isDark
-                ? 'bg-white text-[#09090B]'
+                ? 'bg-[#8B5CF6] text-white border border-[#A78BFA]/50'
                 : 'bg-[#FF9900]/15 text-[#B45309] border border-[#FF9900]/35'
             }`}
           >

@@ -85,10 +85,13 @@ export default function MainDashboard() {
     ? qItems.reduce((acc, it) => acc + Number(it.unresolved_recon_count || 0), 0)
     : clients.reduce((acc, c) => acc + (c.discrepancyCount || 0), 0)
 
-  const recentFeed =
+  const rawFeed =
     Array.isArray(operationsQueue?.recent_activity) && operationsQueue.recent_activity.length > 0
       ? operationsQueue.recent_activity
       : auditLogs
+  const recentFeed = rawFeed.filter(
+    (log) => !/authenticated session|revoked session token|signed out and revoked/i.test(String(log.details || ''))
+  )
 
   const stageChartData = [
     { stage: 'Missing Docs', cases: casesWithMissingDocsCount },
@@ -163,46 +166,34 @@ export default function MainDashboard() {
               <FolderOpen className="w-3.5 h-3.5" />
               <span>Existing Customers</span>
             </button>
-            <button
-              type="button"
-              data-testid="dashboard-guided-demo-btn"
-              onClick={() => {
-                if (setIsGuidedDemoOpen) setIsGuidedDemoOpen(true)
-                navigate('/firm-clients?tab=CLIENTS')
-              }}
-              className="px-3.5 py-2.5 text-xs font-semibold rounded-lg bg-[#6366F1] hover:bg-indigo-500 text-white transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <PlayCircle className="w-3.5 h-3.5" />
-              <span>Investor Demo</span>
-            </button>
           </>
         }
       />
 
       {/* 7 Real Backend Practice Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
-        <div data-testid="kpi-total-customers" className="cb-card p-3.5 border-t-2 border-t-[#10243E] dark:border-t-white">
+        <div data-testid="kpi-total-customers" className="cb-card p-3.5 border-t-2 border-t-[#10243E] dark:border-t-[#E6DBD5]">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Total Customers</span>
-            <Users className="w-4 h-4 text-[#10243E] dark:text-white" aria-hidden="true" />
+            <Users className="w-4 h-4 text-[#10243E] dark:text-[#E6DBD5]" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{totalCustomers}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">Firm customer directory</p>
         </div>
 
-        <div data-testid="kpi-active-cases" className="cb-card p-3.5 border-t-2 border-t-[#2563EB] dark:border-t-[#60A5FA]">
+        <div data-testid="kpi-active-cases" className="cb-card p-3.5 border-t-2 border-t-[#2563EB] dark:border-t-[#A78BFA]">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Active Tax Cases</span>
-            <FileText className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+            <FileText className="w-4 h-4 text-[#2563EB] dark:text-[#A78BFA]" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{activeTaxCasesCount}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">{activeAy}</p>
         </div>
 
-        <div data-testid="kpi-docs-awaiting-extraction" className="cb-card p-3.5 border-t-2 border-t-[#6366F1] dark:border-t-[#EAE6DC]">
+        <div data-testid="kpi-docs-awaiting-extraction" className="cb-card p-3.5 border-t-2 border-t-[#6366F1] dark:border-t-[#D8A47F]">
           <div className="flex items-center justify-between text-[#64748B] mb-1.5">
             <span className="text-[10.5px] font-bold uppercase tracking-wider">Docs Awaiting Ext.</span>
-            <Clock className="w-4 h-4 text-[#6366F1] dark:text-[#EAE6DC]" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#6366F1] dark:text-[#D8A47F]" aria-hidden="true" />
           </div>
           <div className="text-2xl font-bold text-[#10243E] cb-num">{docsAwaitingExtractionCount}</div>
           <p className="text-[10.5px] text-[#64748B] mt-1">Pending reader run</p>
@@ -249,95 +240,28 @@ export default function MainDashboard() {
         </div>
       </div>
 
-      {/* Case Workflow Progress + Document Completeness & Pipeline Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 cb-card p-5 flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-3 gap-2">
-              <h2 className="text-sm font-bold text-[#10243E] font-display">10-Stage Customer Filing Workflow</h2>
-              {activeClient && (
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 truncate">
-                  Active: {activeClient.name}
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {TEN_WORKFLOW_STAGES.map((st) => (
-                <button
-                  key={st.number}
-                  type="button"
-                  onClick={() => navigate(st.to)}
-                  className="p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] hover:border-[#2563EB] hover:bg-blue-50/40 text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between text-[10.5px] font-bold text-[#10243E]">
-                    <span>Step {st.number}</span>
-                    <ChevronRight className="w-3 h-3 text-[#64748B]" />
-                  </div>
-                  <div className="text-xs font-semibold text-[#172B45] mt-1 truncate">{st.label}</div>
-                </button>
-              ))}
-            </div>
+      {/* Pending Review Notice (Only when active case has unresolved differences) */}
+      {activeTaxCase && activeTaxCase.reconciliationItems?.some((i) => !i.isAccepted && i.status?.includes('MISMATCH')) && (
+        <div className="cb-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+            <p className="text-xs text-[var(--cb-text)] font-medium">
+              <strong>{activeClient?.name}:</strong>{' '}
+              {activeTaxCase.reconciliationItems.filter((i) => !i.isAccepted && i.status?.includes('MISMATCH')).length}{' '}
+              difference(s) need CA review before sign-off.
+            </p>
           </div>
-
-          {activeTaxCase && activeTaxCase.reconciliationItems?.some((i) => !i.isAccepted && i.status?.includes('MISMATCH')) && (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                <p className="text-xs text-amber-900 font-medium">
-                  <strong>{activeClient?.name}:</strong>{' '}
-                  {activeTaxCase.reconciliationItems.filter((i) => !i.isAccepted && i.status?.includes('MISMATCH')).length}{' '}
-                  reconciliation variance(s) require CA review before ITR sign-off.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/tax-reconciliation?tab=RECONCILIATION&stage=5')}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white shrink-0 flex items-center gap-1 cursor-pointer"
-              >
-                Review Differences <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => navigate('/tax-reconciliation?tab=RECONCILIATION&stage=5')}
+            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white shrink-0 flex items-center gap-1 cursor-pointer"
+          >
+            Review Differences <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
+      )}
 
-        {/* Genuine Case Readiness Chart + Document Completeness Overview */}
-        <div className="cb-card p-5 space-y-3">
-          <div>
-            <h3 className="text-sm font-bold text-[#10243E] font-display">Case Stage Summary</h3>
-            <p className="text-xs text-[#64748B]">Active cases for {activeAy}</p>
-          </div>
-          {clients.length === 0 ? (
-            <div className="h-44 flex flex-col items-center justify-center text-center bg-[#F5F7FB] rounded-xl border border-dashed border-[#E2E8F0] p-4">
-              <p className="text-xs font-semibold text-[#10243E]">No active customer cases yet</p>
-              <p className="text-[11px] text-[#64748B] mt-1">Add a customer or open the Investor Demo to populate live stage metrics.</p>
-            </div>
-          ) : (
-            <div className="h-44 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stageChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
-                  <XAxis dataKey="stage" tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: '12px',
-                      borderRadius: '8px',
-                      backgroundColor: chartTokens.tooltipBg,
-                      borderColor: chartTokens.tooltipBorder,
-                      color: chartTokens.tooltipText,
-                    }}
-                    itemStyle={{ color: chartTokens.tooltipText }}
-                    labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
-                  />
-                  <Bar dataKey="cases" name="Cases" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Customer Case Work Queue + Action-Required & Recent Activity */}
+      {/* Customer Case Work Queue + Case Stage Chart & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 cb-card overflow-hidden flex flex-col">
           <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFC]">
@@ -500,8 +424,43 @@ export default function MainDashboard() {
           </div>
         </div>
 
-        {/* Right Rail: Action-Required Queue + Recent Activity */}
+        {/* Right Rail: Case Stage Chart, Action-Required Queue & Recent Activity */}
         <div className="space-y-5">
+          <div className="cb-card p-5 space-y-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#10243E] font-display">Case Stage Summary</h3>
+              <p className="text-xs text-[#64748B]">Active cases for {activeAy}</p>
+            </div>
+            {clients.length === 0 ? (
+              <div className="h-40 flex flex-col items-center justify-center text-center bg-[#F5F7FB] rounded-xl border border-dashed border-[#E2E8F0] p-4">
+                <p className="text-xs font-semibold text-[#10243E]">No active customer cases yet</p>
+                <p className="text-[11px] text-[#64748B] mt-1">Add a customer or open Guided Demo in the top bar.</p>
+              </div>
+            ) : (
+              <div className="h-40 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={stageChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
+                    <XAxis dataKey="stage" tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
+                    <Tooltip
+                      contentStyle={{
+                        fontSize: '12px',
+                        borderRadius: '8px',
+                        backgroundColor: chartTokens.tooltipBg,
+                        borderColor: chartTokens.tooltipBorder,
+                        color: chartTokens.tooltipText,
+                      }}
+                      itemStyle={{ color: chartTokens.tooltipText }}
+                      labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
+                    />
+                    <Bar dataKey="cases" name="Cases" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+
           {actionRequiredRows.length > 0 && (
             <div className="cb-card overflow-hidden">
               <div className="p-3.5 border-b border-[#E2E8F0] bg-amber-50/50 flex items-center justify-between">

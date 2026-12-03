@@ -17,6 +17,7 @@ import {
   History,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -26,7 +27,15 @@ import ThemeSwitcher from '../common/ThemeSwitcher'
 export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {} }) {
   const location = useLocation()
   const { isDark } = useTheme()
-  const { clients, activeClient, setActiveClientId, firmDetails, activeWorkflowMeta, authSession } = useApp()
+  const {
+    clients,
+    activeClient,
+    setActiveClientId,
+    firmDetails,
+    activeWorkflowMeta,
+    authSession,
+    signOutBackendSession,
+  } = useApp()
 
   const [isCollapsed, setIsCollapsed] = useState(() => {
     try {
@@ -160,10 +169,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
     <div
       className={`${
         collapsedDesktop ? 'w-[76px]' : 'w-[272px]'
-      } relative bg-white dark:bg-[#060607] text-[#10243E] dark:text-[#F5F2EB] flex flex-col h-full border-r border-slate-200/90 dark:border-[#292622] select-none transition-[width] duration-200 overflow-hidden`}
+      } relative bg-white dark:bg-[#0B080A] text-[#10243E] dark:text-[#FAF5F0] flex flex-col h-full border-r border-slate-200/90 dark:border-[#33242D] select-none transition-[width] duration-200 overflow-hidden`}
     >
       {/* Brand Header — Click Logo to go Home */}
-      <div className={`px-4 py-4 border-b border-slate-200/80 dark:border-[#292622] ${collapsedDesktop ? 'flex flex-col items-center gap-2' : ''}`}>
+      <div className={`px-4 py-4 border-b border-slate-200/80 dark:border-[#33242D] ${collapsedDesktop ? 'flex flex-col items-center gap-2' : ''}`}>
         <div className="flex items-center justify-between w-full gap-2">
           <Link
             to="/"
@@ -201,8 +210,8 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
 
       {/* Active Customer Context Switcher */}
       {!collapsedDesktop && (
-        <div className="px-4 py-3.5 border-b border-slate-200/80 dark:border-[#292622] bg-slate-50/70 dark:bg-[#0D0C0B]">
-          <label className="text-[11px] font-bold tracking-wider text-[#64748B] dark:text-[#B6B0A4] uppercase block mb-1.5">
+        <div className="px-4 py-3.5 border-b border-slate-200/80 dark:border-[#33242D] bg-slate-50/70 dark:bg-[#140E12]">
+          <label className="text-[11px] font-bold tracking-wider text-[#64748B] dark:text-[#B5A39D] uppercase block mb-1.5">
             Active Customer
           </label>
           <div className="relative">
@@ -210,7 +219,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               aria-label="Sidebar Active Customer"
               value={activeClient?.id || ''}
               onChange={(e) => setActiveClientId(e.target.value)}
-              className="w-full bg-white dark:bg-[#191815] text-[#10243E] dark:text-white text-[13px] rounded-xl px-3 py-2.5 border border-slate-200 dark:border-[#3A3730] hover:border-slate-300 dark:hover:border-white/40 focus:outline-hidden focus:ring-2 focus:ring-blue-500/25 dark:focus:ring-white/40 transition-colors appearance-none cursor-pointer pr-8 font-semibold truncate shadow-2xs"
+              className="w-full bg-white dark:bg-[#1E151B] text-[#10243E] dark:text-[#FAF5F0] text-[13px] rounded-xl px-3 py-2.5 border border-slate-200 dark:border-[#44313C] hover:border-slate-300 dark:hover:border-[#A78BFA]/55 focus:outline-hidden focus:ring-2 focus:ring-blue-500/25 dark:focus:ring-[#A78BFA]/35 transition-colors appearance-none cursor-pointer pr-8 font-semibold truncate shadow-2xs"
             >
               {clients.length === 0 ? (
                 <option value="">No Active Customer</option>
@@ -222,12 +231,12 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                 ))
               )}
             </select>
-            <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#EAE6DC] absolute right-2.5 top-3 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#E6DBD5] absolute right-2.5 top-3 pointer-events-none" />
           </div>
           {activeClient && (
-            <div className="flex items-center justify-between mt-2 text-xs text-[#475569] dark:text-[#EAE6DC]">
+            <div className="flex items-center justify-between mt-2 text-xs text-[#475569] dark:text-[#E6DBD5]">
               <span className="truncate">{activeClient.category?.split(' - ')[0] || activeClient.category}</span>
-              <span className="font-semibold text-[#2563EB] dark:text-[#5EEAD4] shrink-0">
+              <span className="font-semibold text-[#2563EB] dark:text-[#D8A47F] shrink-0">
                 {activeWorkflowMeta?.sidebarBadge || 'Active'}
               </span>
             </div>
@@ -240,11 +249,11 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         {navSections.map((section) => (
           <div key={section.title} className="space-y-1">
             {!collapsedDesktop ? (
-              <div className="px-3 pb-1 text-[11px] font-bold text-[#64748B] dark:text-[#9E978B] tracking-wider uppercase">
+              <div className="px-3 pb-1 text-[11px] font-bold text-[#64748B] dark:text-[#9D8A84] tracking-wider uppercase">
                 {section.title}
               </div>
             ) : (
-              <div className="mx-auto w-6 border-t border-slate-200 dark:border-[#292622] my-2" />
+              <div className="mx-auto w-6 border-t border-slate-200 dark:border-[#33242D] my-2" />
             )}
 
             {section.items.map((item) => {
@@ -260,22 +269,22 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                     collapsedDesktop ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
                   } rounded-xl text-[14px] font-medium transition-colors ${
                     active
-                      ? 'cb-sidebar-link-active bg-[#EFF6FF] dark:bg-[#1E1C18] text-[#1D4ED8] dark:text-white font-semibold shadow-2xs dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)]'
-                      : 'text-[#334155] dark:text-[#D9D3C7]'
+                      ? 'cb-sidebar-link-active bg-[#EFF6FF] dark:bg-[#22171E] dark:border dark:border-[#4D3744] text-[#1D4ED8] dark:text-[#FAF5F0] font-semibold shadow-2xs dark:shadow-[inset_0_1px_0_rgba(248,232,214,0.14)]'
+                      : 'text-[#334155] dark:text-[#DFD2CC]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={`cb-sidebar-icon w-[18px] h-[18px] shrink-0 ${
                         active
-                          ? 'text-[#2563EB] dark:text-white'
-                          : 'text-[#64748B] dark:text-[#A6A095]'
+                          ? 'text-[#2563EB] dark:text-[#C4B5FD]'
+                          : 'text-[#64748B] dark:text-[#9D8A84]'
                       }`}
                     />
                     {!collapsedDesktop && (
                       <span
                         className={`cb-sidebar-label whitespace-nowrap ${
-                          active ? 'text-[#1D4ED8] dark:text-white' : ''
+                          active ? 'text-[#1D4ED8] dark:text-[#FAF5F0]' : ''
                         }`}
                       >
                         {item.label}
@@ -287,7 +296,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                       className={`text-[11px] px-2 py-0.5 rounded-full font-semibold cb-num ${
                         item.badgeVariant === 'warning'
                           ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/35'
-                          : 'bg-slate-100 text-[#10243E] border border-slate-200 dark:bg-[#191815] dark:text-white dark:border-[#3A3730]'
+                          : 'bg-slate-100 text-[#10243E] border border-slate-200 dark:bg-[#2A1D26] dark:text-[#E6DBD5] dark:border-[#4D3744]'
                       }`}
                     >
                       {item.badge}
@@ -301,7 +310,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       </nav>
 
       {/* Firm Profile Footer */}
-      <div className="px-4 py-3.5 border-t border-slate-200/80 dark:border-[#292622] bg-slate-50/70 dark:bg-[#08080A] space-y-2.5">
+      <div className="px-4 py-3.5 border-t border-slate-200/80 dark:border-[#33242D] bg-slate-50/70 dark:bg-[#0E0A0C] space-y-2.5">
         {!collapsedDesktop && (
           <div className="lg:hidden">
             <ThemeSwitcher
@@ -314,8 +323,8 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
             />
           </div>
         )}
-        <div className={`flex items-center ${collapsedDesktop ? 'justify-center' : 'gap-3'}`}>
-          <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-[#1A1916] border border-blue-200/80 dark:border-[#3A3730] flex items-center justify-center text-[#2563EB] dark:text-white shrink-0">
+        <div className={`flex items-center ${collapsedDesktop ? 'flex-col gap-2' : 'gap-3'}`}>
+          <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-[#22171E] border border-blue-200/80 dark:border-[#4D3744] flex items-center justify-center text-[#2563EB] dark:text-[#C4B5FD] shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
           {!collapsedDesktop && (
@@ -325,6 +334,24 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               </p>
               <p className="text-[11.5px] text-[#64748B] dark:text-slate-400 truncate font-mono">FRN: {firmDetails.registrationNo}</p>
             </div>
+          )}
+          {authSession?.access_token && signOutBackendSession && (
+            <button
+              type="button"
+              data-testid="sidebar-signout-btn"
+              onClick={() => {
+                signOutBackendSession()
+                handleNavClick()
+              }}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className={`rounded-lg border border-slate-200 dark:border-[#44313C] bg-white dark:bg-[#1E151B] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 text-[#64748B] dark:text-[#B5A39D] transition-colors cursor-pointer shrink-0 ${
+                collapsedDesktop ? 'p-2' : 'px-2.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold'
+              }`}
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              {!collapsedDesktop && <span>Sign Out</span>}
+            </button>
           )}
         </div>
       </div>
@@ -339,7 +366,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
 
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-[#10243E]/60 backdrop-blur-[2px]" onClick={onCloseMobile} />
+          <div className="fixed inset-0 bg-[#10243E]/60 dark:bg-[#0E0A0C]/75 backdrop-blur-[2px]" onClick={onCloseMobile} />
           <div className="relative z-10 animate-in slide-in-from-left duration-200">
             {renderSidebarContent(false)}
           </div>

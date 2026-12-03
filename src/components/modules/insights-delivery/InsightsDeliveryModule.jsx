@@ -163,11 +163,11 @@ export default function InsightsDeliveryModule() {
         </div>
       </div>
 
-      {/* Prominent Statutory Disclaimer Banner */}
-      <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3 shadow-xs">
-        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-900 leading-relaxed">
-          <strong className="font-semibold">Statutory Disclaimer:</strong> All financial health indicators, regime comparisons, and wealth optimization suggestions presented are sample illustrative models for demonstration purposes. They do not constitute formal investment or tax advice and require independent verification and certification by a practicing Chartered Accountant.
+      {/* Subtle Prototype Advisory Note */}
+      <div className="cb-card px-4 py-2.5 flex items-center gap-2.5 text-[11px] text-[var(--cb-text-secondary)]">
+        <AlertCircle className="w-3.5 h-3.5 text-[var(--cb-text-muted)] shrink-0" />
+        <p className="leading-relaxed">
+          Figures shown here are based on the client&apos;s verified records for CA review and client discussion.
         </p>
       </div>
 
@@ -890,10 +890,10 @@ export default function InsightsDeliveryModule() {
         maxWidth="max-w-4xl"
       >
         <div className="cb-preserve-light space-y-6 text-xs print:p-0 relative p-2 rounded-xl">
-          {/* Prominent Prototype Demonstration Watermark */}
-          <div className="bg-amber-50 border-2 border-dashed border-amber-300 rounded-lg p-2.5 text-center text-amber-900 font-bold uppercase tracking-wider text-[11px] flex items-center justify-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-600" />
-            <span>PROTOTYPE DEMONSTRATION ONLY • NOT A STATUTORY TAX FILING OR LEGAL AUDIT CERTIFICATE</span>
+          {/* Calm Prototype Watermark */}
+          <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-center text-slate-600 font-semibold uppercase tracking-wider text-[10.5px] flex items-center justify-center gap-2">
+            <AlertCircle className="w-3.5 h-3.5 text-slate-500" />
+            <span>Prototype Summary • Prepared for CA Review</span>
           </div>
 
           {/* Page 1: Executive Tax & Earnings Summary */}

@@ -415,102 +415,87 @@ export default function FirmClientsModule() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
-      {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-[#10243E] px-2.5 py-0.5 rounded-md">
-              Practice
-            </span>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] font-display">{t('firm_title')}</h1>
-          </div>
-          <p className="text-xs text-[#64748B] mt-1">
-            {t('firm_subtitle')}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {activeTab === 'CLIENTS' && (
-            <>
-              <button
-                onClick={() => setIsAddClientOpen(true)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>{t('add_taxpayer_profile')}</span>
-              </button>
-              {clients.length > 0 && (
-                <button
-                  onClick={() => {
-                    if (confirm('Are you sure you want to remove ALL taxpayer profiles and clear the directory?')) {
-                      clearAllClients()
-                    }
-                  }}
-                  title="Remove all present clients from directory"
-                  className="px-3 py-2 text-xs font-medium rounded-lg text-[#DC2626] hover:bg-red-50 border border-red-200 transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>{t('remove_all_clients')}</span>
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#E2E8F0] overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('CLIENTS')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'CLIENTS'
-              ? 'border-[#2563EB] text-[#10243E]'
-              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>{t('tab_taxpayer_directory')} ({clients.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('TEAM')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'TEAM'
-              ? 'border-[#2563EB] text-[#10243E]'
-              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
-          }`}
-        >
-          <Building className="w-4 h-4" />
-          <span>{t('tab_ca_partner')} ({team.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('CONSENT')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'CONSENT'
-              ? 'border-[#2563EB] text-[#10243E]'
-              : 'border-transparent text-[#64748B] hover:text-[#10243E]'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>{t('tab_consent')} ({consents.length})</span>
-        </button>
-
-        {authSession?.access_token && (
+    <div className="space-y-4 animate-in fade-in duration-150">
+      {/* Unified Directory Tabs + Actions Bar (Combined to avoid stacked duplicate header cards) */}
+      <div className="bg-white dark:bg-[#1E151B] px-4 sm:px-5 pt-3.5 pb-0 rounded-2xl border border-[#E2E8F0] dark:border-[#382831] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 overflow-x-auto">
           <button
-            type="button"
-            data-testid="tab-operations-queue"
-            onClick={() => setActiveTab('OPERATIONS')}
-            className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'OPERATIONS'
+            onClick={() => setActiveTab('CLIENTS')}
+            className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'CLIENTS'
                 ? 'border-[#2563EB] text-[#10243E]'
                 : 'border-transparent text-[#64748B] hover:text-[#10243E]'
             }`}
           >
-            <Activity className="w-4 h-4" />
-            <span>Practice Queue &amp; Storage</span>
+            <Users className="w-4 h-4" />
+            <span>{t('tab_taxpayer_directory')} ({clients.length})</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('TEAM')}
+            className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'TEAM'
+                ? 'border-[#2563EB] text-[#10243E]'
+                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+            }`}
+          >
+            <Building className="w-4 h-4" />
+            <span>{t('tab_ca_partner')} ({team.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('CONSENT')}
+            className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'CONSENT'
+                ? 'border-[#2563EB] text-[#10243E]'
+                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>{t('tab_consent')} ({consents.length})</span>
+          </button>
+
+          {authSession?.access_token && (
+            <button
+              type="button"
+              data-testid="tab-operations-queue"
+              onClick={() => setActiveTab('OPERATIONS')}
+              className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'OPERATIONS'
+                  ? 'border-[#2563EB] text-[#10243E]'
+                  : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+              }`}
+            >
+              <Activity className="w-4 h-4" />
+              <span>Practice Queue</span>
+            </button>
+          )}
+        </div>
+
+        {activeTab === 'CLIENTS' && (
+          <div className="flex items-center gap-2 flex-wrap pb-3 lg:pb-2.5">
+            <button
+              onClick={() => setIsAddClientOpen(true)}
+              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{t('add_taxpayer_profile')}</span>
+            </button>
+            {clients.length > 0 && (
+              <button
+                onClick={() => {
+                  if (confirm('Are you sure you want to remove ALL taxpayer profiles and clear the directory?')) {
+                    clearAllClients()
+                  }
+                }}
+                title="Remove all present clients from directory"
+                className="px-3 py-2 text-xs font-medium rounded-lg text-[#DC2626] hover:bg-red-50 border border-red-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{t('remove_all_clients')}</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -559,15 +544,6 @@ export default function FirmClientsModule() {
                   >
                     <Database className="w-3.5 h-3.5" />
                     <span>{isBootstrappingDemo ? 'Initializing...' : 'Initialize Demo Cases'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="launcher-guided-demo-btn"
-                    onClick={() => setIsGuidedDemoOpen?.(true)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6366F1] text-white hover:bg-indigo-700 transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Guided Demo</span>
                   </button>
                   {investorDemoMode && (
                     <button
@@ -720,11 +696,11 @@ export default function FirmClientsModule() {
               />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:shrink-0">
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-hidden cursor-pointer"
+                className="w-full sm:w-auto text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-hidden cursor-pointer"
               >
                 <option value="ALL">All Statutory Categories (15 Types)</option>
                 <optgroup label="Individuals (Sec 2(31)(i))">
@@ -760,7 +736,7 @@ export default function FirmClientsModule() {
               <select
                 value={tierFilter}
                 onChange={(e) => setTierFilter(e.target.value)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-hidden cursor-pointer"
+                className="w-full sm:w-auto text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-hidden cursor-pointer"
               >
                 <option value="ALL">All Tiers (Silver, Gold, Platinum)</option>
                 <option value="Silver">Silver (ITR + Eye-Opener)</option>
@@ -1001,7 +977,7 @@ export default function FirmClientsModule() {
                                         }}
                                         className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium"
                                       >
-                                        <Upload className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+                                        <Upload className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#C4B5FD]" />
                                         <span>Upload Docs</span>
                                       </Link>
                                       <button

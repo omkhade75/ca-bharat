@@ -87,7 +87,7 @@ describe('Global Light, Dark & System Theme System', () => {
     expect(screen.getByTestId('probe-isdark')).toHaveTextContent('true')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(screen.getByTestId('probe-chart-primary')).toHaveTextContent('#60A5FA')
+    expect(screen.getByTestId('probe-chart-primary')).toHaveTextContent('#A78BFA')
 
     await user.click(screen.getByTestId('theme-option-light'))
     expect(screen.getByTestId('probe-pref')).toHaveTextContent('light')

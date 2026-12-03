@@ -364,8 +364,8 @@ describe('TaxReconciliationWorkflow Backend Integration', () => {
     // Optimizer tab reflects validated backend tax comparison (not hardcoded client values)
     await user.click(screen.getByRole('button', { name: /Deterministic Regime Optimizer/i }))
     await waitFor(() => {
-      expect(screen.getByText(/Backend Deterministic Engine \(VALIDATED_BACKEND_DOCUMENTS\)/i)).toBeInTheDocument()
-      expect(screen.getByText(/Gate: READY/i)).toBeInTheDocument()
+      expect(screen.getByText(/Calculated from client's verified documents/i)).toBeInTheDocument()
+      expect(screen.getByText(/TDS Credit:/i)).toBeInTheDocument()
       expect(screen.getAllByText(/₹2,15,800/)[0]).toBeInTheDocument()
     })
 

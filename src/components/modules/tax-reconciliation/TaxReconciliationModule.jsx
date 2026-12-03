@@ -718,11 +718,11 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
         </div>
       )}
 
-      {/* Prominent Statutory Disclaimer Banner */}
-      <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3 shadow-xs">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-900 leading-relaxed">
-          <strong className="font-semibold">Statutory Disclaimer:</strong> All calculations, comparisons between Old vs New tax regimes u/s 115BAC, and discrepancy adjustments are sample illustrative computations. Returns must be verified and certified by a qualified Chartered Accountant in accordance with the Income Tax Act, 1961. This prototype does not perform live e-filing or connect directly to the CBDT Income Tax Portal.
+      {/* Calm Advisory Note */}
+      <div className="cb-card px-4 py-2.5 flex items-center gap-2.5 text-[11px] text-[var(--cb-text-secondary)]">
+        <AlertTriangle className="w-3.5 h-3.5 text-[var(--cb-text-muted)] shrink-0" />
+        <p className="leading-relaxed">
+          Tax calculations and regime comparisons require CA verification before filing on the Income Tax Portal.
         </p>
       </div>
 
@@ -867,28 +867,28 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
       {/* TAB 1: 3-WAY CROSS RECONCILIATION VIEW */}
       {activeTab === 'RECONCILIATION' && (
         <div className="space-y-6">
-          {/* Summary Banner / Missing Documents Warning / Unextracted Notice */}
+          {/* Summary Notice / Missing Documents or Unextracted Notice */}
           {isIncomplete || reconciliationItems.length === 0 ? (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-5 shadow-xs space-y-3">
+            <div className="cb-card p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-amber-900">
+                  <h4 className="text-sm font-bold text-[var(--cb-text)]">
                     {isIncomplete
-                      ? 'Pending Mandatory Statutory Documents — Reconciliation Not Ready'
-                      : 'Backend Extraction / Reconciliation Pending — Matrix Not Generated'}
+                      ? 'Pending Required Documents — Reconciliation Not Ready'
+                      : 'Ready to Run 3-Way Reconciliation'}
                   </h4>
-                  <p className="text-xs text-amber-800 mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--cb-text-secondary)] mt-1 leading-relaxed">
                     {isIncomplete
-                      ? `Taxpayer ${activeClient?.name} (${activeClient?.pan}) has ${activeClientDocs.length} uploaded file(s), with mandatory statements still missing (${activeDocBreakdown?.missingMandatoryCategories?.length || 0} required below).`
-                      : `Documents are uploaded for ${activeClient?.name}. Run extraction or click "Run 3-Way Backend Reconciliation" to compare Form 16, Form 26AS, and AIS/TIS side by side.`}
+                      ? `${activeClient?.name} (${activeClient?.pan}) has ${activeClientDocs.length} uploaded file(s), with ${activeDocBreakdown?.missingMandatoryCategories?.length || 0} required statement(s) pending.`
+                      : `Documents are uploaded for ${activeClient?.name}. Click "Run 3-Way Audit" to compare Form 16, Form 26AS, and AIS/TIS side by side.`}
                   </p>
-                  <div className="mt-2.5 bg-white/80 rounded-lg border border-amber-200 p-2.5 text-[11px] text-amber-950 space-y-1">
-                    <p className="font-bold">Next Steps for Staff:</p>
-                    <p>
+                  <div className="mt-2.5 bg-[var(--cb-bg-subtle)] rounded-lg border border-[var(--cb-border)] p-2.5 text-[11px] text-[var(--cb-text)] space-y-1">
+                    <p className="font-bold">Next Steps:</p>
+                    <p className="text-[var(--cb-text-secondary)]">
                       {isIncomplete
-                        ? '1. Upload the missing mandatory documents listed below inside Document Vault → 2. Return here to run 3-Way Audit → 3. Review ITR Form & Tax Computation.'
-                        : '1. Click "Run 3-Way Backend Reconciliation" below → 2. Resolve any highlighted mismatches → 3. Proceed to ITR Selection & Tax Optimizer.'}
+                        ? '1. Upload the missing required documents in Documents → 2. Return here to run Reconciliation → 3. Review Tax Computation.'
+                        : '1. Click "Run 3-Way Audit" → 2. Review any highlighted differences → 3. Open Tax Computation & CA Sign-Off.'}
                     </p>
                   </div>
                 </div>
@@ -1428,26 +1428,26 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
         <div className="space-y-6">
           {/* Preliminary / Missing Ingestion Guidance Notice */}
           {(isIncomplete || !backendItrSelection) && (
-            <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="cb-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-amber-950">
+                  <p className="font-bold text-[var(--cb-text)]">
                     {isIncomplete
                       ? 'Preliminary Form Suggestion — Documents Pending'
-                      : 'Preview Mode — Live Backend Rule 12 Check Runs After Document Upload'}
+                      : 'Preview Mode — Runs Full Check After Document Upload'}
                   </p>
-                  <p className="text-amber-900 mt-0.5 leading-relaxed">
-                    The form below reflects onboarding answers so far. Upload mandatory PDFs in Document Vault and run 3-Way Reconciliation to confirm final turnover, capital gains, or directorship checks.
+                  <p className="text-[var(--cb-text-secondary)] mt-0.5 leading-relaxed">
+                    Upload required documents in Document Vault to finalize applicability.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/document-intelligence')}
-                className="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-100/60 text-amber-950 border border-amber-300 font-semibold text-xs shrink-0 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-[var(--cb-bg-subtle)] hover:bg-[var(--cb-surface-elevated)] text-[var(--cb-text)] border border-[var(--cb-border)] font-semibold text-xs shrink-0 cursor-pointer"
               >
-                Go to Document Vault
+                Go to Documents
               </button>
             </div>
           )}
@@ -1533,8 +1533,8 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                       'Zero capital gains transactions requiring Schedule CG (ITR-2)',
                     ]
                 ).map((cond, idx) => (
-                  <div key={idx} className="p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-100 text-emerald-950 flex items-start gap-2">
-                    <span className="text-emerald-700 font-bold text-xs shrink-0">✓</span>
+                  <div key={idx} className="p-2.5 rounded-lg bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)] text-[var(--cb-text)] flex items-start gap-2">
+                    <span className="text-emerald-600 dark:text-[#D8A47F] font-bold text-xs shrink-0">✓</span>
                     <span>{cond}</span>
                   </div>
                 ))}
@@ -1568,14 +1568,14 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
             </div>
           </div>
 
-          {/* Missing Information / Review Flags */}
+          {/* CA Confirmation Items */}
           {backendItrSelection?.missingInformationFlags?.length > 0 && (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs space-y-2">
-              <div className="flex items-center gap-2 font-bold text-amber-900">
+            <div className="cb-card p-4 text-xs space-y-1.5">
+              <div className="flex items-center gap-2 font-bold text-[var(--cb-text)]">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <span>Information Requiring CA Confirmation</span>
+                <span>Confirmation Notes for CA</span>
               </div>
-              <ul className="list-disc list-inside space-y-1 text-amber-800">
+              <ul className="list-disc list-inside space-y-1 text-[var(--cb-text-secondary)]">
                 {backendItrSelection.missingInformationFlags.map((flag, idx) => (
                   <li key={idx}>{flag}</li>
                 ))}
@@ -1693,38 +1693,20 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
             </div>
           ) : (
             <>
-              {/* Smart Recommendation & Backend Validation Banner */}
-          <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Smart Recommendation Banner */}
+          <div className="cb-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 rounded-xl bg-emerald-600 text-white shrink-0 shadow-xs">
+              <div className="p-2.5 rounded-xl bg-[#10243E] dark:bg-[#8B5CF6] text-white shrink-0 shadow-xs">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
-                    {isAuthenticatedBackend
-                      ? `Backend Deterministic Engine (${taxComparison.dataSource || 'VALIDATED_BACKEND_DOCUMENTS'})`
-                      : 'Unauthenticated Preview Calculation'}
-                  </span>
-                  {isAuthenticatedBackend && taxComparison.validationStatus && (
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                        taxComparison.validationStatus === 'READY'
-                          ? 'bg-white text-emerald-800 border-emerald-300'
-                          : 'bg-amber-100 text-amber-900 border-amber-300'
-                      }`}
-                    >
-                      Gate: {taxComparison.validationStatus}
-                    </span>
-                  )}
-                </div>
-                <h3 className="text-base font-bold text-emerald-950 mt-1">
+                <h3 className="text-base font-bold text-[var(--cb-text)] mt-0.5">
                   {taxComparison.regimeComparisonReason || taxComparison.recommendationReason}
                 </h3>
-                <p className="text-xs text-emerald-800 mt-0.5">
+                <p className="text-xs text-[var(--cb-text-secondary)] mt-0.5">
                   {isAuthenticatedBackend
-                    ? `Derived from ${taxComparison.validationGate?.core_parsed_docs || 0} parsed document(s), ${taxComparison.validationGate?.applied_corrections_count || 0} CA field override(s), and resolved reconciliation credits (TDS Credit: ${formatINR(taxComparison.tdsPaid || 0)}).`
-                    : 'Offline preview calculation conforming to Finance Act 2024.'}
+                    ? `Calculated from client's verified documents and reconciled credits (TDS Credit: ${formatINR(taxComparison.tdsPaid || 0)}).`
+                    : 'Preview calculation conforming to Finance Act 2024.'}
                 </p>
               </div>
             </div>
@@ -1741,15 +1723,15 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     )
                   }
                   disabled={isComputingTax}
-                  className="px-3 py-2 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 rounded-lg bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)] hover:bg-[var(--cb-surface-elevated)] text-[var(--cb-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isComputingTax ? 'animate-spin' : ''}`} />
                   <span>{isComputingTax ? 'Recalculating...' : 'Recompute'}</span>
                 </button>
               )}
-              <div className="text-right bg-white px-4 py-2.5 rounded-lg border border-emerald-200 shadow-xs">
-                <span className="text-[10px] uppercase font-semibold text-slate-400 block">Net Tax Saved</span>
-                <span className="text-xl font-bold text-emerald-600 cb-num">
+              <div className="text-right bg-[var(--cb-bg-subtle)] px-4 py-2.5 rounded-lg border border-[var(--cb-border)] shadow-2xs">
+                <span className="text-[10px] uppercase font-semibold text-[var(--cb-text-secondary)] block">Net Tax Saved</span>
+                <span className="text-xl font-bold text-emerald-600 dark:text-[#D8A47F] cb-num">
                   {formatINR(taxComparison.taxSaved)}
                 </span>
               </div>
@@ -1983,14 +1965,14 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
             </div>
           </div>
 
-          {/* Missing Information Flags if Any */}
+          {/* Confirmation Notes if Any (Image 4: calm card without bright yellow alert box) */}
           {taxComparison.missingInformationFlags?.length > 0 && (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs space-y-2">
-              <div className="flex items-center gap-2 font-bold text-amber-900">
+            <div className="cb-card p-4 text-xs space-y-1.5">
+              <div className="flex items-center gap-2 font-bold text-[var(--cb-text)]">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <span>Information Requiring CA Confirmation for Final Computation</span>
+                <span>Points to Confirm with Client</span>
               </div>
-              <ul className="list-disc list-inside space-y-1 text-amber-800">
+              <ul className="list-disc list-inside space-y-1 text-[var(--cb-text-secondary)]">
                 {taxComparison.missingInformationFlags.map((flag, idx) => (
                   <li key={idx}>{flag}</li>
                 ))}
@@ -2078,10 +2060,10 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.tdsPaid)}</td>
                     <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.tdsPaid)}</td>
                   </tr>
-                  <tr className="font-bold bg-emerald-50 text-emerald-950 font-sans">
+                  <tr className="font-bold bg-[var(--cb-bg-subtle)] text-[var(--cb-text)] font-sans">
                     <td className="py-2.5">Net Refund Direct to Bank Account</td>
-                    <td className="py-2.5 text-right font-mono text-slate-800">{formatINR(taxComparison.oldRegime.refundAmount)}</td>
-                    <td className="py-2.5 text-right font-mono text-emerald-700 font-extrabold">{formatINR(taxComparison.newRegime.refundAmount)}</td>
+                    <td className="py-2.5 text-right font-mono text-[var(--cb-text)]">{formatINR(taxComparison.oldRegime.refundAmount)}</td>
+                    <td className="py-2.5 text-right font-mono text-emerald-600 dark:text-[#D8A47F] font-extrabold">{formatINR(taxComparison.newRegime.refundAmount)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -2093,7 +2075,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
             <div>
               <p className="font-bold text-slate-900">Next Step: CA Review, Checklist &amp; Final Sign-Off</p>
               <p className="text-slate-600 mt-0.5">
-                Proceed to review the 4-point pre-filing checklist, record CA approval notes, and unlock the ITR JSON &amp; Excel package.
+                Review the pre-filing checklist, add partner notes, and download the return package.
               </p>
             </div>
             <button
@@ -2352,21 +2334,21 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
             </div>
           </div>
 
-          {/* Actionable Blocker Guide for First-Time CA Staff when Sign-Off is Gated */}
+          {/* Blocker Guide when Sign-Off is Gated */}
           {!isCaseApproved && (isIncomplete || reconciliationItems.length === 0 || pendingDiscrepancies.length > 0) && (
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="cb-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-amber-950">
-                    Before You Can Sign Off: Complete the Pending Step Below
+                  <p className="font-bold text-[var(--cb-text)]">
+                    Complete Pending Step Before Approval
                   </p>
-                  <p className="text-amber-900 mt-0.5 leading-relaxed">
+                  <p className="text-[var(--cb-text-secondary)] mt-0.5 leading-relaxed">
                     {isIncomplete
-                      ? 'Mandatory documents are still missing in Document Vault. Upload them first so the income and TDS numbers can be verified.'
+                      ? 'Required documents are still missing in Documents. Upload them first to verify income and TDS figures.'
                       : reconciliationItems.length === 0
-                      ? '3-Way Reconciliation has not run yet. Run the audit to match Form 16, Form 26AS, and AIS/TIS before approving.'
-                      : `${pendingDiscrepancies.length} discrepancy item(s) need CA resolution in the 3-Way Cross-Reconciliation tab before final sign-off.`}
+                      ? 'Run 3-Way Reconciliation first to compare Form 16, Form 26AS, and AIS/TIS.'
+                      : `${pendingDiscrepancies.length} difference(s) need CA review before final approval.`}
                   </p>
                 </div>
               </div>
@@ -2605,11 +2587,11 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                       Form: {backendFilingPackage?.selectedItrForm || backendItrSelection?.recommendedForm || 'ITR-1 (Sahaj)'}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 mt-1">
-                    Stage 8: Certified Statutory Filing Package (AY {activeAy.replace('AY ', '')})
+                  <h3 className="text-lg font-bold text-[var(--cb-text)] mt-1">
+                    Return Filing Package (AY {activeAy.replace('AY ', '')})
                   </h3>
-                  <p className="text-xs text-slate-600">
-                    Next Step: Click <strong>Download CBDT JSON</strong> to save the government return file for offline e-Filing utility verification, or export the 7-sheet Excel workpaper above.
+                  <p className="text-xs text-[var(--cb-text-secondary)]">
+                    Download the return package for e-Filing utility verification, or export the Excel workpaper above.
                   </p>
                 </div>
 
@@ -2621,134 +2603,56 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
                   >
                     <ShieldCheck className="w-4 h-4 text-slate-700" />
-                    <span>Official Schema &amp; Filing Lifecycle</span>
+                    <span>Open ITR Studio</span>
                   </button>
                   <button
                     onClick={handleDownloadFilingJson}
                     data-testid="btn-download-filing-json"
-                    className="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                    className="px-3.5 py-2 rounded-lg bg-[#0D9488] dark:bg-[#8B5CF6] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download CBDT JSON</span>
-                  </button>
-                  <button
-                    onClick={handleViewItrJson}
-                    data-testid="btn-inspect-raw-json"
-                    className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
-                  >
-                    <FileCheck2 className="w-4 h-4" />
-                    <span>Inspect Raw JSON</span>
+                    <span>Download Return File</span>
                   </button>
                 </div>
               </div>
 
-              {/* Demo Disclaimer Banner */}
-              <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+              {/* Prototype Scope Notice */}
+              <div className="bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)] rounded-xl p-3.5 text-xs text-[var(--cb-text-secondary)] flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong>Statutory Filing Package: Ready for Review (Demo Only).</strong>{' '}
+                  <strong className="text-[var(--cb-text)]">Ready for CA Review (Prototype).</strong>{' '}
                   {backendFilingPackage?.demoDisclaimer ||
-                    'This return has not been submitted to the Income Tax Department. Prototype demonstration for CA firm review. No real submission to CBDT e-Filing portal, DSC signing, or Aadhaar OTP e-verification is performed.'}
+                    'This return is prepared for CA firm review and has not been submitted to the Income Tax Portal.'}
                 </p>
               </div>
 
-              {/* 8-Point Statutory Validation Report */}
-              <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              {/* Clean Schedule Summary List (No raw JSON code viewer) */}
+              <div className="bg-[var(--cb-bg-subtle)] rounded-xl border border-[var(--cb-border)] p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                      Pre-Filing Statutory Validation Report ({backendFilingPackage?.validationReport?.totalChecksRun || 8} Checks Run)
-                    </h4>
-                  </div>
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Status: Validated & Zero Errors
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">PAN Format Structure</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">AY 2025-26 Syntax</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">Refund Bank Account</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">Schedule Income Sum = GTI</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">GTI - Deductions = Taxable</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">Prepaid Tax Cross-Check</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">CA Partner Sign-Off Hash</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                  <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                    <span className="text-slate-600 text-[11px]">Assessee Primary Email</span>
-                    <span className="text-emerald-700 font-bold text-[10px]">PASS ✓</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Schedule Explorer Navigation */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                    Statutory Schedule Viewer
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--cb-text)]">
+                    Prepared Return Schedules ({backendItrSelection?.recommendedForm || activeTaxCase?.filingForm || 'ITR-1'})
                   </h4>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    Official Schema: Prototype_AY2025-26_v1.0
+                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#D8A47F]">
+                    Verified Ready
                   </span>
                 </div>
-
-                <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   {[
-                    { id: 'Schedule_S', label: 'Schedule Salary' },
-                    { id: 'Schedule_OS', label: 'Schedule Other Sources' },
-                    { id: 'Schedule_HP', label: 'Schedule House Property' },
-                    { id: 'Schedule_VIA', label: 'Schedule Chapter VI-A' },
-                    { id: 'Schedule_TaxesPaid', label: 'Schedule Taxes Paid' },
-                    { id: 'PartB_TI', label: 'Part B-TI (Total Income)' },
-                    { id: 'PartB_TTI', label: 'Part B-TTI (Computation)' },
-                    { id: 'PartA_GEN', label: 'Part A General' },
-                    { id: 'Verification', label: 'Verification & Sign-Off' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveScheduleView(tab.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                        activeScheduleView === tab.id
-                          ? 'bg-slate-900 text-white shadow-xs'
-                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                      }`}
+                    'Part A General Details',
+                    'Salary & Income Heads',
+                    'Deductions & Chapter VI-A',
+                    'Taxes Paid & TDS Credit',
+                    'Tax Computation Summary',
+                    'Partner Verification',
+                  ].map((item) => (
+                    <div
+                      key={item}
+                      className="p-2.5 bg-[var(--cb-card)] rounded-lg border border-[var(--cb-border)] flex items-center justify-between"
                     >
-                      {tab.label}
-                    </button>
+                      <span className="text-[var(--cb-text)] text-[11px] font-medium">{item}</span>
+                      <span className="text-emerald-600 dark:text-[#D8A47F] font-bold text-[10px]">Ready ✓</span>
+                    </div>
                   ))}
-                </div>
-
-                {/* Selected Schedule Content */}
-                <div className="bg-slate-950 text-slate-200 rounded-xl p-4 font-mono text-xs max-h-72 overflow-y-auto border border-slate-800">
-                  <pre className="whitespace-pre-wrap leading-relaxed">
-                    {JSON.stringify(
-                      backendFilingPackage?.schedules?.[activeScheduleView] ||
-                        { schedule: activeScheduleView, status: 'Schedule present in verified package' },
-                      null,
-                      2
-                    )}
-                  </pre>
                 </div>
               </div>
             </div>

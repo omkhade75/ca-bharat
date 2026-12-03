@@ -68,7 +68,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   }
 
   return (
-    <header className="h-16 shrink-0 bg-white/70 dark:bg-[#09090B]/70 backdrop-blur-xl backdrop-saturate-150 border-b border-white/60 dark:border-white/10 shadow-[0_6px_28px_rgba(16,36,62,0.06)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.45)] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sticky top-0 z-30">
+    <header className="h-16 shrink-0 bg-white/70 dark:bg-[#0E0A0C]/78 backdrop-blur-xl backdrop-saturate-150 border-b border-white/60 dark:border-[#382831] shadow-[0_6px_28px_rgba(16,36,62,0.06)] dark:shadow-[0_6px_28px_rgba(8,4,6,0.5)] px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
       {/* Left: Mobile Drawer Button, Brand on Mobile, Global Search & AY Selector */}
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
         <button
@@ -121,8 +121,19 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         </div>
       </div>
 
-      {/* Right: Theme Switcher, Language, Notifications, User Profile Menu */}
+      {/* Right: Guided Demo, Theme Switcher, Language, Notifications, User Profile Menu */}
       <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {setIsGuidedDemoOpen && (
+          <button
+            type="button"
+            data-testid="topbar-guided-demo-btn"
+            onClick={() => setIsGuidedDemoOpen(true)}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6366F1] dark:bg-[#8B5CF6] hover:bg-indigo-600 dark:hover:bg-[#7C3AED] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0"
+          >
+            <PlayCircle className="w-3.5 h-3.5" />
+            <span>Guided Demo</span>
+          </button>
+        )}
         <div className="hidden md:block shrink-0">
           <ThemeSwitcher variant="segmented" size="xs" testId="topbar-theme-switcher" />
         </div>
@@ -130,14 +141,14 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           <ThemeSwitcher variant="dropdown" size="xs" testId="topbar-theme-switcher-mobile" />
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/60 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs text-[var(--cb-text)] backdrop-blur-sm">
+        <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white/60 dark:bg-[#22171E]/85 border border-slate-200/70 dark:border-[#44313C] text-xs text-[var(--cb-text)] backdrop-blur-sm">
           <Globe className="w-3.5 h-3.5 text-[var(--cb-text-secondary)] shrink-0" />
           <select
             aria-label={t('language_label')}
             data-testid="language-switcher"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-[var(--cb-text)] focus:outline-hidden cursor-pointer pr-1 max-w-[78px] sm:max-w-none truncate"
+            className="bg-transparent text-xs font-semibold text-[var(--cb-text)] focus:outline-hidden cursor-pointer pr-1 max-w-[68px] sm:max-w-none truncate"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -216,7 +227,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
             className="flex items-center gap-2 pl-1.5 pr-1.5 py-1 rounded-lg hover:bg-[var(--cb-bg-subtle)] transition-colors cursor-pointer border border-transparent hover:border-[var(--cb-border)]"
             aria-label="Open partner account menu"
           >
-            <div className="w-7 h-7 rounded-full bg-[#10243E] dark:bg-white text-white dark:text-[#09090B] border border-[#17375B] dark:border-white flex items-center justify-center text-xs font-bold shrink-0">
+            <div className="w-7 h-7 rounded-full bg-[#10243E] dark:bg-[#8B5CF6] text-white border border-[#17375B] dark:border-[#A78BFA]/60 flex items-center justify-center text-xs font-bold shrink-0">
               {(authSession?.actor_name || 'RS')
                 .split(/\s+/)
                 .slice(0, 2)

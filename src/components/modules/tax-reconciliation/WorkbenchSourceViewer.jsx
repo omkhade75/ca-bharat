@@ -286,9 +286,21 @@ export default function WorkbenchSourceViewer({
                   <span>Structured Ledger Rows ({lineItems.length})</span>
                 </div>
                 {lineItems.length === 0 ? (
-                  <pre className="text-[10px] font-mono bg-white p-2.5 rounded border border-slate-200 overflow-x-auto">
-                    {JSON.stringify(activeDoc.extractedData || {}, null, 2)}
-                  </pre>
+                  <div className="bg-white p-3 rounded-lg border border-slate-200 divide-y divide-slate-100 text-[11px]">
+                    {Object.entries(activeDoc.extractedData || {}).length === 0 ? (
+                      <p className="text-slate-500 text-center py-2">No summary entries extracted yet.</p>
+                    ) : (
+                      Object.entries(activeDoc.extractedData || {})
+                        .filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object')
+                        .slice(0, 12)
+                        .map(([k, v]) => (
+                          <div key={k} className="py-1.5 flex items-center justify-between gap-2">
+                            <span className="text-slate-600 capitalize">{k.replace(/_/g, ' ')}</span>
+                            <span className="font-mono font-semibold text-slate-900">{String(v)}</span>
+                          </div>
+                        ))
+                    )}
+                  </div>
                 ) : (
                   <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
                     <table className="w-full text-left border-collapse" style={{ fontSize: `${Math.max(9.5, Math.round(11 * (zoom / 100)))}px` }}>
