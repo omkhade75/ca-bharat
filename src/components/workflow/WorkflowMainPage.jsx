@@ -382,9 +382,9 @@ export default function WorkflowMainPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F8FF] dark:bg-[#09090B] text-[#10243E] dark:text-white font-sans flex flex-col justify-between antialiased">
-      {/* SIMPLIFIED NAVIGATION BAR */}
-      <header className="border-b border-[#E2E8F0] dark:border-[#2B2823] bg-white/92 dark:bg-[#09090B]/92 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      {/* GLASSY NAVIGATION BAR */}
+      <header className="border-b border-white/60 dark:border-white/10 bg-white/65 dark:bg-[#09090B]/65 backdrop-blur-xl backdrop-saturate-150 shadow-[0_6px_28px_rgba(16,36,62,0.05)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.45)] sticky top-0 z-30">
+        <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => scrollToSection('hero')}
@@ -556,7 +556,7 @@ export default function WorkflowMainPage() {
             }}
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="relative max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 py-12 sm:py-16 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
               {/* Left Copy Column */}
               <div className="lg:col-span-5 space-y-6">
@@ -606,7 +606,7 @@ export default function WorkflowMainPage() {
 
               {/* Right Visual Composition Column */}
               <div className="lg:col-span-7 relative">
-                <div className="relative mx-auto max-w-2xl pt-4 pb-6 sm:px-4">
+                <div className="relative mx-auto w-full max-w-3xl pt-4 pb-6 sm:px-4">
                   {/* Subtle connecting lines behind cards (desktop/tablet) */}
                   <svg
                     aria-hidden="true"
@@ -715,7 +715,7 @@ export default function WorkflowMainPage() {
 
         {/* SECTION TWO — WHAT WE DO (Colorful Asymmetric Bento Grid) */}
         <section id="what-we-do" className="scroll-mt-16 py-14 sm:py-18 bg-[#EDF4FF] dark:bg-[#11100E] dark:border-y dark:border-[#292622]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 space-y-8">
             <div className="space-y-2 max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#5EEAD4]">
                 What We Do
@@ -843,7 +843,7 @@ export default function WorkflowMainPage() {
 
         {/* SECTION THREE — TWO POWERFUL SOLUTIONS */}
         <section id="solutions" className="scroll-mt-16 py-14 sm:py-18 bg-[#F5F8FF] dark:bg-[#09090B]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 space-y-8">
             <div className="space-y-2 max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-wider text-[#6155F5] dark:text-[#EAE6DC]">
                 Core Solutions
@@ -974,7 +974,7 @@ export default function WorkflowMainPage() {
             }}
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="relative max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 space-y-10">
             <div className="text-center max-w-2xl mx-auto space-y-2.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 dark:bg-[#191815] border border-white/15 dark:border-[#3D3A33] text-[11px] font-bold uppercase tracking-widest text-[#5EEAD4]">
                 Workflow
@@ -1079,7 +1079,7 @@ export default function WorkflowMainPage() {
           id="our-vision"
           className="scroll-mt-16 py-14 sm:py-18 bg-gradient-to-b from-[#EDF4FF] to-[#F5F8FF] dark:from-[#09090B] dark:to-[#11100E]"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 space-y-8">
             <div className="text-center max-w-2xl mx-auto space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#5EEAD4]">
                 Our Vision
@@ -1182,7 +1182,7 @@ export default function WorkflowMainPage() {
 
       {/* COMPACT FOOTER WITH DISCLOSURES & ACCESSIBILITY UTILITIES */}
       <footer className="bg-white text-[#64748B] border-t border-[#E2E8F0] dark:bg-[#060607] dark:text-[#B6B0A4] dark:border-[#292622] py-7 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-md">
               <Logo size="sm" theme="auto" compactSubtitle />

@@ -29,6 +29,7 @@ import {
   Laptop,
   Layers,
   ArrowRight,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import apiClient from '../../../services/apiClient'
@@ -129,6 +130,14 @@ export default function FirmClientsModule() {
   const [opsError, setOpsError] = useState(null)
   const [backupNotice, setBackupNotice] = useState(null)
   const [isExportingBackup, setIsExportingBackup] = useState(false)
+  const [openRowMenuId, setOpenRowMenuId] = useState(null)
+
+  useEffect(() => {
+    if (!openRowMenuId) return undefined
+    const closeMenu = () => setOpenRowMenuId(null)
+    document.addEventListener('click', closeMenu)
+    return () => document.removeEventListener('click', closeMenu)
+  }, [openRowMenuId])
 
   const loadOperationsAndStorage = async () => {
     if (!authSession?.access_token) return
@@ -816,8 +825,8 @@ export default function FirmClientsModule() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-visible">
+              <div className="overflow-x-auto sm:overflow-visible">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
@@ -838,10 +847,12 @@ export default function FirmClientsModule() {
                         </td>
                       </tr>
                     ) : (
-                      filteredClients.map((client) => {
+                      filteredClients.map((client, rowIdx) => {
                         const isSelected = client.id === activeClient?.id
                         const qRow = (operationsQueue?.items || []).find((it) => it.client_id === client.id)
                         const issueCount = Number(qRow?.unresolved_recon_count ?? client.discrepancyCount ?? 0)
+                        const isRowMenuOpen = openRowMenuId === client.id
+                        const openUpward = rowIdx > 0 && rowIdx >= filteredClients.length - 2
                         return (
                           <tr
                             key={client.id}
@@ -946,81 +957,122 @@ export default function FirmClientsModule() {
                             </td>
 
                             <td className="py-3 px-3 text-right">
-                              <div className="flex items-center justify-end gap-1 flex-wrap">
+                              <div className="inline-flex items-center justify-end gap-2">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActiveClientId(client.id)
                                     navigate('/tax-reconciliation')
                                   }}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#10243E] hover:bg-[#17375B] text-white transition-colors cursor-pointer inline-flex items-center gap-1"
+                                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#10243E] dark:bg-white hover:bg-[#17375B] dark:hover:bg-[#EAE6DC] text-white dark:text-[#09090B] transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                                 >
                                   <span>Continue</span>
-                                  <ArrowRight className="w-3 h-3" />
+                                  <ArrowRight className="w-3.5 h-3.5" />
                                 </button>
-                                <Link
-                                  to="/document-intelligence"
-                                  onClick={() => setActiveClientId(client.id)}
-                                  title={`Step 03 & 04: Upload & Process Tax Documents for ${client.name}`}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+
+                                <div
+                                  className="relative"
+                                  onClick={(e) => e.stopPropagation()}
                                 >
-                                  <Upload className="w-3 h-3" />
-                                  <span>Upload Docs</span>
-                                </Link>
-                                <button
-                                  onClick={() => {
-                                    setSelectedClientForDiscovery(client)
-                                    setIsTaxDiscoveryOpen(true)
-                                  }}
-                                  title="Step 1: Open Tax Discovery & 5-Income Heads Intake"
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-                                >
-                                  <Sparkles className="w-3 h-3" />
-                                  <span>Discovery</span>
-                                </button>
-                                <button
-                                  onClick={() => openEditModal(client)}
-                                  title="Edit Taxpayer Information"
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-[#F5F7FB] hover:bg-slate-200 text-[#172B45] border border-[#E2E8F0] transition-colors cursor-pointer flex items-center gap-1"
-                                >
-                                  <Edit2 className="w-3 h-3 text-[#64748B]" />
-                                  <span>Edit</span>
-                                </button>
-                                <button
-                                  onClick={() => openClientDrawer(client)}
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-teal-50 hover:bg-teal-100 text-[#0D9488] border border-teal-200 transition-colors cursor-pointer"
-                                >
-                                  Profile
-                                </button>
-                                {authSession?.access_token && isPartner && (
                                   <button
                                     type="button"
-                                    data-testid={`btn-invite-client-${client.id}`}
-                                    onClick={() => {
-                                      setInviteModalClient(client)
-                                      setInviteEmail(client.email || '')
-                                      setInviteResult(null)
-                                      setInviteError(null)
-                                      setCopiedInviteLink(false)
-                                    }}
-                                    title="Generate single-use Client Portal invitation link"
-                                    className="px-2 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-[#6366F1] border border-indigo-200 transition-colors cursor-pointer flex items-center gap-1"
-                                  >
-                                    <Mail className="w-3 h-3" />
-                                    <span>Invite</span>
-                                  </button>
-                                )}
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Remove taxpayer "${client.name}" (${client.pan}) from firm directory?`)) {
-                                      deleteClient(client.id)
+                                    aria-label={`More actions for ${client.name}`}
+                                    aria-expanded={isRowMenuOpen}
+                                    onClick={() =>
+                                      setOpenRowMenuId((prev) => (prev === client.id ? null : client.id))
                                     }
-                                  }}
-                                  title="Delete taxpayer profile"
-                                  className="p-1.5 rounded hover:bg-red-50 text-[#64748B] hover:text-[#DC2626] transition-colors cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                    className="p-1.5 rounded-lg border border-slate-200 dark:border-[#3A3730] bg-white dark:bg-[#191815] hover:bg-slate-50 dark:hover:bg-[#24211D] text-slate-600 dark:text-[#EAE6DC] transition-colors cursor-pointer"
+                                  >
+                                    <MoreHorizontal className="w-4 h-4" />
+                                  </button>
+
+                                  {isRowMenuOpen && (
+                                    <div
+                                      role="menu"
+                                      className={`absolute right-0 ${
+                                        openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                                      } w-48 rounded-xl border border-slate-200 dark:border-[#3A3730] bg-white dark:bg-[#191815] text-[#10243E] dark:text-white shadow-xl py-1.5 z-40 text-left text-xs`}
+                                    >
+                                      <Link
+                                        to="/document-intelligence"
+                                        onClick={() => {
+                                          setActiveClientId(client.id)
+                                          setOpenRowMenuId(null)
+                                        }}
+                                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium"
+                                      >
+                                        <Upload className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+                                        <span>Upload Docs</span>
+                                      </Link>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedClientForDiscovery(client)
+                                          setIsTaxDiscoveryOpen(true)
+                                          setOpenRowMenuId(null)
+                                        }}
+                                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium cursor-pointer"
+                                      >
+                                        <Sparkles className="w-3.5 h-3.5 text-[#6366F1] dark:text-[#A5B4FC]" />
+                                        <span>Tax Discovery</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          openEditModal(client)
+                                          setOpenRowMenuId(null)
+                                        }}
+                                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium cursor-pointer"
+                                      >
+                                        <Edit2 className="w-3.5 h-3.5 text-slate-500 dark:text-[#B6B0A4]" />
+                                        <span>Edit Details</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          openClientDrawer(client)
+                                          setOpenRowMenuId(null)
+                                        }}
+                                        className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium cursor-pointer"
+                                      >
+                                        <Users className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#5EEAD4]" />
+                                        <span>View Profile</span>
+                                      </button>
+                                      {authSession?.access_token && isPartner && (
+                                        <button
+                                          type="button"
+                                          data-testid={`btn-invite-client-${client.id}`}
+                                          onClick={() => {
+                                            setInviteModalClient(client)
+                                            setInviteEmail(client.email || '')
+                                            setInviteResult(null)
+                                            setInviteError(null)
+                                            setCopiedInviteLink(false)
+                                            setOpenRowMenuId(null)
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[#24211D] font-medium cursor-pointer"
+                                        >
+                                          <Mail className="w-3.5 h-3.5 text-[#6366F1] dark:text-[#A5B4FC]" />
+                                          <span>Portal Invite</span>
+                                        </button>
+                                      )}
+                                      <div className="my-1 border-t border-slate-100 dark:border-[#2E2B26]" />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenRowMenuId(null)
+                                          if (confirm(`Remove taxpayer "${client.name}" (${client.pan}) from firm directory?`)) {
+                                            deleteClient(client.id)
+                                          }
+                                        }}
+                                        className="w-full px-3 py-2 flex items-center gap-2 text-[#DC2626] dark:text-[#FCA5A5] hover:bg-red-50 dark:hover:bg-red-500/15 font-medium cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>Remove Taxpayer</span>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             </td>
                           </tr>

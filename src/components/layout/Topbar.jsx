@@ -4,7 +4,6 @@ import {
   Search,
   Bell,
   Calendar,
-  RotateCcw,
   CheckCircle2,
   AlertTriangle,
   Info,
@@ -38,7 +37,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
 
   const [showNotifications, setShowNotifications] = useState(false)
   const [showUserMenu, setShowUserMenu] = useState(false)
-  const [resetFeedback, setResetFeedback] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
 
   const notifRef = useRef(null)
@@ -66,13 +64,11 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
   const handleReset = () => {
     if (window.confirm('Reset all demo data (clients, cases, reconciliation items) to default initial state?')) {
       resetAllDataToDemo()
-      setResetFeedback(true)
-      setTimeout(() => setResetFeedback(false), 2000)
     }
   }
 
   return (
-    <header className="h-16 bg-[var(--cb-card)] border-b border-[var(--cb-border)] px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-20">
+    <header className="h-16 shrink-0 bg-white/70 dark:bg-[#09090B]/70 backdrop-blur-xl backdrop-saturate-150 border-b border-white/60 dark:border-white/10 shadow-[0_6px_28px_rgba(16,36,62,0.06)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.45)] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sticky top-0 z-30">
       {/* Left: Mobile Drawer Button, Brand on Mobile, Global Search & AY Selector */}
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
         <button
@@ -125,8 +121,8 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         </div>
       </div>
 
-      {/* Right: Theme Switcher, Language, Demo Tour, Auth, Notifications, User */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {/* Right: Theme Switcher, Language, Notifications, User Profile Menu */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <div className="hidden md:block shrink-0">
           <ThemeSwitcher variant="segmented" size="xs" testId="topbar-theme-switcher" />
         </div>
@@ -134,7 +130,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           <ThemeSwitcher variant="dropdown" size="xs" testId="topbar-theme-switcher-mobile" />
         </div>
 
-        <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)] text-xs text-[var(--cb-text)]">
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/60 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs text-[var(--cb-text)] backdrop-blur-sm">
           <Globe className="w-3.5 h-3.5 text-[var(--cb-text-secondary)] shrink-0" />
           <select
             aria-label={t('language_label')}
@@ -150,43 +146,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
             ))}
           </select>
         </div>
-
-        {setIsGuidedDemoOpen && (
-          <button
-            type="button"
-            onClick={() => setIsGuidedDemoOpen(true)}
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#6366F1] dark:text-[#C7D2FE] bg-indigo-50 dark:bg-[#6155F5]/20 hover:bg-indigo-100 dark:hover:bg-[#6155F5]/30 rounded-lg border border-indigo-200 dark:border-[#A5A0FF]/40 transition-colors cursor-pointer"
-          >
-            <PlayCircle className="w-3.5 h-3.5" />
-            <span>Demo Tour</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setShowAuthModal(true)}
-          data-testid="topbar-auth-button"
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-            authSession?.access_token
-              ? 'bg-[var(--cb-success-bg)] border-[var(--cb-success-border)] text-[var(--cb-success-text)] hover:opacity-90'
-              : 'bg-[#10243E] dark:bg-white border-[#10243E] dark:border-white text-white dark:text-[#09090B] hover:bg-[#17375B] dark:hover:bg-[#F2EFE9]'
-          }`}
-        >
-          <KeyRound className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">
-            {authSession?.access_token ? `${authSession.role}` : 'Sign In'}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          title="Reset workspace data back to clean initial state"
-          className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)] bg-[var(--cb-bg-subtle)] hover:bg-[var(--cb-surface-elevated)] rounded-lg transition-colors border border-[var(--cb-border)] cursor-pointer"
-        >
-          <RotateCcw className={`w-3.5 h-3.5 ${resetFeedback ? 'animate-spin text-[var(--cb-royal)]' : ''}`} />
-          <span>{resetFeedback ? t('resetting') : t('reset_demo')}</span>
-        </button>
 
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
@@ -316,6 +275,31 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
                 </Link>
               </div>
               <div className="border-t border-[var(--cb-border)] pt-1">
+                <button
+                  type="button"
+                  data-testid="topbar-auth-button"
+                  onClick={() => {
+                    setShowUserMenu(false)
+                    setShowAuthModal(true)
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 text-[var(--cb-text)] hover:bg-[var(--cb-bg-subtle)] font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-[var(--cb-royal)]" />
+                  <span>{authSession?.access_token ? 'Account & Session' : 'Sign In'}</span>
+                </button>
+                {setIsGuidedDemoOpen && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false)
+                      setIsGuidedDemoOpen(true)
+                    }}
+                    className="w-full text-left px-3.5 py-1.5 text-[var(--cb-text)] hover:bg-[var(--cb-bg-subtle)] font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <PlayCircle className="w-3.5 h-3.5 text-[#6366F1] dark:text-[#C7D2FE]" />
+                    <span>Demo Tour</span>
+                  </button>
+                )}
                 <Link
                   to="/"
                   onClick={() => setShowUserMenu(false)}

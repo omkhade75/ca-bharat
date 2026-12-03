@@ -19,10 +19,10 @@ export default function AppLayout() {
     <div className="flex h-screen w-full bg-[var(--cb-bg)] text-[var(--cb-text)] font-sans overflow-hidden">
       <Sidebar isMobileOpen={isMobileMenuOpen} onCloseMobile={() => setIsMobileMenuOpen(false)} />
 
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto relative">
         <Topbar onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div className="max-w-[1440px] mx-auto space-y-5">
+        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6">
+          <div className="max-w-[1720px] mx-auto space-y-5">
             <CustomerWorkspaceBar onOpenGuidedDemo={() => setIsGuidedDemoOpen?.(true)} />
             <Outlet />
           </div>
