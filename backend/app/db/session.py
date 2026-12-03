@@ -9,23 +9,33 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from ..config import settings
 
 def get_database_url() -> str:
-    url = os.getenv("DATABASE_URL", settings.DATABASE_URL)
+    url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
     # Render provides postgres:// which SQLAlchemy 1.4+ deprecated in favor of postgresql://
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # Supabase PostgreSQL requires SSL on external connections
+    if url.startswith("postgresql://") and (".supabase.co" in url or ".supabase.com" in url) and "sslmode=" not in url:
+        separator = "&" if "?" in url else "?"
+        url = f"{url}{separator}sslmode=require"
     return url
 
 DATABASE_URL = get_database_url()
 
 # Configure engine based on database dialect
 connect_args = {}
+engine_kwargs = {"pool_pre_ping": True}
 if DATABASE_URL.startswith("sqlite"):
     connect_args["check_same_thread"] = False
+else:
+    connect_args["connect_timeout"] = 10
+    engine_kwargs["pool_size"] = 5
+    engine_kwargs["max_overflow"] = 10
+    engine_kwargs["pool_recycle"] = 300
 
 engine = create_engine(
     DATABASE_URL,
     connect_args=connect_args,
-    pool_pre_ping=True,
+    **engine_kwargs,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

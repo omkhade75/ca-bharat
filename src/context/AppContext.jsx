@@ -222,6 +222,11 @@ export function AppProvider({ children }) {
       recommended_itr: normalizedItr,
       selected_itr_form: normalizedItr,
       itr_form_type: normalizedItr,
+      assessment_year: String(
+        clientObj?.assessmentYear || clientObj?.activeAY || activeAy || '2026-27'
+      )
+        .replace(/^AY\s*/i, '')
+        .trim(),
       dob_or_doi: clientObj?.dobOrDoi || null,
       email: clientObj?.email ? String(clientObj.email).trim() : null,
       mobile: clientObj?.phone ? String(clientObj.phone).trim().slice(0, 20) : null,
@@ -453,6 +458,16 @@ export function AppProvider({ children }) {
       isBackendSynced: false,
     }
 
+    const wasDemoMode = investorDemoMode
+    if (wasDemoMode) {
+      setInvestorDemoMode(false)
+      try {
+        sessionStorage.setItem('ca_bharat_investor_demo_v1', '0')
+      } catch {
+        // ignore storage errors
+      }
+    }
+
     if (apiClient.getAccessToken() && PAN_FORMAT_REGEX.test(panUpper)) {
       const savedBackend = await apiClient.onboardTaxpayer(
         buildBackendClientPayload(newClientBase)
@@ -461,6 +476,7 @@ export function AppProvider({ children }) {
         newId = savedBackend.id
         backendSynced = true
       }
+      refreshOperationsQueue(false)
     }
 
     const newClient = {
@@ -547,10 +563,13 @@ export function AppProvider({ children }) {
       validUntil: '2027-03-31T23:59:59Z',
     }
 
-    setClients((prev) => [newClient, ...prev])
-    setTaxCases((prev) => [newCase, ...prev])
+    setClients((prev) => [newClient, ...(wasDemoMode ? prev.filter((c) => !c.isSyntheticDemo) : prev)])
+    setTaxCases((prev) => [newCase, ...(wasDemoMode ? prev.filter((tc) => !tc.isSyntheticDemo) : prev)])
     setConsents((prev) => [newConsent, ...prev])
     setActiveClientId(newId)
+    if (wasDemoMode && apiClient.getAccessToken()) {
+      syncBackendWorkspace(null, { demoMode: false }).catch(() => {})
+    }
     addAuditLog(
       'CLIENT_CREATED',
       `New taxpayer profile ${newClient.name} (${newClient.pan}) onboarded as ${legalType} (${newClient.category}) with recommended ${recommendedItr}.`,

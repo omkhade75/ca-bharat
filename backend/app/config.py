@@ -13,6 +13,7 @@ class TaxSlab(BaseSettings):
     rate: float
 
 class Settings(BaseSettings):
+    model_config = {"env_file": ".env", "extra": "ignore"}
     APP_NAME: str = "CA Bharat AI Enterprise Backend"
     APP_VERSION: str = "1.0.0"
     DEFAULT_AY: str = "2025-26"

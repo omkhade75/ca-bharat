@@ -18,6 +18,8 @@ services:
         generateValue: true
       - key: ENABLE_LEADERSHIP_DEMO_AUTH
         value: "true"
+      - key: DATABASE_URL
+        sync: false
 
   - type: web
     name: ca-bharat-ai

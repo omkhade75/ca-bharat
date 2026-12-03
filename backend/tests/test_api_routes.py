@@ -143,3 +143,20 @@ def test_operations_queue_demo_isolation_and_delete_client_endpoints():
     assert all(it.get("client_id") != "cli-del-test-01" for it in q_real_after.json()["items"])
 
 
+def test_supabase_postgres_url_normalization(monkeypatch):
+    """Verify postgres:// scheme upgrade and automatic sslmode=require for Supabase Postgres URLs."""
+    from app.db.session import get_database_url
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://postgres.proj:secret@aws-0-ap-south-1.pooler.supabase.com:5432/postgres")
+    assert (
+        get_database_url()
+        == "postgresql://postgres.proj:secret@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
+    )
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://postgres:secret@db.vsmlvtrwgkpwxwhatbhx.supabase.co:5432/postgres?sslmode=verify-full")
+    assert (
+        get_database_url()
+        == "postgresql://postgres:secret@db.vsmlvtrwgkpwxwhatbhx.supabase.co:5432/postgres?sslmode=verify-full"
+    )
+
+
