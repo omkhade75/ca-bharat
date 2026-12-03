@@ -2,14 +2,12 @@ import React from 'react'
 import { useTheme } from '../../context/ThemeContext'
 
 /**
- * CA Bharat AI — Authoritative Financial Intelligence Brand Mark
+ * CA Bharat AI — Amazon-inspired Forward Smile-Arrow Brand Identity
  *
  * Visual Language:
- * - Deep Navy (#10243E) architectural slate housing (or Secondary Navy #17375B on dark surfaces)
- * - Left Precision Arc ("C"): Teal (#0D9488) representing statutory control & CA judgment
- * - Right Ascending Apex ("A"): Royal Blue (#2563EB / #60A5FA) representing AI extraction & growth
- * - Center Verified Diamond: Emerald (#10B981) uniting Debits, Credits & 3-Way Audit
- * - Designed with zero government-seal imitation or noisy neon glows
+ * - Architectural badge featuring crisp "CA" monogram + warm amber-to-emerald curved smile-arrow
+ * - Wordmark carries an expressive curved swoosh from "CA" upward toward "AI"
+ *   representing smooth end-to-end client filing and year-round trust
  */
 export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
   const { isDark: contextDark } = useTheme()
@@ -25,13 +23,10 @@ export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="cb-brand-teal" x1="12" y1="14" x2="23" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isDark ? '#2DD4BF' : '#14B8A6'} />
-          <stop offset="100%" stopColor="#0D9488" />
-        </linearGradient>
-        <linearGradient id="cb-brand-royal" x1="25" y1="13" x2="37" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60A5FA" />
-          <stop offset="100%" stopColor="#2563EB" />
+        <linearGradient id="cb-smile-grad" x1="10" y1="31" x2="39" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF9900" />
+          <stop offset="60%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#10B981" />
         </linearGradient>
       </defs>
 
@@ -40,60 +35,49 @@ export function LogoMark({ size = 38, theme = 'auto', className = '' }) {
         y="3"
         width="42"
         height="42"
-        rx="11"
-        fill={isDark ? '#181715' : '#10243E'}
-        stroke={isDark ? '#3F3B34' : '#1E3A5F'}
+        rx="12"
+        fill={isDark ? '#181715' : '#0F172A'}
+        stroke={isDark ? '#3F3B34' : '#1E293B'}
         strokeWidth="1.5"
       />
 
-      {/* Precision "C" Ledger Arc */}
+      {/* Crisp Geometric "C" */}
       <path
-        d="M 22.5 15.5 C 16.5 15.5 12.5 19.2 12.5 24 C 12.5 28.8 16.5 32.5 22.5 32.5"
-        stroke="url(#cb-brand-teal)"
-        strokeWidth="3.3"
+        d="M 22 14.5 C 16 14.5 12.5 18 12.5 22.5 C 12.5 27 16 30 22 30"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
 
-      {/* Ascending "A" Apex */}
+      {/* Crisp Geometric "A" */}
       <path
-        d="M 25.5 32.5 L 31 15.5 L 36.5 32.5"
-        stroke="url(#cb-brand-royal)"
-        strokeWidth="3.3"
+        d="M 25.5 29.5 L 30.8 14.5 L 36 29.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-
-      {/* Crossbar */}
       <path
-        d="M 27.5 27.5 L 34.5 27.5"
-        stroke="#93C5FD"
+        d="M 27.6 25 L 34 25"
+        stroke="#60A5FA"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
 
-      {/* Reconciliation Axis */}
-      <line
-        x1="18"
-        y1="24"
-        x2="28"
-        y2="24"
-        stroke="#5EEAD4"
-        strokeWidth="1.15"
-        strokeDasharray="1.5 1.5"
-        opacity="0.85"
+      {/* Signature Smile-Arrow Swoosh underneath (a -> z flow inspiration) */}
+      <path
+        d="M 11.5 34.5 Q 24 41.5 36.8 33.8"
+        stroke="url(#cb-smile-grad)"
+        strokeWidth="2.7"
+        strokeLinecap="round"
       />
-
-      {/* Reconciled Emerald Node */}
-      <polygon
-        points="24,20.8 26.8,24 24,27.2 21.2,24"
-        fill="#10B981"
-        stroke="#10243E"
-        strokeWidth="0.7"
+      <path
+        d="M 33.4 33 L 37.3 33.5 L 35.6 37.2"
+        stroke="#10B981"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <circle cx="24" cy="24" r="1.1" fill="#FFFFFF" />
-
-      {/* Intelligence Apex Accent */}
-      <circle cx="31" cy="12" r="1.35" fill="#F59E0B" />
     </svg>
   )
 }
@@ -109,7 +93,7 @@ export default function Logo({
   const { isDark: contextDark } = useTheme()
   const resolvedLogoTheme = theme === 'auto' ? (contextDark ? 'dark' : 'light') : theme
   const pixelSizes = {
-    sm: 30,
+    sm: 32,
     md: 38,
     lg: 46,
     xl: 56,
@@ -123,30 +107,58 @@ export default function Logo({
   const isDark = resolvedLogoTheme === 'dark'
 
   return (
-    <div className={`flex items-center gap-3 select-none ${className}`}>
-      <LogoMark size={px} theme={resolvedLogoTheme} />
+    <div className={`flex items-center gap-2.5 select-none group ${className}`}>
+      <LogoMark size={px} theme={resolvedLogoTheme} className="transition-transform duration-200 group-hover:scale-105" />
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="relative inline-flex items-center gap-1.5 pb-1.5">
           <span
-            className={`font-extrabold tracking-tight text-base sm:text-[17px] leading-none font-display ${
-              isDark ? 'text-white' : 'text-[#10243E]'
+            className={`font-extrabold tracking-tight text-[17px] sm:text-[18.5px] leading-none font-display ${
+              isDark ? 'text-white' : 'text-[#0F172A]'
             }`}
           >
             CA Bharat
           </span>
           <span
-            className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md ${
+            className={`text-[9.5px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded-md ${
               isDark
-                ? 'bg-white text-[#09090B] border border-white'
-                : 'bg-blue-50 text-[#2563EB] border border-blue-200'
+                ? 'bg-white text-[#09090B]'
+                : 'bg-[#FF9900]/15 text-[#B45309] border border-[#FF9900]/35'
             }`}
           >
             AI
           </span>
+          {/* Iconic Wordmark Smile-Arrow Swoosh */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 112 14"
+            className="absolute -bottom-0.5 left-0 w-[92px] h-[10px] pointer-events-none"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="cb-word-swoosh" x1="0" y1="7" x2="108" y2="5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FF9900" />
+                <stop offset="70%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#10B981" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 4 3.5 Q 54 14.5 103 4"
+              stroke="url(#cb-word-swoosh)"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 97.5 2.5 L 104 3.8 L 100.5 9.2"
+              stroke="#10B981"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
         {!compactSubtitle && (
           <p
-            className={`text-[10.5px] font-medium tracking-tight mt-1 truncate ${
+            className={`text-[10.5px] font-medium tracking-tight mt-0.5 truncate ${
               isDark ? 'text-slate-300' : 'text-[#64748B]'
             }`}
           >

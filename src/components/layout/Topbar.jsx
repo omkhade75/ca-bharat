@@ -224,14 +224,6 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
                 .join('')
                 .toUpperCase()}
             </div>
-            <div className="text-left hidden 2xl:block">
-              <p className="text-xs font-semibold text-[var(--cb-text)] leading-tight whitespace-nowrap">
-                {authSession?.actor_name || 'CA Partner Preview'}
-              </p>
-              <p className="text-[10px] text-[var(--cb-text-secondary)] leading-tight whitespace-nowrap">
-                {authSession?.role ? `Role: ${authSession.role}` : 'Preview'}
-              </p>
-            </div>
             <ChevronDown className="w-3.5 h-3.5 text-[var(--cb-text-secondary)]" />
           </button>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -11,7 +11,6 @@ import {
   ChevronDown,
   Building2,
   X,
-  Globe,
   Calculator,
   FileOutput,
   UserCog,
@@ -147,12 +146,6 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
           icon: History,
           match: (p, tab) => p === '/settings' && tab === 'AUDIT',
         },
-        {
-          to: '/',
-          label: 'Home',
-          icon: Globe,
-          match: (p) => p === '/' || p === '/workflow' || p === '/landing',
-        },
       ],
     },
   ]
@@ -169,14 +162,21 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         collapsedDesktop ? 'w-[76px]' : 'w-[272px]'
       } relative bg-white dark:bg-[#060607] text-[#10243E] dark:text-[#F5F2EB] flex flex-col h-full border-r border-slate-200/90 dark:border-[#292622] select-none transition-[width] duration-200 overflow-hidden`}
     >
-      {/* Brand Header */}
+      {/* Brand Header — Click Logo to go Home */}
       <div className={`px-4 py-4 border-b border-slate-200/80 dark:border-[#292622] ${collapsedDesktop ? 'flex flex-col items-center gap-2' : ''}`}>
         <div className="flex items-center justify-between w-full gap-2">
-          {collapsedDesktop ? (
-            <LogoMark size={36} theme="auto" />
-          ) : (
-            <Logo size="md" theme="auto" compactSubtitle />
-          )}
+          <Link
+            to="/"
+            onClick={handleNavClick}
+            aria-label="CA Bharat AI Home"
+            className="min-w-0 focus:outline-hidden"
+          >
+            {collapsedDesktop ? (
+              <LogoMark size={36} theme="auto" className="hover:scale-105 transition-transform" />
+            ) : (
+              <Logo size="md" theme="auto" compactSubtitle />
+            )}
+          </Link>
 
           <button
             type="button"
@@ -256,23 +256,31 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                   to={item.to}
                   onClick={handleNavClick}
                   title={collapsedDesktop ? item.label : undefined}
-                  className={`flex items-center ${
+                  className={`cb-sidebar-link flex items-center ${
                     collapsedDesktop ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
                   } rounded-xl text-[14px] font-medium transition-colors ${
                     active
-                      ? 'bg-[#EFF6FF] dark:bg-[#1E1C18] text-[#1D4ED8] dark:text-white font-semibold shadow-2xs dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)]'
-                      : 'text-[#334155] dark:text-[#D9D3C7] hover:bg-slate-100/80 dark:hover:bg-[#151412] hover:text-[#10243E] dark:hover:text-white'
+                      ? 'cb-sidebar-link-active bg-[#EFF6FF] dark:bg-[#1E1C18] text-[#1D4ED8] dark:text-white font-semibold shadow-2xs dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)]'
+                      : 'text-[#334155] dark:text-[#D9D3C7]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
-                      className={`w-[18px] h-[18px] shrink-0 ${
+                      className={`cb-sidebar-icon w-[18px] h-[18px] shrink-0 ${
                         active
                           ? 'text-[#2563EB] dark:text-white'
                           : 'text-[#64748B] dark:text-[#A6A095]'
                       }`}
                     />
-                    {!collapsedDesktop && <span className="truncate">{item.label}</span>}
+                    {!collapsedDesktop && (
+                      <span
+                        className={`cb-sidebar-label whitespace-nowrap ${
+                          active ? 'text-[#1D4ED8] dark:text-white' : ''
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    )}
                   </div>
                   {!collapsedDesktop && item.badge && (
                     <span

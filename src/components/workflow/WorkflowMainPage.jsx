@@ -382,9 +382,9 @@ export default function WorkflowMainPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F8FF] dark:bg-[#09090B] text-[#10243E] dark:text-white font-sans flex flex-col justify-between antialiased">
-      {/* GLASSY NAVIGATION BAR */}
-      <header className="border-b border-white/60 dark:border-white/10 bg-white/65 dark:bg-[#09090B]/65 backdrop-blur-xl backdrop-saturate-150 shadow-[0_6px_28px_rgba(16,36,62,0.05)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.45)] sticky top-0 z-30">
-        <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 h-16 flex items-center justify-between gap-4">
+      {/* FLOATING FROSTED GLASS NAVIGATION BAR */}
+      <header className="sticky top-0 z-30 border-b border-white/60 dark:border-white/10 bg-white/70 dark:bg-[#09090B]/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_6px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_30px_rgba(0,0,0,0.5)]">
+        <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 h-[68px] flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => scrollToSection('hero')}
@@ -394,8 +394,11 @@ export default function WorkflowMainPage() {
             <Logo size="md" theme="auto" compactSubtitle />
           </button>
 
-          {/* Center 3 Section Links */}
-          <nav aria-label="Primary sections" className="hidden lg:flex items-center gap-7">
+          {/* Center Frosted Glass Navigation Pill */}
+          <nav
+            aria-label="Primary sections"
+            className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 shadow-2xs"
+          >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -404,7 +407,7 @@ export default function WorkflowMainPage() {
                   e.preventDefault()
                   scrollToSection(link.id)
                 }}
-                className="text-xs font-semibold text-[#10243E] dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#5EEAD4] transition-colors whitespace-nowrap"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold text-[#334155] dark:text-[#EAE6DC] hover:text-[#10243E] dark:hover:text-white hover:bg-white dark:hover:bg-white/12 hover:shadow-2xs transition-all whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -418,15 +421,15 @@ export default function WorkflowMainPage() {
               <>
                 <button
                   type="button"
-                  onClick={handleExploreWorkspace}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/10 hover:bg-[#EDF4FF] dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer"
+                  onClick={() => handleExploreWorkspace('/dashboard')}
+                  className="px-4 py-2 text-xs font-semibold rounded-full border border-slate-200 dark:border-white/20 bg-white/90 dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer"
                 >
                   Open Workspace
                 </button>
                 <button
                   type="button"
                   onClick={() => appContext?.signOutBackendSession?.()}
-                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#E2E8F0] dark:border-white/15 text-[#64748B] dark:text-slate-300 hover:text-[#10243E] dark:hover:text-white hover:bg-[#EDF4FF] dark:hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-full border border-slate-200 dark:border-white/15 text-[#64748B] dark:text-slate-300 hover:text-[#10243E] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -441,7 +444,7 @@ export default function WorkflowMainPage() {
                   setPanelTab('SIGN_IN')
                   setShowSignInModal(true)
                 }}
-                className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#CBD5E1] dark:border-white/20 bg-white dark:bg-white/5 hover:bg-[#EDF4FF] dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-full border border-slate-200/90 dark:border-white/20 bg-white/90 dark:bg-white/5 hover:bg-white dark:hover:bg-white/15 text-[#10243E] dark:text-white transition-colors cursor-pointer shadow-2xs"
               >
                 Sign In
               </button>
@@ -453,7 +456,7 @@ export default function WorkflowMainPage() {
                 setMobileMenuOpen(false)
                 navigate('/firm-clients?tab=CLIENTS')
               }}
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-[#2563EB] to-[#6155F5] hover:opacity-95 text-white transition-opacity inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#2563EB] to-[#6155F5] hover:opacity-95 text-white transition-all inline-flex items-center gap-1.5 shadow-md shadow-blue-600/20 hover:-translate-y-0.5 cursor-pointer"
             >
               <PlayCircle className="w-3.5 h-3.5 text-[#5EEAD4]" />
               <span>Explore Demo</span>
@@ -1129,52 +1132,113 @@ export default function WorkflowMainPage() {
           </div>
         </section>
 
-        {/* SECTION SIX — FINAL CTA AND TRUST */}
-        <section className="py-16 sm:py-22 bg-gradient-to-r from-[#0F2A5C] via-[#2563EB] to-[#6155F5] dark:from-[#191815] dark:via-[#141311] dark:to-[#09090B] dark:border-t dark:border-[#302D27] text-white relative overflow-hidden">
+        {/* SECTION SIX — FINAL CTA AND PRACTICE VALUE SPLIT */}
+        <section className="py-16 sm:py-20 bg-gradient-to-r from-[#0F2A5C] via-[#2563EB] to-[#6155F5] dark:from-[#191815] dark:via-[#141311] dark:to-[#09090B] dark:border-t dark:border-[#302D27] text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage: isDark
-                ? 'radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.08), transparent 55%)'
-                : 'radial-gradient(circle at 50% 0%, rgba(94, 234, 212, 0.16), transparent 55%)',
+                ? 'radial-gradient(circle at 22% 20%, rgba(255, 250, 240, 0.08), transparent 52%), radial-gradient(circle at 82% 80%, rgba(94, 234, 212, 0.06), transparent 45%)'
+                : 'radial-gradient(circle at 20% 25%, rgba(94, 234, 212, 0.20), transparent 52%), radial-gradient(circle at 85% 75%, rgba(255, 255, 255, 0.14), transparent 45%)',
             }}
           />
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-hero-display leading-[1.08]">
-              File better.
-              <br />
-              Understand more.
-              <br />
-              <span className="text-[#5EEAD4]">Advise all year.</span>
-            </h2>
+          <div className="relative max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+                <h2 className="text-3xl sm:text-5xl font-extrabold font-hero-display leading-[1.08]">
+                  File better.
+                  <br />
+                  Understand more.
+                  <br />
+                  <span className="text-[#5EEAD4]">Advise all year.</span>
+                </h2>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                data-testid="final-cta-experience-btn"
-                onClick={() => handleExploreWorkspace('/dashboard')}
-                className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-sm font-bold inline-flex items-center gap-2 shadow-xl hover:-translate-y-0.5 cursor-pointer"
-              >
-                <span>Experience CA Bharat AI</span>
-                <ArrowRight className="w-4 h-4 text-[#2563EB] dark:text-[#09090B]" />
-              </button>
-            </div>
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-testid="final-cta-experience-btn"
+                    onClick={() => handleExploreWorkspace('/dashboard')}
+                    className="px-7 py-3.5 rounded-xl bg-white text-[#081B33] hover:bg-[#EDF4FF] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#EAE6DC] text-sm font-bold inline-flex items-center gap-2 shadow-xl hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <span>Experience CA Bharat AI</span>
+                    <ArrowRight className="w-4 h-4 text-[#2563EB] dark:text-[#09090B]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDemo()}
+                    className="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/18 border border-white/25 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <PlayCircle className="w-4 h-4 text-[#5EEAD4]" />
+                    <span>Explore Demo</span>
+                  </button>
+                </div>
 
-            <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-blue-100 dark:text-[#EAE6DC]">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
-                CA-led review
-              </span>
-              <span className="opacity-45">|</span>
-              <span>Traceable information</span>
-              <span className="opacity-45">|</span>
-              <span>Client consent</span>
-              <span className="opacity-45">|</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-[#5EEAD4]" />
-                Professional control
-              </span>
+                <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-xs font-medium text-blue-100 dark:text-[#EAE6DC]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                    CA-led review
+                  </span>
+                  <span className="opacity-45">|</span>
+                  <span>Traceable information</span>
+                  <span className="opacity-45">|</span>
+                  <span>Client consent</span>
+                  <span className="opacity-45">|</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                    Professional control
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 space-y-3 [perspective:1200px]">
+                {[
+                  {
+                    num: '01',
+                    title: 'Tax Ready',
+                    detail: 'Clean return schedules structured directly from client PDFs & statements.',
+                    icon: FileCheck2,
+                  },
+                  {
+                    num: '02',
+                    title: 'Discrepancy Free',
+                    detail: 'Spot Form 16, 26AS & AIS differences before review & filing.',
+                    icon: Scale,
+                  },
+                  {
+                    num: '03',
+                    title: 'Year-Round Advisory',
+                    detail: 'Share clear annual financial insights with every client after tax season.',
+                    icon: TrendingUp,
+                  },
+                ].map((pillar) => {
+                  const Icon = pillar.icon
+                  return (
+                    <Card3D
+                      key={pillar.num}
+                      maxTilt={3.5}
+                      className="rounded-2xl bg-white/10 hover:bg-white/14 dark:bg-[#191815]/95 dark:hover:bg-[#22201C] border border-white/20 dark:border-[#3D3A33] backdrop-blur-md p-4 sm:p-5 flex items-center gap-4 shadow-lg"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-white/15 dark:bg-white/10 border border-white/20 flex items-center justify-center text-[#5EEAD4] shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/15 text-[#5EEAD4]">
+                            {pillar.num}
+                          </span>
+                          <h3 className="text-sm sm:text-base font-bold text-white font-display">
+                            {pillar.title}
+                          </h3>
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-blue-100 dark:text-[#EAE6DC] mt-0.5 leading-snug">
+                          {pillar.detail}
+                        </p>
+                      </div>
+                    </Card3D>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </section>

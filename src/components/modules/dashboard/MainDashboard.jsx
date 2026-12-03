@@ -254,10 +254,7 @@ export default function MainDashboard() {
         <div className="lg:col-span-2 cb-card p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between mb-3 gap-2">
-              <div>
-                <h2 className="text-sm font-bold text-[#10243E] font-display">10-Stage Customer Filing Workflow</h2>
-                <p className="text-xs text-[#64748B]">Jump directly to any workflow stage for the active customer</p>
-              </div>
+              <h2 className="text-sm font-bold text-[#10243E] font-display">10-Stage Customer Filing Workflow</h2>
               {activeClient && (
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 truncate">
                   Active: {activeClient.name}
@@ -306,8 +303,8 @@ export default function MainDashboard() {
         {/* Genuine Case Readiness Chart + Document Completeness Overview */}
         <div className="cb-card p-5 space-y-3">
           <div>
-            <h3 className="text-sm font-bold text-[#10243E] font-display">How Many Cases Are Ready per Stage?</h3>
-            <p className="text-xs text-[#64748B]">Live backend counts across active firm cases</p>
+            <h3 className="text-sm font-bold text-[#10243E] font-display">Case Stage Summary</h3>
+            <p className="text-xs text-[#64748B]">Active cases for {activeAy}</p>
           </div>
           {clients.length === 0 ? (
             <div className="h-44 flex flex-col items-center justify-center text-center bg-[#F5F7FB] rounded-xl border border-dashed border-[#E2E8F0] p-4">
@@ -344,10 +341,7 @@ export default function MainDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 cb-card overflow-hidden flex flex-col">
           <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFC]">
-            <div>
-              <h3 className="text-sm font-bold text-[#10243E] font-display">Active Customer Cases</h3>
-              <p className="text-xs text-[#64748B]">Customer filing readiness for {activeAy}</p>
-            </div>
+            <h3 className="text-sm font-bold text-[#10243E] font-display">Active Customer Cases</h3>
 
             <div className="flex flex-wrap items-center gap-1 bg-white rounded-lg p-1 border border-[#E2E8F0] text-xs">
               <button
@@ -536,41 +530,35 @@ export default function MainDashboard() {
           )}
 
           <div className="cb-card flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
-              <div>
-                <h3 className="text-sm font-bold text-[#10243E] font-display">Recent Activity</h3>
-                <p className="text-xs text-[#64748B]">Persisted CA & extraction events</p>
-              </div>
+            <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
+              <h3 className="text-sm font-bold text-[#10243E] font-display">Recent Activity</h3>
               <button
                 type="button"
                 onClick={() => navigate('/settings?tab=audit')}
                 className="text-[11px] text-[#2563EB] font-semibold hover:underline cursor-pointer"
               >
-                Audit History
+                View All
               </button>
             </div>
 
-            <div className="p-4 flex-1 overflow-y-auto space-y-3 max-h-80">
+            <div className="p-3.5 flex-1 overflow-y-auto space-y-2.5 max-h-72">
               {recentFeed.length === 0 ? (
-                <p className="text-xs text-[#64748B] text-center py-6">
-                  No backend activity logged yet. Add a customer or upload a document to begin.
+                <p className="text-xs text-[#64748B] text-center py-5">
+                  No recent activity yet.
                 </p>
               ) : (
-                recentFeed.slice(0, 6).map((log) => (
+                recentFeed.slice(0, 4).map((log) => (
                   <div
                     key={log.id}
-                    className="text-xs flex items-start gap-2.5 pb-3 border-b border-slate-100 last:border-0 last:pb-0"
+                    className="text-xs flex items-start gap-2.5 pb-2.5 border-b border-slate-100 last:border-0 last:pb-0"
                   >
                     <div className="w-2 h-2 rounded-full bg-[#2563EB] mt-1.5 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#172B45] text-[11px] truncate">{log.actor}</span>
+                        <span className="font-semibold text-[#172B45] text-[11.5px] truncate">{log.actor}</span>
                         <span className="text-[10px] text-[#64748B] shrink-0">{formatDate(log.timestamp, true)}</span>
                       </div>
-                      <p className="text-[#64748B] text-[11px] mt-0.5 leading-snug">{log.details}</p>
-                      <span className="inline-block mt-1 text-[9.5px] px-1.5 py-0.2 rounded bg-[#F5F7FB] text-[#172B45] border border-[#E2E8F0] font-mono">
-                        {log.category || log.action}
-                      </span>
+                      <p className="text-[#64748B] text-[11px] mt-0.5 line-clamp-1">{log.details}</p>
                     </div>
                   </div>
                 ))
