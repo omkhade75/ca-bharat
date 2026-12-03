@@ -13,7 +13,6 @@ import {
   FileSpreadsheet,
   ShieldCheck,
   Send,
-  Copy,
   Clock,
   Upload,
   RefreshCw,
@@ -76,7 +75,6 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
     confirmClientITRSelection,
     backendFilingPackage,
     fetchClientFilingPackage,
-    downloadClientFilingJson,
     returnClientTaxForCorrection,
     rejectClientTaxComputation,
     ensureClientSynced,
@@ -105,11 +103,10 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
   }, [activeClient?.id])
 
   const [isItrJsonOpen, setIsItrJsonOpen] = useState(false)
-  const [backendItrJson, setBackendItrJson] = useState(null)
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const [isClarificationOpen, setIsClarificationOpen] = useState(false)
   const [clarificationReason, setClarificationReason] = useState('')
   const [caApprovalNotes, setCaApprovalNotes] = useState('')
-  const [copiedJson, setCopiedJson] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [resolutionTargetRow, setResolutionTargetRow] = useState(null)
   const [resolutionError, setResolutionError] = useState(null)
@@ -243,25 +240,6 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
 
   const handleViewItrJson = async () => {
     setIsItrJsonOpen(true)
-    if (isAuthenticatedBackend && activeClient?.id) {
-      try {
-        if (backendFilingPackage?.itrJsonPayload) {
-          setBackendItrJson(JSON.stringify(backendFilingPackage.itrJsonPayload, null, 2))
-          return
-        }
-        const pkg = await fetchClientFilingPackage(activeClient.id, resolvedCaseId).catch(() => null)
-        if (pkg?.itrJsonPayload) {
-          setBackendItrJson(JSON.stringify(pkg.itrJsonPayload, null, 2))
-          return
-        }
-        if (activeClient?.pan) {
-          const livePayload = await apiClient.fetchCbdtJson(activeClient.pan)
-          setBackendItrJson(JSON.stringify(livePayload, null, 2))
-        }
-      } catch {
-        setBackendItrJson(null)
-      }
-    }
   }
 
   // Handle CA Sign-off (Backend persisted when authenticated)
@@ -387,11 +365,33 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
     }
   }
 
-  const handleDownloadFilingJson = async () => {
+  const downloadItrReadyPdf = async () => {
+    recordReportGenerated(activeTaxCase?.id || activeTaxCase?.caseId)
+    setSignOffError(null)
+    if (!isAuthenticatedBackend || !resolvedCaseId) {
+      setSignOffError('Please sign in first to download the generated ITR Ready Format PDF.')
+      return
+    }
+    setIsDownloadingPdf(true)
     try {
-      await downloadClientFilingJson(activeClient.id)
+      let res = await apiClient.downloadFilingWorksheetPdf(resolvedCaseId).catch(() => null)
+      if (!res?.blob) {
+        res = await apiClient.downloadPreparationPdf(resolvedCaseId)
+      }
+      if (res?.blob) {
+        const u = window.URL.createObjectURL(res.blob)
+        const a = document.createElement('a')
+        a.href = u
+        a.download = res.filename || `ITR_Ready_${activeClient?.pan || 'Return'}_${activeAy.replace(/\s+/g, '_')}.pdf`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        window.URL.revokeObjectURL(u)
+      }
     } catch (err) {
-      setSignOffError(err?.message || 'Failed to download filing package.')
+      setSignOffError(err?.message || 'Unable to generate ITR Ready Format PDF.')
+    } finally {
+      setIsDownloadingPdf(false)
     }
   }
 
@@ -421,99 +421,6 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
     } finally {
       setClarifyingRowId(null)
     }
-  }
-
-  // Official CBDT ITR JSON (live backend payload when authenticated, schema preview when signed out)
-  const generatedItrJson =
-    isAuthenticatedBackend && backendItrJson
-      ? backendItrJson
-      : activeTaxCase || taxComparison
-      ? JSON.stringify(
-        {
-          ITR: {
-            ITR2: {
-              CreationInfo: {
-                SWVersionNo: 'CA_BHARAT_AI_V1.0',
-                SWCreatedBy: 'Sharma & Co. Chartered Accountants',
-                JSONCreatedBy: taxComparison?.caApprover || 'CA Rajesh Sharma (FCA #049281)',
-                CreationDate:
-                  taxComparison?.caApprovalTimestamp?.split('T')[0] ||
-                  activeTaxCase?.approval?.approvedAt?.split('T')[0] ||
-                  '2026-07-28',
-                IntermediaryCity: 'Mumbai',
-                Digest:
-                  taxComparison?.verificationHash ||
-                  activeTaxCase?.approval?.sha256Hash ||
-                  'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-              },
-              PersonalInfo: {
-                AssesseeName: {
-                  FirstName: activeClient?.name?.split(' ')[0] || 'Taxpayer',
-                  SurNameOrOrgName: activeClient?.name?.split(' ').slice(1).join(' ') || 'Master',
-                },
-                PAN: activeClient?.pan || 'ABCPA1092F',
-                AadhaarCardNo: `XXXXXXXX${activeClient?.aadhaarLast4 || '8821'}`,
-                Status: 'I',
-                EmployerCategory: 'OTH',
-              },
-              FilingStatus: {
-                ReturnFileSec: '11',
-                OptOutNewTaxRegime: taxComparison?.recommendedRegime === 'Old Regime' ? 'Y' : 'N',
-                ResidentialStatus: 'RES',
-              },
-              PartB_TI: {
-                Salaries: taxComparison?.incomeSummary?.salary ?? activeTaxCase?.incomes?.salary ?? 0,
-                IncomeFromOtherSources:
-                  taxComparison?.incomeSummary?.otherSources ?? activeTaxCase?.incomes?.otherSources ?? 0,
-                CapitalGains: {
-                  LTCG:
-                    taxComparison?.incomeSummary?.capitalGains ??
-                    activeTaxCase?.incomes?.capitalGainsLTCG ??
-                    0,
-                },
-                GrossTotalIncome:
-                  taxComparison?.incomeSummary?.grossTotalIncome ??
-                  taxComparison?.oldRegime?.grossTotalIncome ??
-                  0,
-                TotalDeductions: taxComparison?.oldRegime?.totalDeductions ?? 0,
-                TotalIncome: taxComparison?.oldRegime?.netTaxableIncome ?? 0,
-              },
-              PartB_TTI: {
-                NetTaxLiability: taxComparison?.activeTaxLiability,
-                TotalTDSClaimed: taxComparison?.tdsPaid,
-                RefundDue: taxComparison?.refundAmount,
-                RefundBankAcc: {
-                  IFSC: 'HDFC0000128',
-                  BankName: 'HDFC Bank Limited',
-                  AccountNumber: 'XXXXXXXX4419',
-                },
-              },
-            },
-          },
-        },
-        null,
-        2
-      )
-    : '{}'
-
-  const downloadJsonFile = () => {
-    recordReportGenerated(activeTaxCase?.id || activeTaxCase?.caseId)
-    const blob = new Blob([generatedItrJson], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `ITR2_${activeClient?.pan}_${activeAy.replace(/\s+/g, '_')}.json`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
-
-  const copyJsonToClipboard = () => {
-    recordReportGenerated(activeTaxCase?.id || activeTaxCase?.caseId)
-    navigator.clipboard.writeText(generatedItrJson)
-    setCopiedJson(true)
-    setTimeout(() => setCopiedJson(false), 2000)
   }
 
   const downloadExcelWorkpaper = async () => {
@@ -645,12 +552,13 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               <span>Export Excel (.xlsx)</span>
             </button>
             <button
-              onClick={handleViewItrJson}
+              onClick={downloadItrReadyPdf}
+              disabled={isDownloadingPdf}
               data-testid="btn-view-itr-json"
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#10B981] hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-xs cursor-pointer transition-all whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#10B981] hover:bg-emerald-700 disabled:opacity-60 text-white flex items-center gap-1.5 shadow-xs cursor-pointer transition-all whitespace-nowrap"
             >
-              <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
-              <span>View ITR Summary</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>{isDownloadingPdf ? 'Preparing PDF...' : 'ITR Ready PDF'}</span>
             </button>
           </>
         ) : (
@@ -2067,110 +1975,47 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               </a>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#10243E]">Financial Excel Workpaper</span>
+                    <span className="font-bold text-[#10243E]">ITR Ready Format PDF</span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${isCaseApproved ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                      {isCaseApproved ? 'CA Approved' : 'Draft'}
+                      {isCaseApproved ? 'CA Approved' : 'Ready'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#64748B]">27-sheet audit workpaper with reconciliation formulas &amp; schedule breakdown.</p>
+                  <p className="text-[11px] text-[#64748B]">Clean, schedule-by-schedule ITR filing format PDF ready for portal entry &amp; client review.</p>
+                  <p className="text-[10.5px] font-mono text-[#172B45]">{activeClient?.name} • {activeAy}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={downloadItrReadyPdf}
+                  disabled={isDownloadingPdf}
+                  className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>{isDownloadingPdf ? 'Generating PDF...' : 'Download ITR Ready PDF'}</span>
+                </button>
+              </div>
+
+              <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#10243E]">Complete Excel Workpaper (.xlsx)</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${isCaseApproved ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+                      {isCaseApproved ? 'CA Approved' : 'Ready'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">Full CA audit Excel workbook with reconciliation tables, tax comparison &amp; schedules.</p>
                   <p className="text-[10.5px] font-mono text-[#172B45]">{activeClient?.name} • {activeAy}</p>
                 </div>
                 <button
                   type="button"
                   onClick={downloadExcelWorkpaper}
-                  className="w-full py-2 rounded-lg bg-[#0D9488] hover:bg-teal-700 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-[#0D9488] hover:bg-teal-700 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   <span>Download Excel (.xlsx)</span>
-                </button>
-              </div>
-
-              <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#10243E]">CA Preparation PDF</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${isCaseApproved ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                      {isCaseApproved ? 'CA Approved' : 'Draft'}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B]">13-section comprehensive audit report with source proof references &amp; disclosures.</p>
-                  <p className="text-[10.5px] font-mono text-[#172B45]">{activeClient?.name} • {activeAy}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!resolvedCaseId) return
-                    const res = await apiClient.downloadPreparationPdf(resolvedCaseId).catch(() => null)
-                    if (res?.blob) {
-                      const u = URL.createObjectURL(res.blob)
-                      const a = document.createElement('a')
-                      a.href = u
-                      a.download = res.filename || `CA_ITR_Preparation_Report_${activeClient?.pan}.pdf`
-                      a.click()
-                      URL.revokeObjectURL(u)
-                    }
-                  }}
-                  className="w-full py-2 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download CA Prep PDF</span>
-                </button>
-              </div>
-
-              <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#10243E]">Concise Filing Worksheet</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${isCaseApproved ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                      {isCaseApproved ? 'CA Approved' : 'Draft'}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B]">Field-by-field portal entry guide with non-income credit exclusions.</p>
-                  <p className="text-[10.5px] font-mono text-[#172B45]">{activeClient?.name} • {activeAy}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!resolvedCaseId) return
-                    const res = await apiClient.downloadFilingWorksheetPdf(resolvedCaseId).catch(() => null)
-                    if (res?.blob) {
-                      const u = URL.createObjectURL(res.blob)
-                      const a = document.createElement('a')
-                      a.href = u
-                      a.download = res.filename || `Filing_Worksheet_${activeClient?.pan}.pdf`
-                      a.click()
-                      URL.revokeObjectURL(u)
-                    }
-                  }}
-                  className="w-full py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Download Worksheet PDF</span>
-                </button>
-              </div>
-
-              <div className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#10243E]">Annual Financial Snapshot</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-[#6366F1] border border-indigo-200">
-                      Engine 2
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B]">Client-friendly income story, effective tax rate &amp; Silver Eye-Opener summary.</p>
-                  <p className="text-[10.5px] font-mono text-[#172B45]">{activeClient?.name} • {activeAy}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/insights-delivery?stage=10')}
-                  className="w-full py-2 rounded-lg bg-[#6366F1] hover:bg-indigo-600 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Open Financial Insights</span>
                 </button>
               </div>
             </div>
@@ -2528,7 +2373,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     Return Filing Package (AY {activeAy.replace('AY ', '')})
                   </h3>
                   <p className="text-xs text-[var(--cb-text-secondary)]">
-                    Download the return package for e-Filing utility verification, or export the Excel workpaper above.
+                    Download your ITR Ready Format PDF or Excel Workpaper (.xlsx) below.
                   </p>
                 </div>
 
@@ -2543,12 +2388,22 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     <span>Open ITR Studio</span>
                   </button>
                   <button
-                    onClick={handleDownloadFilingJson}
+                    type="button"
+                    onClick={downloadItrReadyPdf}
+                    disabled={isDownloadingPdf}
                     data-testid="btn-download-filing-json"
-                    className="px-3.5 py-2 rounded-lg bg-[#0D9488] dark:bg-[#8B5CF6] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                    className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
                   >
-                    <Download className="w-4 h-4" />
-                    <span>Download Return File</span>
+                    <FileText className="w-4 h-4" />
+                    <span>{isDownloadingPdf ? 'Generating PDF...' : 'Download ITR Ready PDF'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={downloadExcelWorkpaper}
+                    className="px-3.5 py-2 rounded-lg bg-[#0D9488] hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                  >
+                    <FileSpreadsheet className="w-4 h-4" />
+                    <span>Download Excel (.xlsx)</span>
                   </button>
                 </div>
               </div>
@@ -2597,65 +2452,72 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
         </div>
       )}
 
-      {/* MODAL: GOVERNMENT ITR JSON VIEWER */}
+      {/* MODAL: ITR READY DELIVERABLES (PDF & EXCEL) */}
       <Modal
         isOpen={isItrJsonOpen}
         onClose={() => setIsItrJsonOpen(false)}
-        title={`Government ${backendFilingPackage?.selectedItrForm || backendItrSelection?.recommendedForm || activeTaxCase?.filingForm || 'ITR-1'} Filing Schema`}
-        subtitle={`Fictional PAN: ${activeClient?.pan} • Assessment Year: ${activeAy} • Statutory JSON Payload (Ready for Review)`}
-        maxWidth="max-w-3xl"
+        title={`ITR Ready Deliverables — ${backendFilingPackage?.selectedItrForm || backendItrSelection?.recommendedForm || activeTaxCase?.filingForm || 'ITR-1'}`}
+        subtitle={`${activeClient?.name || 'Taxpayer'} (${activeClient?.pan || '—'}) • ${activeAy}`}
+        maxWidth="max-w-2xl"
       >
         <div className="space-y-4 text-xs">
-          <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span className="font-semibold text-emerald-900">
-                Sample Government e-Filing JSON Schema (Prototype Demonstration)
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={copyJsonToClipboard}
-                className="px-2.5 py-1 rounded bg-white border border-emerald-300 text-emerald-800 font-medium hover:bg-emerald-100 flex items-center gap-1 cursor-pointer"
-              >
-                {copiedJson ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedJson ? 'Copied' : 'Copy JSON'}</span>
-              </button>
-              <button
-                onClick={downloadExcelWorkpaper}
-                className="px-2.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white font-bold flex items-center gap-1 shadow-xs cursor-pointer"
-                title="Download 7-Sheet ICAI Tax Audit Workpaper (.xlsx)"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                <span>Export Excel (.xlsx)</span>
-              </button>
-              <button
-                onClick={downloadJsonFile}
-                className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1 shadow-xs cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download JSON</span>
-              </button>
-            </div>
+          <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-semibold text-emerald-900">
+              CA Sign-Off Complete — Your ITR Ready Format PDF &amp; Excel Workpaper are ready to download.
+            </span>
           </div>
 
-          {/* Syntax Highlighted JSON Preview */}
-          <div className="bg-slate-950 text-emerald-400 p-4 rounded-xl font-mono text-[11px] max-h-96 overflow-y-auto border border-slate-800 shadow-inner">
-            <pre className="whitespace-pre-wrap">{generatedItrJson}</pre>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">1. ITR Ready Format PDF</h4>
+                <p className="text-[11px] text-slate-600 mt-1">
+                  Clean schedule-by-schedule ITR filing PDF with income heads, deductions, and TDS credit figures.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={downloadItrReadyPdf}
+                disabled={isDownloadingPdf}
+                className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <FileText className="w-4 h-4" />
+                <span>{isDownloadingPdf ? 'Generating PDF...' : 'Download ITR Ready PDF'}</span>
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">2. Excel Workpaper (.xlsx)</h4>
+                <p className="text-[11px] text-slate-600 mt-1">
+                  Complete CA audit Excel workbook with reconciliation sheets and Old vs. New tax calculation.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={downloadExcelWorkpaper}
+                className="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                title="Download Complete Excel Workpaper (.xlsx)"
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Download Excel (.xlsx)</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-100">
             <span className="text-[11px] text-slate-500">
-              Direct submission to Income Tax Portal requires CA Digital Signature Certificate (DSC) or Aadhaar OTP. This is a prototype demonstration — no real government filing occurs.
+              Prepared for CA review &amp; client sign-off (prototype demonstration).
             </span>
             <button
               onClick={() => {
                 setIsItrJsonOpen(false)
                 navigate('/insights-delivery')
               }}
-              className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer flex items-center gap-1.5 active:scale-98 transition-all"
+              className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer flex items-center gap-1.5 active:scale-98 transition-all"
             >
-              <span>Next: Annual Financial Eye-Opener</span>
+              <span>Next: Financial Insights</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
