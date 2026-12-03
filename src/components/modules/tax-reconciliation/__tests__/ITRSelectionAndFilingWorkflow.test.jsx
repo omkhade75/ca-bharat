@@ -239,11 +239,11 @@ describe('ITR Selection & Filing Workflow', () => {
 
     // Wait for client to load
     await waitFor(() => {
-      expect(screen.getByText(/Tax & 3-Way Reconciliation/i)).toBeInTheDocument()
+      expect(screen.getByText(/Match 26AS & Tax Summary/i)).toBeInTheDocument()
     })
 
     // Click ITR Selection tab
-    const itrTabBtn = screen.getByRole('button', { name: /Deterministic ITR Selection/i })
+    const itrTabBtn = screen.getByRole('button', { name: /ITR Form Check/i })
     await user.click(itrTabBtn)
 
     await waitFor(() => {
@@ -267,11 +267,11 @@ describe('ITR Selection & Filing Workflow', () => {
 
     // Wait for client to load
     await waitFor(() => {
-      expect(screen.getByText(/Tax & 3-Way Reconciliation/i)).toBeInTheDocument()
+      expect(screen.getByText(/Match 26AS & Tax Summary/i)).toBeInTheDocument()
     })
 
     // Click Regime Optimizer tab
-    const optTabBtn = screen.getByRole('button', { name: /Deterministic Regime Optimizer/i })
+    const optTabBtn = screen.getByRole('button', { name: /Old vs New Tax/i })
     await user.click(optTabBtn)
 
     await waitFor(() => {
@@ -296,11 +296,11 @@ describe('ITR Selection & Filing Workflow', () => {
 
     // Wait for client to load
     await waitFor(() => {
-      expect(screen.getByText(/Tax & 3-Way Reconciliation/i)).toBeInTheDocument()
+      expect(screen.getByText(/Match 26AS & Tax Summary/i)).toBeInTheDocument()
     })
 
     // Click CA Review tab
-    const caTabBtn = screen.getByRole('button', { name: /CA Review, Checklist & Sign-Off/i })
+    const caTabBtn = screen.getByRole('button', { name: /CA Approval/i })
     await user.click(caTabBtn)
 
     // Click Return for Correction

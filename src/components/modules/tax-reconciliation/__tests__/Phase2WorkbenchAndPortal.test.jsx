@@ -259,7 +259,7 @@ describe('Phase 2: Canonical ITR Preparation Workbench & Client Portal', () => {
     })
 
     expect(screen.getByText(/form16_arun\.pdf \(Pg 2\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Unvalidated against Official XSD/i)).toBeInTheDocument()
+    expect(screen.getByTestId('official-schema-badge')).toHaveTextContent(/Draft ITR Preview/i)
     expect(screen.getByTestId('schedule-tab-Schedule_S')).toBeInTheDocument()
     expect(screen.getByTestId('schedule-tab-Schedule_OS')).toBeInTheDocument()
 

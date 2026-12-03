@@ -350,7 +350,7 @@ describe('Phase 3: Official CBDT Schema Validation, Partner Governance & 11-Stat
     // Step 1: Validate Official CBDT Schema -> PASSED
     await user.click(screen.getByTestId('validate-official-schema-btn'))
     await waitFor(() => {
-      expect(screen.getByTestId('official-schema-badge')).toHaveTextContent(/Official CBDT Draft-04 Validated/i)
+      expect(screen.getByTestId('official-schema-badge')).toHaveTextContent(/Official ITR Format Checked/i)
     })
 
     // Step 2: Submit for Partner Review -> READY_FOR_CA_REVIEW

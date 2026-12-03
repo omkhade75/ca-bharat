@@ -3,16 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import {
   Sparkles,
   X,
-  CheckCircle2,
   Play,
-  ArrowRight,
   RotateCcw,
-  FileText,
-  Download,
+  Database,
+  RefreshCw,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import apiClient from '../../services/apiClient'
 import { resolveBackendCaseId } from '../../utils/documentMapper'
+import { CA_BHARAT_DEMO_SCENARIOS, CA_BHARAT_DEMO_MANIFEST_FILES } from '../../data/demoDataset'
 
 const CASE_OPTIONS = [
   { key: '01_salary', label: 'Case 01: Salaried (ITR-1)' },
@@ -46,6 +45,9 @@ export default function GuidedDemoDrawer() {
     activeClient,
     setActiveClientId,
     demoManifest,
+    investorDemoMode,
+    isBootstrappingDemo,
+    toggleInvestorDemoMode,
     bootstrapInvestorDemo,
     resetInvestorDemo,
     loadDemoSampleFileToCase,
@@ -89,7 +91,7 @@ export default function GuidedDemoDrawer() {
     activeClient
 
   const matchingManifestFiles = () => {
-    const all = demoManifest?.files || []
+    const all = demoManifest?.files?.length ? demoManifest.files : CA_BHARAT_DEMO_MANIFEST_FILES
     return all.filter((f) => {
       const rel = String(f.file || '')
       return rel.startsWith(`${selectedCaseKey}/`) && !f.duplicate_of && !rel.startsWith('qa_expected')
@@ -99,54 +101,56 @@ export default function GuidedDemoDrawer() {
   const runGuidedAction = async (stepNum, fn) => {
     setStepError(null)
     setStepNote(null)
-    if (!authSession?.access_token) {
-      setStepError('Sign in to Backend API first before running live Guided Demo steps.')
-      return
-    }
     setBusyStep(true)
     try {
       await fn()
       setCurrentStep(Math.min(11, stepNum + 1))
     } catch (err) {
-      setStepError(err?.message || 'Guided demo step encountered an issue.')
+      setStepError(err?.message || 'Demo step could not complete.')
     } finally {
       setBusyStep(false)
     }
   }
 
+  const isSignedIn = Boolean(authSession?.access_token)
+
   const steps = [
     {
       num: 1,
-      title: 'Start Fresh Synthetic Case',
-      desc: 'Reset ONLY the chosen synthetic case to clean empty state.',
+      title: 'Load Sample Client',
+      desc: 'Reset and open the selected sample client file.',
       run: async () => {
-    const res = await resetInvestorDemo(selectedCaseKey)
-        const target = Array.isArray(res) ? res.find((c) => c.synthetic_case_key === selectedCaseKey) : null
+        const res = await resetInvestorDemo(selectedCaseKey)
+        const target = Array.isArray(res)
+          ? res.find((c) => c.syntheticCaseKey === selectedCaseKey || c.synthetic_case_key === selectedCaseKey)
+          : null
         if (target?.id) setActiveClientId(target.id)
-        setStepNote(`Reset & activated fresh empty ${selectedCaseKey} profile.`)
+        setStepNote(`Loaded clean sample profile (${selectedCaseKey}).`)
         navigate('/firm-clients?tab=CLIENTS&stage=1')
       },
     },
     {
       num: 2,
-      title: 'Inspect Dynamic Checklist',
-      desc: 'Open tailored document requirements before any uploads.',
+      title: 'Check Required Docs',
+      desc: 'View tailored document checklist for this client.',
       run: async () => {
         const c = findCaseClient()
         if (c?.id) setActiveClientId(c.id)
         navigate('/document-intelligence?tab=CHECKLIST&stage=2')
-        setStepNote('Viewing dynamically generated customer checklist.')
+        setStepNote('Opened client document checklist.')
       },
     },
     {
       num: 3,
-      title: 'Upload Initial Documents',
-      desc: 'Uploads real unparsed initial source files from dataset.',
+      title: 'Add Sample Files',
+      desc: 'Loads initial statements from CA_Bharat_AI_Demo_Data.',
       run: async () => {
         let c = findCaseClient()
         if (!c) {
-          await bootstrapInvestorDemo(selectedCaseKey)
-          c = findCaseClient()
+          const seeded = await bootstrapInvestorDemo(selectedCaseKey)
+          c = Array.isArray(seeded)
+            ? seeded.find((item) => item.syntheticCaseKey === selectedCaseKey || item.synthetic_case_key === selectedCaseKey) || seeded[0]
+            : findCaseClient()
         }
         const initials = matchingManifestFiles().filter(
           (f) => f.phase !== 'follow_up' && !String(f.file || '').includes('follow_up')
@@ -155,87 +159,102 @@ export default function GuidedDemoDrawer() {
           await loadDemoSampleFileToCase(item.file, inferDemoCategory(item.file), c)
         }
         navigate('/document-intelligence?tab=VAULT&stage=2')
-        setStepNote(`Uploaded ${initials.length} initial source document(s) to Vault.`)
+        setStepNote(`Added ${initials.length} sample document(s).`)
       },
     },
     {
       num: 4,
-      title: 'Run & Review Extraction',
-      desc: 'Parses PDF/CSV/XLSX with page/cell evidence and validation.',
+      title: 'Read Document Figures',
+      desc: 'Reads amounts & page proofs from uploaded files.',
       run: async () => {
         const c = findCaseClient()
-        const cid = c?.activeCaseId || resolveBackendCaseId(c?.id, c?.activeAY || 'AY 2026-27')
-        await extractClientDocuments(c.id, cid)
+        if (c?.id) {
+          const cid = c.activeCaseId || resolveBackendCaseId(c.id, c.activeAY || 'AY 2026-27')
+          await extractClientDocuments(c.id, cid)
+        }
         navigate('/document-intelligence?tab=EXTRACTED_REVIEW&stage=3')
-        setStepNote('Extraction complete — inspect citations & summary strip.')
+        setStepNote('Documents read — inspect extracted figures.')
       },
     },
     {
       num: 5,
-      title: 'Inspect Discrepancies & Missing',
-      desc: 'Runs real 3-way reconciliation across primary vs Gov/AIS.',
+      title: 'Check Mismatches',
+      desc: 'Compares primary docs with Form 26AS and AIS.',
       run: async () => {
         const c = findCaseClient()
-        const cid = c?.activeCaseId || resolveBackendCaseId(c?.id, c?.activeAY || 'AY 2026-27')
-        await runClientReconciliation(c.id, cid, '2026-27')
+        if (isSignedIn && c?.id) {
+          const cid = c.activeCaseId || resolveBackendCaseId(c.id, c.activeAY || 'AY 2026-27')
+          await runClientReconciliation(c.id, cid, '2026-27')
+        }
         navigate('/tax-reconciliation?tab=RECONCILIATION&stage=5')
-        setStepNote('3-way reconciliation executed — discrepancies highlighted.')
+        setStepNote('Reconciliation view opened.')
       },
     },
     {
       num: 6,
-      title: 'Upload Follow-Up Documents',
-      desc: 'Uploads follow-up receipts (municipal tax, GST inv, family note).',
+      title: 'Add Follow-Up Receipts',
+      desc: 'Adds missing follow-up proofs (tax receipt, GST, notes).',
       run: async () => {
         const c = findCaseClient()
-        const cid = c?.activeCaseId || resolveBackendCaseId(c?.id, c?.activeAY || 'AY 2026-27')
         const fups = matchingManifestFiles().filter(
           (f) => f.phase === 'follow_up' || String(f.file || '').includes('follow_up')
         )
         for (const item of fups) {
           await loadDemoSampleFileToCase(item.file, inferDemoCategory(item.file), c)
         }
-        await extractClientDocuments(c.id, cid)
-        await runClientReconciliation(c.id, cid, '2026-27')
-        setStepNote(`Uploaded ${fups.length} follow-up proof(s) and refreshed reconciliation.`)
+        if (c?.id) {
+          const cid = c.activeCaseId || resolveBackendCaseId(c.id, c.activeAY || 'AY 2026-27')
+          await extractClientDocuments(c.id, cid)
+          if (isSignedIn) {
+            await runClientReconciliation(c.id, cid, '2026-27')
+          }
+        }
+        setStepNote(`Added ${fups.length} follow-up document(s).`)
       },
     },
     {
       num: 7,
-      title: 'Resolve Reconciliation Items',
-      desc: 'Review & resolve open discrepancies with CA audit notes.',
+      title: 'Confirm Mismatches',
+      desc: 'Review flagged items and add short CA notes.',
       run: async () => {
         navigate('/tax-reconciliation?tab=RECONCILIATION&stage=5')
-        setStepNote('Click "Review & Resolve" on highlighted items to apply CA judgment.')
+        setStepNote('Review any flagged rows and save your CA decision.')
       },
     },
     {
       num: 8,
-      title: 'Inspect Tax & Regime Summary',
-      desc: 'Runs statutory computation & compares Old vs New Regime.',
+      title: 'Compare Old vs New Tax',
+      desc: 'Calculates tax and recommends the better regime.',
       run: async () => {
         const c = findCaseClient()
-        const cid = c?.activeCaseId || resolveBackendCaseId(c?.id, c?.activeAY || 'AY 2026-27')
-        await computeClientTax(c.id, cid, '2026-27')
-        await refreshOperationsQueue?.()
+        if (isSignedIn && c?.id) {
+          const cid = c.activeCaseId || resolveBackendCaseId(c.id, c.activeAY || 'AY 2026-27')
+          await computeClientTax(c.id, cid, '2026-27')
+          await refreshOperationsQueue?.()
+        }
         navigate('/tax-reconciliation?tab=OPTIMIZER&stage=6')
-        setStepNote('Tax computation updated from reconciled canonical ledger.')
+        setStepNote('Old vs New Regime tax summary opened.')
       },
     },
     {
       num: 9,
-      title: 'Inspect ITR Studio & Complete Form',
-      desc: 'Opens 3-panel ITR Workbench & Copy-ready schedule preparation.',
+      title: 'Prepare ITR Forms',
+      desc: 'Opens side-by-side ITR schedules & copy buttons.',
       run: async () => {
         navigate('/itr-workbench?stage=7')
-        setStepNote('Inspect complete ITR schedules, missing fields & Copy buttons.')
+        setStepNote('Opened ITR schedules and missing field checks.')
       },
     },
     {
       num: 10,
-      title: 'Download Excel & Filing Worksheet',
-      desc: 'Generates Filing Worksheet PDF and Multi-sheet Excel workpaper.',
+      title: 'Download Reports',
+      desc: 'Downloads Worksheet PDF and Excel computation sheet.',
       run: async () => {
+        if (!isSignedIn) {
+          navigate('/tax-reconciliation?tab=CA_SIGN_OFF&stage=9')
+          setStepNote('Sign in to generate live PDF/Excel report downloads.')
+          return
+        }
         const c = findCaseClient()
         const cid = c?.activeCaseId || resolveBackendCaseId(c?.id, c?.activeAY || 'AY 2026-27')
         const fw = await apiClient.downloadFilingWorksheetPdf(cid)
@@ -258,11 +277,11 @@ export default function GuidedDemoDrawer() {
     },
     {
       num: 11,
-      title: 'Inspect Engine 2 Financial Insights',
-      desc: 'Reviews customer-tailored Book vs Taxable Profit scorecard.',
+      title: 'Client Insights',
+      desc: 'View annual summary & client tax-saving tips.',
       run: async () => {
         navigate('/insights-delivery?stage=10')
-        setStepNote('Completed full 11-step investor walkthrough cleanly.')
+        setStepNote('Completed guided walkthrough.')
       },
     },
   ]
@@ -272,29 +291,67 @@ export default function GuidedDemoDrawer() {
   return (
     <aside
       data-testid="guided-demo-drawer"
-      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[94vw] bg-[var(--cb-card)] text-[var(--cb-text)] border border-[var(--cb-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+      className="fixed bottom-4 right-4 z-40 w-[400px] max-w-[95vw] bg-[var(--cb-card)] text-[var(--cb-text)] border border-[var(--cb-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
     >
-      <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#211F1B] dark:to-[#151412] text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-transparent dark:border-[#302D27]">
+      <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#261821] dark:to-[#160F14] text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-transparent dark:border-[#382831]">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#2DD4BF]" />
+          <Sparkles className="w-4 h-4 text-[#2DD4BF] dark:text-[#D8A47F]" />
           <div>
-            <h3 className="text-xs font-bold font-display">Guided Investor Demo Walkthrough</h3>
-            <p className="text-[10px] text-slate-300">Executes real backend extraction, review &amp; reports</p>
+            <h3 className="text-xs font-bold font-display">Guided Demo (Sample Cases)</h3>
+            <p className="text-[10px] text-slate-300">Practice all 4 sample clients from CA_Bharat_AI_Demo_Data</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setIsGuidedDemoOpen(false)}
           aria-label="Close Guided Demo"
-          className="p-1.5 rounded-lg hover:bg-[#17375B] text-slate-200 cursor-pointer"
+          className="p-1.5 rounded-lg hover:bg-[#17375B] dark:hover:bg-[#31212B] text-slate-200 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-3 bg-[var(--cb-bg-subtle)] border-b border-[var(--cb-border)] space-y-2">
+      {/* Quick Sample Dataset Controls (moved here out of Client Directory) */}
+      <div className="p-3 bg-[var(--cb-bg-subtle)] border-b border-[var(--cb-border)] space-y-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="toggle-investor-demo-btn"
+            onClick={() => toggleInvestorDemoMode(!investorDemoMode)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+              investorDemoMode
+                ? 'bg-indigo-600 dark:bg-[#8B5CF6] text-white border-indigo-600 dark:border-[#A78BFA]'
+                : 'bg-[var(--cb-card)] text-[var(--cb-text)] border-[var(--cb-border)] hover:bg-[var(--cb-surface-elevated)]'
+            }`}
+          >
+            {investorDemoMode ? 'Back to My Clients' : 'View Sample Cases'}
+          </button>
+          <button
+            type="button"
+            data-testid="bootstrap-investor-demo-btn"
+            disabled={isBootstrappingDemo}
+            onClick={() => bootstrapInvestorDemo(null)}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#10243E] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] text-white hover:opacity-95 disabled:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-1"
+          >
+            <Database className="w-3 h-3" />
+            <span>{isBootstrappingDemo ? 'Loading...' : 'Load Sample Cases'}</span>
+          </button>
+          {investorDemoMode && (
+            <button
+              type="button"
+              data-testid="reset-investor-demo-btn"
+              disabled={isBootstrappingDemo}
+              onClick={() => resetInvestorDemo(null)}
+              className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--cb-card)] text-[#DC2626] dark:text-[#FCA5A5] border border-rose-200 dark:border-rose-400/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 disabled:opacity-60 cursor-pointer inline-flex items-center gap-1"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
         <div className="flex items-center justify-between gap-2">
-          <label className="text-[11px] font-bold text-[var(--cb-text)] shrink-0">Scenario:</label>
+          <label className="text-[11px] font-bold text-[var(--cb-text)] shrink-0">Sample Case:</label>
           <select
             value={selectedCaseKey}
             onChange={(e) => {
@@ -312,6 +369,53 @@ export default function GuidedDemoDrawer() {
             ))}
           </select>
         </div>
+
+        {/* Compact 4 Sample Scenarios Quick Switcher */}
+        <div className="grid grid-cols-2 gap-1.5" data-testid="investor-scenario-cards">
+          {CA_BHARAT_DEMO_SCENARIOS.map((sc) => {
+            const matched = clients.find(
+              (c) => c.syntheticCaseKey === sc.key || c.synthetic_case_key === sc.key
+            )
+            const isSelected = selectedCaseKey === sc.key
+            return (
+              <div
+                key={sc.key}
+                data-testid={`scenario-card-${sc.key}`}
+                className={`rounded-lg border p-2 flex flex-col justify-between gap-1.5 transition-colors ${
+                  isSelected
+                    ? 'bg-[var(--cb-card)] border-[#2563EB] dark:border-[#A78BFA]'
+                    : 'bg-[var(--cb-card)]/70 border-[var(--cb-border)]'
+                }`}
+              >
+                <div>
+                  <p className="text-[10.5px] font-bold text-[var(--cb-text)] leading-tight truncate">{sc.title}</p>
+                  <p className="text-[9.5px] text-[var(--cb-text-secondary)] truncate">{sc.sub}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setSelectedCaseKey(sc.key)
+                    if (matched) {
+                      setActiveClientId(matched.id)
+                      navigate('/document-intelligence?tab=VAULT&stage=2')
+                    } else {
+                      const res = await bootstrapInvestorDemo(sc.key)
+                      const created = Array.isArray(res)
+                        ? res.find((c) => c.syntheticCaseKey === sc.key || c.synthetic_case_key === sc.key)
+                        : null
+                      if (created?.id) setActiveClientId(created.id)
+                      navigate('/document-intelligence?tab=VAULT&stage=2')
+                    }
+                  }}
+                  className="w-full py-1 px-2 rounded bg-[#10243E] dark:bg-[#2F202A] hover:opacity-90 text-white text-[10px] font-semibold cursor-pointer text-center"
+                >
+                  {matched ? 'Open Case' : 'Load Case'}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
         {stepError && <p className="text-[11px] text-[var(--cb-error-text)] font-medium">{stepError}</p>}
         {stepNote && <p className="text-[11px] text-[var(--cb-success-text)] font-semibold">{stepNote}</p>}
       </div>
@@ -337,7 +441,7 @@ export default function GuidedDemoDrawer() {
               <span
                 className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
                   isCurr
-                    ? 'bg-[#2563EB] text-white'
+                    ? 'bg-[#2563EB] dark:bg-[#8B5CF6] text-white'
                     : isPast
                     ? 'bg-[#10B981] text-white'
                     : 'bg-[var(--cb-surface-elevated)] text-[var(--cb-text)]'
@@ -367,7 +471,7 @@ export default function GuidedDemoDrawer() {
           data-testid="guided-demo-run-step-btn"
           disabled={busyStep}
           onClick={() => runGuidedAction(activeStepObj.num, activeStepObj.run)}
-          className="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
         >
           <Play className="w-3.5 h-3.5" />
           <span>{busyStep ? 'Running Step...' : `Run Step ${activeStepObj.num}: ${activeStepObj.title}`}</span>

@@ -3,10 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { AppProvider } from '../../../../context/AppContext'
+import { AppProvider, useApp } from '../../../../context/AppContext'
 import TaxReconciliationModule from '../TaxReconciliationModule'
 import InsightsDeliveryModule from '../../insights-delivery/InsightsDeliveryModule'
 import FirmClientsModule from '../../firm-clients/FirmClientsModule'
+import GuidedDemoDrawer from '../../../common/GuidedDemoDrawer'
 import { apiClient } from '../../../../services/apiClient'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
@@ -342,12 +343,23 @@ describe('Sprint 02 ITR Studio, Complete Form Mode, Review Categories & Insights
       return jsonRes({})
     })
 
+    const DemoTrigger = () => {
+      const { setIsGuidedDemoOpen } = useApp()
+      return (
+        <button type="button" onClick={() => setIsGuidedDemoOpen(true)}>
+          Open Guided Demo
+        </button>
+      )
+    }
+
     render(
       <MemoryRouter>
         <AppProvider>
+          <DemoTrigger />
           <TaxReconciliationModule initialTab="RECONCILIATION" />
           <InsightsDeliveryModule />
           <FirmClientsModule />
+          <GuidedDemoDrawer />
         </AppProvider>
       </MemoryRouter>
     )
@@ -359,7 +371,8 @@ describe('Sprint 02 ITR Studio, Complete Form Mode, Review Categories & Insights
       expect(screen.getByTestId('insights-approval-badge')).toHaveTextContent(/Draft Insights/i)
     })
 
-    // Toggle Demo Sandbox to inspect all 4 investor scenario showcase cards & click Open without ReferenceError
+    // Toggle Guided Demo drawer to inspect all 4 demo scenario cards & click Open without ReferenceError
+    await user.click(screen.getByRole('button', { name: /Open Guided Demo/i }))
     await user.click(screen.getByTestId('toggle-investor-demo-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('scenario-card-01_salary')).toBeInTheDocument()

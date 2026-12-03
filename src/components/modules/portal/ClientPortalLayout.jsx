@@ -11,7 +11,7 @@ export default function ClientPortalLayout() {
 
   const handleSignOut = () => {
     signOutBackendSession()
-    navigate('/portal')
+    navigate('/')
   }
 
   return (

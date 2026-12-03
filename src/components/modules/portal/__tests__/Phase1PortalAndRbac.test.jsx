@@ -291,7 +291,7 @@ describe('Phase 1: Client Portal, Invite Flow & CA Partner vs Staff RBAC', () =>
       </MemoryRouter>
     )
 
-    const reviewTab = await screen.findByRole('button', { name: /CA Review, Checklist & Sign-Off/i })
+    const reviewTab = await screen.findByRole('button', { name: /CA Approval/i })
     await user.click(reviewTab)
 
     await waitFor(() => {

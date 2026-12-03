@@ -116,6 +116,8 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
     signOutBackendSession()
     setLocalError(null)
     clearAuthError?.()
+    onClose?.()
+    navigate('/')
   }
 
   return createPortal(

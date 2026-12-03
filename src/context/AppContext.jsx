@@ -2,6 +2,11 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { INITIAL_CLIENTS, SAMPLE_STATUTORY_CLIENTS } from '../data/mockClients'
 import { INITIAL_DOCUMENTS, SAMPLE_STATUTORY_DOCUMENTS } from '../data/mockDocuments'
 import { INITIAL_TAX_CASES, SAMPLE_STATUTORY_TAX_CASES } from '../data/mockTaxCases'
+import {
+  CA_BHARAT_DEMO_CLIENTS,
+  CA_BHARAT_DEMO_MANIFEST_FILES,
+  buildDemoTaxCases,
+} from '../data/demoDataset'
 import { INITIAL_CONSENTS, SAMPLE_STATUTORY_CONSENTS } from '../data/mockConsents'
 import { INITIAL_TEAM, FIRM_DETAILS } from '../data/mockTeam'
 import { INITIAL_AUDIT_LOGS } from '../data/mockAuditLogs'
@@ -105,12 +110,21 @@ export function AppProvider({ children }) {
   const [isGuidedDemoOpen, setIsGuidedDemoOpen] = useState(false)
   const [investorDemoMode, setInvestorDemoMode] = useState(() => {
     try {
-      return Boolean(apiClient.getSession()?.access_token) && sessionStorage.getItem('ca_bharat_investor_demo_v1') === '1'
+      return sessionStorage.getItem('ca_bharat_investor_demo_v1') === '1'
     } catch {
       return false
     }
   })
-  const [demoManifest, setDemoManifest] = useState(null)
+  const [demoManifest, setDemoManifest] = useState(() => {
+    try {
+      if (!apiClient.getSession()?.access_token && sessionStorage.getItem('ca_bharat_investor_demo_v1') === '1') {
+        return { dataset_root: 'CA_Bharat_AI_Demo_Data', files: CA_BHARAT_DEMO_MANIFEST_FILES }
+      }
+    } catch {
+      // ignore
+    }
+    return null
+  })
   const [isBootstrappingDemo, setIsBootstrappingDemo] = useState(false)
   const [demoError, setDemoError] = useState(null)
 
@@ -1627,12 +1641,20 @@ export function AppProvider({ children }) {
     setBackendTaxComparison(null)
     setReconciliationError(null)
     setTaxError(null)
+    setBackendItrSelection(null)
+    setBackendFilingPackage(null)
     setFirmProfile(null)
     setFirmUsers([])
     setFirmCases([])
-    setInvestorDemoMode(false)
+    // Switch workspace cleanly to isolated CA_Bharat_AI_Demo_Data preview after logout
+    setClients(CA_BHARAT_DEMO_CLIENTS)
+    setTaxCases(buildDemoTaxCases())
+    setDocuments([])
+    setActiveClientId(CA_BHARAT_DEMO_CLIENTS[0]?.id || '')
+    setDemoManifest({ dataset_root: 'CA_Bharat_AI_Demo_Data', files: CA_BHARAT_DEMO_MANIFEST_FILES })
+    setInvestorDemoMode(true)
     try {
-      sessionStorage.removeItem('ca_bharat_investor_demo_v1')
+      sessionStorage.setItem('ca_bharat_investor_demo_v1', '1')
     } catch {
       // ignore storage errors
     }
@@ -1896,6 +1918,16 @@ export function AppProvider({ children }) {
     setExtractionError(null)
     setIsSimulatingExtraction(true)
     try {
+      if (!apiClient.getAccessToken()) {
+        const updated = documents
+          .filter((d) => d.clientId === clientId)
+          .map((d) => ({ ...d, processingStatus: 'PARSED', validationStatus: 'VALIDATED' }))
+        setDocuments((prev) => [
+          ...prev.filter((d) => d.clientId !== clientId),
+          ...updated,
+        ])
+        return updated
+      }
       const extractedRawDocs = await apiClient.extractAllDocuments({
         clientId,
         caseId,
@@ -2075,7 +2107,7 @@ export function AppProvider({ children }) {
     addAuditLog('CORRECTION_REQUESTED', `Requested client clarification: ${reason}`, activeClient?.name, activeClient?.pan, 'Review')
   }
 
-  // Investor Demo Sandbox Actions (Isolated from real PAN clients)
+  // Sample Demo Sandbox Actions (backed by CA_Bharat_AI_Demo_Data)
   const toggleInvestorDemoMode = async (enabled = !investorDemoMode) => {
     setDemoError(null)
     const next = Boolean(enabled)
@@ -2085,18 +2117,46 @@ export function AppProvider({ children }) {
     } catch {
       // ignore storage errors
     }
-    if (!apiClient.getAccessToken()) return
+    if (!apiClient.getAccessToken()) {
+      if (next) {
+        setClients(CA_BHARAT_DEMO_CLIENTS)
+        setTaxCases(buildDemoTaxCases())
+        setDocuments([])
+        setActiveClientId(CA_BHARAT_DEMO_CLIENTS[0]?.id || '')
+        setDemoManifest({ dataset_root: 'CA_Bharat_AI_Demo_Data', files: CA_BHARAT_DEMO_MANIFEST_FILES })
+      } else {
+        setClients(INITIAL_CLIENTS)
+        setTaxCases(INITIAL_TAX_CASES)
+        setDocuments(INITIAL_DOCUMENTS)
+        setActiveClientId(INITIAL_CLIENTS[0]?.id || '')
+      }
+      return
+    }
     try {
       await syncBackendWorkspace(null, { demoMode: next })
     } catch (err) {
-      setDemoError(err?.message || 'Unable to switch demo sandbox view.')
+      setDemoError(err?.message || 'Unable to switch sample cases view.')
     }
   }
 
   const bootstrapInvestorDemo = async (caseKey = null) => {
     if (!apiClient.getAccessToken()) {
-      setDemoError('Sign in first to initialize the isolated Investor Demo Sandbox.')
-      return null
+      setDemoError(null)
+      setInvestorDemoMode(true)
+      try {
+        sessionStorage.setItem('ca_bharat_investor_demo_v1', '1')
+      } catch {
+        // ignore storage errors
+      }
+      setClients(CA_BHARAT_DEMO_CLIENTS)
+      setTaxCases(buildDemoTaxCases())
+      setDocuments([])
+      setDemoManifest({ dataset_root: 'CA_Bharat_AI_Demo_Data', files: CA_BHARAT_DEMO_MANIFEST_FILES })
+      const target = caseKey
+        ? CA_BHARAT_DEMO_CLIENTS.find((c) => c.syntheticCaseKey === caseKey)
+        : CA_BHARAT_DEMO_CLIENTS[0]
+      if (target?.id) setActiveClientId(target.id)
+      return CA_BHARAT_DEMO_CLIENTS
     }
     setIsBootstrappingDemo(true)
     setDemoError(null)
@@ -2113,7 +2173,7 @@ export function AppProvider({ children }) {
       await syncBackendWorkspace(null, { demoMode: true })
       return res
     } catch (err) {
-      setDemoError(err?.message || 'Failed to initialize Investor Demo Sandbox.')
+      setDemoError(err?.message || 'Failed to load sample client cases.')
       return null
     } finally {
       setIsBootstrappingDemo(false)
@@ -2121,7 +2181,28 @@ export function AppProvider({ children }) {
   }
 
   const resetInvestorDemo = async (caseKey = null) => {
-    if (!apiClient.getAccessToken()) return null
+    if (!apiClient.getAccessToken()) {
+      setDemoError(null)
+      setInvestorDemoMode(true)
+      setClients(CA_BHARAT_DEMO_CLIENTS)
+      setTaxCases(buildDemoTaxCases())
+      setDemoManifest({ dataset_root: 'CA_Bharat_AI_Demo_Data', files: CA_BHARAT_DEMO_MANIFEST_FILES })
+      if (caseKey) {
+        const target = CA_BHARAT_DEMO_CLIENTS.find((c) => c.syntheticCaseKey === caseKey)
+        if (target?.id) {
+          setDocuments((prev) => prev.filter((d) => d.clientId !== target.id))
+          setActiveClientId(target.id)
+        }
+      } else {
+        setDocuments([])
+        setActiveClientId(CA_BHARAT_DEMO_CLIENTS[0]?.id || '')
+      }
+      setBackendReconciliation(null)
+      setBackendTaxComparison(null)
+      setBackendItrSelection(null)
+      setBackendFilingPackage(null)
+      return CA_BHARAT_DEMO_CLIENTS
+    }
     setIsBootstrappingDemo(true)
     setDemoError(null)
     try {
@@ -2149,7 +2230,7 @@ export function AppProvider({ children }) {
       }
       return res
     } catch (err) {
-      setDemoError(err?.message || 'Failed to reset Investor Demo Sandbox.')
+      setDemoError(err?.message || 'Failed to reset sample cases.')
       return null
     } finally {
       setIsBootstrappingDemo(false)
@@ -2168,11 +2249,30 @@ export function AppProvider({ children }) {
   }
 
   const loadDemoSampleFileToCase = async (relativePath, category = 'OTHER_PROOF', targetClient = activeClient) => {
-    if (!targetClient?.id || !apiClient.getAccessToken()) return null
+    if (!targetClient?.id) return null
     const caseId =
       targetClient.activeCaseId ||
       taxCases.find((tc) => tc.clientId === targetClient.id)?.caseId ||
       resolveBackendCaseId(targetClient.id, targetClient.activeAY)
+    if (!apiClient.getAccessToken()) {
+      const fname = String(relativePath || '').split('/').pop() || 'sample_document.pdf'
+      const previewDoc = {
+        id: `demo-doc-${targetClient.id}-${fname}-${Date.now()}`,
+        clientId: targetClient.id,
+        caseId,
+        clientPan: targetClient.pan,
+        name: fname,
+        filename: fname,
+        category,
+        assessmentYear: targetClient.activeAY || 'AY 2026-27',
+        uploadDate: new Date().toISOString(),
+        processingStatus: 'UPLOADED',
+        validationStatus: 'PENDING',
+        sourcePath: relativePath,
+      }
+      addDocument(previewDoc)
+      return previewDoc
+    }
     const fileObj = await apiClient.downloadDemoSampleFile(relativePath)
     const uploaded = await apiClient.uploadDocumentVault({
       file: fileObj,

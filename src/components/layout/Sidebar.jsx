@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -26,6 +26,7 @@ import ThemeSwitcher from '../common/ThemeSwitcher'
 
 export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {} }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const { isDark } = useTheme()
   const {
     clients,
@@ -342,6 +343,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
               onClick={() => {
                 signOutBackendSession()
                 handleNavClick()
+                navigate('/')
               }}
               title="Sign Out"
               aria-label="Sign Out"

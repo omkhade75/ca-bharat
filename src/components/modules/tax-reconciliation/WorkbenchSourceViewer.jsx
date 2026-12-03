@@ -150,7 +150,7 @@ export default function WorkbenchSourceViewer({
       <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#10243E] text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <Eye className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
-          <span className="text-xs font-bold truncate">Left Panel · Source Document Proof</span>
+          <span className="text-xs font-bold truncate">Client Documents &amp; Proofs</span>
         </div>
         {onClosePanel && (
           <button

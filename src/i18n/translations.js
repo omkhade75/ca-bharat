@@ -74,15 +74,15 @@ export const TRANSLATIONS = {
     proceed_to_recon: 'Continue to Match 26AS & Tax Calculation',
 
     // Tax & Reconciliation Module
-    recon_title: 'Tax & 3-Way Reconciliation',
+    recon_title: 'Match 26AS & Tax Summary',
     recon_subtitle:
-      'Cross-document audit, customer-specific ITR selection, Old vs New tax computation, and CA review gateway',
-    run_backend_audit: 'Run 3-Way Backend Audit',
-    review_sign_off: 'Review & Sign-Off',
-    tab_3way_recon: '3-Way Cross-Reconciliation',
-    tab_itr_selection: 'Deterministic ITR Selection',
-    tab_regime_optimizer: 'Deterministic Regime Optimizer',
-    tab_ca_signoff: 'CA Review, Checklist & Sign-Off',
+      'Compare Form 16, 26AS & AIS figures, confirm ITR form, and compare Old vs New Tax.',
+    run_backend_audit: 'Check All Figures',
+    review_sign_off: 'CA Sign-Off',
+    tab_3way_recon: 'Match 26AS & AIS',
+    tab_itr_selection: 'ITR Form Check',
+    tab_regime_optimizer: 'Old vs New Tax',
+    tab_ca_signoff: 'CA Approval',
   },
 
   hi: {

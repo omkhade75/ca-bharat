@@ -151,7 +151,7 @@ export default function WorkbenchOfficialFormPanel({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-bold truncate">
-              Right Panel · Official ITR Mapping ({workbench.selected_itr_form})
+              ITR Form View ({workbench.selected_itr_form})
             </span>
             <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-[#17375B] text-teal-200 border border-[#2B4C7E]">
               AY {workbench.assessment_year}
@@ -159,9 +159,9 @@ export default function WorkbenchOfficialFormPanel({
           </div>
           <p className="text-[10px] text-slate-300 truncate">
             {workbench.is_ca_approved
-              ? 'CA Partner Approved Reference'
-              : 'Draft Internal Preparation Reference'}{' '}
-            • {workbench.completeness_pct || 0}% ({workbench.populated_fields}/{workbench.applicable_fields || workbench.total_fields} applicable)
+              ? 'CA Partner Approved'
+              : 'Draft ITR Preview'}{' '}
+            • {workbench.completeness_pct || 0}% ({workbench.populated_fields}/{workbench.applicable_fields || workbench.total_fields} filled)
           </p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">

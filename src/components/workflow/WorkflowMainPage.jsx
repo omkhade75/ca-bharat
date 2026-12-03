@@ -386,7 +386,7 @@ export default function WorkflowMainPage() {
     }
   }
 
-  const handleOpenDemo = (caseKey = null) => {
+  const handleOpenDemo = async (caseKey = null) => {
     setMobileMenuOpen(false)
     if (caseKey) {
       try {
@@ -394,6 +394,9 @@ export default function WorkflowMainPage() {
       } catch {
         // ignore
       }
+    }
+    if (appContext?.bootstrapInvestorDemo) {
+      await appContext.bootstrapInvestorDemo(caseKey || null).catch(() => null)
     }
     if (setIsGuidedDemoOpen) {
       setIsGuidedDemoOpen(true)
@@ -551,8 +554,9 @@ export default function WorkflowMainPage() {
             <button
               type="button"
               data-testid="landing-explore-demo-btn"
-              onClick={() => {
+              onClick={async () => {
                 setMobileMenuOpen(false)
+                await appContext?.bootstrapInvestorDemo?.(null).catch(() => null)
                 navigate('/firm-clients?tab=CLIENTS')
               }}
               className="px-4 py-2 text-xs font-bold rounded-full bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-[#7C3AED] dark:via-[#8B5CF6] dark:to-[#B87D56] hover:opacity-95 text-white transition-all inline-flex items-center gap-1.5 shadow-md shadow-blue-600/20 dark:shadow-violet-950/50 hover:-translate-y-0.5 cursor-pointer"
@@ -627,8 +631,9 @@ export default function WorkflowMainPage() {
                 )}
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     setMobileMenuOpen(false)
+                    await appContext?.bootstrapInvestorDemo?.(null).catch(() => null)
                     navigate('/firm-clients?tab=CLIENTS')
                   }}
                   className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-[#7C3AED] dark:to-[#B87D56] text-white text-xs font-bold cursor-pointer"

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   FileCheck2,
@@ -99,6 +100,11 @@ export default function DocumentIntelligenceModule() {
       setActiveTab(tParam)
     }
   }, [searchParams])
+  const [mergedToolbarEl, setMergedToolbarEl] = useState(null)
+  useEffect(() => {
+    setMergedToolbarEl(document.getElementById('cb-workspace-merged-actions'))
+  }, [activeClient?.id])
+
   const [selectedDocForPreview, setSelectedDocForPreview] = useState(null)
   const [selectedCitationForInspection, setSelectedCitationForInspection] = useState(null)
   const [extractionStatusMsg, setExtractionStatusMsg] = useState(null)
@@ -542,8 +548,69 @@ export default function DocumentIntelligenceModule() {
     )
   }
 
+  const docActionsToolbar = (
+    <div
+      className={
+        mergedToolbarEl
+          ? 'px-3.5 sm:px-5 py-3 border-t border-[var(--cb-border)] bg-[var(--cb-bg-subtle)]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3'
+          : 'bg-white dark:bg-[#1E151B] p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] dark:border-[#382831] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3'
+      }
+    >
+      <div className="flex flex-wrap items-center gap-3 min-w-0">
+        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 cb-num shrink-0">
+          {receivedCount} of {requiredCount} Received
+        </span>
+        <div className="w-28 bg-slate-200/80 dark:bg-[#291C24] rounded-full h-2 overflow-hidden shrink-0">
+          <div
+            className="bg-[#10B981] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#D8A47F] h-2 rounded-full transition-all duration-300"
+            style={{ width: `${Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}%` }}
+          />
+        </div>
+        <span className="text-xs text-[#64748B] dark:text-[#C8B8C1] truncate">
+          Document checklist for <strong className="text-[#10243E] dark:text-[#FAF5F0]">{activeClient.name}</strong> (PDF, Excel, CSV, or photos)
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          onClick={handleOpenOutreachModal}
+          title="Create a ready-to-send email or WhatsApp request for any missing client documents"
+          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Send className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#A78BFA]" />
+          <span>{t('request_missing_docs')}</span>
+        </button>
+
+        <button
+          onClick={() => setIsTaxDiscoveryOpen(true)}
+          title="Update client income sources (Salary, Rent, Business, Capital Gains) to refresh checklist"
+          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#D8A47F]" />
+          <span>{t('intake_discovery')}</span>
+        </button>
+
+        <button
+          onClick={handleStartExtraction}
+          disabled={isSimulatingExtraction || activeClientDocs.length === 0}
+          title="Read all uploaded client files and pull out income and TDS figures"
+          className={`px-3.5 py-1.5 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-1.5 shadow-xs whitespace-nowrap shrink-0 ${
+            isSimulatingExtraction || activeClientDocs.length === 0
+              ? 'bg-slate-400 dark:bg-[#3B2A34] cursor-not-allowed opacity-80'
+              : 'bg-[#10243E] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-[#17375B] dark:hover:opacity-95 cursor-pointer'
+          }`}
+        >
+          <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-[#2DD4BF] dark:text-white'}`} />
+          <span>
+            {isSimulatingExtraction ? 'Reading Files...' : t('run_doc_intelligence')}
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
+    <div className="space-y-5 animate-in fade-in duration-150">
       {/* Hidden multi-file input for real uploads */}
       <input
         type="file"
@@ -554,76 +621,7 @@ export default function DocumentIntelligenceModule() {
         className="hidden"
       />
 
-      {/* Unified Client Documents Header Card */}
-      <div className="bg-white dark:bg-[#1E151B] p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] dark:border-[#382831] shadow-xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] dark:text-[#FAF5F0] font-display">
-                Client Documents
-              </h1>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#291C24] text-[#172B45] dark:text-[#FAF5F0] border border-[#E2E8F0] dark:border-[#4D3744]">
-                {activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'} · {effectiveAy}
-              </span>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 cb-num">
-                {receivedCount} of {requiredCount} Received
-              </span>
-            </div>
-            <p className="text-xs text-[#64748B] dark:text-[#C8B8C1]">
-              Document checklist for <span className="font-semibold text-[#10243E] dark:text-[#FAF5F0]">{activeClient.name}</span> ({activeClient.pan}) — upload Form 16, 26AS, AIS, and bank statements (PDF, Excel, CSV, or photos).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              onClick={handleOpenOutreachModal}
-              title="Create a ready-to-send email or WhatsApp request for any missing client documents"
-              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Send className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#A78BFA]" />
-              <span>{t('request_missing_docs')}</span>
-            </button>
-
-            <button
-              onClick={() => setIsTaxDiscoveryOpen(true)}
-              title="Update client income sources (Salary, Rent, Business, Capital Gains) to refresh checklist"
-              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#D8A47F]" />
-              <span>{t('intake_discovery')}</span>
-            </button>
-
-            <button
-              onClick={handleStartExtraction}
-              disabled={isSimulatingExtraction || activeClientDocs.length === 0}
-              title="Read all uploaded client files and pull out income and TDS figures"
-              className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
-                isSimulatingExtraction || activeClientDocs.length === 0
-                  ? 'bg-slate-400 dark:bg-[#3B2A34] cursor-not-allowed opacity-80'
-                  : 'bg-[#10243E] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-[#17375B] dark:hover:opacity-95 cursor-pointer'
-              }`}
-            >
-              <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-[#2DD4BF] dark:text-white'}`} />
-              <span>
-                {isSimulatingExtraction ? 'Reading Files...' : t('run_doc_intelligence')}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Clean Progress Bar */}
-        <div className="flex items-center gap-3 pt-1">
-          <div className="flex-1 bg-slate-100 dark:bg-[#291C24] rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-[#10B981] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#D8A47F] h-2 rounded-full transition-all duration-300"
-              style={{ width: `${Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}%` }}
-            />
-          </div>
-          <span className="text-[11px] font-semibold text-slate-600 dark:text-[#C8B8C1] whitespace-nowrap cb-num">
-            {Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}% complete
-          </span>
-        </div>
-      </div>
+      {mergedToolbarEl ? createPortal(docActionsToolbar, mergedToolbarEl) : docActionsToolbar}
 
       {/* Upload Notification Alerts */}
       {!authSession?.access_token && (

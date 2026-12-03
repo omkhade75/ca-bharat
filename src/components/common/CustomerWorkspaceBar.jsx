@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { generateDynamicChecklist } from '../../data/intakeSchema'
 import {
   TEN_WORKFLOW_STAGES,
   detectCurrentStageNumber,
@@ -99,10 +100,20 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
   const ayLabel = activeClient.activeAY || activeTaxCase?.assessmentYear || activeAy || 'AY 2026-27'
   const selectedItr =
     backendTaxComparison?.recommendedItr || activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'
+  const checklistItems = React.useMemo(
+    () => (activeClient ? generateDynamicChecklist(activeClient, activeTaxCase) : []),
+    [activeClient, activeTaxCase]
+  )
   const docsUploaded = stageSummary.docCount
   const docsRequired = Math.max(
     docsUploaded,
-    Number(activeDocBreakdown?.totalRequired || activeClient.docsRequired || docsUploaded || 0)
+    Number(
+      checklistItems.length ||
+        activeDocBreakdown?.totalRequired ||
+        activeClient.docsRequired ||
+        docsUploaded ||
+        0
+    )
   )
 
   return (
@@ -251,6 +262,9 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
           )
         })}
       </nav>
+
+      {/* Optional merged module toolbar slot (populated by Document/Reconciliation views) */}
+      <div id="cb-workspace-merged-actions" />
     </section>
   )
 }

@@ -15,9 +15,7 @@ import {
   PlayCircle,
   ClipboardCheck,
 } from 'lucide-react'
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { useApp } from '../../../context/AppContext'
-import { useTheme } from '../../../context/ThemeContext'
 import { formatDate, maskPAN } from '../../../utils/formatters'
 import { WORKFLOW_STATUS_META } from '../../../utils/workflowHelper'
 import { TEN_WORKFLOW_STAGES } from '../../../utils/workspaceStages'
@@ -26,7 +24,6 @@ import PageHeader from '../../common/PageHeader'
 
 export default function MainDashboard() {
   const navigate = useNavigate()
-  const { chartTokens } = useTheme()
   const {
     clients = [],
     activeClient,
@@ -92,17 +89,6 @@ export default function MainDashboard() {
   const recentFeed = rawFeed.filter(
     (log) => !/authenticated session|revoked session token|signed out and revoked/i.test(String(log.details || ''))
   )
-
-  const stageChartData = [
-    { stage: 'Missing Docs', cases: casesWithMissingDocsCount },
-    {
-      stage: 'Awaiting Extract',
-      cases: qItems.filter((it) => Number(it.documents_pending_extraction || 0) > 0).length,
-    },
-    { stage: 'Open Recon', cases: casesWithDiscrepanciesCount },
-    { stage: 'CA Review', cases: casesAwaitingReviewCount },
-    { stage: 'Workpaper Ready', cases: casesWithPreparedWorkpapersCount },
-  ]
 
   const filteredClients = clients.filter((c) => {
     if (filterStatus === 'ALL') return true
@@ -424,43 +410,8 @@ export default function MainDashboard() {
           </div>
         </div>
 
-        {/* Right Rail: Case Stage Chart, Action-Required Queue & Recent Activity */}
+        {/* Right Rail: Action-Required Queue & Recent Activity */}
         <div className="space-y-5">
-          <div className="cb-card p-5 space-y-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#10243E] font-display">Case Stage Summary</h3>
-              <p className="text-xs text-[#64748B]">Active cases for {activeAy}</p>
-            </div>
-            {clients.length === 0 ? (
-              <div className="h-40 flex flex-col items-center justify-center text-center bg-[#F5F7FB] rounded-xl border border-dashed border-[#E2E8F0] p-4">
-                <p className="text-xs font-semibold text-[#10243E]">No active customer cases yet</p>
-                <p className="text-[11px] text-[#64748B] mt-1">Add a customer or open Guided Demo in the top bar.</p>
-              </div>
-            ) : (
-              <div className="h-40 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stageChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={chartTokens.grid} vertical={false} />
-                    <XAxis dataKey="stage" tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: chartTokens.axis }} axisLine={{ stroke: chartTokens.grid }} tickLine={{ stroke: chartTokens.grid }} />
-                    <Tooltip
-                      contentStyle={{
-                        fontSize: '12px',
-                        borderRadius: '8px',
-                        backgroundColor: chartTokens.tooltipBg,
-                        borderColor: chartTokens.tooltipBorder,
-                        color: chartTokens.tooltipText,
-                      }}
-                      itemStyle={{ color: chartTokens.tooltipText }}
-                      labelStyle={{ color: chartTokens.tooltipText, fontWeight: 700 }}
-                    />
-                    <Bar dataKey="cases" name="Cases" fill={chartTokens.primary} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
-
           {actionRequiredRows.length > 0 && (
             <div className="cb-card overflow-hidden">
               <div className="p-3.5 border-b border-[#E2E8F0] bg-amber-50/50 flex items-center justify-between">

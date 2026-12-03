@@ -362,7 +362,7 @@ describe('TaxReconciliationWorkflow Backend Integration', () => {
     })
 
     // Optimizer tab reflects validated backend tax comparison (not hardcoded client values)
-    await user.click(screen.getByRole('button', { name: /Deterministic Regime Optimizer/i }))
+    await user.click(screen.getByRole('button', { name: /Old vs New Tax/i }))
     await waitFor(() => {
       expect(screen.getByText(/Calculated from client's verified documents/i)).toBeInTheDocument()
       expect(screen.getByText(/TDS Credit:/i)).toBeInTheDocument()
@@ -370,7 +370,7 @@ describe('TaxReconciliationWorkflow Backend Integration', () => {
     })
 
     // CA Sign-off tab calls backend sign-off endpoint
-    await user.click(screen.getByRole('button', { name: /CA Review, Checklist & Sign-Off/i }))
+    await user.click(screen.getByRole('button', { name: /CA Approval/i }))
     await user.click(screen.getByRole('button', { name: /Approve & Record CA Sign-Off/i }))
 
     await waitFor(() => {

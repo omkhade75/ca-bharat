@@ -3,8 +3,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { AppProvider } from '../../../../context/AppContext'
+import { AppProvider, useApp } from '../../../../context/AppContext'
 import FirmClientsModule from '../../firm-clients/FirmClientsModule'
+import GuidedDemoDrawer from '../../../common/GuidedDemoDrawer'
 import DocumentIntelligenceModule from '../../document-intelligence/DocumentIntelligenceModule'
 import TaxReconciliationModule from '../TaxReconciliationModule'
 import InsightsDeliveryModule from '../../insights-delivery/InsightsDeliveryModule'
@@ -280,13 +281,26 @@ describe('Sprint 01 Investor MVP UI Integration', () => {
       return jsonRes({})
     })
 
+    const DemoTrigger = () => {
+      const { setIsGuidedDemoOpen } = useApp()
+      return (
+        <button type="button" onClick={() => setIsGuidedDemoOpen(true)}>
+          Open Guided Demo
+        </button>
+      )
+    }
+
     render(
       <MemoryRouter>
         <AppProvider>
+          <DemoTrigger />
           <FirmClientsModule />
+          <GuidedDemoDrawer />
         </AppProvider>
       </MemoryRouter>
     )
+
+    await user.click(screen.getByRole('button', { name: /Open Guided Demo/i }))
 
     // Real firm directory must NOT inject mock INITIAL_CLIENTS when backend returns []
     await waitFor(() => {
@@ -301,7 +315,7 @@ describe('Sprint 01 Investor MVP UI Integration', () => {
       expect(screen.getByText(/Ramesh Kirana Store/)).toBeInTheDocument()
       expect(screen.getByText(/Apex Tech Solutions Pvt Ltd/)).toBeInTheDocument()
       expect(screen.getByText(/Ananya Verma/)).toBeInTheDocument()
-      expect(screen.getAllByText(/Sample File/i).length).toBe(4)
+      expect(screen.getAllByText(/^Sample File$/i).length).toBe(4)
     })
 
     // Toggle back to Real Clients -> synthetic demo records hidden cleanly from real directory
@@ -343,14 +357,27 @@ describe('Sprint 01 Investor MVP UI Integration', () => {
       return jsonRes({})
     })
 
+    const DemoTrigger = () => {
+      const { setIsGuidedDemoOpen } = useApp()
+      return (
+        <button type="button" onClick={() => setIsGuidedDemoOpen(true)}>
+          Open Guided Demo
+        </button>
+      )
+    }
+
     const { container } = render(
       <MemoryRouter>
         <AppProvider>
+          <DemoTrigger />
           <FirmClientsModule />
           <DocumentIntelligenceModule />
+          <GuidedDemoDrawer />
         </AppProvider>
       </MemoryRouter>
     )
+
+    await user.click(screen.getByRole('button', { name: /Open Guided Demo/i }))
 
     // Bootstrap demo to enter sandbox cleanly with Ramesh Kirana Store
     await waitFor(() => expect(screen.getByTestId('bootstrap-investor-demo-btn')).toBeInTheDocument())

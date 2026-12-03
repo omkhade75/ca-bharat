@@ -810,7 +810,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                 {workbench.selected_itr_form}
               </span>
               <span className="px-2.5 py-0.5 rounded-md bg-[#F5F7FB] text-[#172B45] border border-[#E2E8F0] text-[11px] font-medium">
-                AY {workbench.assessment_year} • {workbench.statutory_version_id}
+                AY {workbench.assessment_year}
               </span>
               <span
                 data-testid="official-schema-badge"
@@ -819,14 +819,10 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'
                 }`}
-                title={workbench.schema_validation_note}
               >
                 {isOfficialSchemaVerified
-                  ? `Official CBDT Draft-04 Validated (${activeValidationReport?.official_schema_version || workbench.official_schema_version})`
-                  : `${workbench.official_schema_version} • Unvalidated against Official XSD`}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-[#F5F7FB] text-[#64748B] border border-[#E2E8F0] text-[11px] font-mono">
-                Snapshot v{workbench.snapshot_version} • {workbench.snapshot_hash?.slice(0, 10)}
+                  ? 'Official ITR Format Checked'
+                  : 'Draft ITR Preview'}
               </span>
               <span
                 data-testid="filing-lifecycle-status-badge"
@@ -836,13 +832,10 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-extrabold text-[#10243E] font-display">
-              ITR Preparation Studio · {workbench.client_name} ({workbench.client_pan})
+              Prepare ITR · {workbench.client_name} ({workbench.client_pan})
             </h2>
-            <p className="text-xs font-semibold text-[#0D9488]">
-              Less manual entry. More professional review.
-            </p>
             <p className="text-xs text-[#64748B]">
-              {workbench.schema_validation_note}
+              Check every figure beside your client files, fill missing details, and download Worksheet PDF or Excel when ready.
             </p>
           </div>
 
@@ -874,7 +867,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               }`}
             >
               <ClipboardList className="w-3.5 h-3.5" />
-              <span>{completeFormMode ? 'Back to 3-Panel Studio' : 'Complete Form Mode'}</span>
+              <span>{completeFormMode ? 'Back to 3-Panel View' : 'Full Screen Form'}</span>
             </button>
 
             <button
@@ -891,7 +884,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               }`}
             >
               <PanelLeft className="w-3.5 h-3.5" />
-              <span>Source Viewer</span>
+              <span>Client Docs</span>
             </button>
 
             <button
@@ -908,7 +901,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               }`}
             >
               <PanelRight className="w-3.5 h-3.5" />
-              <span>Official ITR Form</span>
+              <span>ITR Form View</span>
             </button>
 
             <button
@@ -930,7 +923,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               className="px-3 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>{worksheetPdfDownloading ? 'Worksheet...' : 'Filing Worksheet PDF'}</span>
+              <span>{worksheetPdfDownloading ? 'Worksheet...' : 'Worksheet PDF'}</span>
             </button>
 
             <button
@@ -941,7 +934,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>{prepPdfDownloading ? 'PDF...' : 'Prep Report PDF'}</span>
+              <span>{prepPdfDownloading ? 'PDF...' : 'Summary PDF'}</span>
             </button>
 
             <button
@@ -952,7 +945,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <FileCode2 className="w-3.5 h-3.5" />
-              <span>{previewLoading ? 'Loading...' : 'Return Package Preview'}</span>
+              <span>{previewLoading ? 'Loading...' : 'Return Preview'}</span>
             </button>
 
             <button
@@ -963,7 +956,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>{excelDownloading ? 'Generating...' : 'Excel Workpaper'}</span>
+              <span>{excelDownloading ? 'Generating...' : 'Excel Sheet'}</span>
             </button>
           </div>
         </div>
@@ -971,7 +964,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
         {/* Metrics Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-500">Applicable Completeness</div>
+            <div className="text-[11px] font-medium text-slate-500">Fields Filled</div>
             <div className="mt-1 flex items-baseline justify-between">
               <span className="text-base font-bold text-slate-900 font-mono">
                 {workbench.populated_fields} / {workbench.applicable_fields || workbench.total_fields}
@@ -983,26 +976,25 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-500">Missing &amp; Manual CA Input</div>
+            <div className="text-[11px] font-medium text-slate-500">Missing Details</div>
             <div className="mt-1 flex items-baseline justify-between">
               <span className="text-base font-bold text-slate-900 font-mono">
-                {workbench.missing_fields_count}
-                {workbench.manual_input_required_count > 0 ? ` + ${workbench.manual_input_required_count} manual` : ''}
+                {Number(workbench.missing_fields_count || 0) + Number(workbench.manual_input_required_count || 0)}
               </span>
               <span className="text-[11px] text-rose-700 font-medium">
                 {workbench.missing_fields_count + (workbench.manual_input_required_count || 0) > 0
-                  ? 'Input needed'
-                  : 'All mandatory present'}
+                  ? 'Needs details'
+                  : 'All filled'}
               </span>
             </div>
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-500">Fields Requiring CA Review</div>
+            <div className="text-[11px] font-medium text-slate-500">Need CA Check</div>
             <div className="mt-1 flex items-baseline justify-between">
               <span className="text-base font-bold text-slate-900">{workbench.requires_review_count}</span>
               <span className="text-[11px] text-amber-700 font-medium">
-                {workbench.requires_review_count > 0 ? 'Verify or correct' : 'Clean review state'}
+                {workbench.requires_review_count > 0 ? 'Verify or edit' : 'All checked'}
               </span>
             </div>
           </div>
@@ -1133,9 +1125,9 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#10243E]">
-                    Center Panel · Reviewed Schedules ({workbench.schedules.length})
+                    ITR Sections ({workbench.schedules.length})
                   </h3>
-                  <span className="text-[10.5px] font-medium text-[#64748B]">Click to inspect &amp; verify</span>
+                  <span className="text-[10.5px] font-medium text-[#64748B]">Click to check</span>
                 </div>
                 <div
                   className={showSourcePanel && showOfficialPanel ? 'flex flex-wrap gap-1.5' : 'space-y-2'}
@@ -1160,13 +1152,6 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold">{sch.title}</span>
-                      <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                          isActive ? 'bg-[#17375B] text-blue-100' : 'bg-[#F5F7FB] text-[#64748B]'
-                        }`}
-                      >
-                        {sch.schedule_id}
-                      </span>
                     </div>
                     <div
                       className={`text-[11px] mt-0.5 ${
