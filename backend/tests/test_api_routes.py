@@ -107,3 +107,39 @@ def test_taxpayer_intake_workflow():
     )
     assert restore_res.status_code == 200
 
+
+def test_operations_queue_demo_isolation_and_delete_client_endpoints():
+    """Verify operations/queue respects demo_mode filter and DELETE /api/clients/{id} removes client cleanly."""
+    created = client.post(
+        "/api/clients",
+        json={
+            "id": "cli-del-test-01",
+            "pan": "ABCPD7788K",
+            "name": "Temp Delete Verify User",
+            "legal_type": "INDIVIDUAL",
+            "occupation_profile": "SALARIED",
+            "category": "Individual - Salaried",
+            "tier": "Silver",
+            "active_ay": "AY 2026-27",
+        },
+    )
+    assert created.status_code in (200, 201)
+
+    q_real = client.get("/api/firm/operations/queue?demo_mode=false")
+    assert q_real.status_code == 200
+    assert q_real.json()["summary"]["total_customers"] >= 1
+
+    q_demo = client.get("/api/firm/operations/queue?demo_mode=true")
+    assert q_demo.status_code == 200
+    # Demo queue must NEVER count real client ABCPD7788K
+    assert all(it.get("client_id") != "cli-del-test-01" for it in q_demo.json()["items"])
+
+    deleted = client.delete("/api/clients/cli-del-test-01")
+    assert deleted.status_code == 200
+    assert deleted.json()["status"] == "DELETED"
+
+    q_real_after = client.get("/api/firm/operations/queue?demo_mode=false")
+    assert q_real_after.status_code == 200
+    assert all(it.get("client_id") != "cli-del-test-01" for it in q_real_after.json()["items"])
+
+

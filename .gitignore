@@ -45,5 +45,6 @@ backend/app/storage/uploads/*
 !backend/app/storage/uploads/.gitkeep
 backend/data/private_vault/
 backend/data/acknowledgements/
+CA_Bharat_3_Users_Demo_Data.zip
 
 

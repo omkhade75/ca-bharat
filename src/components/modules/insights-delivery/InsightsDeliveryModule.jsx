@@ -1081,7 +1081,8 @@ export default function InsightsDeliveryModule() {
             <label className="block font-semibold text-slate-700 mb-1">Select Consultation Date</label>
             <input
               type="date"
-              defaultValue="2024-07-05"
+              max={new Date(Date.now() + 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
+              defaultValue={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs"
             />
           </div>

@@ -45,38 +45,44 @@ export default function MainDashboard() {
 
   const qSummary = operationsQueue?.summary || null
   const qItems = Array.isArray(operationsQueue?.items) ? operationsQueue.items : []
+  const hasActiveClients = clients.length > 0
 
-  // Real backend metrics (never hardcoded demo numbers in firm accounts)
-  const totalCustomers = qSummary?.total_customers ?? clients.length
-  const activeTaxCasesCount = qSummary?.active_tax_cases ?? taxCases.length
-  const docsAwaitingExtractionCount =
-    qSummary?.docs_awaiting_extraction ??
-    documents.filter((d) =>
-      ['UPLOADED', 'PENDING', 'PROCESSING', 'OCR_REVIEW', 'FAILED'].includes(
-        String(d.processingStatus || d.status || '').toUpperCase()
-      )
-    ).length
-  const casesWithMissingDocsCount =
-    qSummary?.cases_with_missing_docs ?? clients.filter((c) => Number(c.docsUploaded || 0) === 0).length
-  const casesWithDiscrepanciesCount =
-    qSummary?.cases_with_recon_discrepancies ??
-    taxCases.filter(
-      (tc) =>
-        tc.reconciliationItems?.some((i) => !i.isAccepted && i.status?.includes('MISMATCH')) ||
-        clients.find((c) => c.id === tc.clientId)?.discrepancyCount > 0
-    ).length
-  const casesAwaitingReviewCount =
-    qSummary?.awaiting_partner_review ??
-    taxCases.filter(
-      (tc) =>
-        !tc.approval?.isApproved &&
-        (tc.status === 'Ready for Review' ||
-          (tc.reconciliationItems?.length > 0 &&
-            tc.reconciliationItems.every((i) => i.isAccepted || i.status?.startsWith('MATCHED'))))
-    ).length
-  const casesWithPreparedWorkpapersCount =
-    qSummary?.cases_with_prepared_workpapers ??
-    taxCases.filter((tc) => tc.approval?.isApproved || documents.some((d) => d.clientId === tc.clientId)).length
+  // Real backend metrics aligned strictly with current directory scope
+  const totalCustomers = hasActiveClients ? (qSummary?.total_customers ?? clients.length) : 0
+  const activeTaxCasesCount = hasActiveClients ? (qSummary?.active_tax_cases ?? taxCases.length) : 0
+  const docsAwaitingExtractionCount = hasActiveClients
+    ? qSummary?.docs_awaiting_extraction ??
+      documents.filter((d) =>
+        ['UPLOADED', 'PENDING', 'PROCESSING', 'OCR_REVIEW', 'FAILED'].includes(
+          String(d.processingStatus || d.status || '').toUpperCase()
+        )
+      ).length
+    : 0
+  const casesWithMissingDocsCount = hasActiveClients
+    ? qSummary?.cases_with_missing_docs ?? clients.filter((c) => Number(c.docsUploaded || 0) === 0).length
+    : 0
+  const casesWithDiscrepanciesCount = hasActiveClients
+    ? qSummary?.cases_with_recon_discrepancies ??
+      taxCases.filter(
+        (tc) =>
+          tc.reconciliationItems?.some((i) => !i.isAccepted && i.status?.includes('MISMATCH')) ||
+          clients.find((c) => c.id === tc.clientId)?.discrepancyCount > 0
+      ).length
+    : 0
+  const casesAwaitingReviewCount = hasActiveClients
+    ? qSummary?.awaiting_partner_review ??
+      taxCases.filter(
+        (tc) =>
+          !tc.approval?.isApproved &&
+          (tc.status === 'Ready for Review' ||
+            (tc.reconciliationItems?.length > 0 &&
+              tc.reconciliationItems.every((i) => i.isAccepted || i.status?.startsWith('MATCHED'))))
+      ).length
+    : 0
+  const casesWithPreparedWorkpapersCount = hasActiveClients
+    ? qSummary?.cases_with_prepared_workpapers ??
+      taxCases.filter((tc) => tc.approval?.isApproved || documents.some((d) => d.clientId === tc.clientId)).length
+    : 0
 
   const totalMismatchesCount = qItems.length
     ? qItems.reduce((acc, it) => acc + Number(it.unresolved_recon_count || 0), 0)

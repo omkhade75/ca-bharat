@@ -2635,6 +2635,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               <input
                 id="sub-date-input"
                 type="date"
+                max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                 required
                 value={submissionDate}
                 onChange={(e) => setSubmissionDate(e.target.value)}
@@ -2771,6 +2772,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
               <input
                 id="ver-date-input"
                 type="date"
+                max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                 required
                 value={verifyDate}
                 onChange={(e) => setVerifyDate(e.target.value)}
@@ -2880,6 +2882,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   <input
                     id="ver-cond-dec-date-input"
                     type="date"
+                    max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                     value={verifyCondonationDecisionDate}
                     onChange={(e) => setVerifyCondonationDecisionDate(e.target.value)}
                     className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"

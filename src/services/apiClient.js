@@ -353,6 +353,19 @@ class ApiClient {
     return this._request('/api/clients')
   }
 
+  async deleteClient(clientId) {
+    return this._request(`/api/clients/${encodeURIComponent(clientId)}`, {
+      method: 'DELETE',
+    })
+  }
+
+  async clearAllClients(demoMode = false) {
+    return this._request('/api/clients', {
+      method: 'DELETE',
+      query: { demo_mode: demoMode ? 'true' : 'false' },
+    })
+  }
+
   async getClientByPan(pan) {
     return this._request(`/api/clients/${encodeURIComponent(pan)}`)
   }
@@ -1089,8 +1102,10 @@ class ApiClient {
   // ---------------------------------------------------------------------------
   // Phase 4: Operational Queue, Recon Clarifications, Private Storage & Audit Export
   // ---------------------------------------------------------------------------
-  async getOperationsQueue() {
-    return this._request('/api/firm/operations/queue')
+  async getOperationsQueue(demoMode = null) {
+    return this._request('/api/firm/operations/queue', {
+      query: typeof demoMode === 'boolean' ? { demo_mode: demoMode ? 'true' : 'false' } : null,
+    })
   }
 
   async createClarificationFromReconRow(

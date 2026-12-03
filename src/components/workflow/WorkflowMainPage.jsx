@@ -1435,62 +1435,18 @@ export default function WorkflowMainPage() {
         </div>
       </footer>
 
-      {/* SIGN IN / REGISTER FIRM / PORTAL MODAL */}
+      {/* SIGN IN MODAL */}
       <Modal
         isOpen={showSignInModal}
         onClose={() => setShowSignInModal(false)}
         title="Sign In to CA Bharat AI"
-        subtitle="Authenticate once to open your practice workspace"
+        subtitle="Sign in to open your CA workspace"
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 pb-1">
             <span className="text-[11px] font-semibold text-[var(--cb-text-secondary)]">Appearance</span>
             <ThemeSwitcher variant="segmented" size="xs" testId="landing-signin-theme-switcher" />
-          </div>
-          <div className="flex border border-[var(--cb-border)] rounded-xl p-1 bg-[var(--cb-bg-subtle)] gap-1 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setPanelTab('SIGN_IN')
-                setPanelError(null)
-              }}
-              className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                panelTab === 'SIGN_IN'
-                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
-                  : 'text-[var(--cb-text-secondary)]'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPanelTab('REGISTER')
-                setPanelError(null)
-              }}
-              className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                panelTab === 'REGISTER'
-                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
-                  : 'text-[var(--cb-text-secondary)]'
-              }`}
-            >
-              Register Firm
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPanelTab('PORTAL')
-                setPanelError(null)
-              }}
-              className={`flex-1 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                panelTab === 'PORTAL'
-                  ? 'bg-[var(--cb-card)] dark:bg-white text-[var(--cb-text)] dark:text-[#09090B] shadow-2xs border border-[var(--cb-border)]'
-                  : 'text-[var(--cb-text-secondary)]'
-              }`}
-            >
-              Client Portal
-            </button>
           </div>
 
           {panelError && (
@@ -1502,162 +1458,55 @@ export default function WorkflowMainPage() {
             </div>
           )}
 
-          {panelTab === 'SIGN_IN' && (
-            <form onSubmit={handlePanelLogin} className="space-y-3 text-xs">
-              <div>
-                <label htmlFor="landing-login-user" className="block font-semibold text-[var(--cb-text)] mb-1">
-                  Account Username / Email
-                </label>
-                <input
-                  id="landing-login-user"
-                  type="text"
-                  autoComplete="username"
-                  value={loginUsername}
-                  onChange={(e) => setLoginUsername(e.target.value)}
-                  placeholder="partner@firm.in"
-                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                />
-              </div>
-              <div>
-                <label htmlFor="landing-login-pass" className="block font-semibold text-[var(--cb-text)] mb-1">
-                  Password
-                </label>
-                <input
-                  id="landing-login-pass"
-                  type="password"
-                  autoComplete="current-password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={panelBusy}
-                className="w-full py-2.5 rounded-lg bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-blue-700 dark:hover:opacity-95 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
-              >
-                {panelBusy ? 'Signing In...' : 'Sign In & Open Workspace'}
-              </button>
-              <div className="flex items-center justify-between text-[11px] text-[var(--cb-text-secondary)] pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSignInModal(false)
-                    navigate(pendingTargetRoute || '/dashboard')
-                  }}
-                  className="hover:text-[var(--cb-text)] hover:underline cursor-pointer"
-                >
-                  Continue as Preview &rarr;
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSignInModal(false)
-                    setShowAuthModal(true)
-                  }}
-                  className="text-[var(--cb-royal)] font-semibold hover:underline cursor-pointer"
-                >
-                  Token Sign-In
-                </button>
-              </div>
-            </form>
-          )}
-
-          {panelTab === 'REGISTER' && (
-            <form onSubmit={handlePanelRegister} className="space-y-2.5 text-xs">
-              <div>
-                <label className="block font-semibold text-[var(--cb-text)] mb-1">CA Firm Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={firmForm.firmName}
-                  onChange={(e) => setFirmForm({ ...firmForm, firmName: e.target.value })}
-                  placeholder="e.g. Deshmukh & Associates"
-                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block font-semibold text-[var(--cb-text)] mb-1">ICAI FRN</label>
-                  <input
-                    type="text"
-                    value={firmForm.icaiFrn}
-                    onChange={(e) => setFirmForm({ ...firmForm, icaiFrn: e.target.value.toUpperCase() })}
-                    placeholder="e.g. 123456W"
-                    className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-[var(--cb-text)] mb-1">Partner Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={firmForm.partnerName}
-                    onChange={(e) => setFirmForm({ ...firmForm, partnerName: e.target.value })}
-                    placeholder="CA Name"
-                    className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block font-semibold text-[var(--cb-text)] mb-1">Partner Email *</label>
-                <input
-                  type="email"
-                  required
-                  value={firmForm.email}
-                  onChange={(e) => setFirmForm({ ...firmForm, email: e.target.value })}
-                  placeholder="partner@cafirm.in"
-                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-[var(--cb-text)] mb-1">Password (min 8 chars) *</label>
-                <input
-                  type="password"
-                  required
-                  value={firmForm.password}
-                  onChange={(e) => setFirmForm({ ...firmForm, password: e.target.value })}
-                  placeholder="Create strong password"
-                  className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={panelBusy}
-                className="w-full py-2.5 rounded-lg bg-[#081B33] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-[#17375B] dark:hover:opacity-95 text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>{panelBusy ? 'Creating Firm Workspace...' : 'Create CA Firm & Enter Workspace'}</span>
-              </button>
-            </form>
-          )}
-
-          {panelTab === 'PORTAL' && (
-            <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#EDF4FF] border border-blue-200 space-y-1.5">
-                <div className="flex items-center gap-2 font-bold text-[#081B33]">
-                  <UserCheck className="w-4 h-4 text-[#0D9488]" />
-                  <span>Taxpayer Self-Service Portal</span>
-                </div>
-                <p className="text-[#64748B] leading-relaxed">
-                  Invited clients sign in directly to confirm profile details, upload requested
-                  documents, answer CA clarifications, and view review summaries.
-                </p>
-              </div>
+          <form onSubmit={handlePanelLogin} className="space-y-3 text-xs">
+            <div>
+              <label htmlFor="landing-login-user" className="block font-semibold text-[var(--cb-text)] mb-1">
+                Account Username / Email
+              </label>
+              <input
+                id="landing-login-user"
+                type="text"
+                autoComplete="username"
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
+                placeholder="partner@firm.in"
+                className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="landing-login-pass" className="block font-semibold text-[var(--cb-text)] mb-1">
+                Password
+              </label>
+              <input
+                id="landing-login-pass"
+                type="password"
+                autoComplete="current-password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter password"
+                className="w-full px-3 py-2 border border-[var(--cb-input-border)] rounded-lg bg-[var(--cb-input-bg)] text-[var(--cb-input-text)] text-xs"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={panelBusy}
+              className="w-full py-2.5 rounded-lg bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-blue-700 dark:hover:opacity-95 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {panelBusy ? 'Signing In...' : 'Sign In & Open Workspace'}
+            </button>
+            <div className="flex items-center justify-end text-[11px] text-[var(--cb-text-secondary)] pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setShowSignInModal(false)
-                  navigate('/portal')
+                  navigate(pendingTargetRoute || '/dashboard')
                 }}
-                className="w-full py-2.5 rounded-lg bg-[#0D9488] hover:bg-teal-700 text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="hover:text-[var(--cb-text)] hover:underline cursor-pointer"
               >
-                <span>Open Client Portal</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                Continue as Preview &rarr;
               </button>
             </div>
-          )}
+          </form>
         </div>
       </Modal>
 

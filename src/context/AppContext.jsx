@@ -636,7 +636,7 @@ export function AppProvider({ children }) {
     )
   }
 
-  const deleteClient = (id) => {
+  const deleteClient = async (id) => {
     const target = clients.find((c) => c.id === id)
     setClients((prev) => prev.filter((c) => c.id !== id))
     setDocuments((prev) => prev.filter((d) => d.clientId !== id))
@@ -646,15 +646,50 @@ export function AppProvider({ children }) {
       const remaining = clients.filter((c) => c.id !== id)
       setActiveClientId(remaining.length > 0 ? remaining[0].id : '')
     }
+    if (apiClient.getAccessToken()) {
+      await apiClient.deleteClient(id).catch(() => null)
+      refreshOperationsQueue()
+    }
     addAuditLog('CLIENT_DELETED', `Deleted taxpayer profile ${target?.name || id} (${target?.pan || '—'}) from firm records.`)
   }
 
-  const clearAllClients = () => {
+  const clearAllClients = async () => {
     setClients([])
     setDocuments([])
     setTaxCases([])
     setConsents([])
     setActiveClientId('')
+    setBackendReconciliation(null)
+    setBackendTaxComparison(null)
+    setBackendItrSelection(null)
+    setBackendFilingPackage(null)
+    setOperationsQueue((prev) =>
+      prev
+        ? {
+            ...prev,
+            summary: {
+              ...(prev.summary || {}),
+              total_customers: 0,
+              total_cases: 0,
+              active_tax_cases: 0,
+              docs_awaiting_extraction: 0,
+              cases_with_missing_docs: 0,
+              cases_with_no_docs: 0,
+              cases_with_partial_docs: 0,
+              cases_requiring_doc_review_or_replacement: 0,
+              cases_with_all_required_docs: 0,
+              cases_with_recon_discrepancies: 0,
+              cases_with_prepared_workpapers: 0,
+              awaiting_partner_review: 0,
+            },
+            items: [],
+          }
+        : null
+    )
+    if (apiClient.getAccessToken()) {
+      await apiClient.clearAllClients(investorDemoMode).catch(() => null)
+      await refreshOperationsQueue()
+    }
     addAuditLog('CLEAR_ALL_DATA', 'Removed all taxpayer profiles from firm workspace as per user direction.')
   }
 
@@ -1445,7 +1480,7 @@ export function AppProvider({ children }) {
           apiClient.listFirmCases().then((fc) => Array.isArray(fc) && setFirmCases(fc)).catch(() => {})
         }
         if (typeof apiClient.getOperationsQueue === 'function') {
-          apiClient.getOperationsQueue().then((oq) => oq && setOperationsQueue(oq)).catch(() => {})
+          apiClient.getOperationsQueue(useDemoMode).then((oq) => oq && setOperationsQueue(oq)).catch(() => {})
         }
       }
 
@@ -1646,6 +1681,7 @@ export function AppProvider({ children }) {
     setFirmProfile(null)
     setFirmUsers([])
     setFirmCases([])
+    setOperationsQueue(null)
     // Switch workspace cleanly to isolated CA_Bharat_AI_Demo_Data preview after logout
     setClients(CA_BHARAT_DEMO_CLIENTS)
     setTaxCases(buildDemoTaxCases())
@@ -2237,10 +2273,11 @@ export function AppProvider({ children }) {
     }
   }
 
-  const refreshOperationsQueue = async () => {
+  const refreshOperationsQueue = async (demoOverride = null) => {
     if (!apiClient.getAccessToken() || authSession?.role === 'CLIENT') return null
     try {
-      const oq = await apiClient.getOperationsQueue()
+      const useDemo = typeof demoOverride === 'boolean' ? demoOverride : investorDemoMode
+      const oq = await apiClient.getOperationsQueue(useDemo)
       if (oq) setOperationsQueue(oq)
       return oq
     } catch {

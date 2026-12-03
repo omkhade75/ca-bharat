@@ -9,7 +9,7 @@ import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -495,6 +495,7 @@ def invite_client_to_portal(
 
 @router.get("/operations/queue")
 def get_firm_operations_queue(
+    demo_mode: Optional[bool] = Query(None, description="When set, filters queue to synthetic demo cases (true) or real clients (false)"),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
@@ -512,6 +513,8 @@ def get_firm_operations_queue(
         )
 
     case_query = db.query(DBTaxCase).filter(DBTaxCase.firm_id == actor.firm_id)
+    if demo_mode is not None:
+        case_query = case_query.filter(DBTaxCase.is_synthetic_demo == bool(demo_mode))
     if actor.role == "CA_STAFF":
         if not actor.allowed_case_ids and not actor.assigned_client_ids:
             return {"firm_id": actor.firm_id, "summary": {"total_cases": 0}, "items": []}
@@ -536,6 +539,8 @@ def get_firm_operations_queue(
             for al in TaxpayerRepository(db).get_all_audit_logs(limit=8, firm_id=actor.firm_id)
         ]
         cust_q = db.query(DBClientProfile).filter(DBClientProfile.firm_id == actor.firm_id)
+        if demo_mode is not None:
+            cust_q = cust_q.filter(DBClientProfile.is_synthetic_demo == bool(demo_mode))
         if actor.role == "CA_STAFF" and actor.assigned_client_ids:
             cust_q = cust_q.filter(DBClientProfile.id.in_(actor.assigned_client_ids))
         return {
@@ -564,9 +569,12 @@ def get_firm_operations_queue(
             "items": [],
         }
 
+    client_q = db.query(DBClientProfile).filter(DBClientProfile.firm_id == actor.firm_id)
+    if demo_mode is not None:
+        client_q = client_q.filter(DBClientProfile.is_synthetic_demo == bool(demo_mode))
     client_map = {
         c.id: c
-        for c in db.query(DBClientProfile).filter(DBClientProfile.firm_id == actor.firm_id).all()
+        for c in client_q.all()
     }
     canon_map = {
         cn.case_id: cn

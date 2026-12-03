@@ -7,15 +7,33 @@ Persists all client records cleanly to DB via TaxpayerRepository + creates TaxCa
 import json
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, Depends
-from typing import List
+from fastapi import APIRouter, HTTPException, Depends, Query
+from typing import List, Optional
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
-from ..db.models import DBTaxCase, DBCaseAssignment
+from ..db.models import (
+    DBUser,
+    DBClientProfile,
+    DBTaxCase,
+    DBCaseAssignment,
+    DBClientInvitation,
+    DBUploadedDocument,
+    DBReconciliationItem,
+    DBTaxComputation,
+    DBDPDPConsent,
+    DBCanonicalTaxCase,
+    DBCanonicalFieldEntry,
+    DBCanonicalFieldAudit,
+    DBClientClarification,
+    DBFilingApproval,
+    DBFilingLifecycleEvent,
+    DBFilingAcknowledgement,
+)
 from ..db.repository import TaxpayerRepository
 from ..models.client_models import ClientProfile, DPDPConsentRecord
 from ..services.case_manager import case_manager
+from ..services.storage_service import secure_delete_file
 from ..services.tenant_resolver import (
     db_client_to_profile,
     resolve_authorized_client,
@@ -265,3 +283,133 @@ def update_taxpayer_intake(
         category="Intake Discovery",
     )
     return {"status": "SUCCESS", "client_id": updated.id, "pan": updated.pan, "intake_discovery": updated.intake_discovery}
+
+
+def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBClientProfile]) -> int:
+    if not client_rows:
+        return 0
+    client_ids = [c.id for c in client_rows]
+    client_pans = [c.pan for c in client_rows if c.pan]
+    case_ids = [
+        tc.id
+        for tc in db.query(DBTaxCase)
+        .filter(DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids))
+        .all()
+    ]
+    # Clear linked user pointers safely before deleting taxpayer rows
+    db.query(DBUser).filter(DBUser.firm_id == firm_id, DBUser.linked_client_id.in_(client_ids)).update(
+        {"linked_client_id": None}, synchronize_session=False
+    )
+    db.query(DBClientInvitation).filter(
+        DBClientInvitation.firm_id == firm_id, DBClientInvitation.client_id.in_(client_ids)
+    ).delete(synchronize_session=False)
+
+    docs = (
+        db.query(DBUploadedDocument)
+        .filter(DBUploadedDocument.firm_id == firm_id, DBUploadedDocument.client_id.in_(client_ids))
+        .all()
+    )
+    for d in docs:
+        if d.storage_path:
+            secure_delete_file(d.storage_path)
+        db.delete(d)
+
+    if case_ids:
+        canon_ids = [
+            cn.id
+            for cn in db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.case_id.in_(case_ids)).all()
+        ]
+        if canon_ids:
+            db.query(DBCanonicalFieldAudit).filter(DBCanonicalFieldAudit.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
+            db.query(DBCanonicalFieldEntry).filter(DBCanonicalFieldEntry.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
+        db.query(DBClientClarification).filter(DBClientClarification.case_id.in_(case_ids)).delete(synchronize_session=False)
+        db.query(DBFilingApproval).filter(DBFilingApproval.case_id.in_(case_ids)).delete(synchronize_session=False)
+        db.query(DBFilingLifecycleEvent).filter(DBFilingLifecycleEvent.case_id.in_(case_ids)).delete(synchronize_session=False)
+        db.query(DBFilingAcknowledgement).filter(DBFilingAcknowledgement.case_id.in_(case_ids)).delete(synchronize_session=False)
+        db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.case_id.in_(case_ids)).delete(synchronize_session=False)
+        db.query(DBCaseAssignment).filter(DBCaseAssignment.case_id.in_(case_ids)).delete(synchronize_session=False)
+
+    db.query(DBReconciliationItem).filter(
+        DBReconciliationItem.firm_id == firm_id, DBReconciliationItem.client_id.in_(client_ids)
+    ).delete(synchronize_session=False)
+    db.query(DBTaxComputation).filter(
+        DBTaxComputation.firm_id == firm_id, DBTaxComputation.client_id.in_(client_ids)
+    ).delete(synchronize_session=False)
+    db.query(DBDPDPConsent).filter(
+        DBDPDPConsent.firm_id == firm_id, DBDPDPConsent.client_id.in_(client_ids)
+    ).delete(synchronize_session=False)
+    db.query(DBTaxCase).filter(
+        DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids)
+    ).delete(synchronize_session=False)
+    db.query(DBClientProfile).filter(
+        DBClientProfile.firm_id == firm_id, DBClientProfile.id.in_(client_ids)
+    ).delete(synchronize_session=False)
+    db.commit()
+
+    if firm_id == DEFAULT_FIRM_ID:
+        for pan in client_pans:
+            case_manager.clients.pop(pan, None)
+    return len(client_ids)
+
+
+@router.delete("")
+def clear_firm_clients(
+    demo_mode: bool = Query(False, description="Clear synthetic demo clients when True, or real clients when False"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Deletes all clients (real or demo) inside actor.firm_id. Restricted to CA_PARTNER."""
+    if actor.role != "CA_PARTNER":
+        raise HTTPException(status_code=403, detail="Only a CA Partner can clear the client directory.")
+    rows = (
+        db.query(DBClientProfile)
+        .filter(
+            DBClientProfile.firm_id == actor.firm_id,
+            DBClientProfile.is_synthetic_demo == bool(demo_mode),
+        )
+        .all()
+    )
+    deleted_count = _purge_clients_and_records(db, actor.firm_id, rows)
+    TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="CLEAR_ALL_CLIENTS",
+        details=f"Cleared {deleted_count} client profile(s) ({'sample demo' if demo_mode else 'firm directory'}) from database.",
+        category="Firm Administration",
+    )
+    return {"status": "CLEARED", "deleted_count": deleted_count}
+
+
+@router.delete("/{client_id}")
+def delete_single_client(
+    client_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Deletes one client and all associated tax records inside actor.firm_id."""
+    if actor.role not in ("CA_PARTNER", "CA_STAFF"):
+        raise HTTPException(status_code=403, detail="CA role required to remove client records.")
+    row = (
+        db.query(DBClientProfile)
+        .filter(
+            DBClientProfile.firm_id == actor.firm_id,
+            (DBClientProfile.id == client_id) | (DBClientProfile.pan == client_id.upper()),
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Client profile not found in firm directory.")
+    if actor.role == "CA_STAFF" and actor.assigned_client_ids and row.id not in actor.assigned_client_ids:
+        raise HTTPException(status_code=403, detail="Access denied for unassigned client record.")
+    name, pan = row.name, row.pan
+    _purge_clients_and_records(db, actor.firm_id, [row])
+    TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="CLIENT_DELETED",
+        client_name=name,
+        pan=pan,
+        details=f"Deleted client profile {name} ({pan}) from database.",
+        category="Firm Administration",
+    )
+    return {"status": "DELETED", "client_id": client_id}

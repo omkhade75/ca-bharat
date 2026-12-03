@@ -187,180 +187,51 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
             </div>
           )}
 
-          <div className="flex border border-slate-200 rounded-lg p-1 bg-slate-50 gap-1">
-            <button
-              type="button"
-              onClick={() => setAuthTab('CREDENTIALS')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                authTab === 'CREDENTIALS'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthTab('REGISTER_FIRM')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                authTab === 'REGISTER_FIRM'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Register Firm
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthTab('TOKEN')}
-              className={`flex-1 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                authTab === 'TOKEN'
-                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Bearer Token
-            </button>
-          </div>
+          <form onSubmit={handleCredentialsSubmit} className="space-y-3">
+            <div>
+              <label htmlFor="auth-username" className="block font-semibold text-slate-700 mb-1">
+                Account Username / Email
+              </label>
+              <input
+                id="auth-username"
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="user@firm.domain"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="auth-credential" className="block font-semibold text-slate-700 mb-1">
+                Password / Credential
+              </label>
+              <input
+                id="auth-credential"
+                type="password"
+                autoComplete="current-password"
+                value={credential}
+                onChange={(e) => setCredential(e.target.value)}
+                placeholder="Enter account password"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs"
+              />
+            </div>
 
-          {authTab === 'CREDENTIALS' ? (
-            <form onSubmit={handleCredentialsSubmit} className="space-y-3">
-              <div>
-                <label htmlFor="auth-username" className="block font-semibold text-slate-700 mb-1">
-                  Account Username / Email
-                </label>
-                <input
-                  id="auth-username"
-                  type="text"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="user@firm.domain"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs"
-                />
-              </div>
-              <div>
-                <label htmlFor="auth-credential" className="block font-semibold text-slate-700 mb-1">
-                  Password / Credential
-                </label>
-                <input
-                  id="auth-credential"
-                  type="password"
-                  autoComplete="current-password"
-                  value={credential}
-                  onChange={(e) => setCredential(e.target.value)}
-                  placeholder="Enter account password"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs"
-                />
-              </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 flex items-start gap-2">
+              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+              <span>
+                Firm, role (Partner, Staff, or Taxpayer Client), and case access are verified on the server.
+              </span>
+            </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 flex items-start gap-2">
-                <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
-                <span>
-                  Firm, role (Partner, Staff, or Taxpayer Client), and case access are enforced strictly on the backend server.
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
-              >
-                {isSubmitting ? 'Verifying Session...' : 'Authenticate Backend Session'}
-              </button>
-            </form>
-          ) : authTab === 'REGISTER_FIRM' ? (
-            <form onSubmit={handleRegisterFirmSubmit} className="space-y-2.5">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">CA Firm Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={firmForm.firmName}
-                  onChange={(e) => setFirmForm({ ...firmForm, firmName: e.target.value })}
-                  placeholder="e.g. Deshmukh & Associates"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">ICAI FRN</label>
-                  <input
-                    type="text"
-                    value={firmForm.icaiFrn}
-                    onChange={(e) => setFirmForm({ ...firmForm, icaiFrn: e.target.value.toUpperCase() })}
-                    placeholder="e.g. 123456W"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Partner Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={firmForm.partnerName}
-                    onChange={(e) => setFirmForm({ ...firmForm, partnerName: e.target.value })}
-                    placeholder="CA Name"
-                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Partner Email *</label>
-                <input
-                  type="email"
-                  required
-                  value={firmForm.email}
-                  onChange={(e) => setFirmForm({ ...firmForm, email: e.target.value })}
-                  placeholder="partner@cafirm.in"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Password (min 8 chars) *</label>
-                <input
-                  type="password"
-                  required
-                  value={firmForm.password}
-                  onChange={(e) => setFirmForm({ ...firmForm, password: e.target.value })}
-                  placeholder="Create strong password"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>{isSubmitting ? 'Creating Firm Workspace...' : 'Create CA Firm & Partner Account'}</span>
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleTokenSubmit} className="space-y-3">
-              <div>
-                <label htmlFor="auth-bearer-token" className="block font-semibold text-slate-700 mb-1">
-                  Signed Backend Bearer Token
-                </label>
-                <textarea
-                  id="auth-bearer-token"
-                  rows={3}
-                  value={rawToken}
-                  onChange={(e) => setRawToken(e.target.value)}
-                  placeholder="Paste signed Bearer token issued by FastAPI backend..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-[11px]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>{isSubmitting ? 'Validating Token...' : 'Connect with Bearer Token'}</span>
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
+            >
+              {isSubmitting ? 'Verifying Session...' : 'Authenticate Backend Session'}
+            </button>
+          </form>
         </div>
       </div>
     </div>,

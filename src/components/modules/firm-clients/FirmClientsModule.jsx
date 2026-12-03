@@ -1572,6 +1572,7 @@ export default function FirmClientsModule() {
                   <label className="block font-semibold text-slate-700 mb-1">Date of Birth</label>
                   <input
                     type="date"
+                    max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                     value={formData.dobOrDoi}
                     onChange={(e) => setFormData({ ...formData, dobOrDoi: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
@@ -1619,6 +1620,7 @@ export default function FirmClientsModule() {
                   <label className="block font-semibold text-slate-700 mb-1">HUF Deed Date</label>
                   <input
                     type="date"
+                    max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                     value={formData.hufDeedDate}
                     onChange={(e) => setFormData({ ...formData, hufDeedDate: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"
