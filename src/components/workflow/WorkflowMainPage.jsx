@@ -560,32 +560,32 @@ export default function WorkflowMainPage() {
           />
 
           <div className="relative max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-14 py-12 sm:py-16 lg:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-              {/* Left Copy Column */}
-              <div className="lg:col-span-5 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200 text-[#2563EB] shadow-2xs dark:bg-[#191815] dark:border-[#3D3A33] dark:text-[#F5F2EB] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-[11px] font-semibold">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Copy Column — Dominant Hero Typography */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-blue-200 text-[#2563EB] shadow-2xs dark:bg-[#191815] dark:border-[#3D3A33] dark:text-[#F5F2EB] dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-xs font-semibold">
                   <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#5EEAD4]" />
                   <span>Built for India&apos;s Chartered Accountants</span>
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.55rem] font-extrabold font-hero-display leading-[1.03] text-[#10243E] dark:text-white">
-                  <span className="block font-bold text-[#10243E] dark:text-[#F5F2EB]">Your expertise.</span>
-                  <span className="block font-bold text-[#10243E] dark:text-[#F5F2EB]">Our intelligence.</span>
-                  <span className="block mt-1 font-extrabold bg-gradient-to-r from-[#2563EB] via-[#6155F5] to-[#059669] dark:from-[#FFFFFF] dark:via-[#EAE6DC] dark:to-[#5EEAD4] bg-clip-text text-transparent">
+                <h1 className="text-[2.65rem] sm:text-[3.6rem] lg:text-[3.85rem] xl:text-[4.55rem] 2xl:text-[5rem] font-extrabold font-hero-display leading-[0.98] tracking-[-0.04em] text-[#10243E] dark:text-white">
+                  <span className="block font-extrabold text-[#10243E] dark:text-[#F5F2EB]">Your expertise.</span>
+                  <span className="block font-extrabold text-[#10243E] dark:text-[#F5F2EB]">Our intelligence.</span>
+                  <span className="block mt-1.5 font-extrabold bg-gradient-to-r from-[#2563EB] via-[#6155F5] to-[#059669] dark:from-[#FFFFFF] dark:via-[#EAE6DC] dark:to-[#5EEAD4] bg-clip-text text-transparent">
                     Unlimited possibilities.
                   </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-[#475569] dark:text-[#EAE6DC] leading-relaxed max-w-md">
-                  Tax preparation, review, and client insights in one workspace.
+                <p className="text-lg sm:text-xl text-[#475569] dark:text-[#EAE6DC] leading-relaxed max-w-xl font-medium">
+                  Tax preparation, review, and client insights in one intelligent workspace.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
                     type="button"
                     data-testid="hero-explore-workspace-btn"
                     onClick={() => handleExploreWorkspace('/dashboard')}
-                    className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-white dark:to-[#EAE6DC] hover:opacity-95 text-white dark:text-[#09090B] text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-600/20 dark:shadow-black/60 cursor-pointer"
+                    className="px-7 py-4 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#6155F5] dark:from-white dark:to-[#EAE6DC] hover:opacity-95 text-white dark:text-[#09090B] text-[15px] font-bold inline-flex items-center gap-2.5 shadow-lg shadow-blue-600/20 dark:shadow-black/60 cursor-pointer hover:-translate-y-0.5 transition-all"
                   >
                     <span>Explore CA Bharat AI</span>
                     <ArrowRight className="w-4 h-4 text-[#5EEAD4] dark:text-[#09090B]" />
@@ -595,36 +595,36 @@ export default function WorkflowMainPage() {
                     type="button"
                     data-testid="hero-experience-demo-btn"
                     onClick={() => handleOpenDemo()}
-                    className="px-6 py-3.5 rounded-xl bg-white/90 hover:bg-white border border-[#CBD5E1] text-[#10243E] shadow-xs dark:bg-[#191815] dark:hover:bg-[#24211D] dark:border-[#3D3A33] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    className="px-7 py-4 rounded-xl bg-white/95 hover:bg-white border border-[#CBD5E1] text-[#10243E] shadow-xs dark:bg-[#191815] dark:hover:bg-[#24211D] dark:border-[#3D3A33] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12)] text-[15px] font-bold inline-flex items-center gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-all"
                   >
                     <PlayCircle className="w-4 h-4 text-[#2563EB] dark:text-[#5EEAD4]" />
                     <span>Experience a Demo</span>
                   </button>
                 </div>
 
-                <p className="text-xs font-medium text-[#64748B] dark:text-[#B6B0A4] pt-0.5">
+                <p className="text-xs font-semibold tracking-wide text-[#64748B] dark:text-[#B6B0A4] pt-0.5">
                   AI assists · Rules calculate · CA decides
                 </p>
               </div>
 
-              {/* Right Visual Composition Column */}
-              <div className="lg:col-span-7 relative">
-                <div className="relative mx-auto w-full max-w-3xl pt-4 pb-6 sm:px-4">
+              {/* Right Visual Composition Column — Compact Focused Preview */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto lg:ml-auto lg:mr-0 w-full max-w-[440px] xl:max-w-[475px] pt-4 pb-5 sm:px-3">
                   {/* Subtle connecting lines behind cards (desktop/tablet) */}
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 640 420"
-                    className="hidden sm:block pointer-events-none absolute inset-0 w-full h-full opacity-55 dark:opacity-45"
+                    className="hidden sm:block pointer-events-none absolute inset-0 w-full h-full opacity-50 dark:opacity-40"
                   >
                     <path
-                      d="M 90 60 C 170 60, 175 130, 235 140"
+                      d="M 80 55 C 150 55, 165 115, 220 125"
                       fill="none"
                       stroke={isDark ? '#EAE6DC' : '#0D9488'}
                       strokeWidth="1.5"
                       strokeDasharray="4 4"
                     />
                     <path
-                      d="M 160 355 C 245 355, 290 305, 370 295"
+                      d="M 150 355 C 235 355, 280 305, 350 295"
                       fill="none"
                       stroke={isDark ? '#5EEAD4' : '#2563EB'}
                       strokeWidth="1.5"
@@ -633,39 +633,39 @@ export default function WorkflowMainPage() {
                   </svg>
 
                   {/* Top-Left Floating Document Card */}
-                  <div className="sm:absolute sm:top-0 sm:left-0 z-20 mb-3 sm:mb-0 rounded-xl bg-white/95 border border-[#CBD5E1] text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-4 py-3 shadow-xl cb-float max-w-xs">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#EDF4FF] border border-blue-200 text-[#0D9488] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#5EEAD4] flex items-center justify-center">
-                        <FileText className="w-4 h-4" />
+                  <div className="sm:absolute sm:-top-1 sm:left-0 z-20 mb-2.5 sm:mb-0 rounded-xl bg-white/95 border border-[#CBD5E1] text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-3 py-2 shadow-lg cb-float max-w-[270px]">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-[#EDF4FF] border border-blue-200 text-[#0D9488] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#5EEAD4] flex items-center justify-center shrink-0">
+                        <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#5EEAD4]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#5EEAD4]">
                           Documents Organized
                         </p>
-                        <p className="text-xs font-semibold text-[#10243E] dark:text-white">
+                        <p className="text-[11px] font-semibold text-[#10243E] dark:text-white">
                           Form 16 · 26AS · AIS/TIS · ₹9,60,000
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Center Main Frosted Composition Card (Cropped Actual ITR-1 + Regime Chart) */}
-                  <div className="relative z-10 rounded-2xl bg-white dark:bg-[#191815] text-[#081B33] dark:text-white border border-blue-200/85 dark:border-[#3D3A33] shadow-2xl dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14),0_20px_50px_rgba(0,0,0,0.75)] overflow-hidden sm:mt-8">
-                    <div className="px-4 py-2.5 bg-[#10243E] dark:bg-[#11100E] text-white flex items-center justify-between gap-2 text-xs border-b border-transparent dark:border-[#302D27]">
+                  {/* Center Main Frosted Composition Card (Compact ITR-1 + Regime Chart) */}
+                  <div className="relative z-10 rounded-2xl bg-white dark:bg-[#191815] text-[#081B33] dark:text-white border border-blue-200/85 dark:border-[#3D3A33] shadow-xl dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14),0_18px_42px_rgba(0,0,0,0.75)] overflow-hidden sm:mt-6">
+                    <div className="px-3.5 py-2 bg-[#10243E] dark:bg-[#11100E] text-white flex items-center justify-between gap-2 text-[11px] border-b border-transparent dark:border-[#302D27]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="px-2 py-0.5 rounded bg-[#2563EB] dark:bg-white dark:text-[#09090B] text-white font-bold text-[10px] shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-[#2563EB] dark:bg-white dark:text-[#09090B] text-white font-bold text-[9.5px] shrink-0">
                           ITR-1
                         </span>
                         <span className="font-semibold truncate">
                           Rahul Sharma · AY 2026-27
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[9.5px] font-semibold whitespace-nowrap shrink-0">
                         Draft Preview
                       </span>
                     </div>
 
-                    <div className="p-3 sm:p-4 space-y-3 bg-[#EDF4FF]/65 dark:bg-[#141311]">
+                    <div className="p-2.5 sm:p-3 space-y-2 bg-[#EDF4FF]/65 dark:bg-[#141311]">
                       <img
                         src="/previews/v2-studio-kpi-crop.png"
                         alt="Actual preparation studio readiness cards for synthetic ITR-1 case Rahul Sharma AY 2026-27"
@@ -684,22 +684,22 @@ export default function WorkflowMainPage() {
                   </div>
 
                   {/* Bottom Floating Financial Review Indicator */}
-                  <div className="sm:absolute sm:-bottom-2 sm:left-4 z-20 mt-3 sm:mt-0 rounded-xl bg-white/95 border border-emerald-200 text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-4 py-2.5 shadow-xl cb-float-delayed inline-flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#34D399] flex items-center justify-center">
-                      <CheckCircle2 className="w-4 h-4" />
+                  <div className="sm:absolute sm:-bottom-2 sm:left-2 z-20 mt-2.5 sm:mt-0 rounded-xl bg-white/95 border border-emerald-200 text-[#10243E] dark:bg-[#191815]/95 dark:border-[#47433B] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.14)] backdrop-blur-md px-3 py-2 shadow-lg cb-float-delayed inline-flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-[#24211D] dark:border-[#47433B] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
+                      <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
                         Financial Review Match
                       </p>
-                      <p className="text-xs font-semibold text-[#10243E] dark:text-white">
-                        TDS Variance Reconciled · ₹48,000 Credit
+                      <p className="text-[11px] font-semibold text-[#10243E] dark:text-white">
+                        TDS Reconciled · ₹48,000 Credit
                       </p>
                     </div>
                   </div>
 
                   {/* Bottom-Right Floating Annual Insights Mini Card */}
-                  <div className="cb-preserve-light hidden sm:block sm:absolute sm:-bottom-3 sm:right-0 z-20 w-44 rounded-xl bg-white border border-indigo-200 dark:border-[#47433B] p-2 shadow-2xl cb-float">
+                  <div className="cb-preserve-light hidden sm:block sm:absolute sm:-bottom-3 sm:right-0 z-20 w-32 xl:w-36 rounded-xl bg-white border border-indigo-200 dark:border-[#47433B] p-1.5 shadow-xl cb-float">
                     <img
                       src="/previews/v2-insights-donut-crop.png"
                       alt="Annual income composition chart preview for Rahul Sharma"
