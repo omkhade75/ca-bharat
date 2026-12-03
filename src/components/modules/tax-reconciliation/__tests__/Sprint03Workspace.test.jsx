@@ -119,6 +119,43 @@ describe('Sprint 03 Frontend Workspace, Copy, Dashboard & Insights Suite', () =>
     expect(setActiveClientId).toHaveBeenCalledWith('c2')
   })
 
+  it('CustomerWorkspaceBar transitions from empty activeClient to populated activeClient without hook-order error', () => {
+    const emptyCtx = {
+      clients: [],
+      activeClient: null,
+      setActiveClientId: vi.fn(),
+      activeTaxCase: null,
+      activeClientDocs: [],
+      backendReconciliation: null,
+      backendTaxComparison: null,
+      operationsQueue: null,
+      activeAy: 'AY 2026-27',
+    }
+    const populatedCtx = {
+      ...emptyCtx,
+      clients: [{ id: 'c1', name: 'Rahul Sharma', pan: 'DEMO-01', itrType: 'ITR-1' }],
+      activeClient: { id: 'c1', name: 'Rahul Sharma', pan: 'DEMO-01', itrType: 'ITR-1' },
+    }
+
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/document-intelligence?tab=VAULT&stage=2']}>
+        <AppContext.Provider value={emptyCtx}>
+          <CustomerWorkspaceBar />
+        </AppContext.Provider>
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('customer-workspace-empty')).toBeTruthy()
+
+    rerender(
+      <MemoryRouter initialEntries={['/document-intelligence?tab=VAULT&stage=2']}>
+        <AppContext.Provider value={populatedCtx}>
+          <CustomerWorkspaceBar />
+        </AppContext.Provider>
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('customer-workspace-header')).toBeTruthy()
+  })
+
   it('MainDashboard renders 7 genuine backend KPIs without invented metrics', () => {
     const ctx = {
       clients: [{ id: 'c1', name: 'Rahul', pan: 'DEMO-01', itrType: 'ITR-1', status: 'Ready for Review', category: 'Salaried' }],

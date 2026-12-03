@@ -45,6 +45,11 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
     activeDocBreakdown,
   } = useApp() || {}
 
+  const checklistItems = React.useMemo(
+    () => (activeClient ? generateDynamicChecklist(activeClient, activeTaxCase) : []),
+    [activeClient, activeTaxCase]
+  )
+
   const isWorkspaceRoute = WORKSPACE_ROUTE_PREFIXES.some((p) => location.pathname.startsWith(p))
   if (!isWorkspaceRoute) {
     return null
@@ -100,10 +105,6 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
   const ayLabel = activeClient.activeAY || activeTaxCase?.assessmentYear || activeAy || 'AY 2026-27'
   const selectedItr =
     backendTaxComparison?.recommendedItr || activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'
-  const checklistItems = React.useMemo(
-    () => (activeClient ? generateDynamicChecklist(activeClient, activeTaxCase) : []),
-    [activeClient, activeTaxCase]
-  )
   const docsUploaded = stageSummary.docCount
   const docsRequired = Math.max(
     docsUploaded,
