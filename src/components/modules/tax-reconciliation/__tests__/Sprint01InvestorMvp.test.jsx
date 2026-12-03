@@ -301,7 +301,7 @@ describe('Sprint 01 Investor MVP UI Integration', () => {
       expect(screen.getByText(/Ramesh Kirana Store/)).toBeInTheDocument()
       expect(screen.getByText(/Apex Tech Solutions Pvt Ltd/)).toBeInTheDocument()
       expect(screen.getByText(/Ananya Verma/)).toBeInTheDocument()
-      expect(screen.getAllByText(/Synthetic Demo Ref/i).length).toBe(4)
+      expect(screen.getAllByText(/Sample File/i).length).toBe(4)
     })
 
     // Toggle back to Real Clients -> synthetic demo records hidden cleanly from real directory

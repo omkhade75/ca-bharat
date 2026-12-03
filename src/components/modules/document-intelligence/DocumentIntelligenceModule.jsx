@@ -554,70 +554,84 @@ export default function DocumentIntelligenceModule() {
         className="hidden"
       />
 
-      {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-[#10243E] px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
-              Engine 1 · Tax Intelligence
-            </span>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] font-display">Document Intelligence</h1>
+      {/* Unified Client Documents Header Card */}
+      <div className="bg-white dark:bg-[#1E151B] p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] dark:border-[#382831] shadow-xs space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#10243E] dark:text-[#FAF5F0] font-display">
+                Client Documents
+              </h1>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#291C24] text-[#172B45] dark:text-[#FAF5F0] border border-[#E2E8F0] dark:border-[#4D3744]">
+                {activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'} · {effectiveAy}
+              </span>
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 cb-num">
+                {receivedCount} of {requiredCount} Received
+              </span>
+            </div>
+            <p className="text-xs text-[#64748B] dark:text-[#C8B8C1]">
+              Document checklist for <span className="font-semibold text-[#10243E] dark:text-[#FAF5F0]">{activeClient.name}</span> ({activeClient.pan}) — upload Form 16, 26AS, AIS, and bank statements (PDF, Excel, CSV, or photos).
+            </p>
           </div>
-          <p className="text-xs font-semibold text-[#0D9488] mt-1">
-            From documents to structured financial intelligence.
-          </p>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Tailored document checklist, drag-and-drop upload, source previews, and rule-checked extraction for{' '}
-            <span className="font-semibold text-[#10243E]">{activeClient.name}</span> ({activeClient.pan}) •{' '}
-            <span className="font-semibold text-[#2563EB]">{effectiveAy}</span>
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={handleOpenOutreachModal}
+              title="Create a ready-to-send email or WhatsApp request for any missing client documents"
+              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Send className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#A78BFA]" />
+              <span>{t('request_missing_docs')}</span>
+            </button>
+
+            <button
+              onClick={() => setIsTaxDiscoveryOpen(true)}
+              title="Update client income sources (Salary, Rent, Business, Capital Gains) to refresh checklist"
+              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#D8A47F]" />
+              <span>{t('intake_discovery')}</span>
+            </button>
+
+            <button
+              onClick={handleStartExtraction}
+              disabled={isSimulatingExtraction || activeClientDocs.length === 0}
+              title="Read all uploaded client files and pull out income and TDS figures"
+              className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
+                isSimulatingExtraction || activeClientDocs.length === 0
+                  ? 'bg-slate-400 dark:bg-[#3B2A34] cursor-not-allowed opacity-80'
+                  : 'bg-[#10243E] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-[#17375B] dark:hover:opacity-95 cursor-pointer'
+              }`}
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-[#2DD4BF] dark:text-white'}`} />
+              <span>
+                {isSimulatingExtraction ? 'Reading Files...' : t('run_doc_intelligence')}
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            onClick={handleOpenOutreachModal}
-            title="Create a ready-to-send email or WhatsApp request for any missing client documents"
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#E2E8F0] hover:bg-[#F5F7FB] text-[#172B45] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Send className="w-3.5 h-3.5 text-[#2563EB]" />
-            <span>{t('request_missing_docs')}</span>
-          </button>
-
-          <button
-            onClick={() => setIsTaxDiscoveryOpen(true)}
-            title="Edit client income sources (Salary, House Rent, Business, Capital Gains) to update required documents"
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-[#E2E8F0] hover:bg-[#F5F7FB] text-[#172B45] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#0D9488]" />
-            <span>{t('intake_discovery')}</span>
-          </button>
-
-          <button
-            onClick={handleStartExtraction}
-            disabled={isSimulatingExtraction || activeClientDocs.length === 0}
-            title="Read all uploaded PDFs and verify numbers with 2-layer Python checks"
-            className={`px-4 py-2 text-xs font-bold rounded-lg text-white transition-all flex items-center gap-2 shadow-xs whitespace-nowrap shrink-0 ${
-              isSimulatingExtraction || activeClientDocs.length === 0
-                ? 'bg-slate-400 cursor-not-allowed opacity-80'
-                : 'bg-[#10243E] hover:bg-[#17375B] cursor-pointer'
-            }`}
-          >
-            <Sparkles className={`w-3.5 h-3.5 ${isSimulatingExtraction ? 'animate-spin' : 'text-[#2DD4BF]'}`} />
-            <span>
-              {isSimulatingExtraction ? 'Extracting PDFs...' : t('run_doc_intelligence')}
-            </span>
-          </button>
+        {/* Clean Progress Bar */}
+        <div className="flex items-center gap-3 pt-1">
+          <div className="flex-1 bg-slate-100 dark:bg-[#291C24] rounded-full h-2 overflow-hidden">
+            <div
+              className="bg-[#10B981] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#D8A47F] h-2 rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}%` }}
+            />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600 dark:text-[#C8B8C1] whitespace-nowrap cb-num">
+            {Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}% complete
+          </span>
         </div>
       </div>
 
       {/* Upload Notification Alerts */}
-      {/* Backend Auth Status / Error Strip */}
       {!authSession?.access_token && (
-        <div className="bg-slate-900 text-slate-100 border border-slate-700 px-4 py-3 rounded-xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="bg-slate-900 dark:bg-[#241920] text-slate-100 border border-slate-700 dark:border-[#382831] px-4 py-3 rounded-xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              Backend API requires authentication for real PDF upload, deterministic extraction, and CA corrections. Local preview data only is displayed while signed out.
+              Sign in to upload real PDF files and read client figures. Showing sample preview while signed out.
             </span>
           </div>
           <button
@@ -625,7 +639,7 @@ export default function DocumentIntelligenceModule() {
             onClick={() => setShowAuthModal(true)}
             className="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-semibold hover:bg-slate-100 shrink-0 cursor-pointer"
           >
-            Sign In to Backend API
+            Sign In
           </button>
         </div>
       )}
@@ -642,7 +656,7 @@ export default function DocumentIntelligenceModule() {
               onClick={() => setShowAuthModal(true)}
               className="px-2.5 py-1 rounded bg-rose-700 text-white font-semibold hover:bg-rose-800 cursor-pointer"
             >
-              Authenticate
+              Sign In
             </button>
             <button
               type="button"
@@ -669,7 +683,7 @@ export default function DocumentIntelligenceModule() {
                 onClick={() => navigate('/firm-clients')}
                 className="px-2.5 py-1 rounded bg-rose-700 text-white font-semibold hover:bg-rose-800 cursor-pointer"
               >
-                Update PAN in Directory
+                Update PAN in Client List
               </button>
             )}
             <button onClick={() => setUploadError(null)} className="text-rose-600 hover:text-rose-900 cursor-pointer">
@@ -691,178 +705,138 @@ export default function DocumentIntelligenceModule() {
         </div>
       )}
 
-      {/* Dynamic Personalised Checklist Header Banner */}
-      <div className="bg-[#10243E] text-white rounded-2xl p-5 border border-[#17375B] shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#17375B] text-blue-100 border border-[#2B4C7E]">
-                Customer Checklist • {activeClient.legalType || 'INDIVIDUAL'}
-              </span>
-              <span className="text-xs font-mono font-medium text-slate-300">
-                {effectiveAy}
-              </span>
-              <span className="text-xs font-mono text-teal-200 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-400/30">
-                Form: {activeClient.itrType || activeTaxCase?.filingForm || 'ITR-1'}
-              </span>
-            </div>
-            <h3 className="text-base font-bold text-white mt-1.5 font-display">
-              Dynamic Document Checklist for {activeClient.name}
-            </h3>
-            <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-              Tailored requirements based on income profile. Supports PDF, CSV, XLSX, and scanned image statements with SHA-256 checksums.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4 shrink-0 bg-[#17375B] p-3 rounded-xl border border-[#2B4C7E]">
-            <div className="text-right">
-              <span className="text-[10px] uppercase font-semibold text-slate-300 block">Collection Status</span>
-              <span className="text-sm font-bold text-[#34D399] cb-num">
-                {receivedCount} of {requiredCount} Collected
-              </span>
-            </div>
-            <div className="w-24 bg-[#10243E] rounded-full h-2.5 overflow-hidden">
-              <div
-                className="bg-[#10B981] h-2.5 rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.round((receivedCount / Math.max(1, requiredCount)) * 100))}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Genuine Backend Extraction Status Banner (When Active) */}
+      {/* Reading Status Banner (When Active) */}
       {(isSimulatingExtraction || extractionStatusMsg) && (
-        <div className="bg-white rounded-xl p-4 border border-[#2563EB]/40 shadow-sm flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#1E151B] rounded-xl p-4 border border-[#2563EB]/40 dark:border-[#8B5CF6]/40 shadow-sm flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <RefreshCw className="w-4 h-4 text-[#2563EB] animate-spin shrink-0" />
+            <RefreshCw className="w-4 h-4 text-[#2563EB] dark:text-[#A78BFA] animate-spin shrink-0" />
             <div>
-              <p className="text-xs font-bold text-[#142B4A]">
-                Executing Backend Document Extraction...
+              <p className="text-xs font-bold text-[#142B4A] dark:text-[#FAF5F0]">
+                Reading Uploaded Documents...
               </p>
-              <p className="text-[11px] text-slate-600 mt-0.5">
-                {extractionStatusMsg || `Extracting & verifying ${activeClientDocs.length} stored document(s) via PDF/Excel/CSV parsers`}
+              <p className="text-[11px] text-slate-600 dark:text-[#C8B8C1] mt-0.5">
+                {extractionStatusMsg || `Checking and reading ${activeClientDocs.length} uploaded file(s)`}
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded bg-blue-50 text-[#2563EB] border border-blue-200">
-            Live Backend Run
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded bg-blue-50 dark:bg-[#8B5CF6]/20 text-[#2563EB] dark:text-[#E9D5FF] border border-blue-200 dark:border-[#A78BFA]/40">
+            In Progress
           </span>
         </div>
       )}
 
-      {/* Post-Extraction Genuine Summary Strip (visible whenever docs exist) */}
+      {/* Simple Summary Strip */}
       {activeClientDocs.length > 0 && (
         <div
           data-testid="post-extraction-summary-strip"
-          className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs"
+          className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-white dark:bg-[#1E151B] rounded-xl p-3.5 border border-slate-200 dark:border-[#382831] shadow-xs"
         >
-          <div className="px-3 py-2 rounded-lg bg-[#F5F7FB] border border-slate-200">
-            <span className="text-[10px] font-bold uppercase text-slate-500 block">Extracted Fields</span>
-            <span className="text-base font-bold text-[#142B4A]">{extractionSummaryStats.totalExtractedFields}</span>
+          <div className="px-3 py-2 rounded-lg bg-[#F5F7FB] dark:bg-[#291C24] border border-slate-200 dark:border-[#4D3744]">
+            <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-[#C8B8C1] block">Figures Found</span>
+            <span className="text-base font-bold text-[#142B4A] dark:text-[#FAF5F0]">{extractionSummaryStats.totalExtractedFields}</span>
           </div>
-          <div className="px-3 py-2 rounded-lg bg-emerald-50/70 border border-emerald-200">
-            <span className="text-[10px] font-bold uppercase text-emerald-800 block">Validated Docs</span>
+          <div className="px-3 py-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+            <span className="text-[10px] font-bold uppercase text-emerald-800 dark:text-emerald-300 block">Checked Files</span>
             <span className="text-base font-bold text-[#10B981]">{extractionSummaryStats.validatedDocs}/{activeClientDocs.length}</span>
           </div>
-          <div className="px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200">
-            <span className="text-[10px] font-bold uppercase text-amber-800 block">Missing Checklist</span>
+          <div className="px-3 py-2 rounded-lg bg-amber-50/70 dark:bg-[#D8A47F]/15 border border-amber-200 dark:border-[#D8A47F]/35">
+            <span className="text-[10px] font-bold uppercase text-amber-800 dark:text-[#F0C9A4] block">Pending Docs</span>
             <span className="text-base font-bold text-[#F59E0B]">{extractionSummaryStats.missingChecklistCount}</span>
           </div>
-          <div className="px-3 py-2 rounded-lg bg-rose-50/60 border border-rose-200">
-            <span className="text-[10px] font-bold uppercase text-rose-800 block">Review Required</span>
+          <div className="px-3 py-2 rounded-lg bg-rose-50/60 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
+            <span className="text-[10px] font-bold uppercase text-rose-800 dark:text-rose-300 block">Needs CA Check</span>
             <span className="text-base font-bold text-[#DC2626]">{extractionSummaryStats.reviewRequiredCount}</span>
           </div>
-          <div className="px-3 py-2 rounded-lg bg-indigo-50/60 border border-indigo-200">
-            <span className="text-[10px] font-bold uppercase text-indigo-800 block">Duplicates Detected</span>
-            <span className="text-base font-bold text-[#6366F1]">{extractionSummaryStats.duplicateLedgerCount}</span>
+          <div className="px-3 py-2 rounded-lg bg-indigo-50/60 dark:bg-[#8B5CF6]/15 border border-indigo-200 dark:border-[#A78BFA]/30">
+            <span className="text-[10px] font-bold uppercase text-indigo-800 dark:text-[#DDD6FE] block">Duplicate Files</span>
+            <span className="text-base font-bold text-[#6366F1] dark:text-[#C4B5FD]">{extractionSummaryStats.duplicateLedgerCount}</span>
           </div>
         </div>
       )}
 
-      {/* Beginner-Friendly 3-Step Vault Guide */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      {/* Simple 3-Step Guide */}
+      <div className="bg-slate-50 dark:bg-[#1E151B] border border-slate-200 dark:border-[#382831] rounded-xl px-4 py-3 text-xs text-slate-700 dark:text-[#E6DBD5] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>
-            <strong className="text-slate-900">1. Upload:</strong> Add PDFs into the matching cards below.
+            <strong className="text-slate-900 dark:text-[#FAF5F0]">1. Upload:</strong> Add Form 16, 26AS, AIS, or bank files below.
           </span>
-          <span className="hidden sm:inline text-slate-300">→</span>
+          <span className="hidden sm:inline text-slate-300 dark:text-[#533C4A]">→</span>
           <span>
-            <strong className="text-slate-900">2. Extract &amp; Verify:</strong> Click <strong>Run Document Intelligence</strong> to read numbers and verify page citations.
+            <strong className="text-slate-900 dark:text-[#FAF5F0]">2. Read:</strong> Click <strong>Read Documents</strong> to pull out amounts and page proofs.
           </span>
-          <span className="hidden sm:inline text-slate-300">→</span>
+          <span className="hidden sm:inline text-slate-300 dark:text-[#533C4A]">→</span>
           <span>
-            <strong className="text-slate-900">3. Reconcile &amp; Compute:</strong> Click <strong>Proceed to Tax &amp; 3-Way Reconciliation</strong>.
+            <strong className="text-slate-900 dark:text-[#FAF5F0]">3. Reconcile:</strong> Click <strong>Continue to Match 26AS &amp; Tax Calculation</strong>.
           </span>
         </div>
-        <span className="text-[11px] font-medium text-slate-500 shrink-0">
+        <span className="text-[11px] font-medium text-slate-500 dark:text-[#C8B8C1] shrink-0">
           {activeClientDocs.length === 0
-            ? 'Next: Upload required PDFs below'
+            ? 'Next: Upload client documents below'
             : activeClientDocs.some((d) => d.processingStatus !== 'PARSED')
-            ? 'Next: Extract & verify uploaded PDFs'
-            : 'Ready for 3-Way Reconciliation ✓'}
+            ? 'Next: Click Read Documents'
+            : 'Ready for Reconciliation ✓'}
         </span>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#382831] overflow-x-auto">
         <button
           onClick={() => setActiveTab('VAULT')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'VAULT'
-              ? 'border-blue-600 text-blue-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <Layers className="w-4 h-4" />
+          <Layers className="w-4 h-4 shrink-0" />
           <span>{t('tab_upload_vault')} ({activeClientDocs.length} Files)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('CHECKLIST')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'CHECKLIST'
-              ? 'border-blue-600 text-blue-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <FileCheck2 className="w-4 h-4" />
+          <FileCheck2 className="w-4 h-4 shrink-0" />
           <span>{t('tab_checklist')} ({dynamicChecklist.length} Items)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('EXTRACTED_REVIEW')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'EXTRACTED_REVIEW'
-              ? 'border-[#2563EB] text-[#2563EB]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#2563EB] text-[#2563EB] dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+          <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
           <span>{t('tab_extracted_review')}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('VALIDATION')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'VALIDATION'
-              ? 'border-[#2563EB] text-[#2563EB]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-[#2563EB] text-[#2563EB] dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-          <span>Validation Findings</span>
+          <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0" />
+          <span>Data Checks</span>
         </button>
 
         <button
           onClick={() => setActiveTab('HISTORY')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'HISTORY'
-              ? 'border-blue-600 text-blue-700'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <Clock className="w-4 h-4" />
+          <Clock className="w-4 h-4 shrink-0" />
           <span>{t('tab_history')}</span>
         </button>
       </div>
@@ -924,14 +898,14 @@ export default function DocumentIntelligenceModule() {
             }
             if (!matchingSamples.length) return null
             return (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+              <div className="bg-slate-50 dark:bg-[#1E151B] border border-slate-200 dark:border-[#382831] rounded-xl p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">
-                      Investor Demo Source Files — {activeClient.name} ({caseKey || activeClient.pan})
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-[#FAF5F0]">
+                      Sample Client Documents — {activeClient.name}
                     </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Each button streams the unparsed file from the server and uploads it through real multipart extraction &amp; SHA-256 checks.
+                    <p className="text-[11px] text-slate-500 dark:text-[#C8B8C1]">
+                      Click any sample file below to add and read it right away.
                     </p>
                   </div>
                   <button
@@ -950,9 +924,9 @@ export default function DocumentIntelligenceModule() {
                         await handleDemoUpload(s)
                       }
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-[#8B5CF6] hover:bg-slate-800 dark:hover:bg-[#7C3AED] text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
                   >
-                    Upload All Initial Documents
+                    Upload All Sample Docs
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">

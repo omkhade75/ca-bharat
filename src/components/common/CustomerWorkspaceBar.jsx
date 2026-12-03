@@ -121,7 +121,7 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
               </span>
               {activeClient.isSyntheticDemo && (
                 <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 dark:bg-[#D8A47F]/20 dark:text-[#F0C9A4] border border-amber-400/40 dark:border-[#D8A47F]/40 text-[10px] font-bold uppercase tracking-wide">
-                  Demo Sandbox
+                  Sample Case
                 </span>
               )}
               <span className="px-2 py-0.5 rounded bg-[#2563EB]/25 dark:bg-[#2F202A] text-blue-100 dark:text-[#FAF5F0] border border-blue-400/35 dark:border-[#533C4A] text-[10.5px] font-semibold">

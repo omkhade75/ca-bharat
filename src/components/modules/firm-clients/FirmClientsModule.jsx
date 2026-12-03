@@ -423,8 +423,8 @@ export default function FirmClientsModule() {
             onClick={() => setActiveTab('CLIENTS')}
             className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'CLIENTS'
-                ? 'border-[#2563EB] text-[#10243E]'
-                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+                ? 'border-[#2563EB] text-[#10243E] dark:border-[#A78BFA] dark:text-[#FAF5F0]'
+                : 'border-transparent text-[#64748B] hover:text-[#10243E] dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -435,24 +435,12 @@ export default function FirmClientsModule() {
             onClick={() => setActiveTab('TEAM')}
             className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'TEAM'
-                ? 'border-[#2563EB] text-[#10243E]'
-                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+                ? 'border-[#2563EB] text-[#10243E] dark:border-[#A78BFA] dark:text-[#FAF5F0]'
+                : 'border-transparent text-[#64748B] hover:text-[#10243E] dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
             }`}
           >
             <Building className="w-4 h-4" />
             <span>{t('tab_ca_partner')} ({team.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('CONSENT')}
-            className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'CONSENT'
-                ? 'border-[#2563EB] text-[#10243E]'
-                : 'border-transparent text-[#64748B] hover:text-[#10243E]'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>{t('tab_consent')} ({consents.length})</span>
           </button>
 
           {authSession?.access_token && (
@@ -462,12 +450,12 @@ export default function FirmClientsModule() {
               onClick={() => setActiveTab('OPERATIONS')}
               className={`pb-3 px-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'OPERATIONS'
-                  ? 'border-[#2563EB] text-[#10243E]'
-                  : 'border-transparent text-[#64748B] hover:text-[#10243E]'
+                  ? 'border-[#2563EB] text-[#10243E] dark:border-[#A78BFA] dark:text-[#FAF5F0]'
+                  : 'border-transparent text-[#64748B] hover:text-[#10243E] dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
               }`}
             >
               <Activity className="w-4 h-4" />
-              <span>Practice Queue</span>
+              <span>Work Queue</span>
             </button>
           )}
         </div>
@@ -503,23 +491,23 @@ export default function FirmClientsModule() {
       {activeTab === 'CLIENTS' && (
         <div className="space-y-4">
           {authSession?.access_token && (
-            <div className="bg-slate-50/90 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="bg-slate-50/90 dark:bg-[#1E151B] border border-slate-200 dark:border-[#382831] rounded-xl p-4 space-y-3">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                    <span className="text-xs font-bold text-slate-900">
-                      Investor Demo Sandbox
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-[#C4B5FD]" />
+                    <span className="text-xs font-bold text-slate-900 dark:text-[#FAF5F0]">
+                      Sample Client Cases
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${investorDemoMode ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-white text-slate-600 border-slate-200'}`}>
-                      {investorDemoMode ? 'SYNTHETIC DEMO VIEW ACTIVE' : 'REAL FIRM DIRECTORY'}
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${investorDemoMode ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-[#D8A47F]/20 dark:text-[#F0C9A4] dark:border-[#D8A47F]/40' : 'bg-white text-slate-600 border-slate-200 dark:bg-[#291C24] dark:text-[#E6DBD5] dark:border-[#4D3744]'}`}>
+                      {investorDemoMode ? 'Sample View' : 'My Client List'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600">
-                    Test all 4 end-to-end customer journeys from empty cases (zero pre-filled income or tax figures). Synthetic demo profiles remain strictly isolated from real 10-character PAN clients.
+                  <p className="text-[11px] text-slate-600 dark:text-[#C8B8C1]">
+                    Try 4 practice client files separately from your real client list.
                   </p>
                   {demoError && (
-                    <p className="text-[11px] text-rose-700 font-medium">{demoError}</p>
+                    <p className="text-[11px] text-rose-700 dark:text-rose-300 font-medium">{demoError}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -529,21 +517,21 @@ export default function FirmClientsModule() {
                     onClick={() => toggleInvestorDemoMode(!investorDemoMode)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       investorDemoMode
-                        ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                        ? 'bg-indigo-600 dark:bg-[#8B5CF6] text-white border-indigo-600 dark:border-[#A78BFA] hover:bg-indigo-700'
+                        : 'bg-white dark:bg-[#291C24] text-slate-700 dark:text-[#FAF5F0] border-slate-300 dark:border-[#4D3744] hover:bg-slate-100 dark:hover:bg-[#362530]'
                     }`}
                   >
-                    {investorDemoMode ? 'Switch to Real Clients' : 'View Demo Sandbox'}
+                    {investorDemoMode ? 'Back to My Clients' : 'View Sample Cases'}
                   </button>
                   <button
                     type="button"
                     data-testid="bootstrap-investor-demo-btn"
                     disabled={isBootstrappingDemo}
                     onClick={() => bootstrapInvestorDemo(null)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#142B4A] text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#142B4A] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] text-white hover:bg-slate-800 dark:hover:opacity-95 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Database className="w-3.5 h-3.5" />
-                    <span>{isBootstrappingDemo ? 'Initializing...' : 'Initialize Demo Cases'}</span>
+                    <span>{isBootstrappingDemo ? 'Loading...' : 'Load Sample Cases'}</span>
                   </button>
                   {investorDemoMode && (
                     <button
@@ -551,14 +539,14 @@ export default function FirmClientsModule() {
                       data-testid="reset-investor-demo-btn"
                       disabled={isBootstrappingDemo}
                       onClick={() => {
-                        if (window.confirm('Reset ALL 4 synthetic demo cases back to empty intake state? Real client PAN records will not be touched.')) {
+                        if (window.confirm('Reset all 4 sample cases back to empty? Your real client files will not be touched.')) {
                           resetInvestorDemo(null)
                         }
                       }}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#DC2626] border border-rose-200 hover:bg-rose-50 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#291C24] text-[#DC2626] dark:text-[#FCA5A5] border border-rose-200 dark:border-rose-400/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1"
                     >
                       <RefreshCw className="w-3 h-3" />
-                      <span>Reset All Demo</span>
+                      <span>Reset Samples</span>
                     </button>
                   )}
                 </div>
@@ -751,7 +739,7 @@ export default function FirmClientsModule() {
           {clients.filter((c) => c.consentStatus === 'Pending' || c.consentStatus === 'Pending Renewal').length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-xs">
               <h4 className="text-xs font-bold text-amber-900 mb-2">
-                Clients Awaiting DPDP Digital Consent Authorization
+                Clients Waiting for Consent
               </h4>
               <div className="space-y-2">
                 {clients
@@ -765,7 +753,7 @@ export default function FirmClientsModule() {
                         <span className="font-bold text-slate-900">{pendingClient.name}</span>
                         <span className="text-slate-500 font-mono ml-2">({pendingClient.pan})</span>
                         <p className="text-[11px] text-amber-800 mt-0.5">
-                          Status: {pendingClient.consentStatus} • Requires digital authorization before document processing.
+                          Status: {pendingClient.consentStatus} • Client permission needed before preparing return.
                         </p>
                       </div>
                       <button
@@ -773,7 +761,7 @@ export default function FirmClientsModule() {
                         className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shrink-0 shadow-xs cursor-pointer flex items-center gap-1.5"
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Simulate OTP Authorization</span>
+                        <span>Mark Consent Received</span>
                       </button>
                     </div>
                   ))}
@@ -855,7 +843,7 @@ export default function FirmClientsModule() {
                                     <span className="text-[10px] font-sans text-[#64748B]">{client.activeAY || 'AY 2026-27'}</span>
                                     {(client.isSyntheticDemo || String(client.pan || '').startsWith('DEMO-')) && (
                                       <span className="text-[9px] font-sans px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
-                                        Synthetic Demo Ref
+                                        Sample File
                                       </span>
                                     )}
                                   </p>
@@ -1316,122 +1304,6 @@ export default function FirmClientsModule() {
               </div>
             </>
           )}
-        </div>
-      )}
-
-      {/* TAB 3: DPDP CONSENT VAULT */}
-      {activeTab === 'CONSENT' && (
-        <div className="space-y-4">
-          <div className="bg-teal-50/80 border border-teal-200 p-4 rounded-xl flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
-            <div className="text-xs">
-              <div className="flex items-center gap-2">
-                <h4 className="font-bold text-teal-900">
-                  Consent Workflow Demonstration (DPDP Concept)
-                </h4>
-                <span className="text-[10px] font-bold px-2 py-0.2 rounded bg-teal-200/60 text-teal-900">
-                  PROTOTYPE SIMULATION
-                </span>
-              </div>
-              <p className="text-teal-800 mt-0.5 leading-relaxed">
-                Illustrates compliant consent lifecycle management. Every record simulates an immutable consent entry containing the client's verified IP address, timestamp, and purpose limitation hash. (Disclaimer: Simulated demonstration only; not a legally certified digital signature).
-              </p>
-            </div>
-          </div>
-
-          {/* Pending Consent Action Banner for Testing */}
-          {clients.filter((c) => c.consentStatus === 'Pending' || c.consentStatus === 'Pending Renewal').length > 0 && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-xs">
-              <h4 className="text-xs font-bold text-amber-900 mb-2">
-                Clients Awaiting DPDP Digital Consent Authorization
-              </h4>
-              <div className="space-y-2">
-                {clients
-                  .filter((c) => c.consentStatus === 'Pending' || c.consentStatus === 'Pending Renewal')
-                  .map((pendingClient) => (
-                    <div
-                      key={pendingClient.id}
-                      className="bg-white p-3 rounded-lg border border-amber-200/80 flex items-center justify-between gap-3 text-xs"
-                    >
-                      <div>
-                        <span className="font-bold text-slate-900">{pendingClient.name}</span>
-                        <span className="text-slate-500 font-mono ml-2">({pendingClient.pan})</span>
-                        <p className="text-[11px] text-amber-800 mt-0.5">
-                          Status: {pendingClient.consentStatus} • Requires digital authorization before document processing.
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => grantConsent(pendingClient.id)}
-                        className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shrink-0 shadow-xs cursor-pointer flex items-center gap-1.5"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Simulate OTP Authorization</span>
-                      </button>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <h3 className="text-sm font-bold text-slate-900">Cryptographic Consent Master Log</h3>
-              <span className="text-xs text-slate-500">{consents.length} logged authorization proofs</span>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {consents.map((consent) => (
-                <div key={consent.id} className="p-4 text-xs hover:bg-slate-50/60 transition-colors">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 text-sm">{consent.clientName}</span>
-                      <span className="font-mono text-slate-500 text-xs">({consent.pan})</span>
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200">
-                        {consent.assessmentYear}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Badge variant={consent.status === 'ACTIVE' ? 'success' : 'warning'} size="xs">
-                        {consent.status}
-                      </Badge>
-                      <span className="text-[11px] text-slate-400">
-                        Granted: {formatDate(consent.timestamp, true)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-slate-700 font-medium bg-slate-50 p-2.5 rounded-lg border border-slate-100 mb-2.5 text-[11px] leading-relaxed italic">
-                    "{consent.legalDeclaration}"
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-500">
-                    <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-semibold">Client Verified IP:</span>
-                      <span className="font-mono text-slate-700">{consent.ipAddress}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-semibold">Valid Through:</span>
-                      <span className="text-slate-700">{formatDate(consent.validUntil)}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-semibold">Cryptographic SHA-256 Hash:</span>
-                      <div className="flex items-center gap-1 font-mono text-slate-700">
-                        <span className="truncate">{consent.sessionIdHash.slice(0, 20)}...</span>
-                        <button
-                          onClick={() => copyToClipboard(consent.sessionIdHash, consent.id)}
-                          className="text-teal-600 hover:text-teal-700 p-0.5 cursor-pointer"
-                          title="Copy Full Hash"
-                        >
-                          {copiedConsentId === consent.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 

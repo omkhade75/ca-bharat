@@ -232,8 +232,8 @@ describe('DocumentExtractionWorkflow Integration', () => {
 
     renderDocWorkspace()
 
-    // Unauthenticated state prompts backend sign-in
-    const signInBtn = await screen.findByRole('button', { name: /Sign In to Backend API/i })
+    // Unauthenticated state prompts sign-in
+    const signInBtn = await screen.findByRole('button', { name: /^Sign In$/i })
     await user.click(signInBtn)
 
     await user.type(screen.getByLabelText(/Account Username/i), 'partner@firm.test')
@@ -253,7 +253,7 @@ describe('DocumentExtractionWorkflow Integration', () => {
     expect(String(docFetchCalls[0][0])).not.toContain('ABCPA1092F')
 
     // Trigger batch extraction -> switches to EXTRACTED_REVIEW tab
-    const extractBtn = screen.getByRole('button', { name: /Run Document Intelligence/i })
+    const extractBtn = screen.getByRole('button', { name: /Read Documents/i })
     await user.click(extractBtn)
 
     // Verify backend extracted data, citations, evidence score, unsupported badge, and NO accuracy %
@@ -304,7 +304,7 @@ describe('DocumentExtractionWorkflow Integration', () => {
     })
 
     // Verify preserved Step 05 outreach action works with client_id
-    await user.click(screen.getByRole('button', { name: /Request Missing Docs/i }))
+    await user.click(screen.getByRole('button', { name: /Ask Client for Docs/i }))
     await waitFor(() => {
       expect(screen.getByText(/Draft Client Outreach: Request Missing Documents/i)).toBeInTheDocument()
     })
@@ -348,7 +348,7 @@ describe('DocumentExtractionWorkflow Integration', () => {
       expect(screen.getByText('Form16_Arun_TCS.pdf')).toBeInTheDocument()
     })
 
-    await user.click(screen.getByRole('button', { name: /Extracted Data & Evidence Citations/i }))
+    await user.click(screen.getByRole('button', { name: /Figures & Proofs/i }))
     await waitFor(() => {
       expect(screen.getByTestId('extracted-doc-card-doc-f16-01')).toBeInTheDocument()
     })

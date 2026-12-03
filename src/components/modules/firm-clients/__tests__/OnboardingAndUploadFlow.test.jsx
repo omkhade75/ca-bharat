@@ -110,7 +110,7 @@ describe('Onboarding PAN Validation, Backend Sync & Upload Integration', () => {
     })
 
     // Open Onboard Modal
-    await user.click(screen.getByRole('button', { name: /Add Taxpayer Profile/i }))
+    await user.click(screen.getByRole('button', { name: /Add Client/i }))
 
     await user.type(screen.getByPlaceholderText(/e\.g\. Ramesh K\. Narayanan/i), 'Om Khade')
     const panInput = screen.getByPlaceholderText(/e\.g\. ABCPK9918F/i)
@@ -153,7 +153,8 @@ describe('Onboarding PAN Validation, Backend Sync & Upload Integration', () => {
     })
 
     // Verify DocumentIntelligenceModule reflects Om Khade as active client & uploads PDF cleanly
-    expect(screen.getByText(/Dynamic Document Checklist for Om Khade/i)).toBeInTheDocument()
+    expect(screen.getByText(/Document checklist for/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Om Khade/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/Client 'cli-001' not found/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Client case ownership mismatch/i)).not.toBeInTheDocument()
 
