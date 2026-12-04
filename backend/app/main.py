@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
+from sqlalchemy.exc import OperationalError
 from .config import settings
 from .db.session import init_db
 from .api.auth_context import is_strict_production_security
@@ -100,18 +101,38 @@ app.include_router(routes_audit.router)
 app.include_router(routes_storage.router)
 
 
+def _cors_headers_for_request(request: Request) -> dict[str, str]:
+    origin = request.headers.get("origin")
+    if origin and origin in _get_allowed_cors_origins():
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Credentials": "true",
+        }
+    return {}
+
+
+@app.exception_handler(OperationalError)
+async def database_operational_error_handler(request: Request, exc: OperationalError):
+    """Returns a CORS-compatible 503 when PostgreSQL/SQLite cannot be reached."""
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": (
+                "Database temporarily unavailable. If using Supabase on Render, ensure DATABASE_URL "
+                "uses the IPv4 Session Pooler URI (*.pooler.supabase.com:5432) rather than the IPv6-only direct host."
+            )
+        },
+        headers=_cors_headers_for_request(request),
+    )
+
+
 @app.exception_handler(Exception)
 async def safe_unhandled_exception_handler(request: Request, exc: Exception):
     """Returns a CORS-compatible structured 500 JSON response without leaking internals."""
-    origin = request.headers.get("origin")
-    headers = {}
-    if origin and origin in _get_allowed_cors_origins():
-        headers["Access-Control-Allow-Origin"] = origin
-        headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error while processing request."},
-        headers=headers,
+        headers=_cors_headers_for_request(request),
     )
 
 @app.get("/", tags=["Health & Status"])

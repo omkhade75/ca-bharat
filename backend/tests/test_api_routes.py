@@ -175,3 +175,24 @@ def test_supabase_postgres_url_normalization(monkeypatch):
     )
 
 
+def test_operational_error_returns_503_with_cors_headers():
+    """Verify database connectivity failures return structured 503 with CORS headers."""
+    import asyncio
+    from sqlalchemy.exc import OperationalError
+    from starlette.requests import Request
+    from app.main import database_operational_error_handler
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": [(b"origin", b"https://ca-bharat-ai.onrender.com")],
+    }
+    req = Request(scope)
+    exc = OperationalError("SELECT 1", {}, Exception("Network is unreachable"))
+    res = asyncio.run(database_operational_error_handler(req, exc))
+    assert res.status_code == 503
+    assert res.headers.get("access-control-allow-origin") == "https://ca-bharat-ai.onrender.com"
+    assert b"Session Pooler" in res.body
+
+
