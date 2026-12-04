@@ -19,7 +19,9 @@ services:
       - key: ENABLE_LEADERSHIP_DEMO_AUTH
         value: "true"
       - key: DATABASE_URL
-        sync: false
+        value: sqlite:///./ca_bharat.db
+      - key: ALLOW_SUPABASE
+        value: "false"
 
   - type: web
     name: ca-bharat-ai

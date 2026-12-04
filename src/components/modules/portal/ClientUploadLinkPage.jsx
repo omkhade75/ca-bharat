@@ -86,22 +86,9 @@ export default function ClientUploadLinkPage() {
 
   return (
     <div className="min-h-screen bg-[var(--cb-bg)] text-[var(--cb-text)] flex flex-col">
-      {/* Header with reserved empty logo slots */}
+      {/* Plain Minimal Header */}
       <header className="h-16 bg-[var(--cb-card)] border-b border-[var(--cb-border)] px-4 sm:px-8 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="h-9 px-3 rounded-lg border border-dashed border-slate-300 dark:border-[#4D3744] flex items-center justify-center text-[10px] font-semibold text-slate-400"
-            title="Reserved for Official CA Firm Logo"
-          >
-            CA Firm Logo
-          </div>
-          <div
-            className="hidden sm:flex h-9 px-3 rounded-lg border border-dashed border-slate-300 dark:border-[#4D3744] items-center justify-center text-[10px] font-semibold text-slate-400"
-            title="Reserved for Company Logo"
-          >
-            Company Logo
-          </div>
-        </div>
+        <div className="h-9" aria-label="Reserved Brand Logos" />
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
             <Lock className="w-3 h-3" />

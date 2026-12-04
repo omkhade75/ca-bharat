@@ -1043,17 +1043,9 @@ export default function InsightsDeliveryModule() {
           {/* Page 1: Executive Tax & Earnings Summary */}
           <div className="border border-slate-300 rounded-xl p-6 bg-white shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b pb-4">
-              <div className="flex items-center gap-3">
-                <div
-                  className="h-10 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[10px] font-semibold text-slate-400 shrink-0"
-                  title="Reserved slot for Official CA Firm Logo"
-                >
-                  CA Firm Logo
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">{firmDetails.firmName}</h3>
-                  <p className="text-slate-500 text-[11px]">FRN: {firmDetails.registrationNo} • Chartered Accountants</p>
-                </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base">{firmDetails.firmName}</h3>
+                <p className="text-slate-500 text-[11px]">FRN: {firmDetails.registrationNo} • Chartered Accountants</p>
               </div>
               <div className="text-right">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200 block">

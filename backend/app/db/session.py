@@ -15,7 +15,8 @@ POSTGRES_SCHEMA = re.sub(r"[^a-zA-Z0-9_]", "", os.getenv("POSTGRES_SCHEMA", "ca_
 
 def get_database_url() -> str:
     url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
-    if not url:
+    allow_supabase = os.getenv("ALLOW_SUPABASE", "false").strip().lower() == "true"
+    if not url or ((not allow_supabase) and (".supabase.co" in url or ".supabase.com" in url)):
         url = f"sqlite:///{(_BACKEND_DIR / 'ca_bharat.db').as_posix()}"
     elif url.startswith("sqlite:///./") or url == "sqlite:///ca_bharat.db":
         rel = url.replace("sqlite:///", "", 1).lstrip("./")

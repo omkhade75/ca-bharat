@@ -115,14 +115,11 @@ def _cors_headers_for_request(request: Request) -> dict[str, str]:
 
 @app.exception_handler(OperationalError)
 async def database_operational_error_handler(request: Request, exc: OperationalError):
-    """Returns a CORS-compatible 503 when PostgreSQL/SQLite cannot be reached."""
+    """Returns a CORS-compatible 503 when local SQLite/DB cannot be reached."""
     return JSONResponse(
         status_code=503,
         content={
-            "detail": (
-                "Database temporarily unavailable. If using Supabase on Render, ensure DATABASE_URL "
-                "uses the IPv4 Session Pooler URI (*.pooler.supabase.com:5432) rather than the IPv6-only direct host."
-            )
+            "detail": "Database temporarily unavailable. Please verify local database file permissions and retry."
         },
         headers=_cors_headers_for_request(request),
     )

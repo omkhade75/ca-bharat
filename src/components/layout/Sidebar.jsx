@@ -281,28 +281,15 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                       }`}
                     />
                     {!collapsedDesktop && (
-                      <div className="flex items-center gap-2 min-w-0">
-                        {item.stepNum && (
-                          <span
-                            className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                              active
-                                ? 'bg-blue-100 text-[#1D4ED8] dark:bg-[#8B5CF6]/25 dark:text-[#DDD6FE]'
-                                : 'bg-slate-100 text-slate-500 dark:bg-[#1E151B] dark:text-[#9D8A84]'
-                            }`}
-                          >
-                            {item.stepNum}
-                          </span>
-                        )}
-                        <span
-                          className={`cb-sidebar-label whitespace-nowrap ${
-                            active
-                              ? 'text-[#1D4ED8] dark:text-[#FAF5F0]'
-                              : 'text-[#334155] dark:text-[#DFD2CC]'
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                      </div>
+                      <span
+                        className={`cb-sidebar-label whitespace-nowrap truncate ${
+                          active
+                            ? 'text-[#1D4ED8] dark:text-[#FAF5F0]'
+                            : 'text-[#334155] dark:text-[#DFD2CC]'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
                     )}
                   </div>
                   {!collapsedDesktop && item.badge && (

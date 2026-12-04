@@ -153,10 +153,14 @@ def test_operations_queue_demo_isolation_and_delete_client_endpoints():
 
 
 def test_supabase_postgres_url_normalization(monkeypatch):
-    """Verify postgres:// scheme upgrade and automatic sslmode=require for Supabase Postgres URLs."""
+    """Verify leftover Supabase URLs default to local SQLite unless ALLOW_SUPABASE=true, and scheme/SSL normalization works."""
     from app.db.session import get_database_url
 
     monkeypatch.setenv("DATABASE_URL", "postgres://postgres.proj:secret@aws-0-ap-south-1.pooler.supabase.com:5432/postgres")
+    assert get_database_url().startswith("sqlite:///")
+    assert get_database_url().endswith("/ca_bharat.db")
+
+    monkeypatch.setenv("ALLOW_SUPABASE", "true")
     assert (
         get_database_url()
         == "postgresql://postgres.proj:secret@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
@@ -193,6 +197,6 @@ def test_operational_error_returns_503_with_cors_headers():
     res = asyncio.run(database_operational_error_handler(req, exc))
     assert res.status_code == 503
     assert res.headers.get("access-control-allow-origin") == "https://ca-bharat-ai.onrender.com"
-    assert b"Session Pooler" in res.body
+    assert b"Database temporarily unavailable" in res.body
 
 
