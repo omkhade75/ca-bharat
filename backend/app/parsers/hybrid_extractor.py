@@ -418,24 +418,26 @@ class HybridTwoLayerExtractor:
             bank_name = _first_match_text(
                 full_text,
                 [
-                    r"(?:Bank\s*Name|Institution)\s*[:\-]\s*([^\n\r]{3,70})",
-                    r"\b((?:State Bank of India|HDFC Bank|ICICI Bank|Axis Bank|Kotak Mahindra Bank|Punjab National Bank|Bank of Baroda|Canara Bank|Union Bank)[A-Za-z\s]*)\b",
+                    r"^(?:Bank\s*Name|Institution)\s*[:\-]?\s*\r?\n?\s*([A-Z][A-Za-z0-9 &.,\-]{2,70})$",
+                    r"^Bank\s*(?::|\r?\n)\s*([A-Z][A-Za-z0-9 &.,\-]{2,70})$",
+                    r"\b((?:State Bank of India|HDFC Bank|ICICI Bank|Axis Bank|Kotak Mahindra Bank|Punjab National Bank|Bank of Baroda|Canara Bank|Union Bank|Demo Cooperative Bank)[A-Za-z ]*)\b",
                 ],
             )
-            if bank_name:
+            if bank_name and "not issued by" not in bank_name.lower() and "supporting evidence" not in bank_name.lower():
                 out["bank_name"] = bank_name.strip()
-            ifsc = _first_match_text(full_text, [r"(?:IFSC(?:\s*Code)?)\s*[:\-]?\s*([A-Z]{4}0[A-Z0-9]{6})"])
+            ifsc = _first_match_text(full_text, [r"(?:IFSC(?:\s*(?:Code|\(fictional\)))?)\s*[:\-]?\s*\r?\n?\s*([A-Z]{4}[0-9A-Z]{7})"])
             if ifsc:
                 out["ifsc_code"] = ifsc.upper()
-            acc = _first_match_text(full_text, [r"(?:Account\s*(?:No|Number|#))\s*[:\-]?\s*([X\*\d]{6,20})"])
+            acc = _first_match_text(full_text, [r"(?:Account\s*(?:No|Number|#)(?:\s*\(fictional\))?)\s*[:\-]?\s*\r?\n?\s*([X\*\d]{6,20})"])
             if acc:
                 out["account_number"] = acc
             for k, pat in (
-                ("total_credits", rf"(?:Total\s*Credits|Total\s*Deposits|Credit\s*Summation)\s*[:\-=]?\s*{amt}"),
+                ("total_credits", rf"(?:Total\s*Credits|Total\s*Deposits|Credit\s*Summation|Net\s*salary\s*credits)\s*[:\-=]?\s*{amt}"),
                 ("total_debits", rf"(?:Total\s*Debits|Total\s*Withdrawals|Debit\s*Summation)\s*[:\-=]?\s*{amt}"),
                 ("upi_digital_credits", rf"(?:UPI\s*(?:/\s*NEFT\s*/\s*IMPS)?\s*Credits|Digital\s*(?:UPI|Bank)\s*Credits|UPI\s*Settlements)\s*[:\-=]?\s*{amt}"),
                 ("cash_deposits", rf"(?:Total\s*Cash\s*Deposits|Cash\s*Deposited)\s*[:\-=]?\s*{amt}"),
-                ("savings_interest_credited", rf"(?:Savings\s*(?:Bank)?\s*Interest\s*(?:Credited)?|Interest\s*Paid\s*/\s*Credited)\s*[:\-=]?\s*{amt}"),
+                ("savings_interest_credited", rf"(?:Savings\s*(?:Bank|account)?\s*Interest\s*(?:Credited)?|Interest\s*Paid\s*/\s*Credited)\s*[:\-=]?\s*{amt}"),
+                ("term_deposit_interest", rf"(?:Term\s*deposit\s*interest\s*(?:\(gross\))?|FD\s*interest\s*(?:\(gross\))?)\s*[:\-=]?\s*{amt}"),
                 ("closing_balance", rf"(?:Closing\s*Balance|Available\s*Balance)\s*[:\-=]?\s*{amt}"),
             ):
                 v = _first_match_amount(full_text, [pat])
@@ -446,17 +448,17 @@ class HybridTwoLayerExtractor:
             broker = _first_match_text(
                 full_text,
                 [
-                    r"(?:Broker\s*Name|Depository|Platform)\s*[:\-]\s*([^\n\r]{3,60})",
-                    r"\b(Zerodha|Groww|Upstox|Angel One|ICICI Direct|HDFC Securities|KFinTech|CAMS)\b",
+                    r"^(?:Broker\s*Name|Depository|Platform|Broker)\s*(?::|\r?\n)\s*([A-Z][A-Za-z0-9 &.,\-]{2,60})$",
+                    r"\b(Zerodha|Groww|Upstox|Angel One|ICICI Direct|HDFC Securities|KFinTech|CAMS|Demo Securities Platform)\b",
                 ],
             )
-            if broker:
+            if broker and "not issued by" not in broker.lower():
                 out["broker_name"] = broker
             for k, pat in (
-                ("stcg_111a", rf"(?:Short\s*Term\s*Capital\s*Gain(?:\s*\(?STCG\)?)?(?:\s*u/s\s*111A)?|STCG\s*111A)\s*[:\-=]?\s*{amt}"),
-                ("ltcg_112a", rf"(?:Long\s*Term\s*Capital\s*Gain(?:\s*\(?LTCG\)?)?(?:\s*u/s\s*112A)?|LTCG\s*112A)\s*[:\-=]?\s*{amt}"),
+                ("stcg_111a", rf"(?:(?:Illustrative\s*)?Short[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?STCG\)?)?(?:\s*u/s\s*111A)?|STCG\s*111A)\s*[:\-=]?\s*{amt}"),
+                ("ltcg_112a", rf"(?:(?:Illustrative\s*)?Long[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?LTCG\)?)?(?:\s*u/s\s*112A)?|LTCG\s*112A)\s*[:\-=]?\s*{amt}"),
                 ("dividend_income", rf"(?:Total\s*Dividend|Dividend\s*Income)\s*[:\-=]?\s*{amt}"),
-                ("total_sales_consideration", rf"(?:Total\s*Sale\s*Value|Sale\s*Consideration|Total\s*Sell\s*Value)\s*[:\-=]?\s*{amt}"),
+                ("total_sales_consideration", rf"(?:Total\s*Sale\s*Value|Gross\s*sale\s*proceeds|Sale\s*Consideration|Total\s*Sell\s*Value)\s*[:\-=]?\s*{amt}"),
                 ("cost_of_acquisition", rf"(?:Cost\s*of\s*Acquisition|Total\s*Buy\s*Value|Purchase\s*Cost)\s*[:\-=]?\s*{amt}"),
             ):
                 v = _first_match_amount(full_text, [pat])

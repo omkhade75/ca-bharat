@@ -5,14 +5,21 @@ Supports SQLite (Local Dev & Testing) and PostgreSQL (Production Render)
 
 import os
 import re
+from pathlib import Path
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from ..config import settings
 
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 POSTGRES_SCHEMA = re.sub(r"[^a-zA-Z0-9_]", "", os.getenv("POSTGRES_SCHEMA", "ca_bharat")) or "ca_bharat"
 
 def get_database_url() -> str:
     url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
+    if not url:
+        url = f"sqlite:///{(_BACKEND_DIR / 'ca_bharat.db').as_posix()}"
+    elif url.startswith("sqlite:///./") or url == "sqlite:///ca_bharat.db":
+        rel = url.replace("sqlite:///", "", 1).lstrip("./")
+        url = f"sqlite:///{(_BACKEND_DIR / rel).as_posix()}"
     # Render/Heroku sometimes provide postgres:// or postgres+<driver>:// which SQLAlchemy deprecated
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
@@ -32,6 +39,7 @@ connect_args = {}
 engine_kwargs = {"pool_pre_ping": True}
 if DATABASE_URL.startswith("sqlite"):
     connect_args["check_same_thread"] = False
+    connect_args["timeout"] = 15
 else:
     connect_args["connect_timeout"] = 10
     engine_kwargs["pool_size"] = 5
@@ -44,7 +52,18 @@ engine = create_engine(
     **engine_kwargs,
 )
 
-if engine.dialect.name == "postgresql":
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def _configure_sqlite_pragmas(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute("PRAGMA busy_timeout=5000")
+        finally:
+            cursor.close()
+elif engine.dialect.name == "postgresql":
     @event.listens_for(engine, "connect")
     def _set_postgres_search_path(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()

@@ -665,7 +665,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <FileText className="w-4 h-4 text-blue-600 dark:text-[#A78BFA] shrink-0" />
+          <FileText className={`w-4 h-4 shrink-0 ${activeTab === 'ITR_SELECTION' ? 'text-blue-600 dark:text-[#A78BFA]' : 'text-slate-400'}`} />
           <span>{t('tab_itr_selection')}</span>
         </button>
 
@@ -678,7 +678,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <FileCheck2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <FileCheck2 className={`w-4 h-4 shrink-0 ${activeTab === 'ITR_WORKBENCH' ? 'text-blue-600 dark:text-[#A78BFA]' : 'text-slate-400'}`} />
           <span>Prepare ITR</span>
         </button>
 
@@ -691,7 +691,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+          <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === 'OPTIMIZER' ? 'text-blue-600 dark:text-[#A78BFA]' : 'text-slate-400'}`} />
           <span>{t('tab_regime_optimizer')}</span>
         </button>
 

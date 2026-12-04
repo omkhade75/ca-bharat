@@ -28,6 +28,8 @@ import {
   Home,
   Briefcase,
   HelpCircle,
+  Link2,
+  Copy,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import { formatDate } from '../../../utils/formatters'
@@ -134,6 +136,34 @@ export default function DocumentIntelligenceModule() {
   const [correctionTarget, setCorrectionTarget] = useState(null)
   const [correctionModalError, setCorrectionModalError] = useState(null)
   const [isSubmittingCorrection, setIsSubmittingCorrection] = useState(false)
+
+  // Client Upload Link state
+  const [isUploadLinkModalOpen, setIsUploadLinkModalOpen] = useState(false)
+  const [uploadLinkData, setUploadLinkData] = useState(null)
+  const [uploadLinkLoading, setUploadLinkLoading] = useState(false)
+  const [uploadLinkError, setUploadLinkError] = useState(null)
+  const [copiedUploadLink, setCopiedUploadLink] = useState(false)
+
+  const handleOpenClientUploadLink = async () => {
+    setIsUploadLinkModalOpen(true)
+    setUploadLinkError(null)
+    setCopiedUploadLink(false)
+    if (!authSession?.access_token) {
+      setUploadLinkError('Please Sign In first to generate a live client-isolated upload link.')
+      return
+    }
+    setUploadLinkLoading(true)
+    try {
+      const syncedClientId = await ensureClientSynced(activeClient)
+      const caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(syncedClientId, effectiveAy)
+      const res = await apiClient.createClientUploadLink(syncedClientId, { caseId })
+      setUploadLinkData(res)
+    } catch (err) {
+      setUploadLinkError(err?.message || 'Unable to generate client upload link.')
+    } finally {
+      setUploadLinkLoading(false)
+    }
+  }
 
   // Dynamic Assessment Year from client tax case rather than hardcoding
   const effectiveAy =
@@ -573,6 +603,16 @@ export default function DocumentIntelligenceModule() {
 
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         <button
+          onClick={handleOpenClientUploadLink}
+          data-testid="btn-client-upload-link"
+          title="Generate a private shareable upload link so this client can upload documents directly into their isolated local folder"
+          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Link2 className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#D8A47F]" />
+          <span>Client Upload Link</span>
+        </button>
+
+        <button
           onClick={handleOpenOutreachModal}
           title="Create a ready-to-send email or WhatsApp request for any missing client documents"
           className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-[#291C24] border border-[#E2E8F0] dark:border-[#4D3744] hover:bg-[#F5F7FB] dark:hover:bg-[#35242E] text-[#172B45] dark:text-[#FAF5F0] shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
@@ -617,7 +657,7 @@ export default function DocumentIntelligenceModule() {
         multiple
         ref={fileInputRef}
         onChange={handleRealFileChange}
-        accept=".pdf,.csv,.xlsx,.json,.png,.jpg,.jpeg"
+        accept=".pdf,.csv,.xlsx,.png,.jpg,.jpeg"
         className="hidden"
       />
 
@@ -806,11 +846,11 @@ export default function DocumentIntelligenceModule() {
           onClick={() => setActiveTab('EXTRACTED_REVIEW')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'EXTRACTED_REVIEW'
-              ? 'border-[#2563EB] text-[#2563EB] dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
+          <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === 'EXTRACTED_REVIEW' ? 'text-blue-600 dark:text-[#A78BFA]' : ''}`} />
           <span>{t('tab_extracted_review')}</span>
         </button>
 
@@ -818,11 +858,11 @@ export default function DocumentIntelligenceModule() {
           onClick={() => setActiveTab('VALIDATION')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'VALIDATION'
-              ? 'border-[#2563EB] text-[#2563EB] dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
               : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
           }`}
         >
-          <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0" />
+          <ShieldCheck className={`w-4 h-4 shrink-0 ${activeTab === 'VALIDATION' ? 'text-blue-600 dark:text-[#A78BFA]' : ''}`} />
           <span>Data Checks</span>
         </button>
 
@@ -1912,6 +1952,53 @@ export default function DocumentIntelligenceModule() {
           onClose={() => setIsTaxDiscoveryOpen(false)}
         />
       )}
+
+      {/* MODAL: SECURE SHAREABLE CLIENT UPLOAD LINK */}
+      <Modal
+        isOpen={isUploadLinkModalOpen}
+        onClose={() => setIsUploadLinkModalOpen(false)}
+        title={`Client Upload Link — ${activeClient?.name || 'Taxpayer'}`}
+        subtitle="Share this private link with the client. Files upload directly into their isolated local vault folder."
+        maxWidth="max-w-lg"
+      >
+        <div className="space-y-4 text-xs">
+          {uploadLinkLoading ? (
+            <div className="py-6 text-center text-slate-500">Generating client-isolated upload link...</div>
+          ) : uploadLinkError ? (
+            <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
+              {uploadLinkError}
+            </div>
+          ) : uploadLinkData ? (
+            <>
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+                <p className="font-bold">Isolated Local Vault Link Ready</p>
+                <p className="text-[11px]">
+                  Any Form 16, 16A, 26AS, AIS/TIS, or Bank Statement uploaded via this link is saved exclusively in{' '}
+                  <strong>{uploadLinkData.client_name}&apos;s</strong> local folder and appears here automatically.
+                </p>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-100 border border-slate-200 font-mono text-[11px] break-all text-slate-800 select-all">
+                {`${typeof window !== 'undefined' ? window.location.origin : ''}${uploadLinkData.upload_path}`}
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const fullUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}${uploadLinkData.upload_path}`
+                    navigator.clipboard.writeText(fullUrl)
+                    setCopiedUploadLink(true)
+                    setTimeout(() => setCopiedUploadLink(false), 2000)
+                  }}
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedUploadLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedUploadLink ? 'Copied Link!' : 'Copy Client Upload Link'}</span>
+                </button>
+              </div>
+            </>
+          ) : null}
+        </div>
+      </Modal>
     </div>
   )
 }

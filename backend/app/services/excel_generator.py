@@ -89,6 +89,7 @@ class CAWorkpaperExcelGenerator:
         cls._build_ais_sheet(wb, ais_data)
         cls._build_reconciliation_sheet(wb, reconciliation)
         cls._build_tax_computation_sheet(wb, client, tax_comp)
+        cls._build_insights_sheet(wb, client, tax_comp=tax_comp, reconciliation=reconciliation)
         cls._build_audit_trail_sheet(wb, client, tax_comp=tax_comp, audit_events=audit_events)
 
         wb.active = 0
@@ -103,7 +104,7 @@ class CAWorkpaperExcelGenerator:
 
         # Header Title Banner
         ws.merge_cells("A1:F1")
-        ws["A1"] = "CA BHARAT AI — CHARTERED ACCOUNTANT TAX AUDIT WORKPAPER"
+        ws["A1"] = "CHARTERED ACCOUNTANT TAX AUDIT & ADVISORY WORKPAPER"
         ws["A1"].font = Font(name="Segoe UI", size=12, bold=True, color="FFFFFF")
         ws["A1"].fill = cls.HEADER_FILL
         ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
@@ -122,8 +123,9 @@ class CAWorkpaperExcelGenerator:
         ws.row_dimensions[2].height = 20
 
         # Section 1: Taxpayer Identification
-        ws.cell(row=4, column=1, value="1. STATUTORY TAXPAYER IDENTIFICATION").font = cls.SECTION_FONT
+        ws.cell(row=4, column=1, value="1. STATUTORY TAXPAYER IDENTIFICATION").font = cls.SUBHEADER_FONT
         ws.cell(row=4, column=1).fill = cls.SUBHEADER_FILL
+        ws.cell(row=4, column=2).fill = cls.SUBHEADER_FILL
 
         fields = [
             ("Assessee Name", client.get("name") or "-"),
@@ -148,8 +150,9 @@ class CAWorkpaperExcelGenerator:
 
         # Section 2: Bank Account Details
         curr_row += 1
-        ws.cell(row=curr_row, column=1, value="2. BANK ACCOUNT FOR TAX REFUND (SEC 139A)").font = cls.SECTION_FONT
+        ws.cell(row=curr_row, column=1, value="2. BANK ACCOUNT FOR TAX REFUND (SEC 139A)").font = cls.SUBHEADER_FONT
         ws.cell(row=curr_row, column=1).fill = cls.SUBHEADER_FILL
+        ws.cell(row=curr_row, column=2).fill = cls.SUBHEADER_FILL
         curr_row += 1
 
         bank = client.get("bank_details") or {}
@@ -169,8 +172,9 @@ class CAWorkpaperExcelGenerator:
 
         # Section 3: DPDP Act Consent Token
         curr_row += 1
-        ws.cell(row=curr_row, column=1, value="3. DPDP ACT 2023 DIGITAL CONSENT TOKEN").font = cls.SECTION_FONT
+        ws.cell(row=curr_row, column=1, value="3. DPDP ACT 2023 DIGITAL CONSENT TOKEN").font = cls.SUBHEADER_FONT
         ws.cell(row=curr_row, column=1).fill = cls.SUBHEADER_FILL
+        ws.cell(row=curr_row, column=2).fill = cls.SUBHEADER_FILL
         curr_row += 1
 
         consent = client.get("consent") or {}
@@ -588,6 +592,74 @@ class CAWorkpaperExcelGenerator:
             ws.cell(row=row_num, column=6, value=ip).font = cls.ITALIC_FONT
 
             for c in range(1, 7):
+                ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
+            row_num += 1
+
+        cls._auto_fit_columns(ws)
+
+    @classmethod
+    def _build_insights_sheet(
+        cls,
+        wb: Workbook,
+        client: Dict[str, Any],
+        tax_comp: Optional[Dict[str, Any]] = None,
+        reconciliation: Optional[Dict[str, Any]] = None,
+    ):
+        ws = wb.create_sheet(title="Financial_Insights_Advisory")
+        ws.views.sheetView[0].showGridLines = True
+
+        ws.merge_cells("A1:E1")
+        ws["A1"] = "ENGINE 2 — PERSONAL FINANCE INSIGHTS & TAX-SAVING OPPORTUNITIES"
+        ws["A1"].font = cls.HEADER_FONT
+        ws["A1"].fill = cls.HEADER_FILL
+        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+        ws.row_dimensions[1].height = 24
+
+        inc = (tax_comp or {}).get("income_summary") or {}
+        ded = (tax_comp or {}).get("deductions_summary") or {}
+        tp = (tax_comp or {}).get("taxes_paid") or {}
+        old_tax = float((tax_comp or {}).get("old_regime_tax") or 0.0)
+        new_tax = float((tax_comp or {}).get("new_regime_tax") or 0.0)
+        rec_reg = str((tax_comp or {}).get("recommended_regime") or "NEW")
+        gti = float(inc.get("gross_total_income") or 0.0)
+        best_tax = new_tax if "NEW" in rec_reg.upper() else old_tax
+        eff_rate = round((best_tax / gti) * 100.0, 2) if gti > 0 else 0.0
+        tds_paid = float(tp.get("total_taxes_paid") or (tax_comp or {}).get("tds_credits") or 0.0)
+        savings_int = float(inc.get("savings_interest") or 0.0)
+        used_80c = float(ded.get("sec_80c") or 0.0)
+        used_80d = float(ded.get("sec_80d_health") or 0.0)
+        used_nps = float(ded.get("sec_80ccd_1b_nps") or 0.0)
+        ltcg_val = float(inc.get("ltcg_112a") or 0.0)
+
+        headers = ["Advisory Pillar", "Metric / Opportunity", "Current Figure (₹)", "Headroom / Potential", "Recommended CA Action"]
+        for col_idx, h in enumerate(headers, 1):
+            cell = ws.cell(row=3, column=col_idx, value=h)
+            cell.font = cls.HEADER_FONT
+            cell.fill = cls.SECTION_FILL
+            cell.border = cls.THIN_BORDER
+
+        rows = [
+            ("Regime Optimization", f"Recommended Regime ({rec_reg})", best_tax, abs(old_tax - new_tax), f"Saves ₹{abs(old_tax - new_tax):,.0f} vs alternative regime."),
+            ("Effective Tax Rate", "Total Tax / Gross Income", eff_rate, max(0.0, tds_paid - best_tax), "Refund due" if tds_paid >= best_tax else "Balance payable"),
+            ("Section 80C Utilization", "EPF / PPF / ELSS / Home Loan Principal", used_80c, max(0.0, 150000.0 - used_80c), "Cap ₹1,50,000 (Old Regime)"),
+            ("Section 80CCD(1B) NPS", "Additional NPS Tier-I Deduction", used_nps, max(0.0, 50000.0 - used_nps), "Cap ₹50,000 (Old Regime)"),
+            ("Section 80D Health", "Mediclaim Self & Parents", used_80d, max(0.0, 50000.0 - used_80d), "Cap ₹25,000–₹75,000"),
+            ("Idle Bank Cash Yield", "Savings Bank Interest (est. ~3% yield)", savings_int, round((savings_int / 0.03) * 0.0375, 2) if savings_int > 10000 else 0.0, "Consider sweep-in FD / liquid fund above emergency buffer"),
+            ("Sec 112A LTCG Quota", "Annual ₹1.25L Tax-Free Equity Gains", ltcg_val, max(0.0, 125000.0 - ltcg_val), "Consider March 31 tax harvesting for unused tax-free gains"),
+        ]
+
+        row_num = 4
+        for pillar, metric, cur_v, pot_v, action in rows:
+            ws.cell(row=row_num, column=1, value=pillar).font = cls.BOLD_FONT
+            ws.cell(row=row_num, column=2, value=metric).font = cls.REGULAR_FONT
+            c3 = ws.cell(row=row_num, column=3, value=float(cur_v))
+            c3.number_format = "0.00\"%\"" if "Rate" in pillar else "₹#,##0.00"
+            c3.font = cls.REGULAR_FONT
+            c4 = ws.cell(row=row_num, column=4, value=float(pot_v))
+            c4.number_format = "₹#,##0.00"
+            c4.font = cls.MATCH_GREEN_FONT if pot_v > 0 else cls.REGULAR_FONT
+            ws.cell(row=row_num, column=5, value=action).font = cls.REGULAR_FONT
+            for c in range(1, 6):
                 ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
             row_num += 1
 

@@ -91,12 +91,14 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       items: [
         {
           to: '/document-intelligence',
+          stepNum: '01',
           label: 'Documents',
           icon: FileCheck2,
           match: (p) => p === '/document-intelligence',
         },
         {
           to: '/tax-reconciliation?tab=RECONCILIATION',
+          stepNum: '02',
           label: 'Financial Review',
           icon: Scale,
           badge: activeClient?.discrepancyCount > 0 ? `${activeClient.discrepancyCount}` : null,
@@ -105,18 +107,21 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
         },
         {
           to: '/tax-reconciliation?tab=OPTIMIZER',
+          stepNum: '03',
           label: 'Tax Computation',
           icon: Calculator,
           match: (p, tab) => p === '/tax-reconciliation' && tab === 'OPTIMIZER',
         },
         {
           to: '/itr-workbench',
+          stepNum: '04',
           label: 'ITR Studio',
           icon: ClipboardList,
           match: (p, tab) => p === '/itr-workbench' || (p === '/tax-reconciliation' && tab === 'ITR_WORKBENCH'),
         },
         {
           to: '/tax-reconciliation?tab=CA_SIGN_OFF',
+          stepNum: '05',
           label: 'Filing & Reports',
           icon: FileOutput,
           match: (p, tab) => p === '/tax-reconciliation' && tab === 'CA_SIGN_OFF',
@@ -276,13 +281,28 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
                       }`}
                     />
                     {!collapsedDesktop && (
-                      <span
-                        className={`cb-sidebar-label whitespace-nowrap ${
-                          active ? 'text-[#1D4ED8] dark:text-[#FAF5F0]' : ''
-                        }`}
-                      >
-                        {item.label}
-                      </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        {item.stepNum && (
+                          <span
+                            className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                              active
+                                ? 'bg-blue-100 text-[#1D4ED8] dark:bg-[#8B5CF6]/25 dark:text-[#DDD6FE]'
+                                : 'bg-slate-100 text-slate-500 dark:bg-[#1E151B] dark:text-[#9D8A84]'
+                            }`}
+                          >
+                            {item.stepNum}
+                          </span>
+                        )}
+                        <span
+                          className={`cb-sidebar-label whitespace-nowrap ${
+                            active
+                              ? 'text-[#1D4ED8] dark:text-[#FAF5F0]'
+                              : 'text-[#334155] dark:text-[#DFD2CC]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
                     )}
                   </div>
                   {!collapsedDesktop && item.badge && (

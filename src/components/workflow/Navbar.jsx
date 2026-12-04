@@ -8,7 +8,7 @@ import {
   ExternalLink,
   Command,
 } from 'lucide-react'
-import { LogoMark } from '../common/Logo'
+import { Logo } from '../common/Logo'
 
 export default function Navbar({
   onOpenSearch,
@@ -19,23 +19,9 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rose-100/80 transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand & Logo */}
+        {/* Brand & Reserved Official Logos */}
         <a href="#overview" className="flex items-center gap-3 group shrink-0">
-          <LogoMark size={38} className="group-hover:scale-105 transition-transform" />
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">
-                CA Bharat
-              </span>
-              <span className="text-rose-600 font-extrabold text-base sm:text-lg">AI</span>
-              <span className="px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 font-mono text-[9px] font-bold border border-rose-200">
-                PROTOTYPE
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-500 font-medium tracking-tight -mt-0.5">
-              Chartered Tax & Wealth Intelligence
-            </p>
-          </div>
+          <Logo size="md" theme="light" />
         </a>
 
         {/* View Mode Switcher: Simple vs Technical */}

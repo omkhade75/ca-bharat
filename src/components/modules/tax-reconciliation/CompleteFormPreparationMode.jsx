@@ -286,7 +286,7 @@ export default function CompleteFormPreparationMode({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search schedule, official field #, label or JSON path..."
+              placeholder="Search schedule, official field # or label..."
               data-testid="complete-form-search-input"
               className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-blue-600"
             />
@@ -403,7 +403,7 @@ export default function CompleteFormPreparationMode({
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                        <th className="py-2.5 px-4">Field # / JSON Path</th>
+                        <th className="py-2.5 px-4">Field # / Section</th>
                         <th className="py-2.5 px-3">Official Field Label</th>
                         <th className="py-2.5 px-3 text-right">Prepared Value</th>
                         <th className="py-2.5 px-3">State</th>
@@ -430,7 +430,7 @@ export default function CompleteFormPreparationMode({
                                 {fld.official_field_number || fld.official_field_id || '—'}
                               </div>
                               <div className="text-[10px] text-slate-400 break-all max-w-[200px]">
-                                {fld.json_schema_path || fld.field_path}
+                                {sch.schedule_id}
                               </div>
                             </td>
 

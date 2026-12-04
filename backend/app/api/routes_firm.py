@@ -493,6 +493,81 @@ def invite_client_to_portal(
     }
 
 
+@router.post("/clients/{client_id}/upload-link")
+def create_client_upload_link(
+    client_id: str,
+    payload: Optional[InviteClientRequest] = None,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Generates a client-isolated secure multi-file upload link (/client-upload/{token}) stored locally in private vault."""
+    assert_client_case_access(actor, target_client_id=client_id, require_ca_role=True)
+
+    client = db.query(DBClientProfile).filter(DBClientProfile.id == client_id).first()
+    if not client:
+        raise HTTPException(status_code=404, detail="Taxpayer client not found.")
+    if client.firm_id != actor.firm_id:
+        raise HTTPException(status_code=403, detail="Access denied: cross-firm client upload link blocked.")
+
+    case_id = payload.case_id if payload else None
+    if not case_id:
+        latest_case = (
+            db.query(DBTaxCase)
+            .filter(DBTaxCase.client_id == client.id, DBTaxCase.firm_id == actor.firm_id)
+            .order_by(DBTaxCase.created_at.desc())
+            .first()
+        )
+        case_id = latest_case.id if latest_case else None
+
+    bounded_hours = min(max(1, int((payload.expires_hours if payload else None) or 168)), 720)
+    raw_token = secrets.token_urlsafe(24)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=bounded_hours)
+
+    # Revoke prior active upload links for this client to keep one clean active link
+    db.query(DBClientInvitation).filter(
+        DBClientInvitation.firm_id == actor.firm_id,
+        DBClientInvitation.client_id == client.id,
+        DBClientInvitation.status == "UPLOAD_LINK",
+    ).update({"status": "REVOKED"}, synchronize_session=False)
+
+    upload_link = DBClientInvitation(
+        id=f"upl-{uuid.uuid4().hex[:10]}",
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        case_id=case_id,
+        invited_email=(client.email or "client@local.vault").strip().lower(),
+        client_name=client.name,
+        token_hash=token_hash,
+        status="UPLOAD_LINK",
+        expires_at=expires_at,
+        created_by=actor.actor_name,
+    )
+    db.add(upload_link)
+    db.commit()
+
+    TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
+        case_id=case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="CLIENT_UPLOAD_LINK_CREATED",
+        client_name=client.name,
+        pan=client.pan,
+        details=f"Created isolated document upload link for {client.name} (Expires: {expires_at.isoformat()}).",
+        category="Client Onboarding",
+    )
+
+    return {
+        "link_id": upload_link.id,
+        "client_id": client.id,
+        "client_name": client.name,
+        "case_id": case_id,
+        "upload_token": raw_token,
+        "upload_path": f"/client-upload/{raw_token}",
+        "expires_at": expires_at.isoformat(),
+    }
+
+
 @router.get("/operations/queue")
 def get_firm_operations_queue(
     demo_mode: Optional[bool] = Query(None, description="When set, filters queue to synthetic demo cases (true) or real clients (false)"),

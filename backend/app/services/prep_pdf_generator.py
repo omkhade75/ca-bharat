@@ -80,6 +80,7 @@ def _make_numbered_canvas(
     ay: str,
     snap_v: Any,
     snap_h: str,
+    firm_label: str = "Chartered Accountant Practice",
 ):
     class _NumberedHeaderFooterCanvas(canvas.Canvas):
         def __init__(self, *args, **kwargs):
@@ -154,7 +155,7 @@ def _make_numbered_canvas(
             self.drawString(
                 12 * mm,
                 8.5 * mm,
-                f"CA Bharat AI  |  Snapshot v{snap_v} ({snap_h})  |  Verify values before portal filing",
+                f"{firm_label}  |  Snapshot v{snap_v} ({snap_h})  |  Verify values before portal filing",
             )
             self.drawRightString(width - 12 * mm, 8.5 * mm, f"Page {page_num} of {total_pages}")
             self.restoreState()
@@ -230,7 +231,7 @@ class CAITRPreparationPDFGenerator:
             topMargin=16 * mm,
             bottomMargin=16 * mm,
             title=f"CA ITR Preparation Report - {pan} - AY {ay}",
-            author="CA Bharat AI",
+            author=cp.get("firm_name") or "Chartered Accountant Practice",
         )
 
         styles = getSampleStyleSheet()
@@ -249,7 +250,7 @@ class CAITRPreparationPDFGenerator:
         # SECTION 1: COVER PAGE & TAXPAYER SUMMARY
         # ======================================================================
         story.append(Spacer(1, 6 * mm))
-        story.append(_p("CA BHARAT AI", ParagraphStyle("Brand", parent=styles["Normal"], fontSize=9.5, fontName="Helvetica-Bold", textColor=ROYAL, spaceAfter=2)))
+        story.append(_p((cp.get("firm_name") or "CHARTERED ACCOUNTANT PRACTICE").upper(), ParagraphStyle("Brand", parent=styles["Normal"], fontSize=9.5, fontName="Helvetica-Bold", textColor=ROYAL, spaceAfter=2)))
         story.append(_p("FINAL CA ITR PREPARATION & FILING REFERENCE REPORT", cover_title))
         story.append(_p(
             f"Prepared for {client_name}  |  Reference / PAN: {pan}  |  Assessment Year {ay}",
@@ -292,7 +293,7 @@ class CAITRPreparationPDFGenerator:
         story.append(_std_table(cover_rows, [avail_w * 0.28, avail_w * 0.34, avail_w * 0.38]))
         story.append(Spacer(1, 5 * mm))
         story.append(_p(
-            "IMPORTANT REGULATORY NOTICE: CA Bharat AI is a Chartered Accountant tax preparation workbench. This PDF is an internal preparation reference designed for CA review and manual completion on the official Income Tax e-Filing portal (https://www.incometax.gov.in/iec/foportal/). It is NOT a filed tax return or official government acknowledgment.",
+            "IMPORTANT REGULATORY NOTICE: This document is generated from a Chartered Accountant tax preparation workbench. This PDF is an internal preparation reference designed for CA review and manual completion on the official Income Tax e-Filing portal (https://www.incometax.gov.in/iec/foportal/). It is NOT a filed tax return or official government acknowledgment.",
             note_style,
         ))
 
@@ -617,7 +618,7 @@ class CAITRPreparationPDFGenerator:
         story.append(Spacer(1, 5 * mm))
         story.append(_p(
             f"End of 13-Section CA ITR Preparation Dossier | Snapshot v{snap_v} ({snap_h}) | "
-            "Prepared via CA Bharat AI for Chartered Accountant review and manual statutory e-filing.",
+            "Prepared for Chartered Accountant review and manual statutory e-filing.",
             note_style,
         ))
 
@@ -628,6 +629,7 @@ class CAITRPreparationPDFGenerator:
             ay=ay,
             snap_v=snap_v,
             snap_h=snap_h,
+            firm_label=cp.get("firm_name") or "Chartered Accountant Practice",
         )
         doc.build(story, canvasmaker=canvas_cls)
         return output_path
@@ -666,7 +668,7 @@ class CAITRPreparationPDFGenerator:
             topMargin=15 * mm,
             bottomMargin=15 * mm,
             title=f"CA Portal Filing Worksheet - {pan} - AY {ay}",
-            author="CA Bharat AI",
+            author=cp.get("firm_name") or "Chartered Accountant Practice",
         )
 
         styles = getSampleStyleSheet()
@@ -680,7 +682,7 @@ class CAITRPreparationPDFGenerator:
         avail_w = A4[0] - 22 * mm
         story: List[Any] = []
 
-        story.append(_p("CA BHARAT AI — CONCISE FIELD-BY-FIELD PORTAL FILING WORKSHEET", title_st))
+        story.append(_p(f"{(cp.get('firm_name') or 'CHARTERED ACCOUNTANT PRACTICE').upper()} — CONCISE FIELD-BY-FIELD PORTAL FILING WORKSHEET", title_st))
         story.append(_p(
             f"Taxpayer: {client_name}  |  PAN/Ref: {pan}  |  AY {ay}  |  Form: {workbench.get('selected_itr_form') or '-'}  |  Regime: {workbench.get('recommended_regime') or 'PENDING'}",
             sub_st,
@@ -788,6 +790,7 @@ class CAITRPreparationPDFGenerator:
             ay=ay,
             snap_v=snap_v,
             snap_h=snap_h,
+            firm_label=cp.get("firm_name") or "Chartered Accountant Practice",
         )
         doc.build(story, canvasmaker=canvas_cls)
         return output_path

@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import apiClient from '../../../services/apiClient'
 import {
   Sparkles,
   Calendar,
@@ -32,7 +33,6 @@ import { useApp } from '../../../context/AppContext'
 import { useTheme } from '../../../context/ThemeContext'
 import { formatINR, formatDate, maskPAN } from '../../../utils/formatters'
 import Modal from '../../common/Modal'
-import { LogoMark } from '../../common/Logo'
 import {
   deriveClientFinancialSnapshot,
   generateYoYData,
@@ -55,6 +55,7 @@ export default function InsightsDeliveryModule() {
     auditLogs,
     firmDetails,
     activeAy,
+    authSession,
   } = useApp()
 
   const [activeTab, setActiveTab] = useState('EYE_OPENER') // 'EYE_OPENER', 'GOLD_ADVISORY', 'COMMS', 'AUDIT'
@@ -62,6 +63,33 @@ export default function InsightsDeliveryModule() {
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false)
   const [copiedCommsId, setCopiedCommsId] = useState(null)
   const [selectedCommsTemplate, setSelectedCommsTemplate] = useState('MISSING_DOCS')
+  const [backendInsights, setBackendInsights] = useState(null)
+  const [loadingInsights, setLoadingInsights] = useState(false)
+
+  const activeCaseIdForApi = activeTaxCase?.caseId || activeTaxCase?.id || null
+
+  useEffect(() => {
+    let mounted = true
+    async function loadAgentInsights() {
+      if (!authSession?.access_token || !activeClient?.id) {
+        if (mounted) setBackendInsights(null)
+        return
+      }
+      setLoadingInsights(true)
+      try {
+        const res = await apiClient.getClientFinancialInsights(activeClient.id, activeCaseIdForApi)
+        if (mounted) setBackendInsights(res)
+      } catch {
+        if (mounted) setBackendInsights(null)
+      } finally {
+        if (mounted) setLoadingInsights(false)
+      }
+    }
+    loadAgentInsights()
+    return () => {
+      mounted = false
+    }
+  }, [authSession?.access_token, activeClient?.id, activeCaseIdForApi, activeClientDocs?.length, backendTaxComparison, backendReconciliation])
 
   // Derive client-specific financial snapshot & intelligence strictly from live canonical backend outputs
   const snapshot = deriveClientFinancialSnapshot(
@@ -83,8 +111,16 @@ export default function InsightsDeliveryModule() {
     setTimeout(() => setCopiedCommsId(null), 2000)
   }
 
-  const ltcgHeadroom = Math.max(0, 125000 - (snapshot?.ltcgUtilized || 0))
-  const ltcgPercentage = Math.min(100, ((snapshot?.ltcgUtilized || 0) / 125000) * 100)
+  const ltcgUtilizedVal = backendInsights?.capital_gains_harvesting?.ltcg_112a_realized ?? (snapshot?.ltcgUtilized || 0)
+  const ltcgHeadroom = Math.max(0, 125000 - ltcgUtilizedVal)
+  const ltcgPercentage = Math.min(100, (ltcgUtilizedVal / 125000) * 100)
+  const agentExec = backendInsights?.executive_summary || null
+  const agentReady = backendInsights?.status === 'READY'
+  const deductionHeadroomList = backendInsights?.deduction_headroom || []
+  const agentInsightCards = backendInsights?.key_insights || []
+  const agentTalkingPoints = backendInsights?.ca_talking_points || []
+  const cashEff = backendInsights?.cash_efficiency || null
+  const advAdvisory = backendInsights?.advance_tax_advisory || null
 
   if (!activeClient) {
     return (
@@ -387,6 +423,114 @@ export default function InsightsDeliveryModule() {
                   </div>
                 </div>
               </div>
+
+              {/* Deduction Headroom & Tax-Saving Opportunity Tracker (DB-Backed Python Insights Agent) */}
+              {(agentReady || !snapshot.isIncomplete) && (
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4" data-testid="insights-agent-panel">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          {agentReady ? 'Live Local DB Python Insights Agent' : 'Deterministic Insights Engine'}
+                        </span>
+                        {agentExec && (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                            Compliance Health: {agentExec.compliance_health_score}/100 • Notice Risk: {agentExec.notice_risk_level}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-[#10243E] mt-1.5 font-display">
+                        Tax-Saving Headroom, Cash Efficiency &amp; Advisory Opportunities
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Computed directly from {activeClient?.name}&apos;s local database documents, reconciliation flags, and tax computations.
+                      </p>
+                    </div>
+                    {loadingInsights && (
+                      <span className="text-[11px] font-semibold text-blue-600">Refreshing DB Insights...</span>
+                    )}
+                  </div>
+
+                  {deductionHeadroomList.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {deductionHeadroomList.map((dh) => {
+                        const usedPct = dh.limit > 0 ? Math.min(100, Math.round((dh.utilized / dh.limit) * 100)) : 0
+                        return (
+                          <div key={dh.section} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-slate-900">{dh.section}</span>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                                {dh.regime_applicability}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-600 leading-snug">{dh.title}</p>
+                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                              <div className="h-2 bg-emerald-600 rounded-full transition-all" style={{ width: `${usedPct}%` }} />
+                            </div>
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-slate-600">
+                                Used: <strong className="font-mono text-slate-900">{formatINR(dh.utilized)}</strong> / {formatINR(dh.limit)}
+                              </span>
+                              {dh.potential_tax_saved > 0 ? (
+                                <span className="font-bold text-emerald-700 font-mono">
+                                  Save {formatINR(dh.potential_tax_saved)}
+                                </span>
+                              ) : (
+                                <span className="font-semibold text-slate-500">Maxed ✓</span>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {agentInsightCards.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                      {agentInsightCards.map((card) => (
+                        <div key={card.id} className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                              {card.category}
+                            </span>
+                            {card.impact_inr > 0 && (
+                              <span className="text-xs font-bold font-mono text-emerald-700">
+                                Impact: {formatINR(card.impact_inr)}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="text-xs font-bold text-slate-900">{card.title}</h4>
+                          <p className="text-[11px] text-slate-600 leading-relaxed">{card.summary}</p>
+                          <p className="text-[11px] font-semibold text-teal-700 pt-1">
+                            CA Action: {card.action_for_ca}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {(cashEff?.potential_extra_annual_yield > 0 || agentTalkingPoints.length > 0) && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+                      {cashEff?.potential_extra_annual_yield > 0 && (
+                        <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 text-xs space-y-1">
+                          <span className="font-bold text-amber-900 block">Idle Cash &amp; Bank Yield Diagnostic</span>
+                          <p className="text-[11px] text-amber-900/90 leading-relaxed">{cashEff.recommendation}</p>
+                        </div>
+                      )}
+                      {agentTalkingPoints.length > 0 && (
+                        <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+                          <span className="font-bold text-slate-900 block">Client Discussion Script (CA Talking Points)</span>
+                          <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-700">
+                            {agentTalkingPoints.map((pt, idx) => (
+                              <li key={idx}>{pt}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* 3 Real CA Action Insights */}
               <div className="bg-[#10243E] dark:bg-gradient-to-b dark:from-[#211F1B] dark:to-[#151412] text-white p-6 rounded-2xl border border-[#17375B] dark:border-[#36332D] shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,250,240,0.12),0_10px_28px_rgba(0,0,0,0.55)] space-y-4">
@@ -900,8 +1044,11 @@ export default function InsightsDeliveryModule() {
           <div className="border border-slate-300 rounded-xl p-6 bg-white shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-1.5 rounded-xl bg-[#0B132B] shadow-xs border border-amber-400/40 shrink-0">
-                  <LogoMark size={36} />
+                <div
+                  className="h-10 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[10px] font-semibold text-slate-400 shrink-0"
+                  title="Reserved slot for Official CA Firm Logo"
+                >
+                  CA Firm Logo
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">{firmDetails.firmName}</h3>

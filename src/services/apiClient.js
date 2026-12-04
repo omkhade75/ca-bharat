@@ -730,6 +730,12 @@ class ApiClient {
     return this._request('/api/audit/logs')
   }
 
+  async getClientFinancialInsights(clientId, caseId = null) {
+    return this._request(`/api/insights/client/${encodeURIComponent(clientId)}`, {
+      query: caseId ? { case_id: caseId } : null,
+    })
+  }
+
   // ---------------------------------------------------------------------------
   // 7. Firm Administration, Staff Assignments & Client Portal APIs (Phase 1)
   // ---------------------------------------------------------------------------
@@ -790,6 +796,36 @@ class ApiClient {
         ...(email ? { email } : {}),
         ...(caseId ? { case_id: caseId } : {}),
       },
+    })
+  }
+
+  async createClientUploadLink(clientId, { caseId = null, expiresHours = 168 } = {}) {
+    return this._request(`/api/firm/clients/${encodeURIComponent(clientId)}/upload-link`, {
+      method: 'POST',
+      body: {
+        ...(caseId ? { case_id: caseId } : {}),
+        expires_hours: expiresHours,
+      },
+    })
+  }
+
+  async previewClientUploadLink(token) {
+    return this._request(`/api/portal/upload-link/${encodeURIComponent(token)}`, {
+      requiresAuth: false,
+      clearSessionOn401: false,
+    })
+  }
+
+  async uploadViaClientLink(token, { file, category = 'FORM_16', consentAccepted = true }) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('category', category)
+    formData.append('consent_accepted', consentAccepted ? 'true' : 'false')
+    return this._request(`/api/portal/upload-link/${encodeURIComponent(token)}/files`, {
+      method: 'POST',
+      requiresAuth: false,
+      clearSessionOn401: false,
+      body: formData,
     })
   }
 

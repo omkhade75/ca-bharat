@@ -30,6 +30,7 @@ from .api import (
     routes_export,
     routes_audit,
     routes_storage,
+    routes_insights,
 )
 
 @asynccontextmanager
@@ -99,6 +100,7 @@ app.include_router(routes_filing.router)
 app.include_router(routes_export.router)
 app.include_router(routes_audit.router)
 app.include_router(routes_storage.router)
+app.include_router(routes_insights.router)
 
 
 def _cors_headers_for_request(request: Request) -> dict[str, str]:

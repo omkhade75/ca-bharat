@@ -14,6 +14,7 @@ import HelpModule from './components/modules/help/HelpModule'
 import ClientPortalLayout from './components/modules/portal/ClientPortalLayout'
 import ClientPortalDashboard from './components/modules/portal/ClientPortalDashboard'
 import AcceptInvitePage from './components/modules/portal/AcceptInvitePage'
+import ClientUploadLinkPage from './components/modules/portal/ClientUploadLinkPage'
 
 export default function App() {
   return (
@@ -26,8 +27,9 @@ export default function App() {
           <Route path="/workflow" element={<WorkflowMainPage />} />
           <Route path="/landing" element={<WorkflowMainPage />} />
 
-          {/* Dedicated Client Invitation & Taxpayer Self-Service Portal */}
+          {/* Dedicated Client Invitation, Direct Upload Link & Taxpayer Self-Service Portal */}
           <Route path="/invite/:token" element={<AcceptInvitePage />} />
+          <Route path="/client-upload/:token" element={<ClientUploadLinkPage />} />
           <Route path="/portal" element={<ClientPortalLayout />}>
             <Route index element={<ClientPortalDashboard />} />
             <Route path="cases/:caseId" element={<ClientPortalDashboard />} />

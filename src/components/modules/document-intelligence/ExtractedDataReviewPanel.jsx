@@ -31,8 +31,25 @@ function formatFieldValue(key, value) {
     }
     return String(value)
   }
-  if (Array.isArray(value) || typeof value === 'object') {
-    return JSON.stringify(value)
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '—'
+    return value
+      .map((item, idx) =>
+        item && typeof item === 'object'
+          ? Object.entries(item)
+              .filter(([, v]) => v !== null && v !== undefined && v !== '')
+              .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'number' && MONETARY_KEY_RE.test(k) ? formatINR(v) : v}`)
+              .join(' • ')
+          : String(item ?? `#${idx + 1}`)
+      )
+      .join(' | ')
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value).filter(([, v]) => v !== null && v !== undefined && v !== '')
+    if (entries.length === 0) return '—'
+    return entries
+      .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'number' && MONETARY_KEY_RE.test(k) ? formatINR(v) : v}`)
+      .join(' • ')
   }
   return String(value)
 }

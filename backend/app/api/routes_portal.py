@@ -21,6 +21,7 @@ from ..db.session import get_db
 from ..db.models import (
     DBFirm,
     DBClientProfile,
+    DBClientInvitation,
     DBTaxCase,
     DBCanonicalTaxCase,
     DBUploadedDocument,
@@ -1124,4 +1125,208 @@ def download_portal_document(
             "X-File-SHA256": doc.file_hash_sha256 or "",
             "Cache-Control": "no-store, private",
         },
+    )
+
+
+def _resolve_active_upload_link(db: Session, token: str) -> tuple:
+    token_hash = hashlib.sha256(token.strip().encode("utf-8")).hexdigest()
+    link = db.query(DBClientInvitation).filter(DBClientInvitation.token_hash == token_hash).first()
+    if not link or link.status != "UPLOAD_LINK":
+        raise HTTPException(status_code=404, detail="Secure upload link is invalid or has been revoked.")
+    exp = link.expires_at
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp < datetime.now(timezone.utc):
+        link.status = "EXPIRED"
+        db.commit()
+        raise HTTPException(status_code=410, detail="This upload link has expired. Please request a new link from your CA.")
+    client = db.query(DBClientProfile).filter(DBClientProfile.id == link.client_id, DBClientProfile.firm_id == link.firm_id).first()
+    if not client:
+        raise HTTPException(status_code=404, detail="Associated client profile not found.")
+    tax_case = None
+    if link.case_id:
+        tax_case = db.query(DBTaxCase).filter(DBTaxCase.id == link.case_id, DBTaxCase.firm_id == link.firm_id).first()
+    if not tax_case:
+        tax_case = (
+            db.query(DBTaxCase)
+            .filter(DBTaxCase.client_id == client.id, DBTaxCase.firm_id == link.firm_id)
+            .order_by(DBTaxCase.created_at.desc())
+            .first()
+        )
+    return link, client, tax_case
+
+
+@router.get("/upload-link/{token}")
+def preview_client_upload_link(token: str, db: Session = Depends(get_db)):
+    """Public token-gated preview for a client's isolated document upload link."""
+    link, client, tax_case = _resolve_active_upload_link(db, token)
+    firm = db.query(DBFirm).filter(DBFirm.id == link.firm_id).first()
+    pan = client.pan or ""
+    masked_pan = f"{pan[:2]}XXXX{pan[-4:]}" if len(pan) == 10 else pan
+
+    docs_q = db.query(DBUploadedDocument).filter(
+        DBUploadedDocument.firm_id == link.firm_id,
+        DBUploadedDocument.client_id == client.id,
+        DBUploadedDocument.archived_at.is_(None),
+    )
+    if tax_case:
+        docs_q = docs_q.filter(DBUploadedDocument.case_id == tax_case.id)
+    docs = docs_q.order_by(DBUploadedDocument.uploaded_at.desc()).all()
+
+    consent = (
+        db.query(DBDPDPConsent)
+        .filter(DBDPDPConsent.firm_id == link.firm_id, DBDPDPConsent.client_id == client.id, DBDPDPConsent.status == "ACTIVE")
+        .first()
+    )
+    return {
+        "firm_name": firm.name if firm else "Chartered Accountant Practice",
+        "client_name": client.name,
+        "masked_pan": masked_pan,
+        "assessment_year": f"AY {tax_case.assessment_year}" if tax_case else "AY 2025-26",
+        "case_id": tax_case.id if tax_case else None,
+        "expires_at": link.expires_at.isoformat(),
+        "consent_granted": bool(consent),
+        "uploaded_documents": [
+            {
+                "id": d.id,
+                "filename": d.filename,
+                "category": d.category,
+                "processing_status": d.processing_status or "PARSED",
+                "uploaded_at": d.uploaded_at.isoformat() if d.uploaded_at else "",
+            }
+            for d in docs
+        ],
+    }
+
+
+@router.post("/upload-link/{token}/files", response_model=ClientPortalDocumentView)
+async def upload_via_client_link(
+    token: str,
+    file: UploadFile = File(...),
+    category: str = Form("FORM_16"),
+    consent_accepted: bool = Form(True),
+    db: Session = Depends(get_db),
+):
+    """Stores a client-uploaded file strictly in that client's isolated local vault and runs Python extraction."""
+    if not consent_accepted:
+        raise HTTPException(status_code=400, detail="DPDP Act data processing consent must be confirmed before upload.")
+
+    link, client, tax_case = _resolve_active_upload_link(db, token)
+    case_id = tax_case.id if tax_case else link.case_id
+    ay_raw = tax_case.assessment_year if tax_case else "2025-26"
+
+    filename = file.filename or "tax_document.pdf"
+    _, ext = os.path.splitext(filename.lower())
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail=f"Unsupported file format '{ext}'. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
+
+    content = await file.read()
+    file_size = len(content)
+    if file_size == 0 or file_size > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=400, detail="File must be non-empty and under 25MB.")
+
+    cat_upper = category.strip().upper() or "OTHER_PROOF"
+    firm_policy = get_firm_retention_policy(db, link.firm_id)
+    try:
+        storage_meta = PrivateStorageService.save_private_file(
+            data=content,
+            firm_id=link.firm_id,
+            client_id=client.id,
+            case_id=case_id,
+            bucket="documents",
+            filename=filename,
+            assessment_year=ay_raw,
+            document_category=cat_upper,
+            firm_policy=firm_policy,
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    unlock_pw = _build_client_unlock_passwords(client, client.pan)
+    outcome = extract_document_bytes(
+        content=content,
+        cat_upper=cat_upper,
+        ext=ext,
+        filename=filename,
+        unlock_passwords=unlock_pw,
+        default_page_count=1,
+    )
+
+    repo = TaxpayerRepository(db)
+    existing_consent = (
+        db.query(DBDPDPConsent)
+        .filter(DBDPDPConsent.firm_id == link.firm_id, DBDPDPConsent.client_id == client.id, DBDPDPConsent.status == "ACTIVE")
+        .first()
+    )
+    if not existing_consent:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        db.add(
+            DBDPDPConsent(
+                id=f"cns-{uuid.uuid4().hex[:10]}",
+                firm_id=link.firm_id,
+                client_id=client.id,
+                case_id=case_id,
+                pan=client.pan,
+                client_name=client.name,
+                purpose="Direct Tax Return Preparation & Local Vault Storage via Client Upload Link",
+                granted_at=now_iso,
+                verification_mode="UPLOAD_LINK_CONSENT",
+                status="ACTIVE",
+                token_hash=hashlib.sha256(f"{client.pan}:{case_id}:{now_iso}".encode("utf-8")).hexdigest(),
+            )
+        )
+        db.flush()
+
+    db_doc = repo.save_document(
+        pan=client.pan,
+        filename=filename,
+        category=cat_upper,
+        page_count=outcome["page_count"],
+        extracted_data=outcome["extracted_data"],
+        citations=outcome["citations"],
+        client_id=client.id,
+        case_id=case_id,
+        assessment_year=f"AY {ay_raw}",
+        file_size_bytes=file_size,
+        file_hash_sha256=storage_meta["sha256"],
+        file_type=file.content_type or "application/pdf",
+        storage_path=storage_meta["storage_path"],
+        processing_status=outcome["processing_status"],
+        ca_review_status="PENDING_REVIEW",
+        extraction_engine=outcome["extraction_engine"],
+        evidence_score=outcome["evidence_score"],
+        firm_id=link.firm_id,
+        storage_encrypted=bool(storage_meta["storage_encrypted"]),
+        retention_until=storage_meta["retention_until"],
+    )
+
+    CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+        db=db,
+        firm_id=link.firm_id,
+        client_id=client.id,
+        case_id=case_id,
+        actor_id=client.id,
+        actor_name=client.name,
+        actor_role="CLIENT",
+    )
+
+    repo.add_audit_log(
+        firm_id=link.firm_id,
+        case_id=case_id,
+        actor=f"{client.name} (Upload Link)",
+        action="CLIENT_UPLOAD_LINK_SUBMITTED",
+        client_name=client.name,
+        pan=client.pan,
+        details=f"Uploaded '{filename}' ({cat_upper}) into isolated local client folder.",
+        category="Client Upload Link",
+    )
+
+    return ClientPortalDocumentView(
+        id=db_doc.id,
+        filename=db_doc.filename,
+        category=db_doc.category,
+        page_count=db_doc.page_count or 1,
+        processing_status=db_doc.processing_status or "PARSED",
+        verification_badge="Submitted",
+        uploaded_at=db_doc.uploaded_at.isoformat() if db_doc.uploaded_at else "",
     )

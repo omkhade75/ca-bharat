@@ -38,15 +38,17 @@ def test_generate_7_sheet_workpaper():
         "AIS_TIS_Financials",
         "3Way_Reconciliation",
         "Tax_Computation",
+        "Financial_Insights_Advisory",
         "Audit_Trail",
     ]
     
     for sheet in expected_sheets:
         assert sheet in sheet_names, f"Missing required sheet: {sheet}"
         
-    # Verify Taxpayer_Profile content
+    # Verify Taxpayer_Profile content (white-label CA heading)
     ws_profile = wb["Taxpayer_Profile"]
-    assert "CA BHARAT AI" in str(ws_profile["A1"].value)
+    assert "CHARTERED ACCOUNTANT" in str(ws_profile["A1"].value)
+    assert "WORKPAPER" in str(ws_profile["A1"].value)
     
     wb.close()
     if os.path.exists(output_path):

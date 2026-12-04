@@ -98,7 +98,11 @@ def get_storage_root() -> Path:
     Honors STORAGE_ROOT -> CA_BHARAT_STORAGE_DIR -> backend/data/private_vault.
     """
     raw = os.getenv("STORAGE_ROOT") or os.getenv("CA_BHARAT_STORAGE_DIR")
-    root = Path(raw).expanduser() if raw else (_backend_root() / "data" / "private_vault")
+    if raw:
+        candidate = Path(raw).expanduser()
+        root = candidate if candidate.is_absolute() else (_backend_root() / candidate)
+    else:
+        root = _backend_root() / "data" / "private_vault"
     root.mkdir(parents=True, exist_ok=True)
     return root.resolve()
 

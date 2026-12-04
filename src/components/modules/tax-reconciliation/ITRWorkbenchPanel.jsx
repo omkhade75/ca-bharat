@@ -67,7 +67,7 @@ const FILING_LIFECYCLE_STEPS = [
   { key: 'READY_FOR_CA_REVIEW', label: 'Partner Review' },
   { key: 'CA_APPROVED', label: 'Partner Approved' },
   { key: 'READY_FOR_FILING', label: 'Ready for Filing' },
-  { key: 'EXPORTED_FOR_OFFLINE_UTILITY', label: 'Exported JSON' },
+  { key: 'EXPORTED_FOR_OFFLINE_UTILITY', label: 'Prepared Return' },
   { key: 'EXTERNALLY_SUBMITTED', label: 'Submitted Externally' },
   { key: 'AWAITING_VERIFICATION', label: 'Awaiting e-Verify' },
   { key: 'VERIFIED_ON_TIME', label: 'Verified On Time' },
@@ -115,8 +115,16 @@ function formatFieldDisplay(value, valueType) {
   if (typeof value === 'boolean') {
     return value ? 'Yes' : 'No'
   }
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => (item && typeof item === 'object' ? Object.entries(item).map(([k, v]) => `${k}: ${v}`).join(', ') : String(item)))
+      .join(' | ') || '—'
+  }
   if (typeof value === 'object') {
-    return JSON.stringify(value)
+    return Object.entries(value)
+      .filter(([, v]) => v !== null && v !== undefined && v !== '')
+      .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
+      .join(' • ') || '—'
   }
   return String(value)
 }
@@ -1680,7 +1688,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                 <div className="flex items-center gap-2">
                   <FileCheck2 className="w-4 h-4 text-slate-700" />
                   <h3 className="text-sm font-bold text-slate-900">
-                    Official CBDT JSON Schema &amp; Statutory Validation
+                    Official ITR Schema &amp; Statutory Validation
                   </h3>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
@@ -2003,7 +2011,7 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   Filing Lifecycle &amp; Government Portal Evidence Record
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Downloading official CBDT JSON marks the case as EXPORTED_FOR_OFFLINE_UTILITY — portal filing &amp; e-verification must be manually reviewed and recorded with acknowledgement evidence (CA attestation is not automatic portal verification).
+                  Exporting the filing package marks the case as EXPORTED_FOR_OFFLINE_UTILITY — portal filing &amp; e-verification must be manually reviewed and recorded with acknowledgement evidence (CA attestation is not automatic portal verification).
                 </p>
               </div>
               <button
@@ -2511,32 +2519,81 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
         </form>
       </Modal>
 
-      {/* Modal: Canonical Draft Filing JSON Preview */}
+      {/* Modal: Clean Human-Readable Return Schedule Summary (No Raw JSON) */}
       <Modal
         isOpen={Boolean(draftPreview)}
         onClose={() => setDraftPreview(null)}
-        title={`Draft Filing Package Snapshot — ${workbench.selected_itr_form}`}
-        subtitle={`Snapshot v${workbench.snapshot_version} • Unvalidated draft export`}
+        title={`ITR Return Summary Preview — ${workbench.selected_itr_form}`}
+        subtitle={`Snapshot v${workbench.snapshot_version} • Prepared from verified database values`}
         maxWidth="max-w-3xl"
       >
         {draftPreview && (
-          <div className="space-y-3 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-600">
-                Generated directly from the same canonical snapshot feeding this Workbench.
+          <div className="space-y-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <span className="text-slate-700 font-medium">
+                Structured schedule summary compiled for CA review. Download the full Worksheet PDF or Excel Workbook below.
               </span>
-              <button
-                type="button"
-                onClick={handleDownloadJsonFile}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download JSON</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadFilingWorksheetPdf}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Worksheet PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadExcel}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Excel (.xlsx)</span>
+                </button>
+              </div>
             </div>
-            <pre className="bg-slate-950 text-slate-100 rounded-lg p-3.5 text-[11px] font-mono overflow-x-auto max-h-96">
-              {JSON.stringify(draftPreview, null, 2)}
-            </pre>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <span className="text-[10px] uppercase font-semibold text-slate-500 block">Selected ITR Form</span>
+                <span className="text-sm font-bold text-slate-900">{draftPreview.selected_itr_form || workbench.selected_itr_form}</span>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <span className="text-[10px] uppercase font-semibold text-slate-500 block">Assessment Year</span>
+                <span className="text-sm font-bold text-slate-900">{draftPreview.assessment_year || workbench.assessment_year}</span>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <span className="text-[10px] uppercase font-semibold text-slate-500 block">Chosen Regime</span>
+                <span className="text-sm font-bold text-blue-700">{draftPreview.recommended_regime || workbench.recommended_regime || 'NEW'}</span>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <span className="text-[10px] uppercase font-semibold text-slate-500 block">Filing Readiness</span>
+                <span className="text-sm font-bold text-emerald-700">{Math.round(workbench.completeness_pct || 0)}% Populated</span>
+              </div>
+            </div>
+
+            <div className="border border-slate-200 rounded-xl overflow-hidden">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                    <th className="py-2 px-3">Schedule</th>
+                    <th className="py-2 px-3">Section Reference</th>
+                    <th className="py-2 px-3 text-right">Prepared Fields</th>
+                    <th className="py-2 px-3 text-right">Readiness</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(workbench.schedules || []).map((sc) => (
+                    <tr key={sc.schedule_id} className="hover:bg-slate-50">
+                      <td className="py-2 px-3 font-semibold text-slate-900">{sc.title}</td>
+                      <td className="py-2 px-3 text-slate-600">{sc.official_reference_section || sc.statutory_section || sc.schedule_id}</td>
+                      <td className="py-2 px-3 text-right font-mono">{sc.populated_count}/{sc.applicable_count ?? sc.fields?.length ?? 0}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-emerald-700">{sc.completeness_pct ?? 0}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </Modal>

@@ -24,6 +24,7 @@ from ..db.models import (
     DBCanonicalTaxCase,
     DBCaseAssignment,
     DBClientClarification,
+    DBClientInvitation,
     DBClientProfile,
     DBDPDPConsent,
     DBFilingAcknowledgement,
@@ -33,6 +34,7 @@ from ..db.models import (
     DBTaxCase,
     DBTaxComputation,
     DBUploadedDocument,
+    DBUser,
 )
 from ..db.repository import TaxpayerRepository
 from ..db.session import get_db
@@ -318,6 +320,7 @@ def reset_investor_demo_clients(
             if d.storage_path:
                 secure_delete_file(d.storage_path)
             db.delete(d)
+        db.flush()
 
         if demo_case_ids:
             canon_ids = [
@@ -336,6 +339,8 @@ def reset_investor_demo_clients(
             db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.case_id.in_(demo_case_ids)).delete(synchronize_session=False)
             db.query(DBCaseAssignment).filter(DBCaseAssignment.case_id.in_(demo_case_ids)).delete(synchronize_session=False)
 
+        db.query(DBUser).filter(DBUser.firm_id == actor.firm_id, DBUser.linked_client_id.in_(demo_client_ids)).update({"linked_client_id": None}, synchronize_session=False)
+        db.query(DBClientInvitation).filter(DBClientInvitation.firm_id == actor.firm_id, DBClientInvitation.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
         db.query(DBReconciliationItem).filter(DBReconciliationItem.firm_id == actor.firm_id, DBReconciliationItem.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
         db.query(DBTaxComputation).filter(DBTaxComputation.firm_id == actor.firm_id, DBTaxComputation.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
         db.query(DBDPDPConsent).filter(DBDPDPConsent.firm_id == actor.firm_id, DBDPDPConsent.client_id.in_(demo_client_ids)).delete(synchronize_session=False)

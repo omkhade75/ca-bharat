@@ -45,7 +45,7 @@ export default function LandingPage() {
     { num: '06', title: 'Reconciliation', desc: '3-way audit matrix detecting potential mismatches', icon: Scale },
     { num: '07', title: 'Tax Calculation', desc: 'Sample deterministic Old vs New regime optimizer', icon: Cpu },
     { num: '08', title: 'Human CA Review', desc: 'Illustrative CA review checklist & demo sign-off', icon: Award },
-    { num: '09', title: 'Filing-Ready Output', desc: 'Sample CBDT-compatible ITR JSON schema export', icon: FileCode },
+    { num: '09', title: 'Filing-Ready Output', desc: 'Complete ITR Ready PDF & Excel workpaper export', icon: FileCode },
     { num: '10', title: 'Financial Insights', desc: '2-page Visual Eye-Opener & wealth heuristics', icon: LineChart },
   ]
 
@@ -256,7 +256,7 @@ export default function LandingPage() {
                 <CheckCircle2 className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                 <span>Filing Export Demo</span>
               </div>
-              <p className="text-[11px] text-purple-800 mt-1">Generates sample filing-ready ITR-1, ITR-2 & ITR-4 JSON schemas (no live government connection)</p>
+              <p className="text-[11px] text-purple-800 mt-1">Generates filing-ready ITR-1, ITR-2 & ITR-4 PDFs and Excel workpapers (no live government connection)</p>
             </div>
           </div>
         </div>
