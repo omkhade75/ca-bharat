@@ -4,9 +4,12 @@ Supports SQLite (Local Dev & Testing) and PostgreSQL (Production Render)
 """
 
 import os
-from sqlalchemy import create_engine
+import re
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from ..config import settings
+
+POSTGRES_SCHEMA = re.sub(r"[^a-zA-Z0-9_]", "", os.getenv("POSTGRES_SCHEMA", "ca_bharat")) or "ca_bharat"
 
 def get_database_url() -> str:
     url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
@@ -37,6 +40,16 @@ engine = create_engine(
     connect_args=connect_args,
     **engine_kwargs,
 )
+
+if engine.dialect.name == "postgresql":
+    @event.listens_for(engine, "connect")
+    def _set_postgres_search_path(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute(f'SET search_path TO "{POSTGRES_SCHEMA}"')
+        finally:
+            cursor.close()
+        dbapi_connection.commit()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -219,6 +232,11 @@ def init_db():
     """Initializes all database tables, backs up SQLite file, runs versioned migrations, and seeds if empty."""
     from . import models
     from .migrations import run_versioned_migrations
+
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{POSTGRES_SCHEMA}"'))
+            conn.execute(text(f'SET search_path TO "{POSTGRES_SCHEMA}"'))
 
     Base.metadata.create_all(bind=engine)
     try:

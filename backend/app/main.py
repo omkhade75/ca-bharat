@@ -134,3 +134,40 @@ def root_status():
 @app.get("/health", tags=["Health & Status"])
 def health_check():
     return {"status": "HEALTHY", "code": 200}
+
+
+@app.get("/health/db", tags=["Health & Status"])
+def database_health_check():
+    """Verifies active SQLite/PostgreSQL connectivity, schema migrations, and table readiness without exposing secrets."""
+    from sqlalchemy import inspect, text
+    from .db.session import SessionLocal, engine, get_database_url
+
+    db_url = get_database_url()
+    is_supabase = ".supabase.co" in db_url or ".supabase.com" in db_url
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        inspector = inspect(engine)
+        tables = inspector.get_table_names()
+        migrations_count = 0
+        if "schema_migrations" in tables:
+            migrations_count = db.execute(text("SELECT COUNT(*) FROM schema_migrations")).scalar() or 0
+        return {
+            "status": "CONNECTED",
+            "dialect": engine.dialect.name,
+            "supabase_configured": is_supabase,
+            "tables_count": len(tables),
+            "migrations_applied": int(migrations_count),
+        }
+    except Exception as exc:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "ERROR",
+                "dialect": engine.dialect.name,
+                "supabase_configured": is_supabase,
+                "detail": str(exc)[:240],
+            },
+        )
+    finally:
+        db.close()

@@ -4,8 +4,11 @@ Governed by Income-tax Act, 1961 and Finance Act, 2024 (AY 2025-26 & AY 2024-25)
 Zero-LLM Deterministic Rules Engine
 """
 
+from pathlib import Path
 from pydantic_settings import BaseSettings
 from typing import Dict, Any, List
+
+_BACKEND_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
 class TaxSlab(BaseSettings):
     min_amount: float
@@ -13,7 +16,10 @@ class TaxSlab(BaseSettings):
     rate: float
 
 class Settings(BaseSettings):
-    model_config = {"env_file": ".env", "extra": "ignore"}
+    model_config = {
+        "env_file": (str(_BACKEND_ENV_PATH), ".env"),
+        "extra": "ignore",
+    }
     APP_NAME: str = "CA Bharat AI Enterprise Backend"
     APP_VERSION: str = "1.0.0"
     DEFAULT_AY: str = "2025-26"

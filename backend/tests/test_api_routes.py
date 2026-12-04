@@ -26,6 +26,15 @@ def test_health_check():
     assert res.status_code == 200
     assert res.json()["status"] == "HEALTHY"
 
+
+def test_database_health_endpoint():
+    res = client.get("/health/db")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "CONNECTED"
+    assert data["tables_count"] >= 15
+    assert data["migrations_applied"] >= 10
+
 def test_list_clients():
     res = client.get("/api/clients")
     assert res.status_code == 200

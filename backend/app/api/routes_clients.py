@@ -297,31 +297,35 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
         .all()
     ]
     # Clear linked user pointers safely before deleting taxpayer rows
-    db.query(DBUser).filter(DBUser.firm_id == firm_id, DBUser.linked_client_id.in_(client_ids)).update(
+    db.query(DBUser).filter(DBUser.linked_client_id.in_(client_ids)).update(
         {"linked_client_id": None}, synchronize_session=False
     )
-    db.query(DBClientInvitation).filter(
-        DBClientInvitation.firm_id == firm_id, DBClientInvitation.client_id.in_(client_ids)
-    ).delete(synchronize_session=False)
+    db.query(DBClientInvitation).filter(DBClientInvitation.client_id.in_(client_ids)).delete(synchronize_session=False)
 
-    docs = (
-        db.query(DBUploadedDocument)
-        .filter(DBUploadedDocument.firm_id == firm_id, DBUploadedDocument.client_id.in_(client_ids))
-        .all()
-    )
+    docs = db.query(DBUploadedDocument).filter(DBUploadedDocument.client_id.in_(client_ids)).all()
     for d in docs:
         if d.storage_path:
             secure_delete_file(d.storage_path)
-        db.delete(d)
+    db.query(DBUploadedDocument).filter(DBUploadedDocument.client_id.in_(client_ids)).delete(synchronize_session=False)
 
+    canon_ids = [
+        cn.id
+        for cn in db.query(DBCanonicalTaxCase)
+        .filter((DBCanonicalTaxCase.client_id.in_(client_ids)) | (DBCanonicalTaxCase.case_id.in_(case_ids) if case_ids else False))
+        .all()
+    ]
+    if canon_ids:
+        db.query(DBCanonicalFieldAudit).filter(DBCanonicalFieldAudit.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
+        db.query(DBCanonicalFieldEntry).filter(DBCanonicalFieldEntry.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
+    db.query(DBCanonicalFieldAudit).filter(DBCanonicalFieldAudit.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBCanonicalFieldEntry).filter(DBCanonicalFieldEntry.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBClientClarification).filter(DBClientClarification.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBFilingApproval).filter(DBFilingApproval.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBFilingLifecycleEvent).filter(DBFilingLifecycleEvent.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBFilingAcknowledgement).filter(DBFilingAcknowledgement.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBCaseAssignment).filter(DBCaseAssignment.client_id.in_(client_ids)).delete(synchronize_session=False)
     if case_ids:
-        canon_ids = [
-            cn.id
-            for cn in db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.case_id.in_(case_ids)).all()
-        ]
-        if canon_ids:
-            db.query(DBCanonicalFieldAudit).filter(DBCanonicalFieldAudit.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
-            db.query(DBCanonicalFieldEntry).filter(DBCanonicalFieldEntry.canonical_case_id.in_(canon_ids)).delete(synchronize_session=False)
         db.query(DBClientClarification).filter(DBClientClarification.case_id.in_(case_ids)).delete(synchronize_session=False)
         db.query(DBFilingApproval).filter(DBFilingApproval.case_id.in_(case_ids)).delete(synchronize_session=False)
         db.query(DBFilingLifecycleEvent).filter(DBFilingLifecycleEvent.case_id.in_(case_ids)).delete(synchronize_session=False)
@@ -329,18 +333,11 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
         db.query(DBCanonicalTaxCase).filter(DBCanonicalTaxCase.case_id.in_(case_ids)).delete(synchronize_session=False)
         db.query(DBCaseAssignment).filter(DBCaseAssignment.case_id.in_(case_ids)).delete(synchronize_session=False)
 
-    db.query(DBReconciliationItem).filter(
-        DBReconciliationItem.firm_id == firm_id, DBReconciliationItem.client_id.in_(client_ids)
-    ).delete(synchronize_session=False)
-    db.query(DBTaxComputation).filter(
-        DBTaxComputation.firm_id == firm_id, DBTaxComputation.client_id.in_(client_ids)
-    ).delete(synchronize_session=False)
-    db.query(DBDPDPConsent).filter(
-        DBDPDPConsent.firm_id == firm_id, DBDPDPConsent.client_id.in_(client_ids)
-    ).delete(synchronize_session=False)
-    db.query(DBTaxCase).filter(
-        DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids)
-    ).delete(synchronize_session=False)
+    db.query(DBReconciliationItem).filter(DBReconciliationItem.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBTaxComputation).filter(DBTaxComputation.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBDPDPConsent).filter(DBDPDPConsent.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBTaxCase).filter(DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.flush()
     db.query(DBClientProfile).filter(
         DBClientProfile.firm_id == firm_id, DBClientProfile.id.in_(client_ids)
     ).delete(synchronize_session=False)

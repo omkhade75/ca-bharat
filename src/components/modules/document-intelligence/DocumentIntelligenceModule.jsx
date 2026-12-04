@@ -1000,75 +1000,60 @@ export default function DocumentIntelligenceModule() {
             </button>
           </div>
 
-          {/* Customer-Specific Upload Dropzones */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {adaptiveDropzones.map((slot) => {
-              const IconComp = DOCUMENT_CATEGORIES[slot.category]?.icon || FileText
-              return (
-                <div
-                  key={slot.id}
-                  data-testid={`dropzone-${slot.category}`}
-                  className={`bg-white rounded-xl border p-5 transition-all flex flex-col justify-between shadow-2xs ${
-                    slot.isPresent
-                      ? 'border-emerald-300 bg-emerald-50/15'
-                      : 'border-slate-200 hover:border-slate-400'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                          slot.isPresent
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                            : slot.isMandatory
-                            ? 'bg-slate-900 text-white border-slate-900'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        {slot.isPresent ? 'Present ✓' : slot.badge}
-                      </span>
-                      <IconComp
-                        className={`w-4 h-4 ${
-                          slot.isPresent ? 'text-emerald-600' : 'text-slate-400'
-                        }`}
-                      />
+          {/* Compact Customer-Specific Document Checklist (No redundant giant upload cards) */}
+          <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                Expected Documents for {activeClient.name}
+              </span>
+              <span className="text-[11px] text-slate-500">
+                Click any item below or drag &amp; drop all files above
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {adaptiveDropzones.map((slot) => {
+                const IconComp = DOCUMENT_CATEGORIES[slot.category]?.icon || FileText
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    data-testid={`dropzone-${slot.category}`}
+                    onClick={() => handleTriggerFileInput(slot.category, slot.checklistItemIds)}
+                    disabled={isUploading}
+                    title={slot.description}
+                    className={`text-left rounded-lg border px-3 py-2.5 transition-all flex items-start justify-between gap-2 cursor-pointer disabled:opacity-60 ${
+                      slot.isPresent
+                        ? 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50'
+                        : 'border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-blue-50/30'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <IconComp
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            slot.isPresent ? 'text-emerald-600' : 'text-slate-400'
+                          }`}
+                        />
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                            slot.isPresent
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                              : slot.isMandatory
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                          }`}
+                        >
+                          {slot.isPresent ? 'Present ✓' : slot.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-slate-800 leading-snug truncate">
+                        {slot.title}
+                      </p>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{slot.title}</h3>
-                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                      {slot.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => handleTriggerFileInput(slot.category, slot.checklistItemIds)}
-                      disabled={isUploading}
-                      className={`w-full py-2 px-3 rounded-lg font-semibold text-xs border transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                        slot.isPresent
-                          ? 'border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800'
-                          : 'border-slate-300 bg-slate-900 hover:bg-slate-800 text-white'
-                      }`}
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{slot.isPresent ? 'Upload Updated / Extra File' : 'Upload File (.pdf / .xlsx / .csv)'}</span>
-                    </button>
-                    {!authSession?.access_token && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSimulateDrop(slot.category, `${slot.category}.pdf`, slot.checklistItemIds)
-                        }
-                        title="Loads a sample file in browser preview mode only (no backend PDF extraction)"
-                        className="w-full py-1 px-2 rounded-lg font-medium text-[11px] text-slate-500 hover:bg-slate-100 border border-slate-200 transition-colors text-center cursor-pointer"
-                      >
-                        Load Sample (Preview Only)
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           {/* Primary Next-Step CTA Bar after uploading documents */}
