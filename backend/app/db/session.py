@@ -13,11 +13,14 @@ POSTGRES_SCHEMA = re.sub(r"[^a-zA-Z0-9_]", "", os.getenv("POSTGRES_SCHEMA", "ca_
 
 def get_database_url() -> str:
     url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
-    # Render provides postgres:// which SQLAlchemy 1.4+ deprecated in favor of postgresql://
+    # Render/Heroku sometimes provide postgres:// or postgres+<driver>:// which SQLAlchemy deprecated
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
-    # Supabase PostgreSQL requires SSL on external connections
-    if url.startswith("postgresql://") and (".supabase.co" in url or ".supabase.com" in url) and "sslmode=" not in url:
+    elif url.startswith("postgres+"):
+        url = url.replace("postgres+", "postgresql+", 1)
+    # Supabase PostgreSQL requires SSL on external connections (for both postgresql:// and postgresql+driver://)
+    is_pg = url.startswith("postgresql://") or url.startswith("postgresql+")
+    if is_pg and (".supabase.co" in url or ".supabase.com" in url) and "sslmode=" not in url:
         separator = "&" if "?" in url else "?"
         url = f"{url}{separator}sslmode=require"
     return url

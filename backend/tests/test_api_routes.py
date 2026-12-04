@@ -168,4 +168,10 @@ def test_supabase_postgres_url_normalization(monkeypatch):
         == "postgresql://postgres:secret@db.vsmlvtrwgkpwxwhatbhx.supabase.co:5432/postgres?sslmode=verify-full"
     )
 
+    monkeypatch.setenv("DATABASE_URL", "postgres+psycopg://postgres:secret@db.vsmlvtrwgkpwxwhatbhx.supabase.co:5432/postgres")
+    assert (
+        get_database_url()
+        == "postgresql+psycopg://postgres:secret@db.vsmlvtrwgkpwxwhatbhx.supabase.co:5432/postgres?sslmode=require"
+    )
+
 
