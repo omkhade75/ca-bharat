@@ -632,12 +632,57 @@
   transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cb-sidebar-link:not(.cb-sidebar-link-active):hover {
-  background-color: rgba(241, 245, 249, 0.85);
+@media (hover: hover) and (pointer: fine) {
+  .cb-sidebar-link:not(.cb-sidebar-link-active):hover {
+    background-color: rgba(241, 245, 249, 0.85);
+  }
+
+  html.dark .cb-sidebar-link:not(.cb-sidebar-link-active):hover {
+    background-color: rgba(34, 23, 30, 0.75);
+  }
 }
 
-html.dark .cb-sidebar-link:not(.cb-sidebar-link-active):hover {
-  background-color: rgba(34, 23, 30, 0.75);
+/* Mobile-Native Platform Baseline (no desktop layout changes) */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
+
+button, [role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a {
+  touch-action: manipulation;
+}
+
+button:active, [role="button"]:active {
+  transform: scale(0.985);
+}
+
+@media (pointer: coarse) {
+  input, textarea, select {
+    font-size: 16px;
+  }
+}
+
+.cb-safe-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.cb-safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Subtle GPU-composited 3D Ambient Stars & Translucent Depth Bubbles */

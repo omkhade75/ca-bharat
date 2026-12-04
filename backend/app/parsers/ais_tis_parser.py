@@ -41,6 +41,7 @@ _AIS_CODE_MAP: Dict[str, Tuple[str, str]] = {
     "TDS-194": ("Dividend Income", "Deductor (Sec 194)"),
     "INT-SAV": ("Savings Bank Interest", "Reporting Bank (SFT-005)"),
     "INT-TD": ("Term Deposit Interest", "Reporting Bank (SFT-005)"),
+    "INT-FD": ("Term Deposit Interest", "Reporting Bank (SFT-005)"),
     "INT-DEP": ("Deposit Interest", "Reporting Bank (SFT-005)"),
     "INT-OTH": ("Other Interest", "Reporting Institution"),
     "SFT-005": ("Interest from Deposit / Savings", "Reporting Bank (SFT-005)"),

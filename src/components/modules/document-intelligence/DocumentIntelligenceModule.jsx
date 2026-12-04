@@ -30,9 +30,10 @@ import {
   HelpCircle,
   Link2,
   Copy,
+  Search,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
-import { formatDate } from '../../../utils/formatters'
+import { formatDate, formatINR } from '../../../utils/formatters'
 import Modal from '../../common/Modal'
 import ClientTaxDiscoveryWorkspace from '../firm-clients/ClientTaxDiscoveryWorkspace'
 import apiClient from '../../../services/apiClient'
@@ -91,14 +92,14 @@ export default function DocumentIntelligenceModule() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const tParam = (searchParams.get('tab') || '').toUpperCase()
-    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'VALIDATION', 'HISTORY'].includes(tParam)) {
+    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'GST_LEDGER', 'VALIDATION', 'HISTORY'].includes(tParam)) {
       return tParam
     }
     return 'VAULT'
   })
   useEffect(() => {
     const tParam = (searchParams.get('tab') || '').toUpperCase()
-    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'VALIDATION', 'HISTORY'].includes(tParam)) {
+    if (['VAULT', 'CHECKLIST', 'EXTRACTED_REVIEW', 'GST_LEDGER', 'VALIDATION', 'HISTORY'].includes(tParam)) {
       setActiveTab(tParam)
     }
   }, [searchParams])
@@ -143,6 +144,41 @@ export default function DocumentIntelligenceModule() {
   const [uploadLinkLoading, setUploadLinkLoading] = useState(false)
   const [uploadLinkError, setUploadLinkError] = useState(null)
   const [copiedUploadLink, setCopiedUploadLink] = useState(false)
+
+  // Shopkeeper GST Bills & Classified Retrieval State
+  const [gstBillsData, setGstBillsData] = useState(null)
+  const [gstBillsLoading, setGstBillsLoading] = useState(false)
+  const [gstClassFilter, setGstClassFilter] = useState('ALL')
+  const [gstPayFilter, setGstPayFilter] = useState('ALL')
+  const [gstSearchQuery, setGstSearchQuery] = useState('')
+
+  useEffect(() => {
+    let mounted = true
+    async function loadGstBills() {
+      if (!authSession?.access_token || !activeClient?.id) {
+        if (mounted) setGstBillsData(null)
+        return
+      }
+      setGstBillsLoading(true)
+      try {
+        const res = await apiClient.getClassifiedGstBills(activeClient.id, {
+          caseId: activeClient?.activeCaseId || activeTaxCase?.caseId || null,
+          classification: gstClassFilter !== 'ALL' ? gstClassFilter : null,
+          paymentMode: gstPayFilter !== 'ALL' ? gstPayFilter : null,
+          q: gstSearchQuery.trim() || null,
+        })
+        if (mounted) setGstBillsData(res)
+      } catch {
+        if (mounted) setGstBillsData(null)
+      } finally {
+        if (mounted) setGstBillsLoading(false)
+      }
+    }
+    loadGstBills()
+    return () => {
+      mounted = false
+    }
+  }, [authSession?.access_token, activeClient?.id, activeClient?.activeCaseId, activeTaxCase?.caseId, activeClientDocs?.length, gstClassFilter, gstPayFilter, gstSearchQuery])
 
   const handleOpenClientUploadLink = async () => {
     setIsUploadLinkModalOpen(true)
@@ -855,6 +891,19 @@ export default function DocumentIntelligenceModule() {
         </button>
 
         <button
+          onClick={() => setActiveTab('GST_LEDGER')}
+          data-testid="tab-gst-bills-ledger"
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            activeTab === 'GST_LEDGER'
+              ? 'border-blue-600 text-blue-700 dark:border-[#A78BFA] dark:text-[#C4B5FD]'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-[#C8B8C1] dark:hover:text-[#FAF5F0]'
+          }`}
+        >
+          <Receipt className={`w-4 h-4 shrink-0 ${activeTab === 'GST_LEDGER' ? 'text-blue-600 dark:text-[#A78BFA]' : ''}`} />
+          <span>GST Bills &amp; Ledger</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('VALIDATION')}
           className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'VALIDATION'
@@ -946,26 +995,45 @@ export default function DocumentIntelligenceModule() {
                       Click any sample file below to add and read it right away.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={isUploading}
-                    data-testid="load-all-initial-demo-docs"
-                    onClick={async () => {
-                      const initials = matchingSamples.filter(
-                        (s) =>
-                          !s.duplicate_of &&
-                          s.phase !== 'follow_up' &&
-                          !String(s.file || '').toLowerCase().includes('follow_up') &&
-                          !String(s.file || '').toLowerCase().includes('followup')
-                      )
-                      for (const s of initials) {
-                        await handleDemoUpload(s)
-                      }
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-[#8B5CF6] hover:bg-slate-800 dark:hover:bg-[#7C3AED] text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
-                  >
-                    Upload All Sample Docs
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {matchingSamples.some((s) => s.phase === 'gst_sample') && (
+                      <button
+                        type="button"
+                        disabled={isUploading}
+                        data-testid="load-gst-sample-bills-btn"
+                        onClick={async () => {
+                          const gstSamples = matchingSamples.filter((s) => s.phase === 'gst_sample' && !s.duplicate_of)
+                          for (const s of gstSamples) {
+                            await handleDemoUpload(s)
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
+                      >
+                        Load GST Bills
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={isUploading}
+                      data-testid="load-all-initial-demo-docs"
+                      onClick={async () => {
+                        const initials = matchingSamples.filter(
+                          (s) =>
+                            !s.duplicate_of &&
+                            s.phase !== 'follow_up' &&
+                            s.phase !== 'gst_sample' &&
+                            !String(s.file || '').toLowerCase().includes('follow_up') &&
+                            !String(s.file || '').toLowerCase().includes('followup')
+                        )
+                        for (const s of initials) {
+                          await handleDemoUpload(s)
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-[#8B5CF6] hover:bg-slate-800 dark:hover:bg-[#7C3AED] text-white text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer"
+                    >
+                      Upload All Sample Docs
+                    </button>
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {matchingSamples.map((sample) => {
@@ -974,6 +1042,7 @@ export default function DocumentIntelligenceModule() {
                       sample.phase === 'follow_up' ||
                       String(sample.file || '').toLowerCase().includes('follow_up') ||
                       String(sample.file || '').toLowerCase().includes('followup')
+                    const isGstSample = sample.phase === 'gst_sample'
                     return (
                       <button
                         key={sample.file}
@@ -983,12 +1052,15 @@ export default function DocumentIntelligenceModule() {
                         className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
                           isFollowup
                             ? 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                            : isGstSample
+                            ? 'bg-indigo-50 border-indigo-200 text-indigo-900 hover:bg-indigo-100'
                             : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
                         <Upload className="w-3 h-3" />
                         <span>{fname}</span>
                         {isFollowup && <span className="text-[9px] font-bold uppercase px-1 rounded bg-amber-200/70">Follow-up</span>}
+                        {isGstSample && <span className="text-[9px] font-bold uppercase px-1 rounded bg-indigo-200/70">GST</span>}
                       </button>
                     )
                   })}
@@ -1606,6 +1678,185 @@ export default function DocumentIntelligenceModule() {
           </div>
         </div>
       )}
+
+      {/* TAB: SHOPKEEPER GST BILLS, CLASSIFICATION & RETRIEVAL LEDGER */}
+      {activeTab === 'GST_LEDGER' && (() => {
+        const summary = gstBillsData?.summary || {
+          total_documents_classified: 0,
+          outward_sales_taxable: 0,
+          inward_purchases_taxable: 0,
+          expense_bills_taxable: 0,
+          eligible_itc_total: 0,
+          digital_upi_share_pct: 0,
+          sec_40a3_cash_alerts: 0,
+        }
+        const bills = gstBillsData?.bills || []
+        return (
+          <div className="space-y-4" data-testid="gst-bills-ledger-panel">
+            {/* KPI Summary */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <span className="text-[10px] font-bold uppercase text-slate-500 block">Classified Docs</span>
+                <span className="text-lg font-bold font-mono text-slate-900">{summary.total_documents_classified}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <span className="text-[10px] font-bold uppercase text-slate-500 block">Outward Sales</span>
+                <span className="text-base sm:text-lg font-bold font-mono text-slate-900">{formatINR(summary.outward_sales_taxable)}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <span className="text-[10px] font-bold uppercase text-slate-500 block">Inward Purchases</span>
+                <span className="text-base sm:text-lg font-bold font-mono text-slate-900">{formatINR(summary.inward_purchases_taxable)}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <span className="text-[10px] font-bold uppercase text-emerald-800 block">Eligible ITC</span>
+                <span className="text-base sm:text-lg font-bold font-mono text-emerald-700">{formatINR(summary.eligible_itc_total)}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                <span className="text-[10px] font-bold uppercase text-blue-800 block">Digital / UPI %</span>
+                <span className="text-base sm:text-lg font-bold font-mono text-blue-700">{summary.digital_upi_share_pct}%</span>
+              </div>
+              <div className={`p-3 rounded-xl border ${summary.sec_40a3_cash_alerts > 0 ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'}`}>
+                <span className="text-[10px] font-bold uppercase text-slate-500 block">40A(3) Cash Alerts</span>
+                <span className={`text-lg font-bold font-mono ${summary.sec_40a3_cash_alerts > 0 ? 'text-rose-700' : 'text-slate-900'}`}>
+                  {summary.sec_40a3_cash_alerts}
+                </span>
+              </div>
+            </div>
+
+            {/* Search & Classification Filter Bar */}
+            <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={gstSearchQuery}
+                  onChange={(e) => setGstSearchQuery(e.target.value)}
+                  placeholder="Search by GSTIN, invoice #, supplier name, HSN, or expense category..."
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter by Bill Classification"
+                  value={gstClassFilter}
+                  onChange={(e) => setGstClassFilter(e.target.value)}
+                  className="px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  <option value="ALL">All Classifications</option>
+                  <option value="GST_PURCHASE_BILL">Purchase Bills (ITC)</option>
+                  <option value="GST_SALES_INVOICE">Outward Sales Invoices</option>
+                  <option value="GST_EXPENSE_BILL">Expense Bills</option>
+                  <option value="GSTR_3B_SUMMARY">GSTR-3B Summary</option>
+                </select>
+                <select
+                  aria-label="Filter by Payment Mode"
+                  value={gstPayFilter}
+                  onChange={(e) => setGstPayFilter(e.target.value)}
+                  className="px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  <option value="ALL">All Payment Modes</option>
+                  <option value="DIGITAL">Digital / UPI / NEFT (6%)</option>
+                  <option value="CASH">Cash (8% / 40A(3))</option>
+                </select>
+              </div>
+            </div>
+
+            {gstBillsLoading ? (
+              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+                Retrieving &amp; classifying GST bills from local vault...
+              </div>
+            ) : bills.length === 0 ? (
+              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500 space-y-2">
+                <Receipt className="w-6 h-6 text-slate-400 mx-auto" />
+                <p className="font-semibold text-slate-800">No Classified GST Bills Match Filter</p>
+                <p>Upload GST purchase bills, B2B sales invoices, expense bills, or GSTR-3B PDFs in Upload Vault to classify and retrieve them here.</p>
+              </div>
+            ) : (
+              <>
+                {/* Mobile Native Card View */}
+                <div className="grid grid-cols-1 gap-3 md:hidden">
+                  {bills.map((b) => (
+                    <div key={b.doc_id} className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">
+                            {b.bill_classification.replace(/_/g, ' ')}
+                          </span>
+                          <p className="font-bold text-slate-900 mt-1 truncate">{b.supplier_name !== '—' ? b.supplier_name : b.filename}</p>
+                          <p className="text-[11px] font-mono text-slate-500">{b.supplier_gstin} • Inv: {b.invoice_number}</p>
+                        </div>
+                        <span className="font-mono font-bold text-slate-900 shrink-0">{formatINR(b.grand_total)}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                        <span className="text-slate-600">{b.expense_category} • {b.payment_mode}</span>
+                        <span className={b.sec_40a3_cash_violation ? 'font-bold text-rose-700' : 'font-semibold text-emerald-700'}>
+                          {b.sec_40a3_cash_violation ? 'Cash > ₹10k Alert!' : `ITC: ${formatINR(b.itc_eligible_amount)}`}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                        <th className="py-2.5 px-3">Classification &amp; File</th>
+                        <th className="py-2.5 px-3">Supplier / Counterparty &amp; GSTIN</th>
+                        <th className="py-2.5 px-3">Invoice / HSN</th>
+                        <th className="py-2.5 px-3">Category &amp; Mode</th>
+                        <th className="py-2.5 px-3 text-right">Taxable</th>
+                        <th className="py-2.5 px-3 text-right">Total GST</th>
+                        <th className="py-2.5 px-3 text-right">Grand Total</th>
+                        <th className="py-2.5 px-3 text-right">ITC / Audit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {bills.map((b) => (
+                        <tr key={b.doc_id} className="hover:bg-slate-50/70">
+                          <td className="py-2.5 px-3">
+                            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 block w-fit">
+                              {b.bill_classification.replace(/_/g, ' ')}
+                            </span>
+                            <span className="text-[11px] text-slate-500 mt-0.5 block truncate max-w-[160px]">{b.filename}</span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="font-semibold text-slate-900 block">{b.supplier_name}</span>
+                            <span className="text-[11px] font-mono text-slate-500">{b.supplier_gstin}</span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="font-mono text-slate-800 block">{b.invoice_number}</span>
+                            <span className="text-[10px] text-slate-500">{b.invoice_date} {b.hsn_sac_codes?.length ? `• HSN ${b.hsn_sac_codes.join(',')}` : ''}</span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="text-slate-800 block">{b.expense_category}</span>
+                            <span className="text-[10px] font-semibold text-slate-500">{b.payment_mode}</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-800">{formatINR(b.taxable_value)}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-600">{formatINR(b.total_gst)}</td>
+                          <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">{formatINR(b.grand_total)}</td>
+                          <td className="py-2.5 px-3 text-right">
+                            {b.sec_40a3_cash_violation ? (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                                40A(3) Cash Risk
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-mono font-semibold text-emerald-700">
+                                {formatINR(b.itc_eligible_amount)}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        )
+      })()}
 
       {/* MODAL: REQUEST MISSING DOCUMENTS DRAFT NOTICE */}
       {isOutreachModalOpen && (

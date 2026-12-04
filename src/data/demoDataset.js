@@ -21,6 +21,10 @@ export const CA_BHARAT_DEMO_MANIFEST_FILES = [
   { case: '02_shopkeeper', file: '02_shopkeeper/follow_up/municipal_tax_receipt.pdf', phase: 'follow_up', document_type: 'Municipal tax receipt' },
   { case: '02_shopkeeper', file: '02_shopkeeper/follow_up/interest_certificate.pdf', phase: 'follow_up', document_type: 'Savings interest certificate' },
   { case: '02_shopkeeper', file: '02_shopkeeper/follow_up/loan_confirmation.pdf', phase: 'follow_up', document_type: 'Loan disbursement confirmation' },
+  { case: '02_shopkeeper', file: '02_shopkeeper/gst_bills/gst_purchase_bill_wholesale.pdf', phase: 'gst_sample', document_type: 'GST Vendor Purchase Bill (ITC)' },
+  { case: '02_shopkeeper', file: '02_shopkeeper/gst_bills/gst_sales_invoice_b2b.pdf', phase: 'gst_sample', document_type: 'GST Outward Sales Invoice' },
+  { case: '02_shopkeeper', file: '02_shopkeeper/gst_bills/gst_expense_freight_bill.pdf', phase: 'gst_sample', document_type: 'GST Freight Expense Bill' },
+  { case: '02_shopkeeper', file: '02_shopkeeper/gst_bills/gstr3b_summary.pdf', phase: 'gst_sample', document_type: 'GSTR-3B Consolidated Summary' },
 
   { case: '03_company', file: '03_company/upload_first/profit_loss.pdf', phase: 'initial', document_type: 'Company Profit & Loss statement' },
   { case: '03_company', file: '03_company/upload_first/expense_ledger.csv', phase: 'initial', document_type: 'Expense Ledger CSV' },
@@ -34,6 +38,13 @@ export const CA_BHARAT_DEMO_MANIFEST_FILES = [
   { case: '04_student', file: '04_student/upload_first/bank_summary.pdf', phase: 'initial', document_type: 'Annual bank credit summary' },
   { case: '04_student', file: '04_student/upload_first/declaration.pdf', phase: 'initial', document_type: 'Student taxpayer income declaration' },
   { case: '04_student', file: '04_student/follow_up/family_transfer_confirmation.pdf', phase: 'follow_up', document_type: 'Family support transfer note' },
+
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/form16a_consulting.pdf', phase: 'initial', document_type: 'Form 16A (Sec 194J Consultancy TDS)' },
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/form16b_property_tds.pdf', phase: 'initial', document_type: 'Form 16B (Sec 194-IA Property TDS)' },
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/form26as.pdf', phase: 'initial', document_type: 'Form 26AS (TRACES Part I/II/IV)' },
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/ais.pdf', phase: 'initial', document_type: 'AIS Annual Information Statement' },
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/broker_capital_gains.pdf', phase: 'initial', document_type: 'Broker Capital Gains Statement' },
+  { case: '05_consultant_property', file: '05_consultant_property/upload_first/bank_statement.pdf', phase: 'initial', document_type: 'Bank Account Statement' },
 ]
 
 export const CA_BHARAT_DEMO_CLIENTS = [
@@ -178,6 +189,42 @@ export const CA_BHARAT_DEMO_CLIENTS = [
       otherSources: { hasIncome: 'YES', hasSavingsBankInterest: 'YES' },
     },
   },
+  {
+    id: 'demo-firm-sharma-05_consultant_property',
+    name: 'Arjun Kulkarni',
+    pan: 'DEMO-05',
+    legalType: 'INDIVIDUAL',
+    occupationProfile: 'CONSULTANT_CAPITAL_GAINS',
+    residentialStatus: 'RESIDENT',
+    category: 'Individual - Consultant (44ADA), Capital Gains & Property',
+    employer: 'Independent Cloud Architect',
+    tier: 'Demo',
+    activeAY: 'AY 2026-27',
+    status: 'Documents Pending',
+    itrType: 'ITR-3',
+    assignedTo: 'CA Rajesh Sharma (Partner)',
+    consentStatus: 'Active',
+    docsUploaded: 0,
+    docsRequired: 6,
+    refundExpected: 0,
+    discrepancyCount: 0,
+    isSyntheticDemo: true,
+    syntheticCaseKey: '05_consultant_property',
+    address: 'Baner Road, Pune, Maharashtra',
+    intakeDiscovery: {
+      ...DEFAULT_INTAKE_DISCOVERY,
+      salary: { hasIncome: 'NO', employers: [] },
+      houseProperty: { hasIncome: 'YES', properties: [] },
+      businessProfession: {
+        hasIncome: 'YES',
+        businessType: 'PROFESSION',
+        isBooksMaintained: 'NO',
+        presumptiveElection: 'SEC_44ADA',
+      },
+      capitalGains: { hasIncome: 'YES' },
+      otherSources: { hasIncome: 'YES', hasSavingsBankInterest: 'YES' },
+    },
+  },
 ]
 
 export function buildDemoTaxCases() {
@@ -230,5 +277,13 @@ export const CA_BHARAT_DEMO_SCENARIOS = [
     sampleDocs: 'Freelance Invoices, Bank CSV, AIS, Declaration (5 files)',
     problem: 'Separates family support transfer from freelance earnings',
     workflow: 'Upload -> Read Docs -> Transfer Check -> Tax Summary',
+  },
+  {
+    key: '05_consultant_property',
+    title: 'Consultant, Capital Gains & Property (194-IA)',
+    sub: 'Case 05 • AY 2026-27 • ITR-3',
+    sampleDocs: 'Form 16A (194J), Form 16B (194-IA), 26AS, AIS, Broker CG, Bank (6 files)',
+    problem: 'Reconciles 194J + 194-IA TDS, Sec 44ADA, and LTCG Rs 1.25L tax harvesting',
+    workflow: 'Upload -> Extract 16A/16B/CG -> Reconcile -> Optimize -> Advise',
   },
 ]

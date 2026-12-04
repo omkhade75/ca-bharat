@@ -161,12 +161,12 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
         </div>
 
         {/* Right Controls: Switcher, Back & Continue */}
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <select
             aria-label="Switch Active Customer"
             value={activeClient.id}
             onChange={(e) => setActiveClientId(e.target.value)}
-            className="bg-[#17375B] dark:bg-[#140E12] border border-[#2B4C7E] dark:border-[#4D3744] text-white text-xs rounded-lg px-2.5 py-1.5 w-full sm:w-auto sm:max-w-[210px] truncate focus:outline-hidden cursor-pointer [&>option]:text-[#172B45] dark:[&>option]:text-white"
+            className="col-span-2 bg-[#17375B] dark:bg-[#140E12] border border-[#2B4C7E] dark:border-[#4D3744] text-white text-xs rounded-lg px-2.5 py-2 sm:py-1.5 w-full sm:w-auto sm:max-w-[210px] truncate focus:outline-hidden cursor-pointer [&>option]:text-[#172B45] dark:[&>option]:text-white"
           >
             {clients.map((c) => (
               <option key={c.id} value={c.id}>
@@ -203,7 +203,7 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
       {/* 10-Stage Horizontal Navigation Stepper */}
       <nav
         aria-label="10-Stage Customer Workflow"
-        className="px-3.5 py-2.5 flex items-center gap-1.5 overflow-x-auto bg-[var(--cb-card)]"
+        className="px-3 sm:px-3.5 py-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x bg-[var(--cb-card)]"
       >
         {stageSummary.stages.map((st) => {
           const isCurrent = st.number === currentStageNumber

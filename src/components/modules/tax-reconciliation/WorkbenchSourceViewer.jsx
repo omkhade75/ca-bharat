@@ -302,7 +302,7 @@ export default function WorkbenchSourceViewer({
                     )}
                   </div>
                 ) : (
-                  <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                  <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
                     <table className="w-full text-left border-collapse" style={{ fontSize: `${Math.max(9.5, Math.round(11 * (zoom / 100)))}px` }}>
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">

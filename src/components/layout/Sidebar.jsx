@@ -311,7 +311,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
       </nav>
 
       {/* Firm Profile Footer */}
-      <div className="px-4 py-3.5 border-t border-slate-200/80 dark:border-[#33242D] bg-slate-50/70 dark:bg-[#0E0A0C] space-y-2.5">
+      <div className="px-4 py-3.5 border-t border-slate-200/80 dark:border-[#33242D] bg-slate-50/70 dark:bg-[#0E0A0C] space-y-2.5 cb-safe-bottom shrink-0">
         {!collapsedDesktop && (
           <div className="lg:hidden">
             <ThemeSwitcher
@@ -362,14 +362,14 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile = () => {}
 
   return (
     <>
-      <aside className="hidden lg:flex shrink-0 h-screen sticky top-0 z-30">
+      <aside className="hidden lg:flex shrink-0 h-dvh sticky top-0 z-30">
         {renderSidebarContent(isCollapsed)}
       </aside>
 
       {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex h-dvh">
           <div className="fixed inset-0 bg-[#10243E]/60 dark:bg-[#0E0A0C]/75 backdrop-blur-[2px]" onClick={onCloseMobile} />
-          <div className="relative z-10 animate-in slide-in-from-left duration-200">
+          <div className="relative z-10 h-dvh max-w-[86vw] animate-in slide-in-from-left duration-200">
             {renderSidebarContent(false)}
           </div>
         </div>

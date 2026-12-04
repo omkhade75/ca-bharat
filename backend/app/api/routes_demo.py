@@ -83,6 +83,11 @@ def _map_demo_profile_metadata(profile: Dict[str, Any]) -> Dict[str, Any]:
         occ_profile = "SHOPKEEPER_RETAIL"
         category = "Individual - Proprietorship / Multi-Income (Actual Profit)"
         recommended_itr = "ITR-3"
+    elif cid == "05_consultant_property" or ("cloud" in occ_raw or "capital_gains" in income_sources):
+        legal_type = "INDIVIDUAL"
+        occ_profile = "CONSULTANT_CAPITAL_GAINS"
+        category = "Individual - Consultant (44ADA), Capital Gains & Property"
+        recommended_itr = "ITR-3"
     elif "student" in occ_raw or "freelance" in occ_raw or "profession" in income_sources:
         legal_type = "INDIVIDUAL"
         occ_profile = "STUDENT"
@@ -149,25 +154,27 @@ def list_demo_clients(
 @router.post("/bootstrap", response_model=List[DemoClientProfileView])
 def bootstrap_investor_demo_clients(
     case_key: Optional[str] = Query(None, description="Optional single synthetic demo case key (e.g. 02_shopkeeper)"),
+    include_all: bool = Query(False, description="When true, includes the 5th Consultant + Capital Gains & Property case"),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
     """
-    Creates isolated synthetic demo customer profiles (`DEMO-01`..`DEMO-04`) from `profile.json`
+    Creates isolated synthetic demo customer profiles (`DEMO-01`..`DEMO-05`) from `profile.json`
     under AY 2026-27 without preloading any extracted document numbers or QA results.
     """
     if actor.role not in CA_PRIVILEGED_ROLES:
         raise HTTPException(status_code=403, detail="CA role required to initialize investor demo customers.")
 
-    valid_cases = ["01_salary", "02_shopkeeper", "03_company", "04_student"]
-    if case_key and case_key not in valid_cases:
-        raise HTTPException(status_code=400, detail=f"Invalid synthetic case_key '{case_key}'. Allowed: {valid_cases}")
+    core_cases = ["01_salary", "02_shopkeeper", "03_company", "04_student"]
+    all_cases = core_cases + ["05_consultant_property"]
+    if case_key and case_key not in all_cases:
+        raise HTTPException(status_code=400, detail=f"Invalid synthetic case_key '{case_key}'. Allowed: {all_cases}")
 
     demo_dir = _locate_demo_data_dir()
     repo = TaxpayerRepository(db)
     created_views: List[DemoClientProfileView] = []
 
-    case_dirs = [case_key] if case_key else valid_cases
+    case_dirs = [case_key] if case_key else (all_cases if include_all else core_cases)
     for curr_key in case_dirs:
         pfile = demo_dir / curr_key / "profile.json"
         if not pfile.is_file():
@@ -284,6 +291,7 @@ def bootstrap_investor_demo_clients(
 @router.post("/reset", response_model=List[DemoClientProfileView])
 def reset_investor_demo_clients(
     case_key: Optional[str] = Query(None, description="Optional single synthetic demo case key to reset exclusively"),
+    include_all: bool = Query(False, description="When true, includes Case 05 when recreating demo cases"),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
@@ -291,7 +299,7 @@ def reset_investor_demo_clients(
     if actor.role not in CA_PRIVILEGED_ROLES:
         raise HTTPException(status_code=403, detail="CA role required to reset investor demo workspace.")
 
-    valid_cases = {"01_salary", "02_shopkeeper", "03_company", "04_student"}
+    valid_cases = {"01_salary", "02_shopkeeper", "03_company", "04_student", "05_consultant_property"}
     if case_key and case_key not in valid_cases:
         raise HTTPException(status_code=400, detail=f"Invalid synthetic case_key '{case_key}'.")
 
@@ -348,7 +356,7 @@ def reset_investor_demo_clients(
         db.query(DBClientProfile).filter(DBClientProfile.id.in_(demo_client_ids)).delete(synchronize_session=False)
         db.commit()
 
-    bootstrap_investor_demo_clients(case_key=case_key, actor=actor, db=db)
+    bootstrap_investor_demo_clients(case_key=case_key, include_all=include_all, actor=actor, db=db)
     return list_demo_clients(actor=actor, db=db)
 
 

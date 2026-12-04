@@ -204,29 +204,100 @@ class FinancialInsightsAgent:
         dividend_inc = float(comp_inc.get("dividend_income") or (income_head.dividend_income if income_head else 0.0) or 0.0)
         other_sources = float(comp_inc.get("total_other_sources") or comp_inc.get("other_sources") or (savings_int + fd_int + dividend_inc))
 
-        # Enrich savings/FD/dividend directly from parsed AIS/Bank docs if comp_inc didn't split them
+        # Enrich savings/FD/dividend/CG/Property/GST/Business directly from parsed local DB docs
+        gst_outward_sales = 0.0
+        gst_inward_purchases = 0.0
+        gst_expense_bills = 0.0
+        gst_eligible_itc = 0.0
+        gst_output_tax = 0.0
+        gst_bills_count = 0
+        biz_digital_upi = 0.0
+        biz_cash_receipts = 0.0
+        sec_40a3_count = 0
+        sec_40a3_amount = 0.0
+        form_16b_consideration = 0.0
+        form_16b_tds = 0.0
+        doc_sav_int = 0.0
+        doc_fd_int = 0.0
+
         for d in parsed_docs:
             ed = _safe_json(d.extracted_data_json, {})
             if not isinstance(ed, dict):
                 continue
-            if (d.category or "").upper() in ("AIS", "TIS", "AIS_TIS"):
+            d_cat = (d.category or "").upper()
+            b_cls = str(ed.get("bill_classification") or ed.get("document_subtype") or ed.get("detected_classification") or "").upper()
+            if d_cat in ("AIS", "TIS", "AIS_TIS"):
                 for item in (ed.get("items") or []):
                     code = str(item.get("info_code") or "").upper()
                     amt = float(item.get("taxable_amount") or item.get("gross_amount") or 0.0)
-                    if code == "INT-SAV" and savings_int == 0.0:
-                        savings_int = amt
-                    elif code in ("INT-TD", "INT-DEP") and fd_int == 0.0:
-                        fd_int = amt
+                    if code == "INT-SAV":
+                        doc_sav_int = max(doc_sav_int, amt)
+                        if savings_int == 0.0:
+                            savings_int = amt
+                    elif code in ("INT-TD", "INT-FD", "INT-DEP", "SFT-005"):
+                        doc_fd_int = max(doc_fd_int, amt)
+                        if fd_int == 0.0:
+                            fd_int = amt
                     elif code in ("DIV-001", "SFT-015") and dividend_inc == 0.0:
                         dividend_inc = amt
                     elif code in ("SFT-017", "SFT-018") and cg_total == 0.0:
-                        stcg_111a = amt
+                        ltcg_112a = amt
                         cg_total = amt
-            elif (d.category or "").upper() == "BANK_STATEMENT":
-                if savings_int == 0.0 and ed.get("savings_interest_credited"):
-                    savings_int = float(ed.get("savings_interest_credited") or 0.0)
-                if fd_int == 0.0 and ed.get("term_deposit_interest"):
-                    fd_int = float(ed.get("term_deposit_interest") or 0.0)
+            elif d_cat == "BANK_STATEMENT":
+                if ed.get("savings_interest_credited"):
+                    sav_b = float(ed.get("savings_interest_credited") or 0.0)
+                    doc_sav_int = max(doc_sav_int, sav_b)
+                    if savings_int == 0.0:
+                        savings_int = sav_b
+                if ed.get("term_deposit_interest"):
+                    fd_b = float(ed.get("term_deposit_interest") or 0.0)
+                    doc_fd_int = max(doc_fd_int, fd_b)
+                    if fd_int == 0.0:
+                        fd_int = fd_b
+                if ed.get("upi_digital_credits"):
+                    biz_digital_upi = max(biz_digital_upi, float(ed.get("upi_digital_credits") or 0.0))
+                if ed.get("cash_deposits"):
+                    biz_cash_receipts = max(biz_cash_receipts, float(ed.get("cash_deposits") or 0.0))
+            elif d_cat == "CAPITAL_GAINS_STATEMENT":
+                if stcg_111a == 0.0 and ed.get("stcg_111a"):
+                    stcg_111a = float(ed.get("stcg_111a") or 0.0)
+                if ltcg_112a == 0.0 and ed.get("ltcg_112a"):
+                    ltcg_112a = float(ed.get("ltcg_112a") or 0.0)
+                cg_total = stcg_111a + ltcg_112a
+            elif d_cat == "FORM_16" and isinstance(ed.get("form_16b"), dict):
+                form_16b_consideration = max(form_16b_consideration, float(ed["form_16b"].get("property_consideration") or 0.0))
+                form_16b_tds = max(form_16b_tds, float(ed["form_16b"].get("tds_deposited_194ia") or 0.0))
+
+            if d_cat in ("GST_RETURN", "BUSINESS_RECORD") or b_cls in (
+                "GST_SALES_INVOICE", "GST_PURCHASE_BILL", "GST_EXPENSE_BILL",
+                "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GSTR_2B_ITC", "GST_SUMMARY",
+            ):
+                gst_bills_count += 1
+                taxable_v = float(ed.get("taxable_value") or ed.get("taxable_turnover") or 0.0)
+                tot_gst_v = float(ed.get("total_gst") or (float(ed.get("cgst_amount") or ed.get("cgst_paid") or 0.0) + float(ed.get("sgst_amount") or ed.get("sgst_paid") or 0.0) + float(ed.get("igst_amount") or ed.get("igst_paid") or 0.0)))
+                if b_cls in ("GST_SALES_INVOICE", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GST_SUMMARY"):
+                    gst_outward_sales += taxable_v
+                    gst_output_tax += tot_gst_v
+                elif b_cls == "GST_PURCHASE_BILL":
+                    gst_inward_purchases += taxable_v
+                    gst_eligible_itc += float(ed.get("itc_eligible_amount") or 0.0)
+                elif b_cls == "GST_EXPENSE_BILL":
+                    gst_expense_bills += taxable_v
+                    gst_eligible_itc += float(ed.get("itc_eligible_amount") or 0.0)
+                if b_cls == "GSTR_3B_SUMMARY":
+                    gst_eligible_itc = max(gst_eligible_itc, float(ed.get("itc_claimed") or ed.get("itc_eligible_amount") or 0.0))
+                if ed.get("digital_upi_receipts"):
+                    biz_digital_upi += float(ed.get("digital_upi_receipts") or 0.0)
+                if ed.get("cash_receipts"):
+                    biz_cash_receipts += float(ed.get("cash_receipts") or 0.0)
+                if ed.get("sec_40a3_cash_violation"):
+                    sec_40a3_count += 1
+                    sec_40a3_amount += float(ed.get("grand_total") or taxable_v)
+
+        # Disaggregate combined savings+FD interest if parsed docs supply distinct splits
+        if doc_sav_int > 0 and doc_fd_int > 0 and abs(savings_int - (doc_sav_int + doc_fd_int)) <= 2.0:
+            savings_int = doc_sav_int
+            fd_int = doc_fd_int
 
         other_sources = max(other_sources, savings_int + fd_int + dividend_inc)
 
@@ -501,6 +572,102 @@ class FinancialInsightsAgent:
                 "source_evidence": "AIS SFT-017 / Capital Gains Ledger",
             })
 
+        # Shopkeeper / Business GST & Sec 44AD / 40A(3) Insights
+        split_tot = biz_digital_upi + biz_cash_receipts
+        digital_upi_pct = round((biz_digital_upi / split_tot) * 100.0, 1) if split_tot > 0 else 0.0
+        sec_44ad_cash_to_upi_saving = round(biz_cash_receipts * 0.02 * max(m_rate, 0.208), 2) if biz_cash_receipts > 0 else 0.0
+        net_gst_payable = round(max(0.0, gst_output_tax - gst_eligible_itc), 2)
+        has_gst_biz = bool(gst_bills_count > 0 or pgbp_income > 0 or gst_outward_sales > 0 or gst_inward_purchases > 0)
+
+        gst_and_business_insights = {
+            "has_gst_or_business_data": has_gst_biz,
+            "classified_bills_count": gst_bills_count,
+            "outward_sales_taxable": round(gst_outward_sales, 2),
+            "inward_purchases_taxable": round(gst_inward_purchases, 2),
+            "expense_bills_taxable": round(gst_expense_bills, 2),
+            "output_gst_total": round(gst_output_tax, 2),
+            "eligible_itc_total": round(gst_eligible_itc, 2),
+            "net_gst_payable": net_gst_payable,
+            "digital_upi_receipts": round(biz_digital_upi, 2),
+            "cash_receipts": round(biz_cash_receipts, 2),
+            "digital_upi_pct": digital_upi_pct,
+            "sec_44ad_6pct_vs_8pct_potential_saving": sec_44ad_cash_to_upi_saving,
+            "sec_40a3_cash_alerts_count": sec_40a3_count,
+            "sec_40a3_cash_flagged_amount": round(sec_40a3_amount, 2),
+        }
+
+        if gst_eligible_itc > 0:
+            key_insights.append({
+                "id": "gst-itc-shield",
+                "category": "GST & ITC Optimization",
+                "severity": "POSITIVE",
+                "title": f"Verified Input Tax Credit (ITC) Shield of INR {gst_eligible_itc:,.0f}",
+                "impact_inr": round(gst_eligible_itc, 2),
+                "summary": (
+                    f"Extracted {gst_bills_count} GST bill/return document(s): INR {gst_eligible_itc:,.0f} eligible ITC "
+                    f"offsets outward GST liability (INR {gst_output_tax:,.0f}), leaving net GST cash outflow at INR {net_gst_payable:,.0f}."
+                ),
+                "action_for_ca": "Reconcile purchase bills with GSTR-2B before filing GSTR-3B.",
+                "source_evidence": "Classified GST Purchase Bills & GSTR-3B",
+            })
+
+        if sec_40a3_count > 0:
+            key_insights.append({
+                "id": "sec-40a3-cash",
+                "category": "Tax Audit Compliance Alert",
+                "severity": "WARNING",
+                "title": f"Sec 40A(3) Cash Expense Risk on {sec_40a3_count} Bill(s) (INR {sec_40a3_amount:,.0f})",
+                "impact_inr": round(sec_40a3_amount * max(m_rate, 0.208), 2),
+                "summary": (
+                    f"Detected {sec_40a3_count} vendor/expense bill(s) exceeding INR 10,000 paid in CASH. "
+                    "Cash expenditure above INR 10,000/day to a single person faces 100% disallowance under Section 40A(3)."
+                ),
+                "action_for_ca": "Review payment mode or shift vendor settlements to UPI/NEFT immediately.",
+                "source_evidence": "Extracted Expense / Vendor GST Bills",
+            })
+
+        if sec_44ad_cash_to_upi_saving > 1000:
+            key_insights.append({
+                "id": "sec-44ad-upi",
+                "category": "Presumptive Tax Planning (Sec 44AD)",
+                "severity": "OPPORTUNITY",
+                "title": f"Shift Cash Sales to UPI/Bank to Save INR {sec_44ad_cash_to_upi_saving:,.0f}",
+                "impact_inr": sec_44ad_cash_to_upi_saving,
+                "summary": (
+                    f"Digital receipts qualify for the concessional 6% presumptive profit rate u/s 44AD instead of 8% on cash receipts (INR {biz_cash_receipts:,.0f} detected)."
+                ),
+                "action_for_ca": "Deploy QR/UPI merchant settlement for B2B & retail counter collections.",
+                "source_evidence": "Sales Register / GST Invoices",
+            })
+
+        if form_16b_consideration > 0:
+            key_insights.append({
+                "id": "form16b-sec54",
+                "category": "Property Capital Gains (Sec 194-IA)",
+                "severity": "OPPORTUNITY",
+                "title": f"Property Sale Detected (INR {form_16b_consideration:,.0f}) — Check Sec 54/54EC Exemption",
+                "impact_inr": round(form_16b_tds, 2),
+                "summary": (
+                    f"Form 16B confirms INR {form_16b_tds:,.0f} TDS u/s 194-IA (1%) on property consideration of INR {form_16b_consideration:,.0f}. "
+                    "Verify Capital Gains indexation / Sec 54 reinvestment timeline."
+                ),
+                "action_for_ca": "Obtain original purchase deed & stamp duty receipts to minimize LTCG tax.",
+                "source_evidence": "Form 16B / Form 26AS Part VI",
+            })
+
+        # Income Composition % Mix & Slab Diagnostic
+        head_sum = max(1.0, salary_gross + max(0.0, hp_income) + pgbp_income + cg_total + other_sources)
+        tax_slab_diagnostic = {
+            "marginal_slab_rate_pct": round(m_rate * 100.0, 1),
+            "effective_tax_rate_pct": eff_rate,
+            "income_mix": [
+                {"head": "Salary", "amount": round(salary_gross, 2), "share_pct": round((salary_gross / head_sum) * 100.0, 1)},
+                {"head": "Business / Profession", "amount": round(pgbp_income, 2), "share_pct": round((pgbp_income / head_sum) * 100.0, 1)},
+                {"head": "Capital Gains", "amount": round(cg_total, 2), "share_pct": round((cg_total / head_sum) * 100.0, 1)},
+                {"head": "Other Sources", "amount": round(other_sources, 2), "share_pct": round((other_sources / head_sum) * 100.0, 1)},
+            ],
+        }
+
         ca_talking_points = [
             f"Your total verified gross income for AY {ay} is INR {gross_income:,.0f} with an effective tax rate of {eff_rate:.1f}%.",
             (
@@ -566,6 +733,8 @@ class FinancialInsightsAgent:
             "capital_gains_harvesting": capital_gains_harvesting,
             "cash_efficiency": cash_efficiency,
             "advance_tax_advisory": advance_tax_advisory,
+            "gst_and_business_insights": gst_and_business_insights,
+            "tax_slab_diagnostic": tax_slab_diagnostic,
             "reconciliation_risk_brief": {
                 "total_rows": total_recon,
                 "unresolved_count": len(unresolved_recon),

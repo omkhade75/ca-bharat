@@ -293,3 +293,111 @@ def test_real_world_parsers_form16a_26as_ais_and_white_label_pdf(tmp_path):
     pdf_doc.close()
     assert "KULKARNI & ASSOCIATES" in full_pdf_text.upper()
     assert "CA BHARAT AI" not in full_pdf_text.upper()
+
+
+
+def test_shopkeeper_gst_bill_extraction_classification_retrieval_and_insights():
+    suffix = uuid.uuid4().hex[:6]
+    _, headers, client_id, _ = _register_firm_and_client(suffix)
+
+    base = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "demo_data", "CA_Bharat_AI_Demo_Data", "02_shopkeeper", "gst_bills"))
+    for fname in (
+        "gst_purchase_bill_wholesale.pdf",
+        "gst_sales_invoice_b2b.pdf",
+        "gst_expense_freight_bill.pdf",
+        "gstr3b_summary.pdf",
+    ):
+        fpath = os.path.join(base, fname)
+        assert os.path.isfile(fpath), f"Missing generated GST sample PDF: {fpath}"
+        # Upload as OTHER_PROOF to verify auto-classification + GST bill extraction
+        with open(fpath, "rb") as fh:
+            up = client.post(
+                "/api/documents/upload",
+                headers=headers,
+                data={"client_id": client_id, "category": "OTHER_PROOF"},
+                files={"file": (fname, fh, "application/pdf")},
+            )
+        assert up.status_code == 200, up.text
+        assert up.json()["processing_status"] == "PARSED"
+
+    # Retrieval by search query & classification on GET /api/documents/client/{client_id}
+    search_resp = client.get(f"/api/documents/client/{client_id}", params={"q": "27AAHCM1182F1Z9"}, headers=headers)
+    assert search_resp.status_code == 200
+    assert len(search_resp.json()) == 1
+    assert search_resp.json()[0]["filename"] == "gst_purchase_bill_wholesale.pdf"
+
+    # Classified GST Bills Ledger retrieval API
+    gst_res = client.get(f"/api/documents/client/{client_id}/gst-bills", headers=headers)
+    assert gst_res.status_code == 200, gst_res.text
+    gst_payload = gst_res.json()
+    summary = gst_payload["summary"]
+    assert summary["total_documents_classified"] == 4
+    assert summary["inward_purchases_taxable"] == 340000.0
+    assert summary["expense_bills_taxable"] == 12946.43
+    assert summary["eligible_itc_total"] >= 182400.0
+    assert summary["sec_40a3_cash_alerts"] == 1
+
+    # Payment mode filter retrieval
+    cash_only = client.get(f"/api/documents/client/{client_id}/gst-bills", params={"payment_mode": "CASH"}, headers=headers).json()
+    assert len(cash_only["bills"]) == 1
+    assert cash_only["bills"][0]["sec_40a3_cash_violation"] is True
+
+    # Insights Agent reflects local DB GST ITC & Sec 40A(3) risk
+    ins = client.get(f"/api/insights/client/{client_id}", headers=headers).json()
+    assert ins["gst_and_business_insights"]["has_gst_or_business_data"] is True
+    assert ins["gst_and_business_insights"]["sec_40a3_cash_alerts_count"] == 1
+    insight_ids = {item["id"] for item in ins["key_insights"]}
+    assert "gst-itc-shield" in insight_ids
+    assert "sec-40a3-cash" in insight_ids
+
+
+def test_case05_form16b_property_and_five_demo_cases():
+    suffix = uuid.uuid4().hex[:6]
+    reg = client.post(
+        "/api/auth/register-firm",
+        json={
+            "firm_name": f"Demo Five Firm {suffix}",
+            "icai_frn": f"55{suffix[:4].upper()}W",
+            "partner_name": "CA Partner 5",
+            "email": f"five.{suffix}@cafirm.in",
+            "password": "StrongPassword!123",
+        },
+    )
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+    # Bootstrap with include_all=true creates all 5 main cases
+    boot5 = client.post("/api/demo/bootstrap", params={"include_all": True}, headers=headers)
+    assert boot5.status_code == 200, boot5.text
+    keys5 = {c["synthetic_case_key"] for c in boot5.json()}
+    assert keys5 == {"01_salary", "02_shopkeeper", "03_company", "04_student", "05_consultant_property"}
+
+    c5 = next(c for c in boot5.json() if c["synthetic_case_key"] == "05_consultant_property")
+
+    # Upload Case 05 Form 16B (Property 194-IA), Form 16A (194J), 26AS, AIS, CG, Bank
+    sample_base = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "demo_data", "CA_Bharat_AI_Demo_Data", "05_consultant_property", "upload_first"))
+    for fname, cat in (
+        ("form16a_consulting.pdf", "FORM_16"),
+        ("form16b_property_tds.pdf", "FORM_16"),
+        ("form26as.pdf", "FORM_26AS"),
+        ("ais.pdf", "AIS"),
+        ("broker_capital_gains.pdf", "CAPITAL_GAINS_STATEMENT"),
+        ("bank_statement.pdf", "BANK_STATEMENT"),
+    ):
+        fpath = os.path.join(sample_base, fname)
+        with open(fpath, "rb") as fh:
+            res = client.post(
+                "/api/documents/upload",
+                headers=headers,
+                data={"client_id": c5["id"], "case_id": c5["active_case_id"], "category": cat},
+                files={"file": (fname, fh, "application/pdf")},
+            )
+        assert res.status_code == 200, res.text
+        assert res.json()["processing_status"] == "PARSED"
+
+    ins5 = client.get(f"/api/insights/client/{c5['id']}", params={"case_id": c5["active_case_id"]}, headers=headers)
+    assert ins5.status_code == 200, ins5.text
+    d5 = ins5.json()
+    assert d5["status"] == "READY"
+    assert d5["income_composition"]["ltcg_112a"] == 215000.0
+    assert d5["income_composition"]["savings_interest"] == 24800.0
+    assert any(k["id"] == "form16b-sec54" for k in d5["key_insights"])

@@ -15,9 +15,10 @@ import { CA_BHARAT_DEMO_SCENARIOS, CA_BHARAT_DEMO_MANIFEST_FILES } from '../../d
 
 const CASE_OPTIONS = [
   { key: '01_salary', label: 'Case 01: Salaried (ITR-1)' },
-  { key: '02_shopkeeper', label: 'Case 02: Shopkeeper (ITR-3)' },
+  { key: '02_shopkeeper', label: 'Case 02: Shopkeeper + GST Bills (ITR-3)' },
   { key: '03_company', label: 'Case 03: Company (ITR-6 Preview)' },
   { key: '04_student', label: 'Case 04: Student / Freelancer (ITR-3)' },
+  { key: '05_consultant_property', label: 'Case 05: Consultant + 16A/16B & CG (ITR-3)' },
 ]
 
 function inferDemoCategory(rel) {
@@ -26,6 +27,7 @@ function inferDemoCategory(rel) {
   if (low.includes('26as')) return 'FORM_26AS'
   if (low.includes('ais') || low.includes('tis')) return 'AIS'
   if (low.includes('gst')) return 'GST_RETURN'
+  if (low.includes('capital') || low.includes('broker')) return 'CAPITAL_GAINS_STATEMENT'
   if (low.includes('bank') || low.includes('interest') || low.includes('loan') || low.includes('transfer')) {
     return 'BANK_STATEMENT'
   }

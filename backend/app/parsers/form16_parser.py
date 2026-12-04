@@ -76,6 +76,10 @@ class Form16Parser(BaseDocParser):
                 re.search(r"\bFORM\s*(?:NO\.?\s*)?16A\b", all_text, re.IGNORECASE)
                 and not re.search(r"\bFORM\s*(?:NO\.?\s*)?16\b(?!A)", all_text, re.IGNORECASE)
             )
+            is_form_16b = bool(
+                re.search(r"\bFORM\s*(?:NO\.?\s*)?16B\b", all_text, re.IGNORECASE)
+                or re.search(r"\b194[\-\s]?IA\b", all_text, re.IGNORECASE)
+            )
 
             citations: List[SourceCitation] = []
             field_scores: List[float] = []
@@ -174,7 +178,7 @@ class Form16Parser(BaseDocParser):
                 ee_pan = re.search(r"([A-Z]{5}[0-9]{4}[A-Z])", ee_pan_kv.upper()).group(1)
             else:
                 ee_pan_match = re.search(
-                    r"PAN\s*of\s*(?:the\s*)?(?:Employee|Deductee)[^\nA-Z0-9]{0,24}([A-Z]{5}[0-9]{4}[A-Z])",
+                    r"PAN\s*of\s*(?:the\s*)?(?:Employee|Deductee|Transferor(?:\s*\(Seller\))?)[^\nA-Z0-9]{0,24}([A-Z]{5}[0-9]{4}[A-Z]|DEMO-[0-9]{2})",
                     all_text,
                     re.IGNORECASE,
                 )
@@ -431,9 +435,35 @@ class Form16Parser(BaseDocParser):
             if total_tds == 0.0 and quarters:
                 total_tds = round(sum(q.tax_deposited for q in quarters), 2)
 
+            # Form 16B Immovable Property TDS Certificate (Sec 194-IA) if detected
+            form_16b_payload: Optional[Dict[str, Any]] = None
+            if is_form_16b:
+                ack_m = re.search(r"(?:Acknowledgement|Ack\.?)\s*(?:No\.?|Number)\s*[:\-]\s*([A-Z0-9]{6,20})", all_text, re.IGNORECASE)
+                buyer_m = re.search(r"PAN\s*of\s*(?:the\s*)?(?:Transferee\s*(?:\(Buyer\))?|Buyer)\s*[:\-]\s*([A-Z]{5}[0-9]{4}[A-Z]|DEMO-[0-9]{2})", all_text, re.IGNORECASE)
+                seller_m = re.search(r"PAN\s*of\s*(?:the\s*)?(?:Transferor\s*(?:\(Seller\))?|Seller)\s*[:\-]\s*([A-Z]{5}[0-9]{4}[A-Z]|DEMO-[0-9]{2})", all_text, re.IGNORECASE)
+                prop_val = find_amount_with_citation(
+                    [rf"(?:Total\s*Value\s*of\s*Consideration|Property\s*Sale\s*Consideration|Total\s*Amount\s*Paid/Credited)\s*[:\-]?\s*{amt_grp}"],
+                    [r"Total\s*Value\s*of\s*Consideration", r"Sale\s*Consideration", r"Amount\s*Paid"],
+                    "Property Sale Consideration (194-IA)",
+                )
+                tds_194ia = total_tds or round(prop_val * 0.01, 2)
+                if seller_m:
+                    ee_pan = seller_m.group(1).upper()
+                if buyer_m:
+                    emp_pan = buyer_m.group(1).upper()
+                form_16b_payload = {
+                    "certificate_type": "FORM_16B",
+                    "section": "194-IA",
+                    "acknowledgement_no": ack_m.group(1) if ack_m else None,
+                    "transferee_buyer_pan": emp_pan or None,
+                    "transferor_seller_pan": ee_pan,
+                    "property_consideration": prop_val,
+                    "tds_deposited_194ia": tds_194ia,
+                }
+
             # Form 16A Non-Salary TDS Certificate metadata if detected
             form_16a_payload: Optional[Dict[str, Any]] = None
-            if is_form_16a:
+            if is_form_16a and not is_form_16b:
                 sec_m = re.search(r"\b(194[A-Z]{0,2}|195|193)\b", all_text.upper())
                 sec_code = sec_m.group(1) if sec_m else "194A"
                 paid_total = round(sum(q.amount_paid_credited for q in quarters), 2)
@@ -497,9 +527,12 @@ class Form16Parser(BaseDocParser):
             }
             if form_16a_payload:
                 extracted_payload["form_16a"] = form_16a_payload
+            if form_16b_payload:
+                extracted_payload["form_16b"] = form_16b_payload
 
+            doc_prefix = "f16b-" if is_form_16b else ("f16a-" if is_form_16a else "f16-")
             return ExtractionResult(
-                document_id=("f16a-" if is_form_16a else "f16-") + ee_pan,
+                document_id=doc_prefix + ee_pan,
                 document_type="FORM_16",
                 file_name=file_name,
                 client_pan=ee_pan,

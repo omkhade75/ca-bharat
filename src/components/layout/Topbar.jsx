@@ -74,11 +74,27 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
         <button
           type="button"
           onClick={onToggleMobileMenu}
-          className="lg:hidden p-2 text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)] hover:bg-[var(--cb-bg-subtle)] rounded-lg transition-colors cursor-pointer shrink-0"
+          className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)] hover:bg-[var(--cb-bg-subtle)] rounded-lg transition-colors cursor-pointer shrink-0"
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {/* Compact mobile AY selector on phones */}
+        <div className="flex sm:hidden items-center gap-1 bg-[var(--cb-bg-subtle)] rounded-lg px-2 py-1.5 border border-[var(--cb-border)] shrink-0">
+          <Calendar className="w-3.5 h-3.5 text-[var(--cb-teal)] shrink-0" />
+          <select
+            aria-label="Mobile Assessment Year"
+            value={activeAy}
+            onChange={(e) => setActiveAy(e.target.value)}
+            className="bg-transparent text-xs font-semibold text-[var(--cb-text)] focus:outline-hidden cursor-pointer"
+          >
+            <option value="AY 2026-27">2026-27</option>
+            <option value="AY 2025-26">2025-26</option>
+            <option value="AY 2024-25">2024-25</option>
+            <option value="AY 2023-24">2023-24</option>
+          </select>
+        </div>
 
         <div className="flex lg:hidden items-center gap-2 mr-1 shrink-0">
           <LogoMark size={28} />
@@ -175,7 +191,7 @@ export default function Topbar({ onToggleMobileMenu = () => {} }) {
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-[var(--cb-card)] text-[var(--cb-text)] rounded-xl shadow-xl border border-[var(--cb-border)] py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+            <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mt-2 w-auto sm:w-80 bg-[var(--cb-card)] text-[var(--cb-text)] rounded-xl shadow-xl border border-[var(--cb-border)] py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
               <div className="px-4 py-2 border-b border-[var(--cb-border)] flex items-center justify-between">
                 <span className="text-xs font-bold text-[var(--cb-text)]">Practice Notifications</span>
                 {unreadCount > 0 && (

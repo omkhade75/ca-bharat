@@ -1,0 +1,22 @@
+{
+  "id": "05_consultant_property",
+  "name": "Arjun Kulkarni",
+  "taxpayer_type": "resident individual",
+  "taxpayer_id": "DEMO-05",
+  "assessment_year": "2026-27",
+  "financial_year": "2025-26",
+  "synthetic": true,
+  "candidate_itr": "ITR-3 candidate",
+  "occupation": "Independent Cloud Architect & Consultant (Sec 44ADA) + Capital Gains & Property Sale",
+  "age": 38,
+  "income_sources": [
+    "profession",
+    "capital_gains",
+    "house_property",
+    "interest"
+  ],
+  "regime_preference": "new",
+  "address": "Baner Road, Pune, Maharashtra",
+  "bank_account": "DEMO-ACCOUNT-05",
+  "consent": "synthetic testing only"
+}

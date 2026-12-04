@@ -313,7 +313,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                 />
                 {discovery.houseProperty?.hasIncome === 'YES' && (
                   <div className="pl-3 border-l-2 border-purple-200 mt-2 space-y-3 animate-fade-in bg-purple-50/30 p-3 rounded-r-lg">
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-700 mb-1">Property Status</label>
                         <select
@@ -559,7 +559,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                   <p className="text-[11px] text-slate-500">Record prior ITR details, regime choice, and brought-forward losses.</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">Previous ITR Form Filed</label>
                     <select
@@ -599,7 +599,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">Prior Year Gross Total Income (₹)</label>
                     <input
@@ -715,7 +715,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                   <p className="text-[11px] text-slate-500">Record claimed amounts and supporting proof status. Tax eligibility is evaluated during reconciliation.</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">Section 80C Claim (₹) (Max ₹1.5L)</label>
                     <input
@@ -750,7 +750,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">Section 80CCD(1B) NPS (₹)</label>
                     <input
@@ -792,7 +792,7 @@ export default function ClientTaxDiscoveryWorkspace({ client, isOpen, onClose })
                     Pre-validation Confirmed ✓
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">Bank Account Number</label>
                     <input

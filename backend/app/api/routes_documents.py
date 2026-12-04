@@ -37,6 +37,7 @@ from ..parsers.form16_parser import Form16Parser
 from ..parsers.form26as_parser import Form26ASParser
 from ..parsers.ais_tis_parser import AISTISParser
 from ..parsers.hybrid_extractor import HybridTwoLayerExtractor
+from ..parsers.gst_bill_extractor import GstBillClassifierExtractor, detect_document_classification
 from ..parsers.structured_doc_extractor import StructuredDocumentExtractor, sanitize_excel_formula_injection
 from ..services.tenant_resolver import resolve_authorized_client
 from ..services.storage_service import (
@@ -299,8 +300,16 @@ def _run_two_layer_extraction(
 
     if ext in (".png", ".jpg", ".jpeg"):
         img_res = StructuredDocumentExtractor.extract_image(target_path, filename)
+        img_data = img_res.get("extracted_data") or {}
+        if img_res.get("extraction_supported") and isinstance(img_data, dict):
+            raw_ocr = "\n".join(str(c.get("raw_text") or "") for c in (img_res.get("citations") or []))
+            if raw_ocr:
+                gst_meta = GstBillClassifierExtractor.extract(raw_ocr, filename=filename)
+                for gk, gv in gst_meta.items():
+                    if gv not in (None, "", [], 0.0) and gk not in img_data:
+                        img_data[gk] = gv
         return {
-            "extracted_data": img_res["extracted_data"],
+            "extracted_data": img_data,
             "citations": img_res["citations"],
             "extraction_engine": img_res["extraction_engine"],
             "processing_status": DocumentProcessingStatusEnum.PARSED.value if img_res.get("extraction_supported") else unsupported_status,
@@ -308,7 +317,29 @@ def _run_two_layer_extraction(
             "page_count": 1,
         }
 
-    if cat_upper in SUPPORTED_DETERMINISTIC_CATEGORIES:
+    # Auto-classify OTHER_PROOF PDFs when uploaded via generic dropzone or client upload link
+    effective_cat = cat_upper
+    if ext == ".pdf" and cat_upper in ("OTHER_PROOF", "BUSINESS_RECORD"):
+        try:
+            probe_text, _, probe_pdf, _ = HybridTwoLayerExtractor.extract_text_from_file(
+                target_path, filename, passwords=unlock_passwords
+            )
+            if probe_pdf is not None:
+                probe_pdf.close()
+            auto_cls = detect_document_classification(probe_text, filename=filename, requested_category=cat_upper)
+            if cat_upper == "OTHER_PROOF" and auto_cls in ("FORM_16", "FORM_16A", "FORM_16B"):
+                effective_cat = DocumentCategoryEnum.FORM_16.value
+            elif cat_upper == "OTHER_PROOF" and auto_cls == "FORM_26AS":
+                effective_cat = DocumentCategoryEnum.FORM_26AS.value
+            elif cat_upper == "OTHER_PROOF" and auto_cls == "AIS_TIS":
+                effective_cat = DocumentCategoryEnum.AIS.value
+            elif auto_cls in ("GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GSTR_2B_ITC", "GST_SALES_INVOICE", "GST_PURCHASE_BILL", "GST_EXPENSE_BILL"):
+                if cat_upper == "OTHER_PROOF":
+                    effective_cat = DocumentCategoryEnum.GST_RETURN.value
+        except Exception:
+            pass
+
+    if effective_cat in SUPPORTED_DETERMINISTIC_CATEGORIES:
         if ext != ".pdf":
             return unsupported_payload
         try:
@@ -323,9 +354,9 @@ def _run_two_layer_extraction(
                     "page_count": struct_res.get("page_count") or default_page_count,
                 }
 
-            if cat_upper == DocumentCategoryEnum.FORM_16.value:
+            if effective_cat == DocumentCategoryEnum.FORM_16.value:
                 res = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
-            elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
+            elif effective_cat == DocumentCategoryEnum.FORM_26AS.value:
                 res = Form26ASParser().parse(target_path, file_name=filename, passwords=unlock_passwords)
             else:
                 res = AISTISParser().parse(target_path, file_name=filename, passwords=unlock_passwords)
@@ -335,13 +366,13 @@ def _run_two_layer_extraction(
             )
             try:
                 verified_data, citations, _ = HybridTwoLayerExtractor.cross_verify_extraction(
-                    category=cat_upper,
+                    category=effective_cat,
                     extracted_data=res.extracted_data,
                     pages_text=pages_text,
                     pdf_doc=pdf_doc,
                     filename=filename,
                     existing_citations=list(res.citations),
-                    layer1_source=f"{cat_upper}_DETERMINISTIC_PARSER",
+                    layer1_source=f"{effective_cat}_DETERMINISTIC_PARSER",
                 )
             finally:
                 if pdf_doc is not None:
@@ -350,22 +381,26 @@ def _run_two_layer_extraction(
             s_data = struct_res.get("extracted_data") or {}
             # Enrich simplified tabular PDFs seamlessly when legacy TRACES regex misses table rows
             if isinstance(verified_data, dict):
-                if cat_upper == DocumentCategoryEnum.FORM_16.value:
+                if effective_cat == DocumentCategoryEnum.FORM_16.value:
                     if s_data.get("document_subtype") == "FORM_16_PART_B" and float((verified_data.get("part_b") or {}).get("gross_salary") or 0) == 0.0:
                         verified_data["part_b"] = {**(verified_data.get("part_b") or {}), **(s_data.get("part_b") or {})}
                     if s_data.get("document_subtype") == "FORM_16_PART_A" and float((verified_data.get("part_a") or {}).get("total_tax_deducted") or 0) == 0.0:
                         verified_data["part_a"] = {**(verified_data.get("part_a") or {}), **(s_data.get("part_a") or {})}
-                elif cat_upper == DocumentCategoryEnum.FORM_26AS.value:
+                elif effective_cat == DocumentCategoryEnum.FORM_26AS.value:
                     if float(verified_data.get("total_tds_credit_claimed") or 0) == 0.0 and s_data.get("tds_salary_part_a"):
                         verified_data["tds_salary_part_a"] = s_data["tds_salary_part_a"]
                         verified_data["total_tds_credit_claimed"] = s_data.get("total_tds_credit_claimed", 0.0)
-                elif cat_upper in (DocumentCategoryEnum.AIS.value, DocumentCategoryEnum.TIS.value, "AIS_TIS"):
+                elif effective_cat in (DocumentCategoryEnum.AIS.value, DocumentCategoryEnum.TIS.value, "AIS_TIS"):
                     if not (verified_data.get("items") or []) and s_data.get("items"):
                         verified_data["items"] = s_data["items"]
 
                 for meta_k in ("document_subtype", "identity_metadata", "normalized_financials", "line_items", "ledger_fingerprint", "warnings", "is_corrected_statement", "is_overlapping_summary"):
                     if s_data.get(meta_k) is not None:
                         verified_data[meta_k] = s_data[meta_k]
+                verified_data.setdefault(
+                    "detected_classification",
+                    detect_document_classification(full_text, filename=filename, requested_category=effective_cat),
+                )
 
             citations_dicts = [c.model_dump() for c in citations]
             if struct_res.get("citations"):
@@ -392,7 +427,7 @@ def _run_two_layer_extraction(
             }
 
     # Supporting / Business / GST / Bank / Property / Other categories:
-    if cat_upper in HYBRID_SUPPORTING_CATEGORIES and ext in (".pdf", ".json"):
+    if effective_cat in HYBRID_SUPPORTING_CATEGORIES and ext in (".pdf", ".json"):
         try:
             if ext == ".pdf":
                 struct_res = StructuredDocumentExtractor.extract_pdf(target_path, filename, passwords=unlock_passwords)
@@ -419,7 +454,7 @@ def _run_two_layer_extraction(
             verified_data, citations, ev_score, page_cnt = HybridTwoLayerExtractor.extract_and_verify(
                 file_path=target_path,
                 filename=filename,
-                category=cat_upper,
+                category=effective_cat,
                 passwords=unlock_passwords,
             )
             merged_data = dict(verified_data) if isinstance(verified_data, dict) else {}
@@ -565,12 +600,15 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
 def get_documents_by_authenticated_client(
     client_id: str,
     case_id: Optional[str] = Query(None, description="Tax case ID filter"),
+    category: Optional[str] = Query(None, description="Document category filter"),
+    classification: Optional[str] = Query(None, description="Auto-detected classification filter (e.g. GST_PURCHASE_BILL)"),
+    q: Optional[str] = Query(None, description="Search query across filename, supplier, GSTIN, invoice number"),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
     """
-    Fetches all documents linked to a client and optional tax case using authenticated
-    client/case identifiers without exposing PAN in the URL.
+    Fetches all documents linked to a client and optional tax case with optional
+    category, bill classification, and text retrieval filters without exposing PAN in the URL.
     """
     client = resolve_authorized_client(
         db=db,
@@ -584,7 +622,162 @@ def get_documents_by_authenticated_client(
 
     repo = TaxpayerRepository(db)
     db_docs = repo.get_documents_by_client_id(client_id, case_id=case_id)
-    return [_db_doc_to_record(d) for d in db_docs]
+    records = [_db_doc_to_record(d) for d in db_docs]
+    if category:
+        cat_f = category.strip().upper()
+        records = [r for r in records if (r.category or "").upper() == cat_f]
+    if classification:
+        cls_f = classification.strip().upper()
+        records = [
+            r for r in records
+            if str((r.extracted_data or {}).get("bill_classification") or (r.extracted_data or {}).get("detected_classification") or "").upper() == cls_f
+        ]
+    if q:
+        q_low = q.strip().lower()
+        filtered = []
+        for r in records:
+            ed = r.extracted_data or {}
+            haystack = " ".join([
+                str(r.filename or ""),
+                str(r.category or ""),
+                str(ed.get("bill_classification") or ""),
+                str(ed.get("detected_classification") or ""),
+                str(ed.get("invoice_number") or ""),
+                str(ed.get("supplier_name") or ""),
+                str(ed.get("supplier_gstin") or ""),
+                str(ed.get("gstin") or ""),
+                str(ed.get("expense_category") or ""),
+            ]).lower()
+            if q_low in haystack:
+                filtered.append(r)
+        records = filtered
+    return records
+
+
+@router.get("/client/{client_id}/gst-bills")
+def get_classified_gst_bills_for_client(
+    client_id: str,
+    case_id: Optional[str] = Query(None, description="Optional tax case ID filter"),
+    classification: Optional[str] = Query(None, description="Filter: GST_SALES_INVOICE, GST_PURCHASE_BILL, GST_EXPENSE_BILL, GSTR_3B_SUMMARY"),
+    payment_mode: Optional[str] = Query(None, description="Filter: DIGITAL, CASH"),
+    q: Optional[str] = Query(None, description="Search GSTIN, invoice number, supplier, or HSN"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Retrieves and classifies all GST Bills, Shopkeeper Purchase/Expense Invoices, and GSTR Returns
+    from local storage & DB, returning itemized classification and Sec 44AD / ITC / Sec 40A(3) totals.
+    """
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=False,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
+
+    repo = TaxpayerRepository(db)
+    db_docs = repo.get_documents_by_client_id(client_id, case_id=case_id)
+    bills: List[Dict[str, Any]] = []
+
+    gst_classifications = {
+        "GST_SALES_INVOICE",
+        "GST_PURCHASE_BILL",
+        "GST_EXPENSE_BILL",
+        "GSTR_1_OUTWARD",
+        "GSTR_3B_SUMMARY",
+        "GSTR_2B_ITC",
+        "GST_SUMMARY",
+        "INVOICE_REGISTER",
+        "SALES_REGISTER",
+        "EXPENSE_LEDGER",
+    }
+
+    for d in db_docs:
+        ed = {}
+        if d.extracted_data_json:
+            try:
+                ed = json.loads(d.extracted_data_json) or {}
+            except Exception:
+                ed = {}
+        cls_name = str(ed.get("bill_classification") or ed.get("document_subtype") or ed.get("detected_classification") or "").upper()
+        is_gst_cat = (d.category or "").upper() in ("GST_RETURN", "BUSINESS_RECORD") or cls_name in gst_classifications or bool(ed.get("gstin") or ed.get("supplier_gstin") or ed.get("invoice_number"))
+        if not is_gst_cat:
+            continue
+
+        bill_row = {
+            "doc_id": d.id,
+            "filename": d.filename,
+            "category": d.category,
+            "bill_classification": cls_name or ("GST_RETURN" if d.category == "GST_RETURN" else "BUSINESS_RECORD"),
+            "expense_category": ed.get("expense_category") or "General Business",
+            "invoice_number": ed.get("invoice_number") or "—",
+            "invoice_date": ed.get("invoice_date") or ed.get("return_period") or (d.uploaded_at.strftime("%Y-%m-%d") if d.uploaded_at else "—"),
+            "supplier_name": ed.get("supplier_name") or ed.get("legal_name") or ed.get("business_name") or "—",
+            "supplier_gstin": ed.get("supplier_gstin") or ed.get("gstin") or "—",
+            "buyer_gstin": ed.get("buyer_gstin") or "—",
+            "hsn_sac_codes": ed.get("hsn_sac_codes") or [],
+            "taxable_value": float(ed.get("taxable_value") or ed.get("taxable_turnover") or ed.get("gross_turnover") or 0.0),
+            "cgst_amount": float(ed.get("cgst_amount") or ed.get("cgst_paid") or 0.0),
+            "sgst_amount": float(ed.get("sgst_amount") or ed.get("sgst_paid") or 0.0),
+            "igst_amount": float(ed.get("igst_amount") or ed.get("igst_paid") or 0.0),
+            "total_gst": float(ed.get("total_gst") or (float(ed.get("cgst_amount") or ed.get("cgst_paid") or 0.0) + float(ed.get("sgst_amount") or ed.get("sgst_paid") or 0.0) + float(ed.get("igst_amount") or ed.get("igst_paid") or 0.0))),
+            "grand_total": float(ed.get("grand_total") or ed.get("taxable_value") or ed.get("taxable_turnover") or ed.get("gross_turnover") or 0.0),
+            "itc_eligibility": ed.get("itc_eligibility") or "REVIEW_REQUIRED",
+            "itc_eligible_amount": float(ed.get("itc_eligible_amount") or ed.get("itc_claimed") or 0.0),
+            "payment_mode": ed.get("payment_mode") or "UNSPECIFIED",
+            "sec_44ad_rate_pct": ed.get("sec_44ad_rate_pct"),
+            "sec_40a3_cash_violation": bool(ed.get("sec_40a3_cash_violation")),
+            "digital_upi_receipts": float(ed.get("digital_upi_receipts") or 0.0),
+            "cash_receipts": float(ed.get("cash_receipts") or 0.0),
+            "evidence_score": d.evidence_score,
+        }
+        bills.append(bill_row)
+
+    # Apply query filters after extracting summary context
+    filtered_bills = list(bills)
+    if classification:
+        cf = classification.strip().upper()
+        filtered_bills = [b for b in filtered_bills if b["bill_classification"] == cf]
+    if payment_mode:
+        pmf = payment_mode.strip().upper()
+        filtered_bills = [b for b in filtered_bills if b["payment_mode"] == pmf]
+    if q:
+        ql = q.strip().lower()
+        filtered_bills = [
+            b for b in filtered_bills
+            if ql in " ".join([
+                b["filename"], b["supplier_name"], b["supplier_gstin"], b["invoice_number"], b["expense_category"], " ".join(b["hsn_sac_codes"])
+            ]).lower()
+        ]
+
+    total_outward = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] in ("GST_SALES_INVOICE", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GST_SUMMARY")), 2)
+    total_purchases = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] == "GST_PURCHASE_BILL"), 2)
+    total_expenses = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] == "GST_EXPENSE_BILL"), 2)
+    total_itc = round(sum(b["itc_eligible_amount"] for b in bills if b["itc_eligibility"] in ("ELIGIBLE_ITC", "RCM_APPLICABLE", "RETURN_SUMMARY")), 2)
+    cash_alerts = sum(1 for b in bills if b["sec_40a3_cash_violation"])
+    digital_sum = sum(b["digital_upi_receipts"] for b in bills) + sum(b["grand_total"] for b in bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "DIGITAL")
+    cash_sum = sum(b["cash_receipts"] for b in bills) + sum(b["grand_total"] for b in bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "CASH")
+    split_total = digital_sum + cash_sum
+    digital_pct = round((digital_sum / split_total) * 100.0, 1) if split_total > 0 else 0.0
+
+    return {
+        "client_id": client_id,
+        "summary": {
+            "total_documents_classified": len(bills),
+            "outward_sales_taxable": total_outward,
+            "inward_purchases_taxable": total_purchases,
+            "expense_bills_taxable": total_expenses,
+            "eligible_itc_total": total_itc,
+            "digital_upi_share_pct": digital_pct,
+            "sec_44ad_taxable_6pct": round(digital_sum * 0.06, 2),
+            "sec_44ad_taxable_8pct": round(cash_sum * 0.08, 2),
+            "sec_40a3_cash_alerts": cash_alerts,
+        },
+        "bills": filtered_bills,
+    }
 
 
 @router.post("/extract-all", response_model=List[DocumentRecord])

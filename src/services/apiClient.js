@@ -1245,17 +1245,34 @@ class ApiClient {
     return this._request('/api/demo/clients')
   }
 
-  async bootstrapDemoClients(caseKey = null) {
-    return this._request('/api/demo/bootstrap', {
-      method: 'POST',
-      query: caseKey ? { case_key: caseKey } : null,
+  async getClassifiedGstBills(clientId, { caseId = null, classification = null, paymentMode = null, q = null } = {}) {
+    const query = {}
+    if (caseId) query.case_id = caseId
+    if (classification) query.classification = classification
+    if (paymentMode) query.payment_mode = paymentMode
+    if (q) query.q = q
+    return this._request(`/api/documents/client/${encodeURIComponent(clientId)}/gst-bills`, {
+      query: Object.keys(query).length ? query : null,
     })
   }
 
-  async resetDemoClients(caseKey = null) {
+  async bootstrapDemoClients(caseKey = null, { includeAll = true } = {}) {
+    const query = {}
+    if (caseKey) query.case_key = caseKey
+    if (includeAll && !caseKey) query.include_all = 'true'
+    return this._request('/api/demo/bootstrap', {
+      method: 'POST',
+      query: Object.keys(query).length ? query : null,
+    })
+  }
+
+  async resetDemoClients(caseKey = null, { includeAll = true } = {}) {
+    const query = {}
+    if (caseKey) query.case_key = caseKey
+    if (includeAll && !caseKey) query.include_all = 'true'
     return this._request('/api/demo/reset', {
       method: 'POST',
-      query: caseKey ? { case_key: caseKey } : null,
+      query: Object.keys(query).length ? query : null,
     })
   }
 

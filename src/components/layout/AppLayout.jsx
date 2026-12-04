@@ -16,13 +16,13 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-[var(--cb-bg)] text-[var(--cb-text)] font-sans overflow-hidden">
+    <div className="flex h-dvh w-full bg-[var(--cb-bg)] text-[var(--cb-text)] font-sans overflow-hidden">
       <Sidebar isMobileOpen={isMobileMenuOpen} onCloseMobile={() => setIsMobileMenuOpen(false)} />
 
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto relative">
+      <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto overscroll-contain relative">
         <Topbar onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
-        <main className="flex-1 px-3 sm:px-6 lg:px-10 py-4 sm:py-6">
-          <div className="max-w-[1720px] mx-auto space-y-5">
+        <main className="flex-1 px-3 sm:px-6 lg:px-10 py-3.5 sm:py-6 cb-safe-bottom">
+          <div className="max-w-[1720px] mx-auto space-y-4 sm:space-y-5">
             <CustomerWorkspaceBar onOpenGuidedDemo={() => setIsGuidedDemoOpen?.(true)} />
             <Outlet />
           </div>

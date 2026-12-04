@@ -195,5 +195,65 @@
     "phase": "initial",
     "document_type": "spreadsheet source ledger",
     "duplicate_of": "03_company/upload_first/invoice_register.csv"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/gst_bills/gst_purchase_bill_wholesale.pdf",
+    "phase": "gst_sample",
+    "document_type": "GST Vendor Purchase Bill (Input Tax Credit)"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/gst_bills/gst_sales_invoice_b2b.pdf",
+    "phase": "gst_sample",
+    "document_type": "GST Outward B2B Sales Invoice"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/gst_bills/gst_expense_freight_bill.pdf",
+    "phase": "gst_sample",
+    "document_type": "GST Freight Expense Bill (Cash > 10k Check)"
+  },
+  {
+    "case": "02_shopkeeper",
+    "file": "02_shopkeeper/gst_bills/gstr3b_summary.pdf",
+    "phase": "gst_sample",
+    "document_type": "GSTR-3B Consolidated Turnover & ITC Summary"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/form16a_consulting.pdf",
+    "phase": "initial",
+    "document_type": "Form 16A (Sec 194J Technical Consultancy TDS)"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/form16b_property_tds.pdf",
+    "phase": "initial",
+    "document_type": "Form 16B (Sec 194-IA Property Sale TDS)"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/form26as.pdf",
+    "phase": "initial",
+    "document_type": "Form 26AS (TRACES Part I/II/IV)"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/ais.pdf",
+    "phase": "initial",
+    "document_type": "AIS Annual Information Statement"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/broker_capital_gains.pdf",
+    "phase": "initial",
+    "document_type": "Broker Realized Capital Gains Statement"
+  },
+  {
+    "case": "05_consultant_property",
+    "file": "05_consultant_property/upload_first/bank_statement.pdf",
+    "phase": "initial",
+    "document_type": "Bank Account Passbook Summary"
   }
 ]

@@ -15,8 +15,8 @@ export default function ClientPortalLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--cb-bg)] text-[var(--cb-text)] flex flex-col font-sans">
-      <header className="h-16 bg-[var(--cb-card)] border-b border-[var(--cb-border)] px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-20">
+    <div className="min-h-dvh bg-[var(--cb-bg)] text-[var(--cb-text)] flex flex-col font-sans">
+      <header className="h-16 bg-[var(--cb-card)] border-b border-[var(--cb-border)] px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-20 cb-safe-header">
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="shrink-0">
             <Logo size="md" theme="auto" compactSubtitle />

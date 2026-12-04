@@ -31,6 +31,7 @@ import fitz
 import httpx
 
 from ..models.document_models import SourceCitation
+from .gst_bill_extractor import GstBillClassifierExtractor, detect_document_classification
 
 
 # Keys treated as metadata (excluded from raw-text hallucination verification)
@@ -235,6 +236,22 @@ class HybridTwoLayerExtractor:
             "cgst_paid",
             "sgst_paid",
             "itc_claimed",
+            "bill_classification",
+            "expense_category",
+            "invoice_number",
+            "invoice_date",
+            "supplier_name",
+            "supplier_gstin",
+            "buyer_gstin",
+            "taxable_value",
+            "cgst_amount",
+            "sgst_amount",
+            "igst_amount",
+            "total_gst",
+            "grand_total",
+            "itc_eligibility",
+            "itc_eligible_amount",
+            "payment_mode",
         ],
         "BANK_STATEMENT": [
             "bank_name",
@@ -381,8 +398,15 @@ class HybridTwoLayerExtractor:
                 out["cash_in_hand"] = cash_in_hand
             if purchases is not None:
                 out["purchases"] = purchases
+            if _GSTIN_CHECK := re.search(r"\b(\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b", full_text.upper()) or any(
+                k in full_text.lower() for k in ("tax invoice", "cgst", "sgst", "igst", "purchase bill")
+            ):
+                bill_meta = GstBillClassifierExtractor.extract(full_text)
+                for bk, bv in bill_meta.items():
+                    if bv not in (None, "", [], 0.0) and bk not in out:
+                        out[bk] = bv
 
-        elif cat == "GST_RETURN":
+        elif cat in ("GST_RETURN", "OTHER_PROOF"):
             gstin = _first_match_text(full_text, [r"\b(\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b"])
             if gstin:
                 out["gstin"] = gstin
@@ -413,6 +437,11 @@ class HybridTwoLayerExtractor:
                 v = _first_match_amount(full_text, [rf"(?:{label})\s*[:\-=]?\s*{amt}"])
                 if v is not None:
                     out[tax_key] = v
+            bill_meta = GstBillClassifierExtractor.extract(full_text)
+            for bk, bv in bill_meta.items():
+                if bv not in (None, "", [], 0.0) or bk in ("sec_40a3_cash_violation", "bill_classification", "expense_category", "itc_eligibility", "payment_mode"):
+                    out.setdefault(bk, bv)
+            out["detected_classification"] = detect_document_classification(full_text, requested_category=cat)
 
         elif cat == "BANK_STATEMENT":
             bank_name = _first_match_text(
@@ -431,14 +460,16 @@ class HybridTwoLayerExtractor:
             acc = _first_match_text(full_text, [r"(?:Account\s*(?:No|Number|#)(?:\s*\(fictional\))?)\s*[:\-]?\s*\r?\n?\s*([X\*\d]{6,20})"])
             if acc:
                 out["account_number"] = acc
+            row_gap = r"(?:[:\-=]|\s|\r?\n){1,4}(?:[^\n\d%]{0,40}(?:\r?\n)?|[^\n]*?(?:111A|112A|FIFO|AIS|Sec)[^\n]*?\r?\n\s*)"
+            num_amt = r"(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{1,2})?)(?!\s*%)"
             for k, pat in (
-                ("total_credits", rf"(?:Total\s*Credits|Total\s*Deposits|Credit\s*Summation|Net\s*salary\s*credits)\s*[:\-=]?\s*{amt}"),
-                ("total_debits", rf"(?:Total\s*Debits|Total\s*Withdrawals|Debit\s*Summation)\s*[:\-=]?\s*{amt}"),
-                ("upi_digital_credits", rf"(?:UPI\s*(?:/\s*NEFT\s*/\s*IMPS)?\s*Credits|Digital\s*(?:UPI|Bank)\s*Credits|UPI\s*Settlements)\s*[:\-=]?\s*{amt}"),
-                ("cash_deposits", rf"(?:Total\s*Cash\s*Deposits|Cash\s*Deposited)\s*[:\-=]?\s*{amt}"),
-                ("savings_interest_credited", rf"(?:Savings\s*(?:Bank|account)?\s*Interest\s*(?:Credited)?|Interest\s*Paid\s*/\s*Credited)\s*[:\-=]?\s*{amt}"),
-                ("term_deposit_interest", rf"(?:Term\s*deposit\s*interest\s*(?:\(gross\))?|FD\s*interest\s*(?:\(gross\))?)\s*[:\-=]?\s*{amt}"),
-                ("closing_balance", rf"(?:Closing\s*Balance|Available\s*Balance)\s*[:\-=]?\s*{amt}"),
+                ("total_credits", rf"(?:Total\s*Credits(?:\s*\([^\n\)]+\))?|Total\s*Deposits|Credit\s*Summation|Net\s*salary\s*credits)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("total_debits", rf"(?:Total\s*Debits|Total\s*Withdrawals|Debit\s*Summation)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("upi_digital_credits", rf"(?:UPI\s*(?:/\s*NEFT\s*/\s*IMPS)?\s*Credits|Digital\s*(?:UPI|Bank)\s*Credits|UPI\s*Settlements)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("cash_deposits", rf"(?:Total\s*Cash\s*Deposits|Cash\s*Deposited)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("savings_interest_credited", rf"(?:Savings\s*(?:Bank|account)?\s*Interest\s*(?:Credited)?|Interest\s*Paid\s*/\s*Credited)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("term_deposit_interest", rf"(?:Term\s*deposit\s*interest\s*(?:\(gross\))?|FD\s*interest\s*(?:\(gross\))?)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
+                ("closing_balance", rf"(?:Closing\s*Balance(?:\s*as\s*on\s*[^\n]+)?|Available\s*Balance)\s*(?:[:\-=]|\r?\n)\s*{num_amt}"),
             ):
                 v = _first_match_amount(full_text, [pat])
                 if v is not None:
@@ -454,12 +485,14 @@ class HybridTwoLayerExtractor:
             )
             if broker and "not issued by" not in broker.lower():
                 out["broker_name"] = broker
+            cg_val = r"(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{1,2})?)(?!\s*%)"
+            cg_sep = r"(?:\s*[:\-=]\s*|\s*\r?\n(?:[^\n]*\r?\n){0,2}?\s*)"
             for k, pat in (
-                ("stcg_111a", rf"(?:(?:Illustrative\s*)?Short[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?STCG\)?)?(?:\s*u/s\s*111A)?|STCG\s*111A)\s*[:\-=]?\s*{amt}"),
-                ("ltcg_112a", rf"(?:(?:Illustrative\s*)?Long[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?LTCG\)?)?(?:\s*u/s\s*112A)?|LTCG\s*112A)\s*[:\-=]?\s*{amt}"),
-                ("dividend_income", rf"(?:Total\s*Dividend|Dividend\s*Income)\s*[:\-=]?\s*{amt}"),
-                ("total_sales_consideration", rf"(?:Total\s*Sale\s*Value|Gross\s*sale\s*proceeds|Sale\s*Consideration|Total\s*Sell\s*Value)\s*[:\-=]?\s*{amt}"),
-                ("cost_of_acquisition", rf"(?:Cost\s*of\s*Acquisition|Total\s*Buy\s*Value|Purchase\s*Cost)\s*[:\-=]?\s*{amt}"),
+                ("stcg_111a", rf"(?:(?:Illustrative\s*)?Short[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?STCG(?:\s*u/s\s*111A)?\)?)?|STCG\s*111A){cg_sep}{cg_val}"),
+                ("ltcg_112a", rf"(?:(?:Illustrative\s*)?Long[\s\-]*Term\s*Capital\s*Gain(?:\s*\(?LTCG(?:\s*u/s\s*112A)?\)?)?|LTCG\s*112A){cg_sep}{cg_val}"),
+                ("dividend_income", rf"(?:Total\s*Dividend(?:\s*Income)?(?:\s*Credited)?|Dividend\s*Income){cg_sep}{cg_val}"),
+                ("total_sales_consideration", rf"(?:Gross\s*Sale\s*Proceeds(?:\s*/\s*Total\s*Sale\s*Value)?|Total\s*Sale\s*Value|Sale\s*Consideration|Total\s*Sell\s*Value){cg_sep}{cg_val}"),
+                ("cost_of_acquisition", rf"(?:Cost\s*of\s*Acquisition(?:\s*/\s*Total\s*Buy\s*Value)?|Total\s*Buy\s*Value|Purchase\s*Cost){cg_sep}{cg_val}"),
             ):
                 v = _first_match_amount(full_text, [pat])
                 if v is not None:
@@ -597,7 +630,19 @@ class HybridTwoLayerExtractor:
         field_status: Dict[str, str] = {}
         hallucination_flags: List[Dict[str, Any]] = []
         math_checks: List[Dict[str, str]] = []
-        derived_keys = {"min_44ad_presumptive_income", "presumptive_income_44ad"}
+        derived_keys = {
+            "min_44ad_presumptive_income",
+            "presumptive_income_44ad",
+            "bill_classification",
+            "expense_category",
+            "itc_eligibility",
+            "payment_mode",
+            "sec_44ad_rate_pct",
+            "sec_40a3_cash_violation",
+            "total_gst",
+            "itc_eligible_amount",
+            "detected_classification",
+        }
 
         # Step A: If Layer 1 LLM supplied candidate fields, strictly gate EVERY field against raw PDF text
         if llm_candidate and isinstance(llm_candidate, dict):

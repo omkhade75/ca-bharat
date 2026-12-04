@@ -121,6 +121,8 @@ export default function InsightsDeliveryModule() {
   const agentTalkingPoints = backendInsights?.ca_talking_points || []
   const cashEff = backendInsights?.cash_efficiency || null
   const advAdvisory = backendInsights?.advance_tax_advisory || null
+  const gstBiz = backendInsights?.gst_and_business_insights || null
+  const slabDiag = backendInsights?.tax_slab_diagnostic || null
 
   if (!activeClient) {
     return (
@@ -208,52 +210,52 @@ export default function InsightsDeliveryModule() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200">
+      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('EYE_OPENER')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'EYE_OPENER'
               ? 'border-blue-600 text-blue-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-500" />
+          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
           <span>Annual Financial Eye-Opener (Silver Tier)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('GOLD_ADVISORY')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'GOLD_ADVISORY'
               ? 'border-blue-600 text-blue-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Calendar className="w-4 h-4" />
+          <Calendar className="w-4 h-4 shrink-0" />
           <span>Gold Monthly Advisory (Advance Tax & Harvesting)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('COMMS')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'COMMS'
               ? 'border-blue-600 text-blue-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-4 h-4 shrink-0" />
           <span>Client Communication Drafts</span>
         </button>
 
         <button
           onClick={() => setActiveTab('AUDIT')}
-          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`pb-3 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === 'AUDIT'
               ? 'border-blue-600 text-blue-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <ShieldCheck className="w-4 h-4" />
+          <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>Regulatory Audit Trail</span>
         </button>
       </div>
@@ -309,7 +311,7 @@ export default function InsightsDeliveryModule() {
           ) : (
             <>
               {/* Executive Scorecard strictly tailored to Customer Profile (Book Profit separated from Taxable Income) */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 <div className="bg-white p-4.5 rounded-xl border border-slate-200 shadow-xs">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                     {snapshot.grossRevenue > 0
@@ -527,6 +529,88 @@ export default function InsightsDeliveryModule() {
                           </ul>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Shopkeeper / Business GST, ITC & Digital UPI (6% vs 8% Sec 44AD) Diagnostic */}
+                  {gstBiz?.has_gst_or_business_data && (
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3" data-testid="insights-gst-biz-panel">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200">
+                            Shopkeeper &amp; MSME GST / Sec 44AD Intelligence
+                          </span>
+                          <h4 className="text-xs font-bold text-slate-900 mt-1">
+                            Classified GST Bills, Input Tax Credit Shield &amp; Digital Split ({gstBiz.classified_bills_count} Document(s))
+                          </h4>
+                        </div>
+                        {gstBiz.sec_40a3_cash_alerts_count > 0 && (
+                          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+                            Sec 40A(3) Cash Alert: {gstBiz.sec_40a3_cash_alerts_count} Bill(s) ({formatINR(gstBiz.sec_40a3_cash_flagged_amount)})
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-500 block">Outward Sales (Taxable)</span>
+                          <span className="font-bold font-mono text-slate-900">{formatINR(gstBiz.outward_sales_taxable)}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-500 block">Purchases &amp; Expenses</span>
+                          <span className="font-bold font-mono text-slate-900">{formatINR(gstBiz.inward_purchases_taxable + gstBiz.expense_bills_taxable)}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-white border border-emerald-200">
+                          <span className="text-[10px] text-emerald-700 block">Eligible ITC Shield</span>
+                          <span className="font-bold font-mono text-emerald-700">{formatINR(gstBiz.eligible_itc_total)}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-500 block">UPI / Digital Receipt Share</span>
+                          <span className="font-bold font-mono text-blue-700">{gstBiz.digital_upi_pct}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Income Composition Mix & Marginal vs Effective Tax Diagnostic */}
+                  {slabDiag && (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-slate-900">Income Composition &amp; Tax Rate Efficiency</span>
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          Marginal Slab: <strong className="text-slate-900">{slabDiag.marginal_slab_rate_pct}%</strong> • Effective Rate: <strong className="text-emerald-700">{slabDiag.effective_tax_rate_pct}%</strong>
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        {(slabDiag.income_mix || []).map((row) => (
+                          <div key={row.head} className="bg-white rounded-lg border border-slate-200 px-3 py-2">
+                            <div className="flex items-center justify-between gap-1 text-slate-500">
+                              <span className="truncate">{row.head}</span>
+                              <span className="font-mono font-bold text-slate-800">{row.share_pct}%</span>
+                            </div>
+                            <span className="font-mono font-bold text-slate-900 block mt-0.5">{formatINR(row.amount)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Advance Tax Schedule Quick Cards */}
+                  {advAdvisory?.schedule?.length > 0 && (
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-slate-900">Quarterly Advance Tax Calendar (Sec 208 / 234B / 234C)</span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${advAdvisory.is_applicable ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+                          {advAdvisory.is_applicable ? `Est. Non-TDS Tax: ${formatINR(advAdvisory.estimated_non_tds_tax)}` : 'TDS Covered (Below ₹10,000)'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        {advAdvisory.schedule.map((q) => (
+                          <div key={q.installment} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                            <span className="text-[10px] font-semibold text-slate-500 block">{q.installment} ({q.pct}%)</span>
+                            <span className="font-mono font-bold text-slate-900 mt-0.5 block">{formatINR(q.cumulative_due)}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
