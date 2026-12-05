@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
-from ..db.models import DBFirm, DBUser, DBRevokedToken, DBClientInvitation, DBClientProfile, DBTaxCase
+from ..db.models import DBFirm, DBUser, DBRevokedToken, DBClientInvitation, DBClientProfile, DBTaxCase, DBAuditLog
 from ..db.repository import TaxpayerRepository
 from .auth_context import (
     ActorContext,
@@ -280,30 +280,87 @@ def login_user(payload: LoginRequest, request: Request, db: Session = Depends(ge
     _check_rate_limit(email_key)
 
     db_user = db.query(DBUser).filter(DBUser.email == email_key).first()
-    if not db_user or not verify_password(raw_secret, db_user.password_hash):
+    if not db_user:
+        # In local/demo environments, support prototype directory accounts in one round-trip
+        if is_prototype_auth_enabled():
+            try:
+                user_entry = authenticate_prototype_user(email_key, raw_secret)
+                _record_successful_attempt(email_key)
+                firm_id = user_entry.get("firm_id") or DEFAULT_FIRM_ID
+                firm = db.query(DBFirm).filter(DBFirm.id == firm_id).first()
+                token = create_signed_session_token(
+                    actor_id=user_entry["actor_id"],
+                    actor_name=user_entry["actor_name"],
+                    role=user_entry["role"],
+                    firm_id=firm_id,
+                    linked_client_id=user_entry.get("linked_client_id"),
+                    assigned_client_ids=user_entry["assigned_client_ids"],
+                    allowed_case_ids=user_entry["allowed_case_ids"],
+                )
+                return SessionTokenResponse(
+                    access_token=token,
+                    actor_id=user_entry["actor_id"],
+                    actor_name=user_entry["actor_name"],
+                    role=user_entry["role"],
+                    firm_id=firm_id,
+                    firm_name=firm.name if firm else None,
+                    linked_client_id=user_entry.get("linked_client_id"),
+                    assigned_client_ids=user_entry["assigned_client_ids"],
+                    allowed_case_ids=user_entry["allowed_case_ids"],
+                    is_prototype_auth=True,
+                )
+            except HTTPException:
+                pass
         _record_failed_attempt(email_key)
-        TaxpayerRepository(db).add_audit_log(
-            firm_id=db_user.firm_id if db_user else DEFAULT_FIRM_ID,
-            actor=email_key,
-            action="AUTH_LOGIN_FAILED",
-            details=f"Failed login attempt for {email_key}.",
-            category="Security",
-            ip_address=client_ip,
+        db.add(
+            DBAuditLog(
+                id=f"log-{int(datetime.now(timezone.utc).timestamp() * 1000)}-{uuid.uuid4().hex[:6]}",
+                firm_id=DEFAULT_FIRM_ID,
+                timestamp=datetime.now(timezone.utc),
+                actor=email_key,
+                action="AUTH_LOGIN_FAILED",
+                details=f"Failed login attempt for {email_key}.",
+                ip_address=client_ip,
+                category="Security",
+            )
         )
+        db.commit()
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    if not verify_password(raw_secret, db_user.password_hash):
+        _record_failed_attempt(email_key)
+        db.add(
+            DBAuditLog(
+                id=f"log-{int(datetime.now(timezone.utc).timestamp() * 1000)}-{uuid.uuid4().hex[:6]}",
+                firm_id=db_user.firm_id or DEFAULT_FIRM_ID,
+                timestamp=datetime.now(timezone.utc),
+                actor=email_key,
+                action="AUTH_LOGIN_FAILED",
+                details=f"Failed login attempt for {email_key}.",
+                ip_address=client_ip,
+                category="Security",
+            )
+        )
+        db.commit()
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     if not db_user.is_active:
         raise HTTPException(status_code=403, detail="User account is inactive. Contact CA Partner.")
 
     _record_successful_attempt(email_key)
-    TaxpayerRepository(db).add_audit_log(
-        firm_id=db_user.firm_id,
-        actor=f"{db_user.full_name} ({db_user.role})",
-        action="AUTH_LOGIN_SUCCESS",
-        details=f"Authenticated session issued for {email_key}.",
-        category="Security",
-        ip_address=client_ip,
+    db.add(
+        DBAuditLog(
+            id=f"log-{int(datetime.now(timezone.utc).timestamp() * 1000)}-{uuid.uuid4().hex[:6]}",
+            firm_id=db_user.firm_id or DEFAULT_FIRM_ID,
+            timestamp=datetime.now(timezone.utc),
+            actor=f"{db_user.full_name} ({db_user.role})",
+            action="AUTH_LOGIN_SUCCESS",
+            details=f"Authenticated session issued for {email_key}.",
+            ip_address=client_ip,
+            category="Security",
+        )
     )
+    db.commit()
     return _issue_response_for_db_user(db, db_user, is_proto=False)
 
 

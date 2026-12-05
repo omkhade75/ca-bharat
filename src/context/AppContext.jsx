@@ -52,6 +52,9 @@ export function AppProvider({ children }) {
   const [team, setTeam] = useState(INITIAL_TEAM)
   const activeFetchSeqRef = useRef(0)
   const hasCompletedInitialSyncRef = useRef(!hasInitialToken)
+  const syncInFlightRef = useRef({ key: null, promise: null })
+  const lastSyncedKeyRef = useRef(null)
+  const lastAutoClientFetchRef = useRef(null)
   const [language, setLanguageState] = useState(() => {
     try {
       return window.localStorage.getItem('ca_bharat_language') || 'en'
@@ -1437,94 +1440,121 @@ export function AppProvider({ children }) {
       return []
     }
     const useDemoMode = typeof options?.demoMode === 'boolean' ? options.demoMode : investorDemoMode
-    setIsSyncingBackend(true)
-    setAuthError(null)
-    try {
-      const backendClients = useDemoMode
-        ? await apiClient.getDemoClients()
-        : await apiClient.getClients()
-      if (!Array.isArray(backendClients)) return null
+    const syncKey = `${activeToken}:${useDemoMode ? 'demo' : 'live'}`
 
-      // [P1] CAN-01 fix: never blend mock INITIAL_CLIENTS into authenticated backend directories
-      const { mergedClients, mergedTaxCases, idRemap } = mergeBackendClientsAndCases({
-        backendClients,
-        localClients: [],
-        localTaxCases: [],
-        defaultIntakeDiscovery: createBlankDiscovery(),
-        generateChecklist: generateDynamicChecklist,
-        computeItr: computeRecommendedItr,
-      })
-
-      setClients(mergedClients)
-      setTaxCases(mergedTaxCases)
-
-      if (useDemoMode) {
-        apiClient.getDemoManifest().then((m) => m && setDemoManifest(m)).catch(() => {})
-      }
-
-      if (Object.keys(idRemap).length > 0) {
-        setDocuments((prev) =>
-          prev.map((d) => (idRemap[d.clientId] ? { ...d, clientId: idRemap[d.clientId] } : d))
-        )
-      }
-
-      const preferredClientId = activeClientId || loadFromStorage(STORAGE_KEYS.ACTIVE_CLIENT_ID, '')
-      let resolvedActiveId = idRemap[preferredClientId] || preferredClientId
-      let matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
-
-      if (!matchedClient) {
-        resolvedActiveId = backendClients[0]?.id || mergedClients[0]?.id || ''
-        matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
-      } else if (!useDemoMode && !matchedClient.isBackendSynced && !PAN_FORMAT_REGEX.test(String(matchedClient.pan || '').toUpperCase())) {
-        if (backendClients[0]?.id) {
-          resolvedActiveId = backendClients[0].id
-          matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
-        }
-      }
-
-      hasCompletedInitialSyncRef.current = true
-      if (resolvedActiveId !== activeClientId) {
-        setActiveClientId(resolvedActiveId || '')
-      }
-
-      // Refresh live firm profile, staff roster, and case queue cleanly for CA accounts only
-      if (sessionRole !== 'CLIENT') {
-        if (typeof apiClient.getFirmProfile === 'function') {
-          apiClient.getFirmProfile().then((fp) => fp && setFirmProfile(fp)).catch(() => {})
-        }
-        if (typeof apiClient.listFirmUsers === 'function') {
-          apiClient.listFirmUsers().then((fu) => Array.isArray(fu) && setFirmUsers(fu)).catch(() => {})
-        }
-        if (typeof apiClient.listFirmCases === 'function') {
-          apiClient.listFirmCases().then((fc) => Array.isArray(fc) && setFirmCases(fc)).catch(() => {})
-        }
-        if (typeof apiClient.getOperationsQueue === 'function') {
-          apiClient.getOperationsQueue(useDemoMode).then((oq) => oq && setOperationsQueue(oq)).catch(() => {})
-        }
-      }
-
-      if (resolvedActiveId && matchedClient?.isBackendSynced) {
-        const matchedCase = mergedTaxCases.find((tc) => tc.clientId === resolvedActiveId)
-        const caseId =
-          matchedClient?.activeCaseId ||
-          matchedCase?.caseId ||
-          resolveBackendCaseId(resolvedActiveId, matchedClient?.activeAY)
-        await fetchClientDocumentsFromBackend(resolvedActiveId, caseId).catch(() => [])
-        await fetchClientReconciliationAndTax(resolvedActiveId, caseId).catch(() => null)
-      }
-      return backendClients
-    } catch (err) {
-      if (!(err instanceof ApiError)) {
-        setAuthError(err?.message || 'Failed to sync workspace from backend.')
-      }
-      throw err
-    } finally {
-      setIsSyncingBackend(false)
+    if (!options?.force && syncInFlightRef.current.key === syncKey && syncInFlightRef.current.promise) {
+      return syncInFlightRef.current.promise
     }
+
+    const runSync = async () => {
+      setIsSyncingBackend(true)
+      setAuthError(null)
+      try {
+        const backendClients = useDemoMode
+          ? await apiClient.getDemoClients()
+          : await apiClient.getClients()
+        if (!Array.isArray(backendClients)) return null
+
+        // [P1] CAN-01 fix: never blend mock INITIAL_CLIENTS into authenticated backend directories
+        const { mergedClients, mergedTaxCases, idRemap } = mergeBackendClientsAndCases({
+          backendClients,
+          localClients: [],
+          localTaxCases: [],
+          defaultIntakeDiscovery: createBlankDiscovery(),
+          generateChecklist: generateDynamicChecklist,
+          computeItr: computeRecommendedItr,
+        })
+
+        setClients(mergedClients)
+        setTaxCases(mergedTaxCases)
+        lastSyncedKeyRef.current = syncKey
+
+        if (useDemoMode) {
+          apiClient.getDemoManifest().then((m) => m && setDemoManifest(m)).catch(() => {})
+        }
+
+        if (Object.keys(idRemap).length > 0) {
+          setDocuments((prev) =>
+            prev.map((d) => (idRemap[d.clientId] ? { ...d, clientId: idRemap[d.clientId] } : d))
+          )
+        }
+
+        const preferredClientId = activeClientId || loadFromStorage(STORAGE_KEYS.ACTIVE_CLIENT_ID, '')
+        let resolvedActiveId = idRemap[preferredClientId] || preferredClientId
+        let matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
+
+        if (!matchedClient) {
+          resolvedActiveId = backendClients[0]?.id || mergedClients[0]?.id || ''
+          matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
+        } else if (!useDemoMode && !matchedClient.isBackendSynced && !PAN_FORMAT_REGEX.test(String(matchedClient.pan || '').toUpperCase())) {
+          if (backendClients[0]?.id) {
+            resolvedActiveId = backendClients[0].id
+            matchedClient = mergedClients.find((c) => c.id === resolvedActiveId)
+          }
+        }
+
+        hasCompletedInitialSyncRef.current = true
+        let resolvedCaseId = null
+        if (resolvedActiveId && matchedClient?.isBackendSynced) {
+          const matchedCase = mergedTaxCases.find((tc) => tc.clientId === resolvedActiveId)
+          resolvedCaseId =
+            matchedClient?.activeCaseId ||
+            matchedCase?.caseId ||
+            resolveBackendCaseId(resolvedActiveId, matchedClient?.activeAY)
+          lastAutoClientFetchRef.current = `${activeToken}:${resolvedActiveId}:${resolvedCaseId || ''}`
+        }
+
+        if (resolvedActiveId !== activeClientId) {
+          setActiveClientId(resolvedActiveId || '')
+        }
+
+        // Refresh live firm profile, staff roster, and case queue cleanly in parallel for CA accounts
+        if (sessionRole !== 'CLIENT') {
+          if (typeof apiClient.getFirmProfile === 'function') {
+            apiClient.getFirmProfile().then((fp) => fp && setFirmProfile(fp)).catch(() => {})
+          }
+          if (typeof apiClient.listFirmUsers === 'function') {
+            apiClient.listFirmUsers().then((fu) => Array.isArray(fu) && setFirmUsers(fu)).catch(() => {})
+          }
+          if (typeof apiClient.listFirmCases === 'function') {
+            apiClient.listFirmCases().then((fc) => Array.isArray(fc) && setFirmCases(fc)).catch(() => {})
+          }
+          if (typeof apiClient.getOperationsQueue === 'function') {
+            apiClient.getOperationsQueue(useDemoMode).then((oq) => oq && setOperationsQueue(oq)).catch(() => {})
+          }
+        }
+
+        if (resolvedActiveId && matchedClient?.isBackendSynced) {
+          await Promise.all([
+            fetchClientDocumentsFromBackend(resolvedActiveId, resolvedCaseId).catch(() => []),
+            fetchClientReconciliationAndTax(resolvedActiveId, resolvedCaseId).catch(() => null),
+          ])
+        }
+        return backendClients
+      } catch (err) {
+        if (!(err instanceof ApiError)) {
+          setAuthError(err?.message || 'Failed to sync workspace from backend.')
+        }
+        throw err
+      } finally {
+        if (syncInFlightRef.current.key === syncKey) {
+          syncInFlightRef.current = { key: null, promise: null }
+        }
+        setIsSyncingBackend(false)
+      }
+    }
+
+    const promise = runSync()
+    syncInFlightRef.current = { key: syncKey, promise }
+    return promise
   }
 
   useEffect(() => {
     if (authSession?.access_token && !(authSession?.role === 'CLIENT' && isOnClientPortalRoute())) {
+      const syncKey = `${authSession.access_token}:${investorDemoMode ? 'demo' : 'live'}`
+      if (lastSyncedKeyRef.current === syncKey || syncInFlightRef.current.key === syncKey) {
+        return
+      }
       syncBackendWorkspace(authSession).catch(() => {
         // Error surfaced cleanly through authError / onAuthError
       })
@@ -1535,15 +1565,6 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (!authSession?.access_token || !activeClientId) return
     if (authSession?.role === 'CLIENT' && isOnClientPortalRoute()) return
-    setExtractionError(null)
-    setReconciliationError(null)
-    setTaxError(null)
-    setItrSelectionError(null)
-    setFilingPackageError(null)
-    setBackendReconciliation(null)
-    setBackendTaxComparison(null)
-    setBackendItrSelection(null)
-    setBackendFilingPackage(null)
     const currentClient = clients.find((c) => c.id === activeClientId)
     if (!currentClient || !currentClient.isBackendSynced) {
       setBackendReconciliation(null)
@@ -1557,6 +1578,20 @@ export function AppProvider({ children }) {
       currentClient?.activeCaseId ||
       matchedCase?.caseId ||
       resolveBackendCaseId(activeClientId, currentClient?.activeAY || activeAy)
+    const fetchKey = `${authSession.access_token}:${activeClientId}:${caseId || ''}`
+    if (lastAutoClientFetchRef.current === fetchKey) {
+      return
+    }
+    lastAutoClientFetchRef.current = fetchKey
+    setExtractionError(null)
+    setReconciliationError(null)
+    setTaxError(null)
+    setItrSelectionError(null)
+    setFilingPackageError(null)
+    setBackendReconciliation(null)
+    setBackendTaxComparison(null)
+    setBackendItrSelection(null)
+    setBackendFilingPackage(null)
     fetchClientDocumentsFromBackend(activeClientId, caseId).catch((err) => {
       if (err?.status !== 404) {
         setExtractionError(err?.message || 'Unable to load documents from backend.')
@@ -1572,8 +1607,8 @@ export function AppProvider({ children }) {
     try {
       session = await apiClient.loginWithPassword({ email: username, password: credential })
     } catch (loginErr) {
-      // Fallback to /api/auth/session if login endpoint returns 401/404 and prototype auth is enabled
-      if (loginErr?.status === 401 || loginErr?.status === 404) {
+      // Fall back to legacy /api/auth/session only if /login endpoint is absent (404/405)
+      if (loginErr?.status === 404 || loginErr?.status === 405) {
         session = await apiClient.authenticateSession({ username, credential })
       } else {
         throw loginErr
@@ -1588,7 +1623,8 @@ export function AppProvider({ children }) {
       'Security'
     )
     if (session.role !== 'CLIENT') {
-      await syncBackendWorkspace(session)
+      // Hydrate workspace asynchronously so sign-in modal & route transition complete immediately
+      syncBackendWorkspace(session, { force: true }).catch(() => {})
     }
     return session
   }
@@ -1601,7 +1637,7 @@ export function AppProvider({ children }) {
     setTaxCases([])
     setDocuments([])
     setActiveClientId('')
-    await syncBackendWorkspace(session)
+    syncBackendWorkspace(session, { force: true }).catch(() => {})
     return session
   }
 
@@ -1686,6 +1722,9 @@ export function AppProvider({ children }) {
   }
 
   const signOutBackendSession = () => {
+    syncInFlightRef.current = { key: null, promise: null }
+    lastSyncedKeyRef.current = null
+    lastAutoClientFetchRef.current = null
     apiClient.logoutSession().catch(() => {})
     apiClient.clearSession()
     setAuthSession(null)

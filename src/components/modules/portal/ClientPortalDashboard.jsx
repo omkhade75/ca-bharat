@@ -29,6 +29,11 @@ export default function ClientPortalDashboard() {
   const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState(null)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [isWakingServer, setIsWakingServer] = useState(false)
+
+  useEffect(() => {
+    apiClient.warmUp?.()
+  }, [])
 
   const [portalMe, setPortalMe] = useState(null)
   const [selectedCaseId, setSelectedCaseId] = useState(routeCaseId || '')
@@ -166,6 +171,8 @@ export default function ClientPortalDashboard() {
     e.preventDefault()
     setLoginError(null)
     setIsLoggingIn(true)
+    setIsWakingServer(false)
+    const wakeTimer = setTimeout(() => setIsWakingServer(true), 2000)
     try {
       const session = await signInBackendSession({ username: email.trim(), credential: password })
       if (session?.role !== 'CLIENT') {
@@ -176,6 +183,8 @@ export default function ClientPortalDashboard() {
     } catch (err) {
       setLoginError(err?.message || 'Invalid portal email or password.')
     } finally {
+      clearTimeout(wakeTimer)
+      setIsWakingServer(false)
       setIsLoggingIn(false)
     }
   }
@@ -437,8 +446,17 @@ export default function ClientPortalDashboard() {
             disabled={isLoggingIn}
             className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
-            {isLoggingIn ? 'Signing In...' : 'Access My Tax Return Portal'}
+            {isLoggingIn
+              ? isWakingServer
+                ? 'Waking server & signing in...'
+                : 'Signing In...'
+              : 'Access My Tax Return Portal'}
           </button>
+          {isLoggingIn && isWakingServer && (
+            <p className="text-[11px] text-slate-500 text-center">
+              Connecting to backend server — first load after idle may take ~20–40 seconds.
+            </p>
+          )}
         </form>
 
         <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 leading-relaxed">

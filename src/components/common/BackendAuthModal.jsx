@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, KeyRound, X, AlertTriangle, Lock, LogOut, Building2 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import ThemeSwitcher from './ThemeSwitcher'
+import apiClient from '../../services/apiClient'
 
 /**
  * Backend Session Authentication & Firm Registration Modal
@@ -36,6 +37,13 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
   })
   const [localError, setLocalError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isWakingServer, setIsWakingServer] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      apiClient.warmUp?.()
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -50,6 +58,8 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
       return
     }
     setIsSubmitting(true)
+    setIsWakingServer(false)
+    const wakeTimer = setTimeout(() => setIsWakingServer(true), 2000)
     try {
       const session = await signInBackendSession({ username: username.trim(), credential })
       setCredential('')
@@ -62,6 +72,8 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
     } catch (err) {
       setLocalError(err?.message || 'Backend authentication failed.')
     } finally {
+      clearTimeout(wakeTimer)
+      setIsWakingServer(false)
       setIsSubmitting(false)
     }
   }
@@ -229,8 +241,17 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
               disabled={isSubmitting}
               className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
             >
-              {isSubmitting ? 'Verifying Session...' : 'Authenticate Backend Session'}
+              {isSubmitting
+                ? isWakingServer
+                  ? 'Waking server & verifying...'
+                  : 'Verifying Session...'
+                : 'Authenticate Backend Session'}
             </button>
+            {isSubmitting && isWakingServer && (
+              <p className="text-[11px] text-slate-500 text-center">
+                Connecting to backend server — first load after idle may take ~20–40 seconds.
+              </p>
+            )}
           </form>
         </div>
       </div>

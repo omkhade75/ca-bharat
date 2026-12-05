@@ -33,6 +33,7 @@ import BackendAuthModal from '../common/BackendAuthModal'
 import GuidedDemoDrawer from '../common/GuidedDemoDrawer'
 import ThemeSwitcher from '../common/ThemeSwitcher'
 import { useTheme } from '../../context/ThemeContext'
+import apiClient from '../../services/apiClient'
 import { SUPPORTED_LANGUAGES, translate } from '../../i18n/translations'
 
 const NAV_LINKS = [
@@ -364,6 +365,11 @@ export default function WorkflowMainPage() {
   })
   const [panelError, setPanelError] = useState(null)
   const [panelBusy, setPanelBusy] = useState(false)
+  const [isWakingServer, setIsWakingServer] = useState(false)
+
+  useEffect(() => {
+    apiClient.warmUp?.()
+  }, [])
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined
@@ -432,6 +438,8 @@ export default function WorkflowMainPage() {
       return
     }
     setPanelBusy(true)
+    setIsWakingServer(false)
+    const wakeTimer = setTimeout(() => setIsWakingServer(true), 2000)
     try {
       const session = await appContext.signInBackendSession({
         username: loginUsername.trim(),
@@ -443,6 +451,8 @@ export default function WorkflowMainPage() {
     } catch (err) {
       setPanelError(err?.message || 'Unable to sign in. Please verify your credentials.')
     } finally {
+      clearTimeout(wakeTimer)
+      setIsWakingServer(false)
       setPanelBusy(false)
     }
   }
@@ -1492,8 +1502,17 @@ export default function WorkflowMainPage() {
               disabled={panelBusy}
               className="w-full py-2.5 rounded-lg bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#8B5CF6] dark:to-[#B87D56] hover:bg-blue-700 dark:hover:opacity-95 text-white font-bold transition-colors cursor-pointer disabled:opacity-60"
             >
-              {panelBusy ? 'Signing In...' : 'Sign In & Open Workspace'}
+              {panelBusy
+                ? isWakingServer
+                  ? 'Waking server & signing in...'
+                  : 'Signing In...'
+                : 'Sign In & Open Workspace'}
             </button>
+            {panelBusy && isWakingServer && (
+              <p className="text-[11px] text-[var(--cb-text-secondary)] text-center">
+                Connecting to backend server — first load after idle may take ~20–40 seconds.
+              </p>
+            )}
             <div className="flex items-center justify-end text-[11px] text-[var(--cb-text-secondary)] pt-1">
               <button
                 type="button"

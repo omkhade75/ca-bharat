@@ -93,6 +93,7 @@ class ApiClient {
     this.baseUrl = baseUrl.replace(/\/$/, '')
     this._session = safeReadSession()
     this._authErrorListeners = new Set()
+    this._lastWarmUpAt = 0
   }
 
   getSession() {
@@ -249,6 +250,19 @@ class ApiClient {
   // ---------------------------------------------------------------------------
   // 1. Health & Authentication
   // ---------------------------------------------------------------------------
+  warmUp() {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return
+    if (typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test') return
+    const now = Date.now()
+    if (now - this._lastWarmUpAt < 90_000) return
+    this._lastWarmUpAt = now
+    try {
+      fetch(`${this.baseUrl}/health`, { method: 'GET', keepalive: true }).catch(() => {})
+    } catch {
+      // Best-effort pre-warm for cold-started Render instances
+    }
+  }
+
   async checkHealth() {
     try {
       const res = await this._request('/health', {
