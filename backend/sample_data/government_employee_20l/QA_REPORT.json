@@ -1,0 +1,20 @@
+{
+  "pdfs": 25,
+  "pages": 34,
+  "pay_slips": 12,
+  "transactions": 42,
+  "checks": {
+    "payroll_sum": true,
+    "quarterly_tds_sum": true,
+    "bank_running_balance": true,
+    "income_and_tds_arithmetic": true,
+    "pdf_text_extractable": true,
+    "watermark_every_page": true
+  },
+  "limitations": [
+    "No actual government PDF bytes downloaded",
+    "No live portal validation",
+    "No CA Bharat AI parser execution",
+    "No complete statutory certification"
+  ]
+}

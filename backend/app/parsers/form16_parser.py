@@ -28,6 +28,20 @@ def _norm_cell(cell: Any) -> str:
     return re.sub(r"\s+", " ", str(cell or "")).strip()
 
 
+def _extract_clean_cell_number(cell: Any) -> Optional[str]:
+    raw = str(cell or "").strip()
+    if not raw:
+        return None
+    if re.match(r"^(?:Rs\.?|INR|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?$", raw, re.IGNORECASE):
+        return re.sub(r"^(?:Rs\.?|INR|₹)\s*", "", raw, flags=re.IGNORECASE)
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if lines:
+        last_line = re.sub(r"^[A-Z](?=[0-9])", "", lines[-1])
+        if re.match(r"^(?:Rs\.?|INR|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?$", last_line, re.IGNORECASE):
+            return re.sub(r"^(?:Rs\.?|INR|₹)\s*", "", last_line, flags=re.IGNORECASE)
+    return None
+
+
 class Form16Parser(BaseDocParser):
     """Deterministic parser for TRACES / Employer issued Form 16 (Part A & B) and Form 16A PDFs."""
 
@@ -140,14 +154,21 @@ class Form16Parser(BaseDocParser):
             # 1. Extract Header Metadata (TAN, PAN, Names, AY) across both inline & table layouts
             def find_table_kv(label_patterns: List[str]) -> Optional[str]:
                 for _, rows in tables_by_page:
-                    for row in rows:
+                    for r_idx, row in enumerate(rows):
                         if len(row) >= 2:
-                            left = row[0]
-                            for pat in label_patterns:
-                                if re.search(pat, left, re.IGNORECASE):
-                                    for cell in row[1:]:
-                                        if cell and cell.lower() not in ("-", "na", "n/a"):
-                                            return cell
+                            for col_idx, cell_val in enumerate(row):
+                                for pat in label_patterns:
+                                    if re.search(pat, cell_val or "", re.IGNORECASE):
+                                        # First check adjacent right cell(s) if not another label
+                                        if col_idx + 1 < len(row):
+                                            adj = (row[col_idx + 1] or "").strip()
+                                            if adj and adj.lower() not in ("-", "na", "n/a") and not re.search(r"Name\s*and\s*address|PAN\s*of|Assessment\s*Year", adj, re.IGNORECASE):
+                                                return adj
+                                        # Otherwise check same column in next row (side-by-side header layout)
+                                        if r_idx + 1 < len(rows) and col_idx < len(rows[r_idx + 1]):
+                                            below = (rows[r_idx + 1][col_idx] or "").strip()
+                                            if below and below.lower() not in ("-", "na", "n/a"):
+                                                return below.splitlines()[0].strip()
                 return None
 
             emp_tan = find_table_kv([r"Employer\s*TAN", r"TAN\s*of\s*(?:the\s*)?(?:Deductor|Employer)"])
@@ -189,7 +210,7 @@ class Form16Parser(BaseDocParser):
                     non_emp_pans = [p for p in all_pans if p != emp_pan]
                     ee_pan = non_emp_pans[0] if non_emp_pans else (all_pans[0] if all_pans else "UNKNOWN")
 
-            ee_name = find_table_kv([r"Employee\s*name", r"Name\s*of\s*(?:the\s*)?(?:Employee|Deductee)"])
+            ee_name = find_table_kv([r"Employee\s*name", r"Name\s*and\s*address\s*of\s*(?:the\s*)?(?:employee|deductee)", r"Name\s*of\s*(?:the\s*)?(?:Employee|Deductee)"])
             if not ee_name:
                 ee_name_match = re.search(
                     r"Name\s*(?:and\s*Address)?\s*of\s*(?:the\s*)?(?:Employee|Deductee)\s*[:\-\s]*([A-Za-z0-9\s\.\,\-&]+?)(?:\r?\n|$)",
@@ -197,8 +218,10 @@ class Form16Parser(BaseDocParser):
                     re.IGNORECASE,
                 )
                 ee_name = ee_name_match.group(1).strip() if ee_name_match else "Unknown Employee"
+            elif "\n" in ee_name:
+                ee_name = ee_name.splitlines()[0].strip()
 
-            emp_name = find_table_kv([r"Employer\s*name", r"Deductor\s*name", r"Name\s*of\s*(?:the\s*)?(?:Employer|Deductor)"])
+            emp_name = find_table_kv([r"Employer\s*name", r"Deductor\s*name", r"Name\s*and\s*address\s*of\s*(?:the\s*)?(?:deductor|employer)", r"Name\s*of\s*(?:the\s*)?(?:Employer|Deductor)"])
             if not emp_name:
                 emp_name_match = re.search(
                     r"Name\s*(?:and\s*Address)?\s*of\s*(?:the\s*)?(?:Employer|Deductor)\s*[:\-\s]*([A-Za-z0-9\s\.\,\-&]+?)(?:\r?\n|$)",
@@ -206,6 +229,8 @@ class Form16Parser(BaseDocParser):
                     re.IGNORECASE,
                 )
                 emp_name = emp_name_match.group(1).strip() if emp_name_match else "Unknown Employer"
+            elif "\n" in emp_name:
+                emp_name = emp_name.splitlines()[0].strip()
 
             ay_match = re.search(r"Assessment\s*Year\s*[:\-\s/]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
             if not ay_match:
@@ -251,6 +276,7 @@ class Form16Parser(BaseDocParser):
 
             amt_grp = r"(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
 
+            is_salary_form16 = not is_form_16a and not is_form_16b
             # 2. Extract Salary Components (Part B)
             salary_17_1 = find_amount_with_citation(
                 [
@@ -259,6 +285,7 @@ class Form16Parser(BaseDocParser):
                 ],
                 [r"17\(1\)", r"Gross\s*Salary"],
                 "Salary u/s 17(1)",
+                track_evidence=is_salary_form16,
             )
             perquisites_17_2 = find_amount_with_citation(
                 [
@@ -266,6 +293,7 @@ class Form16Parser(BaseDocParser):
                 ],
                 [r"17\(2\)", r"Value\s*of\s*perquisites"],
                 "Perquisites u/s 17(2)",
+                track_evidence=is_salary_form16,
             )
             profits_17_3 = find_amount_with_citation(
                 [
@@ -273,6 +301,7 @@ class Form16Parser(BaseDocParser):
                 ],
                 [r"17\(3\)", r"Profits\s*in\s*lieu"],
                 "Profits in lieu u/s 17(3)",
+                track_evidence=is_salary_form16,
             )
             gross_salary = salary_17_1 + perquisites_17_2 + profits_17_3
 
@@ -296,11 +325,13 @@ class Form16Parser(BaseDocParser):
                 [rf"Standard\s*deduction\s*(?:under\s*)?(?:u/s|sec(?:tion)?)?\s*16\(ia\)[^:\n]*:\s*{amt_grp}"],
                 [r"16\(ia\)", r"Standard\s*Deduction"],
                 "Standard Deduction u/s 16(ia)",
+                track_evidence=is_salary_form16,
             )
             prof_tax = find_amount_with_citation(
                 [rf"(?:Tax\s*on\s*employment|Professional\s*tax)[^:\n]*:\s*{amt_grp}"],
                 [r"16\(iii\)", r"Tax\s*on\s*employment", r"Professional\s*Tax"],
                 "Professional Tax u/s 16(iii)",
+                track_evidence=is_salary_form16,
             )
             total_deductions_16 = std_deduction + prof_tax
             income_salaries = max(0.0, gross_salary - total_exemptions - total_deductions_16)
@@ -371,6 +402,8 @@ class Form16Parser(BaseDocParser):
             if not quarters:
                 seen_q = set()
                 for _, rows in tables_by_page:
+                    table_header = " ".join(rows[0] + (rows[1] if len(rows) > 1 else [])).lower() if rows else ""
+                    has_amount_paid_col = "amount paid" in table_header or "paid / credited" in table_header
                     for row in rows:
                         if not row:
                             continue
@@ -379,16 +412,28 @@ class Form16Parser(BaseDocParser):
                             q_code = qm.group(1).upper()
                             if q_code in seen_q:
                                 continue
-                            nums = [
-                                self.clean_numeric_str(c)
-                                for c in row[1:]
-                                if re.match(r"^(?:Rs\.?|INR|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?$", c.strip(), re.IGNORECASE)
-                            ]
+                            nums = []
+                            for c in row[1:]:
+                                cleaned_num = _extract_clean_cell_number(c)
+                                if cleaned_num:
+                                    nums.append(self.clean_numeric_str(cleaned_num))
                             if len(nums) >= 2:
-                                paid_v = nums[0]
-                                ded_v = nums[1]
-                                dep_v = nums[2] if len(nums) >= 3 else ded_v
-                                receipt_no = next((c for c in row[1:] if re.match(r"^[A-Z0-9]{6,16}$", c.strip())), None)
+                                if is_form_16a and not has_amount_paid_col and len(nums) == 2:
+                                    paid_v = 0.0
+                                    ded_v = nums[0]
+                                    dep_v = nums[1]
+                                else:
+                                    paid_v = nums[0]
+                                    ded_v = nums[1]
+                                    dep_v = nums[2] if len(nums) >= 3 else ded_v
+                                receipt_no = next(
+                                    (
+                                        c.splitlines()[-1].strip()
+                                        for c in row[1:]
+                                        if re.match(r"^[A-Z0-9]{6,16}$", (c or "").splitlines()[-1].strip())
+                                    ),
+                                    None,
+                                )
                                 quarters.append(
                                     TDSQuarterRecord(
                                         quarter=q_code,
@@ -425,15 +470,26 @@ class Form16Parser(BaseDocParser):
                             )
                         )
 
-            total_tds = find_amount_with_citation(
-                [
-                    rf"(?:Total\s*tax\s*deducted(?:\s*at\s*source)?|Net\s*tax\s*deducted(?:\s*at\s*source)?|Total\s*TDS\s*deducted)[^:\n]*:\s*{amt_grp}",
-                ],
-                [r"Total\s*TDS\s*deducted", r"Total\s*\(Rs\.\)", r"Total\s*tax\s*deducted"],
-                "Total TDS Deducted",
-            )
-            if total_tds == 0.0 and quarters:
+            if is_form_16a and quarters:
                 total_tds = round(sum(q.tax_deposited for q in quarters), 2)
+                field_scores.append(
+                    add_citation_for_value(
+                        f"{int(round(total_tds)):,}" if abs(total_tds - round(total_tds)) < 0.01 else f"{total_tds:,.2f}",
+                        "Total TDS Deducted",
+                        0,
+                        "",
+                    )
+                )
+            else:
+                total_tds = find_amount_with_citation(
+                    [
+                        rf"(?:Total\s*tax\s*deducted(?:\s*at\s*source)?|Net\s*tax\s*deducted(?:\s*at\s*source)?|Total\s*TDS\s*deducted)[^:\n]*:\s*{amt_grp}",
+                    ],
+                    [r"Total\s*TDS\s*deducted", r"Total\s*tax\s*deducted", r"Total\s*\(Rs\.\)"],
+                    "Total TDS Deducted",
+                )
+                if quarters and total_tds == 0.0:
+                    total_tds = round(sum(q.tax_deposited for q in quarters), 2)
 
             # Form 16B Immovable Property TDS Certificate (Sec 194-IA) if detected
             form_16b_payload: Optional[Dict[str, Any]] = None
@@ -468,9 +524,27 @@ class Form16Parser(BaseDocParser):
                 sec_code = sec_m.group(1) if sec_m else "194A"
                 paid_total = round(sum(q.amount_paid_credited for q in quarters), 2)
                 if paid_total == 0.0:
+                    for _, rows in tables_by_page:
+                        tbl_txt = " ".join(" ".join(r) for r in rows).lower()
+                        if "summary of payment" in tbl_txt or "nature of payment" in tbl_txt:
+                            for r in rows:
+                                joined_r = " ".join(r).lower()
+                                if "total" in joined_r or sec_code.lower() in joined_r:
+                                    for c in r:
+                                        cn = _extract_clean_cell_number(c)
+                                        if cn and not re.fullmatch(r"\d{1,2}", cn.strip()):
+                                            v = self.clean_numeric_str(cn)
+                                            if v > total_tds:
+                                                paid_total = v
+                                                break
+                                    if paid_total > 0.0:
+                                        break
+                        if paid_total > 0.0:
+                            break
+                if paid_total == 0.0:
                     paid_total = find_amount_with_citation(
                         [rf"(?:Total\s*Amount\s*Paid\s*/\s*Credited|Amount\s*Paid/Credited)[^:\n]*:\s*{amt_grp}"],
-                        [r"Amount\s*paid\s*/\s*credited", r"Total"],
+                        [r"Amount\s*paid\s*/\s*credited"],
                         "Form 16A Amount Credited",
                         track_evidence=False,
                     )

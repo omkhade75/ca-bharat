@@ -28,6 +28,51 @@ def _norm_cell(cell: Any) -> str:
     return re.sub(r"\s+", " ", str(cell or "")).strip()
 
 
+def _extract_clean_cell_number(cell: Any) -> Optional[str]:
+    raw = str(cell or "").strip()
+    if not raw:
+        return None
+    if _NUM_CELL_RE.match(raw):
+        return raw
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if lines:
+        last_line = lines[-1]
+        cleaned_last = re.sub(r"^[A-Z](?=[0-9])", "", last_line)
+        if _NUM_CELL_RE.match(cleaned_last):
+            return cleaned_last
+    return None
+
+
+def _resolve_natural_ais_code(label: str) -> Optional[str]:
+    low = (label or "").strip().lower()
+    if not low:
+        return None
+    up = low.upper()
+    if up in _AIS_CODE_MAP:
+        return up
+    if "salary" in low or "(192)" in low:
+        return "TDS-192"
+    if "194a" in low:
+        return "TDS-194A"
+    if "194j" in low:
+        return "TDS-194J"
+    if "194c" in low:
+        return "TDS-194C"
+    if "194i" in low:
+        return "TDS-194I"
+    if "194h" in low:
+        return "TDS-194H"
+    if "savings" in low:
+        return "INT-SAV"
+    if "deposit" in low or "fixed deposit" in low or "fd interest" in low:
+        return "INT-TD"
+    if "dividend" in low:
+        return "DIV-001"
+    if "capital gain" in low or "securities" in low or "mutual fund" in low:
+        return "SFT-017"
+    return None
+
+
 _NUM_CELL_RE = re.compile(r"^(?:Rs\.?|INR|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?$", re.IGNORECASE)
 
 _AIS_CODE_MAP: Dict[str, Tuple[str, str]] = {
@@ -121,10 +166,10 @@ class AISTISParser(BaseDocParser):
                 if name_match:
                     name = name_match.group(1).strip()
 
-            fy_match = re.search(r"Financial\s*Year\s*[:\-\s]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
+            fy_match = re.search(r"(?:Financial\s*Year|FY)\s*[:\-\s]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
             fy = fy_match.group(1).replace(" ", "") if fy_match else "2024-25"
 
-            ay_match = re.search(r"Assessment\s*Year\s*[:\-\s]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
+            ay_match = re.search(r"(?:Assessment\s*Year|AY)\s*[:\-\s]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
             ay = ay_match.group(1).replace(" ", "") if ay_match else "2025-26"
 
             items: List[AISTISItem] = []
@@ -258,49 +303,67 @@ class AISTISParser(BaseDocParser):
                 _add_ais_item(code.upper(), cat, desc.strip(), ent, amt_val, amt_val, tds_val, 1, amt_s.strip(), f"AIS {code.upper()}")
 
             # 2. Structured pdfplumber table extraction (TIS Summary & AIS Detail tables)
-            # Track codes already summarized so AIS transaction rows don't double-count TIS totals
+            # Track codes and income+amount signatures so Part B2 SFT / TIS Source-wise tables never double-count
             tis_codes_seen = set()
             for _, rows in tables_by_page:
                 header_text = " ".join(rows[0]).lower() if rows else ""
+                is_source_summary = "source-wise summary" in header_text or ("category" in header_text and "source" in header_text and "processed value" in header_text)
                 is_ais_detail_table = "transaction / source" in header_text or "tax withheld" in header_text
                 for row in rows:
                     if len(row) < 3:
                         continue
-                    code_cand = row[0].strip().upper()
-                    if code_cand not in _AIS_CODE_MAP:
+                    raw_col0 = (row[0] or "").strip()
+                    code_cand = raw_col0.upper()
+                    resolved_code = code_cand if code_cand in _AIS_CODE_MAP else _resolve_natural_ais_code(raw_col0)
+                    if not resolved_code or resolved_code not in _AIS_CODE_MAP:
                         continue
-                    desc = row[1] if len(row) >= 2 else code_cand
-                    desc_low = desc.lower()
+                    desc = row[1] if len(row) >= 2 and not _extract_clean_cell_number(row[1]) else raw_col0
+                    desc_low = (desc or "").lower()
                     # Skip purchase cost / gross sale proceeds helper lines when capital gain row exists
-                    if code_cand in ("SFT-017", "SFT-018") and any(k in desc_low for k in ("purchase cost", "cost of acquisition")):
+                    if resolved_code in ("SFT-017", "SFT-018") and any(k in desc_low for k in ("purchase cost", "cost of acquisition")):
                         continue
 
-                    nums = [self.clean_numeric_str(c) for c in row[2:] if _NUM_CELL_RE.match(c.strip())]
+                    nums = []
+                    raw_amt_cell = ""
+                    # For 3-col TIS summary [Category, Processed, Accepted] nums start at col 1; else col 2
+                    start_idx = 1 if (raw_col0.upper() not in _AIS_CODE_MAP and _extract_clean_cell_number(row[1])) else 2
+                    for c in row[start_idx:]:
+                        cleaned_c = _extract_clean_cell_number(c)
+                        if cleaned_c:
+                            if not raw_amt_cell:
+                                raw_amt_cell = cleaned_c
+                            nums.append(self.clean_numeric_str(cleaned_c))
                     if not nums:
                         continue
                     gross_val = nums[0]
-                    tds_val = nums[1] if len(nums) >= 2 else 0.0
+                    has_tds_col = "tax deducted" in header_text or "tax withheld" in header_text or "tds" in header_text
+                    tds_val = nums[1] if (has_tds_col and len(nums) >= 2) else 0.0
 
-                    # Avoid double-counting when AIS detail table repeats TIS summary code
-                    if is_ais_detail_table and code_cand in tis_codes_seen:
+                    # Avoid double-counting TIS Source-wise summary or Part B2 SFT deposit interest already reported under TDS-194A
+                    if is_source_summary and resolved_code in tis_codes_seen:
                         continue
-                    if not is_ais_detail_table:
-                        tis_codes_seen.add(code_cand)
+                    if is_ais_detail_table and resolved_code in tis_codes_seen:
+                        continue
+                    if resolved_code == "INT-TD" and any(it.info_code == "TDS-194A" and abs(it.taxable_amount - gross_val) < 1.0 for it in items):
+                        continue
+                    if resolved_code == "TDS-192" and any(it.info_code == "TDS-192" and abs(it.taxable_amount - gross_val) < 1.0 for it in items):
+                        continue
+                    if resolved_code == "INT-SAV" and any(it.info_code == "INT-SAV" and abs(it.taxable_amount - gross_val) < 1.0 for it in items):
+                        continue
+                    tis_codes_seen.add(resolved_code)
 
-                    cat, ent = _AIS_CODE_MAP[code_cand]
+                    cat, ent = _AIS_CODE_MAP[resolved_code]
                     # For SFT-017, prefer capital gain line over gross sale proceeds if both present
-                    if code_cand in ("SFT-017", "SFT-018") and "sale proceeds" in desc_low:
-                        # Only record sale proceeds if no gain row follows; store tentatively or check table
+                    if resolved_code in ("SFT-017", "SFT-018") and "sale proceeds" in desc_low:
                         has_gain_row = any(
-                            r[0].strip().upper() == code_cand and "gain" in (r[1] if len(r) > 1 else "").lower()
+                            r[0].strip().upper() == resolved_code and "gain" in (r[1] if len(r) > 1 else "").lower()
                             for r in rows
                         )
                         if has_gain_row:
                             continue
 
-                    raw_amt_cell = next((c for c in row[2:] if _NUM_CELL_RE.match(c.strip())), "")
                     _add_ais_item(
-                        code_cand,
+                        resolved_code,
                         cat,
                         desc,
                         ent,
@@ -309,7 +372,7 @@ class AISTISParser(BaseDocParser):
                         tds_val,
                         1,
                         raw_amt_cell,
-                        f"AIS {cat} ({code_cand})",
+                        f"AIS {cat} ({resolved_code})",
                     )
 
             if pan != "UNKNOWN":

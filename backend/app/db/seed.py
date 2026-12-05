@@ -94,9 +94,13 @@ def _ensure_default_firm_users_and_cases(db: Session) -> None:
         },
     ]
 
+    include_demo_clients = os.getenv("SEED_DEMO_TAXPAYERS", "false").strip().lower() == "true"
     for su in seed_users:
-        if su["linked_client_id"] and not db.query(DBClientProfile).filter(DBClientProfile.id == su["linked_client_id"]).first():
-            continue
+        if su["linked_client_id"]:
+            if not include_demo_clients:
+                continue
+            if not db.query(DBClientProfile).filter(DBClientProfile.id == su["linked_client_id"]).first():
+                continue
         existing_u = db.query(DBUser).filter(DBUser.id == su["id"]).first() or db.query(DBUser).filter(DBUser.email == su["email"]).first()
         if not existing_u:
             db.add(
@@ -184,6 +188,11 @@ def _ensure_default_firm_users_and_cases(db: Session) -> None:
 
 def seed_initial_data(db: Session):
     _ensure_default_firm_users_and_cases(db)
+
+    # Keep live workspace database empty until user/test explicitly enables sample taxpayers
+    if os.getenv("SEED_DEMO_TAXPAYERS", "false").strip().lower() != "true":
+        db.commit()
+        return
 
     # Only seed taxpayer records if database has no taxpayers yet
     if db.query(DBClientProfile).count() > 0:

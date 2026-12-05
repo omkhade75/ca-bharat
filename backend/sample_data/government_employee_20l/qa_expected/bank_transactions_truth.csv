@@ -1,0 +1,43 @@
+date,description,reference,debit,credit,balance
+2025-04-01,Transfer to fixed deposit - own funds,TEST-FD-001,800000,0,50000
+2025-04-02,Residential rent - NEFT,TEST-RENT-01,25000,0,25000
+2025-04-30,Government payroll - net salary,TEST-PAY-01,0,136800,161800
+2025-04-30,Household and card expenditure settlement,TEST-CARD-01,100000,0,61800
+2025-05-02,Residential rent - NEFT,TEST-RENT-02,25000,0,36800
+2025-05-31,Government payroll - net salary,TEST-PAY-02,0,136800,173600
+2025-05-31,Household and card expenditure settlement,TEST-CARD-02,100000,0,73600
+2025-06-02,Residential rent - NEFT,TEST-RENT-03,25000,0,48600
+2025-06-30,Government payroll - net salary,TEST-PAY-03,0,136800,185400
+2025-06-30,Household and card expenditure settlement,TEST-CARD-03,100000,0,85400
+2025-06-30,Savings account interest,TEST-SI-1,0,1000,86400
+2025-07-02,Residential rent - NEFT,TEST-RENT-04,25000,0,61400
+2025-07-31,Government payroll - net salary,TEST-PAY-04,0,136800,198200
+2025-07-31,Household and card expenditure settlement,TEST-CARD-04,100000,0,98200
+2025-08-02,Residential rent - NEFT,TEST-RENT-05,25000,0,73200
+2025-08-31,Government payroll - net salary,TEST-PAY-05,0,136800,210000
+2025-08-31,Household and card expenditure settlement,TEST-CARD-05,100000,0,110000
+2025-09-02,Residential rent - NEFT,TEST-RENT-06,25000,0,85000
+2025-09-30,Government payroll - net salary,TEST-PAY-06,0,136800,221800
+2025-09-30,Household and card expenditure settlement,TEST-CARD-06,100000,0,121800
+2025-09-30,Savings account interest,TEST-SI-2,0,1000,122800
+2025-10-02,Residential rent - NEFT,TEST-RENT-07,25000,0,97800
+2025-10-31,Government payroll - net salary,TEST-PAY-07,0,139800,237600
+2025-10-31,Household and card expenditure settlement,TEST-CARD-07,100000,0,137600
+2025-11-02,Residential rent - NEFT,TEST-RENT-08,25000,0,112600
+2025-11-30,Government payroll - net salary,TEST-PAY-08,0,139800,252400
+2025-11-30,Household and card expenditure settlement,TEST-CARD-08,100000,0,152400
+2025-12-02,Residential rent - NEFT,TEST-RENT-09,25000,0,127400
+2025-12-31,Government payroll - net salary,TEST-PAY-09,0,139800,267200
+2025-12-31,Household and card expenditure settlement,TEST-CARD-09,100000,0,167200
+2025-12-31,Savings account interest,TEST-SI-3,0,1000,168200
+2026-01-02,Residential rent - NEFT,TEST-RENT-10,25000,0,143200
+2026-01-31,Government payroll - net salary,TEST-PAY-10,0,139800,283000
+2026-01-31,Household and card expenditure settlement,TEST-CARD-10,100000,0,183000
+2026-02-02,Residential rent - NEFT,TEST-RENT-11,25000,0,158000
+2026-02-28,Government payroll - net salary,TEST-PAY-11,0,139700,297700
+2026-02-28,Household and card expenditure settlement,TEST-CARD-11,100000,0,197700
+2026-03-02,Residential rent - NEFT,TEST-RENT-12,25000,0,172700
+2026-03-31,Government payroll - net salary,TEST-PAY-12,0,141400,314100
+2026-03-31,Household and card expenditure settlement,TEST-CARD-12,100000,0,214100
+2026-03-31,Savings account interest,TEST-SI-4,0,1000,215100
+2026-03-31,Fixed deposit interest net of TDS,TEST-FD-INT,0,54000,269100

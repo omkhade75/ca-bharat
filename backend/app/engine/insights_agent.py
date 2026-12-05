@@ -453,11 +453,18 @@ class FinancialInsightsAgent:
 
         # Reconciliation Risk Summary
         total_recon = len(recon_items)
-        unresolved_recon = [r for r in recon_items if not r.is_resolved]
-        mismatches = [r for r in recon_items if (r.match_status or "").upper() in ("MISMATCH", "MISSING_IN_SOURCE")]
+        unresolved_recon = [
+            r for r in recon_items
+            if not getattr(r, "is_accepted", False)
+            and (r.match_status or r.status or "").upper() not in ("MATCH", "MATCHED", "MATCHED_RESOLVED")
+        ]
+        mismatches = [
+            r for r in recon_items
+            if (r.match_status or "").upper() in ("MISMATCH", "MISMATCH_VARIANCE", "AIS_UNRECORDED_INCOME", "MISSING_IN_SOURCE")
+        ]
         unreported_income_found = round(
             sum(
-                max(0.0, float(r.ais_value or r.source_b_value or 0.0) - float(r.source_a_value or 0.0))
+                max(0.0, float(r.ais_value or r.amount_b or 0.0) - float(r.amount_a or 0.0))
                 for r in mismatches
             ),
             2,

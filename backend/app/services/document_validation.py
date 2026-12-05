@@ -565,6 +565,8 @@ def resolve_client_documents_for_engine(
                 if _to_float((cand_norm.get("part_a") or {}).get("total_tax_deposited")) > 0 and _to_float((f16_norm.get("part_a") or {}).get("total_tax_deposited")) == 0.0:
                     f16_norm["part_a"] = cand_norm["part_a"]
                     f16_orig["part_a"] = cand_orig.get("part_a") or {}
+                if isinstance(eff_raw.get("form_16a"), dict):
+                    f16_norm.setdefault("form_16a_certificates", []).append(eff_raw["form_16a"])
             originals["FORM_16"] = f16_orig
         elif cat_canon == "FORM_26AS" or subtype in ("FORM_26AS", "CORRECTED_FORM_26AS"):
             cand_norm = normalize_form26as_payload(eff_raw, corr_keys)

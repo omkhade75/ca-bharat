@@ -30,6 +30,23 @@ def _norm_cell(cell: Any) -> str:
     return re.sub(r"\s+", " ", str(cell or "")).strip()
 
 
+def _extract_clean_cell_number(cell: Any) -> Optional[str]:
+    """Strips stray single-letter watermark fragments prepended before formatted numbers."""
+    raw = str(cell or "").strip()
+    if not raw:
+        return None
+    if _NUM_CELL_RE.match(raw):
+        return raw
+    # Strip isolated 1-letter watermark artifacts (e.g. 'N\n190,400' or 'C\nE2,000,000')
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if lines:
+        last_line = lines[-1]
+        cleaned_last = re.sub(r"^[A-Z](?=[0-9])", "", last_line)
+        if _NUM_CELL_RE.match(cleaned_last):
+            return cleaned_last
+    return None
+
+
 _TAN_RE = re.compile(r"\b([A-Z]{4}[0-9]{5}[A-Z])\b")
 _SEC_RE = re.compile(r"\b(192|193|194[A-Z]{0,2}|195|196[A-Z]?|206C)\b", re.IGNORECASE)
 _NUM_CELL_RE = re.compile(r"^(?:Rs\.?|INR|₹)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?$", re.IGNORECASE)
@@ -252,39 +269,80 @@ class Form26ASParser(BaseDocParser):
 
             # 3. Structured pdfplumber table extraction (Real TRACES Part A / Part A1 / Part B / Part C)
             for _, rows in tables_by_page:
-                for row in rows:
+                current_deductor: Optional[Dict[str, Any]] = None
+                for row_idx, row in enumerate(rows):
                     row_joined = " ".join(row)
                     tan_m = _TAN_RE.search(row_joined.upper())
                     sec_m = _SEC_RE.search(row_joined)
-                    if tan_m and sec_m:
+                    if tan_m:
                         tan_val = tan_m.group(1).upper()
-                        sec_val = sec_m.group(1).upper()
-                        # Collect numeric columns (Amount Paid/Credited, Tax Deducted, Tax Deposited)
-                        nums = [
-                            self.clean_numeric_str(c)
-                            for c in row
-                            if _NUM_CELL_RE.match(c.strip()) and c.strip() != sec_val
-                        ]
-                        if len(nums) >= 2:
+                        # Collect numeric columns while ignoring leading Sl. No. column
+                        nums = []
+                        for c_idx, c in enumerate(row):
+                            if c_idx == 0 and re.fullmatch(r"\d{1,3}", (c or "").strip()):
+                                continue
+                            cleaned_c = _extract_clean_cell_number(c)
+                            if cleaned_c and cleaned_c.strip() != (sec_m.group(1) if sec_m else ""):
+                                nums.append(self.clean_numeric_str(cleaned_c))
+
+                        ded_name = next(
+                            (
+                                c
+                                for c in row
+                                if c
+                                and not _TAN_RE.fullmatch(c.upper())
+                                and not _SEC_RE.fullmatch(c)
+                                and not _extract_clean_cell_number(c)
+                                and not re.fullmatch(r"\d+", c)
+                                and c.upper() not in ("MATCHED", "UNMATCHED", "F", "P", "O")
+                            ),
+                            "Deductor",
+                        )
+                        ded_name = re.sub(r"^DeTductor\s*name\s*", "", ded_name, flags=re.IGNORECASE).strip()
+
+                        if sec_m and len(nums) >= 2:
+                            sec_val = sec_m.group(1).upper()
                             gross_v = nums[0]
                             ded_v = nums[1]
                             dep_v = nums[2] if len(nums) >= 3 else ded_v
-                            # Deductor name is the first non-TAN, non-section, non-numeric descriptive cell
-                            ded_name = next(
-                                (
-                                    c
-                                    for c in row
-                                    if c
-                                    and not _TAN_RE.fullmatch(c.upper())
-                                    and not _SEC_RE.fullmatch(c)
-                                    and not _NUM_CELL_RE.match(c)
-                                    and not re.fullmatch(r"\d+", c)
-                                    and c.upper() not in ("MATCHED", "UNMATCHED", "F", "P", "O")
-                                ),
-                                "Deductor",
-                            )
-                            status_val = "UNMATCHED" if "UNMATCHED" in row_joined.upper() else "MATCHED"
+                            status_val = "UNMATCHED" if ("UNMATCHED" in row_joined.upper() or dep_v + 0.01 < ded_v) else "MATCHED"
                             _add_tds_row(ded_name, tan_val, sec_val, gross_v, ded_v, dep_v, status_val)
+                            continue
+                        elif len(nums) >= 2:
+                            # TRACES Part I deductor summary row without section on same row; look ahead for Section row
+                            inferred_sec = None
+                            provisional_seen = False
+                            for look_row in rows[row_idx + 1:]:
+                                look_join = " ".join(look_row)
+                                if _TAN_RE.search(look_join.upper()):
+                                    break
+                                if not inferred_sec and look_row:
+                                    l_sec = _SEC_RE.fullmatch((look_row[0] or "").strip()) or _SEC_RE.search(look_join)
+                                    if l_sec:
+                                        inferred_sec = l_sec.group(1).upper()
+                                if any((cell or "").strip().upper() == "P" for cell in look_row):
+                                    provisional_seen = True
+                            gross_v = nums[0]
+                            ded_v = nums[1]
+                            dep_v = nums[2] if len(nums) >= 3 else ded_v
+                            sec_val = inferred_sec or "192"
+                            status_val = "UNMATCHED" if (provisional_seen or "UNMATCHED" in row_joined.upper() or dep_v + 0.01 < ded_v) else "MATCHED"
+                            _add_tds_row(ded_name, tan_val, sec_val, gross_v, ded_v, dep_v, status_val)
+                            current_deductor = None
+                            continue
+
+                    if not tan_m and sec_m and any(k in row_joined.lower() for k in ("match", "unmatched")) and len(rows[row_idx]) >= 3:
+                        sec_val = sec_m.group(1).upper()
+                        nums = []
+                        for c_idx, c in enumerate(row):
+                            if c_idx == 0 and re.fullmatch(r"\d{1,3}", (c or "").strip()):
+                                continue
+                            cleaned_c = _extract_clean_cell_number(c)
+                            if cleaned_c and cleaned_c.strip() != sec_val:
+                                nums.append(self.clean_numeric_str(cleaned_c))
+                        if len(nums) >= 2:
+                            status_val = "UNMATCHED" if "UNMATCHED" in row_joined.upper() else "MATCHED"
+                            _add_tds_row("Deductor", "UNKNOWNTAN", sec_val, nums[0], nums[1], nums[2] if len(nums) >= 3 else nums[1], status_val)
                             continue
 
                     # Advance Tax / Self-Assessment Tax table rows (BSR Code + Challan + Date + Amount)

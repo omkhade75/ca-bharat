@@ -447,6 +447,14 @@ MIGRATIONS = [
 ]
 
 
+def has_pending_migrations(engine: Engine) -> bool:
+    inspector = inspect(engine)
+    if "schema_migrations" not in inspector.get_table_names():
+        return True
+    applied = _applied_versions(engine)
+    return any(version not in applied for version, _, _ in MIGRATIONS)
+
+
 def run_versioned_migrations(engine: Engine) -> None:
     _ensure_migrations_table(engine)
     applied = _applied_versions(engine)

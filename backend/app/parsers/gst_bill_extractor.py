@@ -105,6 +105,8 @@ def detect_document_classification(
     fn = (filename or "").lower()
     req = (requested_category or "").upper()
 
+    if any(k in low for k in ("monthly pay slip", "pay slip", "payslip", "gpf subscription", "term deposit advice", "annual interest certificate")) or "payslip" in fn:
+        return "SALARY_OR_PAYROLL_PROOF" if "pay" in low or "gpf" in low else "INVESTMENT_PROOF"
     if "form no. 16b" in low or "form 16b" in low or "194-ia" in low or "194ia" in low:
         return "FORM_16B"
     if "form no. 16a" in low or "form 16a" in low:

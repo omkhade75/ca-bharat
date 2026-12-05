@@ -235,26 +235,27 @@ def _run_migrations(engine):
                     except Exception as e:
                         print(f"Migration column widen note: {e}")
 
-def _backup_database_if_sqlite():
-    """Takes a pre-migration timestamped backup copy of SQLite database file if it exists."""
+def _backup_database_if_sqlite(migrations_pending: bool = False):
+    """Takes a single rolling pre-migration backup only when pending schema migrations exist."""
+    if not migrations_pending:
+        return
     db_url = get_database_url()
     if db_url.startswith("sqlite"):
         db_path = db_url.replace("sqlite:///", "").replace("sqlite://", "")
         if os.path.exists(db_path):
             try:
                 import shutil
-                import time
-                backup_path = f"{db_path}.pre_migration_{int(time.time())}.bak"
+                backup_path = f"{db_path}.pre_migration.bak"
                 shutil.copy2(db_path, backup_path)
-                print(f"[DB Safety] Pre-migration SQLite backup created at {backup_path}")
+                print(f"[DB Safety] Pre-migration SQLite backup updated at {backup_path}")
             except Exception as e:
                 print(f"[DB Safety] Warning during pre-migration backup: {e}")
 
 
 def init_db():
-    """Initializes all database tables, backs up SQLite file, runs versioned migrations, and seeds if empty."""
+    """Initializes all database tables, runs pending versioned migrations, and seeds defaults if needed."""
     from . import models
-    from .migrations import run_versioned_migrations
+    from .migrations import run_versioned_migrations, has_pending_migrations
 
     if engine.dialect.name == "postgresql":
         with engine.begin() as conn:
@@ -263,7 +264,8 @@ def init_db():
 
     Base.metadata.create_all(bind=engine)
     try:
-        _backup_database_if_sqlite()
+        pending = has_pending_migrations(engine)
+        _backup_database_if_sqlite(migrations_pending=pending)
         run_versioned_migrations(engine)
     except Exception as e:
         print(f"Warning during DB migrations: {e}")

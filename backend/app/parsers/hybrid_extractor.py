@@ -437,11 +437,13 @@ class HybridTwoLayerExtractor:
                 v = _first_match_amount(full_text, [rf"(?:{label})\s*[:\-=]?\s*{amt}"])
                 if v is not None:
                     out[tax_key] = v
-            bill_meta = GstBillClassifierExtractor.extract(full_text)
-            for bk, bv in bill_meta.items():
-                if bv not in (None, "", [], 0.0) or bk in ("sec_40a3_cash_violation", "bill_classification", "expense_category", "itc_eligibility", "payment_mode"):
-                    out.setdefault(bk, bv)
-            out["detected_classification"] = detect_document_classification(full_text, requested_category=cat)
+            detected_cls = detect_document_classification(full_text, requested_category=cat)
+            out["detected_classification"] = detected_cls
+            if cat == "GST_RETURN" or detected_cls in ("GST_SALES_INVOICE", "GST_PURCHASE_BILL", "GST_EXPENSE_BILL", "GSTR_3B_SUMMARY", "GSTR_1_OUTWARD", "GSTR_2B_ITC"):
+                bill_meta = GstBillClassifierExtractor.extract(full_text)
+                for bk, bv in bill_meta.items():
+                    if bv not in (None, "", [], 0.0) or bk in ("sec_40a3_cash_violation", "bill_classification", "expense_category", "itc_eligibility", "payment_mode"):
+                        out.setdefault(bk, bv)
 
         elif cat == "BANK_STATEMENT":
             bank_name = _first_match_text(
