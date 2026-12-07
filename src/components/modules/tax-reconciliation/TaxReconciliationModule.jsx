@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Lock,
   FileText,
+  FileCode2,
   ExternalLink,
 } from 'lucide-react'
 import {
@@ -42,6 +43,7 @@ import BackendAuthModal from '../../common/BackendAuthModal'
 import DiscrepancyResolutionModal from './DiscrepancyResolutionModal'
 import ITRWorkbenchPanel from './ITRWorkbenchPanel'
 import apiClient from '../../../services/apiClient'
+import { triggerBlobDownload } from '../../../utils/downloadHelper'
 
 export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' } = {}) {
   const navigate = useNavigate()
@@ -78,6 +80,9 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
     returnClientTaxForCorrection,
     rejectClientTaxComputation,
     ensureClientSynced,
+    fetchClientDocumentsFromBackend,
+    refreshClientArtifacts,
+    addDocument,
     t,
   } = useApp()
 
@@ -129,6 +134,11 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
   const [targetItrForm, setTargetItrForm] = useState('ITR-1 (Sahaj)')
   const [itrConfirmNotes, setItrConfirmNotes] = useState('')
   const [isConfirmingItr, setIsConfirmingItr] = useState(false)
+  const supportingFileInputRef = React.useRef(null)
+  const [supportingCategory, setSupportingCategory] = useState('FORM_26AS')
+  const [isUploadingSupporting, setIsUploadingSupporting] = useState(false)
+  const [selectedDownloadDocId, setSelectedDownloadDocId] = useState('')
+  const [downloadingKey, setDownloadingKey] = useState(null)
   const isPartnerRestricted = Boolean(
     authSession?.access_token &&
       (isStaff || (authSession?.role && authSession.role !== 'CA_PARTNER'))
@@ -362,6 +372,62 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
       setSignOffError(err?.message || 'Failed to reject computation.')
     } finally {
       setIsSubmittingReject(false)
+    }
+  }
+
+  const handleUploadSupportingEvidence = async (e) => {
+    const files = Array.from(e.target.files || []).filter(Boolean)
+    if (!files.length || !activeClient?.id) return
+    if (!isAuthenticatedBackend) {
+      setShowAuthModal(true)
+      return
+    }
+    setIsUploadingSupporting(true)
+    setSignOffError(null)
+    setSignOffSuccessMsg(null)
+    try {
+      const synced = ensureClientSynced ? await ensureClientSynced(activeClient) : { clientId: activeClient.id, caseId: resolvedCaseId }
+      const effectiveCid = synced.clientId || activeClient.id
+      const effectiveCaseId = synced.caseId || resolvedCaseId
+      for (const file of files) {
+        const up = await apiClient.uploadDocumentVault({
+          file,
+          clientId: effectiveCid,
+          clientPan: activeClient.pan,
+          caseId: effectiveCaseId,
+          assessmentYear: activeAy,
+          category: supportingCategory,
+        })
+        addDocument?.(up)
+      }
+      if (fetchClientDocumentsFromBackend) {
+        await fetchClientDocumentsFromBackend(effectiveCid, effectiveCaseId).catch(() => {})
+      }
+      const ayClean = String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
+      await runClientReconciliation(effectiveCid, effectiveCaseId, ayClean)
+      await refreshClientArtifacts?.(effectiveCid, effectiveCaseId)
+      setSignOffSuccessMsg(`Uploaded supporting document(s) (${files.map((f) => f.name).join(', ')}) and refreshed reconciliation & downstream tax reports.`)
+    } catch (err) {
+      setSignOffError(err?.message || 'Failed to upload supporting evidence.')
+    } finally {
+      setIsUploadingSupporting(false)
+      if (supportingFileInputRef.current) supportingFileInputRef.current.value = ''
+    }
+  }
+
+  const runCenterDownload = async (key, fn) => {
+    setDownloadingKey(key)
+    setSignOffError(null)
+    try {
+      const res = await fn()
+      if (res?.blob) {
+        triggerBlobDownload(res.blob, res.filename || `${key}.bin`)
+        recordReportGenerated?.(activeTaxCase?.id || activeTaxCase?.caseId)
+      }
+    } catch (err) {
+      setSignOffError(err?.message || `Download failed for ${key}.`)
+    } finally {
+      setDownloadingKey(null)
     }
   }
 
@@ -806,6 +872,40 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {isAuthenticatedBackend && (
+                  <>
+                    <input
+                      ref={supportingFileInputRef}
+                      type="file"
+                      multiple
+                      accept=".pdf,.csv,.xlsx,.png,.jpg,.jpeg"
+                      onChange={handleUploadSupportingEvidence}
+                      className="hidden"
+                    />
+                    <select
+                      aria-label="Supporting document category"
+                      value={supportingCategory}
+                      onChange={(e) => setSupportingCategory(e.target.value)}
+                      className="px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-medium"
+                    >
+                      <option value="FORM_26AS">Corrected 26AS</option>
+                      <option value="FORM_16">Form 16 / 16A</option>
+                      <option value="AIS">AIS / TIS</option>
+                      <option value="BANK_STATEMENT">Bank / Interest</option>
+                      <option value="OTHER_PROOF">Supporting Note / Cert</option>
+                    </select>
+                    <button
+                      type="button"
+                      data-testid="recon-upload-supporting-btn"
+                      onClick={() => supportingFileInputRef.current?.click()}
+                      disabled={isUploadingSupporting}
+                      className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs shrink-0 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingSupporting ? 'Uploading...' : 'Upload Supporting Doc'}</span>
+                    </button>
+                  </>
+                )}
                 {isAuthenticatedBackend && (
                   <button
                     type="button"
@@ -1564,7 +1664,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     computeClientTax(
                       activeClient.id,
                       resolvedCaseId,
-                      String(activeAy || '2025-26').replace(/^AY\s*/i, '')
+                      String(activeClient?.activeAY || activeAy || '2026-27').replace(/^AY\s*/i, '')
                     )
                   }
                   disabled={isComputingTax}
@@ -1727,10 +1827,21 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-semibold text-emerald-600 block">Refund Due</span>
-                  <span className="text-lg font-bold text-emerald-600 font-mono">
-                    {formatINR(taxComparison.tdsPaid - taxComparison.oldRegime.totalTaxLiability)}
-                  </span>
+                  {taxComparison.oldRegime.taxDueAmount > 0 ? (
+                    <>
+                      <span className="text-[10px] uppercase font-semibold text-rose-600 block">Remaining Tax Payable</span>
+                      <span className="text-lg font-bold text-rose-700 font-mono">
+                        {formatINR(taxComparison.oldRegime.taxDueAmount)}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[10px] uppercase font-semibold text-emerald-600 block">Refund Due</span>
+                      <span className="text-lg font-bold text-emerald-600 font-mono">
+                        {formatINR(taxComparison.oldRegime.refundAmount ?? Math.max(0, taxComparison.tdsPaid - taxComparison.oldRegime.totalTaxLiability))}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1801,14 +1912,40 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-semibold text-slate-600 block">Refund Due</span>
-                  <span className="text-lg font-bold text-slate-700 font-mono">
-                    {formatINR(taxComparison.tdsPaid - taxComparison.newRegime.totalTaxLiability)}
-                  </span>
+                  {taxComparison.newRegime.taxDueAmount > 0 ? (
+                    <>
+                      <span className="text-[10px] uppercase font-semibold text-rose-600 block">Remaining Tax Payable</span>
+                      <span className="text-lg font-bold text-rose-700 font-mono">
+                        {formatINR(taxComparison.newRegime.taxDueAmount)}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[10px] uppercase font-semibold text-slate-600 block">Refund Due</span>
+                      <span className="text-lg font-bold text-slate-700 font-mono">
+                        {formatINR(taxComparison.newRegime.refundAmount ?? Math.max(0, taxComparison.tdsPaid - taxComparison.newRegime.totalTaxLiability))}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+
+          {taxComparison.newRegime?.unresolvedAdjustmentsNote && (
+            <div
+              data-testid="tax-interest-boundary-note"
+              className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 flex items-start gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">
+                  Section 288B Base Liability Only ({taxComparison.newRegime.interestFeeStatus || 'UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS'})
+                </p>
+                <p className="text-[11px] mt-0.5">{taxComparison.newRegime.unresolvedAdjustmentsNote}</p>
+              </div>
+            </div>
+          )}
 
           {/* Confirmation Notes if Any (Image 4: calm card without bright yellow alert box) */}
           {taxComparison.missingInformationFlags?.length > 0 && (
@@ -1833,11 +1970,11 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   Head-Wise Statutory Tax Computation Breakdown
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  Income Tax Act, 1961 provisions under Finance Act 2024 (AY 2025-26)
+                  Income Tax Act, 1961 deterministic slabs ({activeAy})
                 </p>
               </div>
               <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded font-semibold border border-slate-200">
-                AY 2025-26 Slabs
+                {activeAy} Slabs
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -1852,18 +1989,18 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                 <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
                   <tr>
                     <td className="py-2 font-sans font-medium text-slate-700">Gross Salary (Section 17)</td>
-                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.salary || 1450000)}</td>
-                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.salary || 1450000)}</td>
+                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.salary ?? 0)}</td>
+                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.salary ?? 0)}</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-sans text-slate-600">Less: Standard Deduction (Section 16(ia))</td>
-                    <td className="py-2 text-right text-emerald-700">-{formatINR(taxComparison.oldRegime.standardDeduction || 50000)}</td>
-                    <td className="py-2 text-right text-emerald-700">-{formatINR(taxComparison.newRegime.standardDeduction || 75000)}</td>
+                    <td className="py-2 text-right text-emerald-700">-{formatINR(taxComparison.oldRegime.standardDeduction ?? 0)}</td>
+                    <td className="py-2 text-right text-emerald-700">-{formatINR(taxComparison.newRegime.standardDeduction ?? 0)}</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-sans text-slate-600">Income from Other Sources (Section 56)</td>
-                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.otherSources || 22650)}</td>
-                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.otherSources || 22650)}</td>
+                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.otherSources ?? 0)}</td>
+                    <td className="py-2 text-right">{formatINR(taxComparison.incomeSummary?.otherSources ?? 0)}</td>
                   </tr>
                   <tr className="font-bold bg-slate-50/70 font-sans text-slate-900">
                     <td className="py-2">Gross Total Income (GTI)</td>
@@ -1906,9 +2043,21 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.tdsPaid)}</td>
                   </tr>
                   <tr className="font-bold bg-[var(--cb-bg-subtle)] text-[var(--cb-text)] font-sans">
-                    <td className="py-2.5">Net Refund Direct to Bank Account</td>
-                    <td className="py-2.5 text-right font-mono text-[var(--cb-text)]">{formatINR(taxComparison.oldRegime.refundAmount)}</td>
-                    <td className="py-2.5 text-right font-mono text-emerald-600 dark:text-[#D8A47F] font-extrabold">{formatINR(taxComparison.newRegime.refundAmount)}</td>
+                    <td className="py-2.5">
+                      {taxComparison.newRegime.taxDueAmount > 0 || taxComparison.oldRegime.taxDueAmount > 0
+                        ? 'Net Remaining Tax Payable / Refund (u/s 288B)'
+                        : 'Net Refund Direct to Bank Account'}
+                    </td>
+                    <td className="py-2.5 text-right font-mono text-[var(--cb-text)]">
+                      {taxComparison.oldRegime.taxDueAmount > 0
+                        ? `${formatINR(taxComparison.oldRegime.taxDueAmount)} Payable`
+                        : `${formatINR(taxComparison.oldRegime.refundAmount)} Refund`}
+                    </td>
+                    <td className="py-2.5 text-right font-mono text-emerald-600 dark:text-[#D8A47F] font-extrabold">
+                      {taxComparison.newRegime.taxDueAmount > 0
+                        ? `${formatINR(taxComparison.newRegime.taxDueAmount)} Payable`
+                        : `${formatINR(taxComparison.newRegime.refundAmount)} Refund`}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -2019,6 +2168,155 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                 </button>
               </div>
             </div>
+
+            {isAuthenticatedBackend && (
+              <div
+                data-testid="filing-download-center"
+                className="border-t border-[#E2E8F0] pt-4 space-y-3 text-xs"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#10243E] font-display">
+                      Local Vault &amp; Statutory Reports Download Center
+                    </h3>
+                    <p className="text-[11px] text-[#64748B]">
+                      All 12 files stream directly from generated local artifacts on disk (no browser placeholder downloads).
+                    </p>
+                  </div>
+                  {activeClientDocs.length > 0 && (
+                    <select
+                      aria-label="Select document for individual downloads"
+                      data-testid="download-center-doc-select"
+                      value={selectedDownloadDocId || activeClientDocs[0]?.id || ''}
+                      onChange={(e) => setSelectedDownloadDocId(e.target.value)}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-medium max-w-xs"
+                    >
+                      {activeClientDocs.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.originalFilename || d.name} ({d.category})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {[
+                    {
+                      key: 'orig-doc',
+                      label: '1. Original Document',
+                      disabled: activeClientDocs.length === 0,
+                      onClick: () =>
+                        runCenterDownload('orig-doc', () =>
+                          apiClient.downloadVaultDocument(selectedDownloadDocId || activeClientDocs[0]?.id)
+                        ),
+                    },
+                    {
+                      key: 'doc-json',
+                      label: '2. Individual Extraction JSON',
+                      disabled: activeClientDocs.length === 0,
+                      onClick: () =>
+                        runCenterDownload('doc-json', () =>
+                          apiClient.downloadDocumentExtractedJson(selectedDownloadDocId || activeClientDocs[0]?.id)
+                        ),
+                    },
+                    {
+                      key: 'doc-excel',
+                      label: '3. Individual Extraction Excel',
+                      disabled: activeClientDocs.length === 0,
+                      onClick: () =>
+                        runCenterDownload('doc-excel', () =>
+                          apiClient.downloadDocumentExtractedExcel(selectedDownloadDocId || activeClientDocs[0]?.id)
+                        ),
+                    },
+                    {
+                      key: 'consolidated-json',
+                      label: '4. Consolidated Customer JSON',
+                      onClick: () =>
+                        runCenterDownload('consolidated-json', () =>
+                          apiClient.downloadConsolidatedCustomerJson(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'excel-workpaper',
+                      label: '5. Financial Excel Workpaper',
+                      onClick: () =>
+                        runCenterDownload('excel-workpaper', () =>
+                          apiClient.downloadExcelWorkpaperBundle(activeClient.pan, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'validation-report',
+                      label: '6. Financial Validation Report',
+                      onClick: () =>
+                        runCenterDownload('validation-report', () =>
+                          apiClient.downloadValidationReport(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'reconciliation-report',
+                      label: '7. 3-Way Reconciliation Report',
+                      onClick: () =>
+                        runCenterDownload('reconciliation-report', () =>
+                          apiClient.downloadReconciliationReport(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'tax-comp-report',
+                      label: '8. Tax Computation Report',
+                      onClick: () =>
+                        runCenterDownload('tax-comp-report', () =>
+                          apiClient.downloadTaxComputationReport(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'itr1-prepared-pdf',
+                      label: '9. Filled ITR Preparation PDF',
+                      onClick: () =>
+                        runCenterDownload('itr1-prepared-pdf', () =>
+                          apiClient.downloadItr1PreparedPdf(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'itr1-prep-json',
+                      label: '10. ITR Preparation JSON',
+                      onClick: () =>
+                        runCenterDownload('itr1-prep-json', () =>
+                          apiClient.downloadItr1PreparationJson(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'itr1-worksheet',
+                      label: '11. Filing Worksheet (.xlsx)',
+                      onClick: () =>
+                        runCenterDownload('itr1-worksheet', () =>
+                          apiClient.downloadItr1WorksheetExcel(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                    {
+                      key: 'annual-insights-pdf',
+                      label: '12. Annual Financial Insights PDF',
+                      onClick: () =>
+                        runCenterDownload('annual-insights-pdf', () =>
+                          apiClient.downloadInsightsPdf(activeClient.id, resolvedCaseId)
+                        ),
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      data-testid={`dl-center-${item.key}`}
+                      disabled={item.disabled || downloadingKey === item.key}
+                      onClick={item.onClick}
+                      className="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-left flex items-center justify-between gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      <span className="truncate">{item.label}</span>
+                      <Download className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Statutory Verification Checklist */}

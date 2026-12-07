@@ -1,0 +1,11 @@
+case,date,reference,narration,credit,debit,category,balance
+04_student,2025-05-12,RD-I01,Professional fee net of TDS,72000,0,professional_receipts,132000
+04_student,2025-05-20,RD-E01,Professional project expense,0,12000,professional_expense,120000
+04_student,2025-08-10,RD-GIFT,Parent gift transfer,20000,0,family_gift,140000
+04_student,2025-08-12,RD-I02,Professional fee net of TDS,72000,0,professional_receipts,212000
+04_student,2025-08-20,RD-E02,Professional project expense,0,12000,professional_expense,200000
+04_student,2025-11-12,RD-I03,Professional fee net of TDS,72000,0,professional_receipts,272000
+04_student,2025-11-20,RD-E03,Professional project expense,0,12000,professional_expense,260000
+04_student,2026-02-12,RD-I04,Professional fee net of TDS,72000,0,professional_receipts,332000
+04_student,2026-02-20,RD-E04,Professional project expense,0,12000,professional_expense,320000
+04_student,2026-03-31,INT-FY25,Savings interest,8000,0,interest,328000

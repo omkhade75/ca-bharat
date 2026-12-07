@@ -100,50 +100,36 @@ def detect_document_classification(
 ) -> str:
     """
     Accurately classifies any real-world Indian document or shopkeeper GST bill from its content.
+    Delegates canonical document recognition to `doc_classifier.classify_document_content`.
     """
-    low = (full_text or "").lower()
-    fn = (filename or "").lower()
-    req = (requested_category or "").upper()
+    from .doc_classifier import classify_document_content
 
-    if any(k in low for k in ("monthly pay slip", "pay slip", "payslip", "gpf subscription", "term deposit advice", "annual interest certificate")) or "payslip" in fn:
-        return "SALARY_OR_PAYROLL_PROOF" if "pay" in low or "gpf" in low else "INVESTMENT_PROOF"
-    if "form no. 16b" in low or "form 16b" in low or "194-ia" in low or "194ia" in low:
-        return "FORM_16B"
-    if "form no. 16a" in low or "form 16a" in low:
-        return "FORM_16A"
-    if "form no. 16" in low or ("form 16" in low and ("17(1)" in low or "part a" in low or "part b" in low)):
-        return "FORM_16"
-    if "form 26as" in low or "203aa" in low or ("traces" in low and "tax deducted" in low):
-        return "FORM_26AS"
-    if "annual information statement" in low or "taxpayer information summary" in low or "[sft-" in low or "sft-017" in low:
-        return "AIS_TIS"
-    if "gstr-3b" in low or "gstr 3b" in low or "3.1 details of outward supplies" in low:
-        return "GSTR_3B_SUMMARY"
-    if "gstr-1" in low or "gstr 1" in low or "outward taxable supplies" in low:
-        return "GSTR_1_OUTWARD"
-    if "gstr-2b" in low or "gstr 2b" in low or "auto-drafted itc" in low:
-        return "GSTR_2B_ITC"
-
-    is_gst_doc = bool(_GSTIN_RE.search(full_text.upper())) or any(
-        k in low for k in ("tax invoice", "gst invoice", "cgst", "sgst", "igst", "hsn/sac", "hsn code", "sac code")
+    cls_res = classify_document_content(
+        full_text,
+        filename=filename,
+        requested_category=requested_category,
     )
-    if is_gst_doc:
-        # Expense bills checked before purchase bills (freight/rent bills also list Buyer/Recipient GSTIN)
-        if any(k in low for k in ("rent", "electricity", "freight", "transport", "courier", "internet", "broadband", "repair", "audit fee", "packaging", "expense bill")) or any(k in fn for k in ("expense", "freight", "rent")):
-            return "GST_EXPENSE_BILL"
-        # Outward sales check before purchase (sales invoices also contain "Billed To:")
-        if any(k in low for k in ("outward sales", "sales invoice", "sold to", "pos summary", "b2b outward", "b2c sales")) or ("sales" in fn and "purchase" not in fn):
-            return "GST_SALES_INVOICE"
-        if any(k in low for k in ("purchase bill", "purchase invoice", "supplier invoice", "original for recipient", "bill of supply", "wholesale", "distributor")) or any(k in fn for k in ("purchase", "vendor", "bill")):
-            return "GST_PURCHASE_BILL"
-        if req == "BUSINESS_RECORD":
-            return "GST_PURCHASE_BILL" if any(k in low for k in ("from:", "vendor", "traders")) else "GST_SALES_INVOICE"
-        return "GST_PURCHASE_BILL"
+    doc_type = cls_res["document_type"]
+    sub_type = cls_res["subtype"]
 
-    if any(k in low for k in ("capital gain", "stcg", "ltcg", "zerodha", "groww", "broker", "isin", "sale consideration")):
+    if doc_type in ("FORM_16_PART_A", "FORM_16_PART_B", "COMBINED_FORM_16"):
+        return doc_type
+    if doc_type in ("FORM_16A", "FORM_16B", "FORM_26AS"):
+        return doc_type
+    if doc_type in ("AIS", "TIS"):
+        return doc_type
+    if doc_type in ("BANK_STATEMENT", "BANK_INTEREST_CERTIFICATE", "FIXED_DEPOSIT_ADVICE", "SALARY_SLIP", "GPF_STATEMENT"):
+        return doc_type
+    if doc_type == "GST_INVOICE":
+        return sub_type or "GST_PURCHASE_BILL"
+    if doc_type in ("FINANCIAL_STATEMENT", "BUSINESS_PROFESSIONAL_INVOICE", "AGRICULTURAL_SALE_RECEIPT", "AGRICULTURAL_LAND_RECORD", "FARM_DECLARATION", "FARM_EXPENSE_BILL", "WAGE_VOUCHER", "RENT_AGREEMENT", "RENT_RECEIPT", "MUNICIPAL_TAX_RECEIPT", "LOAN_CONFIRMATION", "FAMILY_TRANSFER_CONFIRMATION", "VENDOR_TDS_REMITTANCE", "GST_PAYMENT_RECEIPT", "OPENING_CAPITAL_RECORD", "ENGAGEMENT_LETTER"):
+        return sub_type or doc_type
+    if doc_type == "CAPITAL_GAINS_STATEMENT":
         return "CAPITAL_GAINS_STATEMENT"
-    if any(k in low for k in ("statement of account", "bank statement", "ifsc", "closing balance", "opening balance", "passbook", "savings interest")):
-        return "BANK_STATEMENT"
+    if doc_type == "SUPPORTING_CERTIFICATE":
+        return sub_type if sub_type != "SUPPORTING_DOCUMENT" else "SUPPORTING_CERTIFICATE"
+
+    req = (requested_category or "").upper()
     if req in ("GST_RETURN", "BUSINESS_RECORD", "BANK_STATEMENT", "CAPITAL_GAINS_STATEMENT", "PROPERTY_DOCUMENT", "INVESTMENT_PROOF"):
         return req
     return req or "SUPPORTING_DOCUMENT"

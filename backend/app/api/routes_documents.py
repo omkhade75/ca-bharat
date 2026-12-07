@@ -9,6 +9,7 @@ and client/case ownership verification — including legacy PAN endpoints.
 """
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Response
+from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 import hashlib
 import json
@@ -37,6 +38,8 @@ from ..parsers.form16_parser import Form16Parser
 from ..parsers.form26as_parser import Form26ASParser
 from ..parsers.ais_tis_parser import AISTISParser
 from ..parsers.hybrid_extractor import HybridTwoLayerExtractor
+from ..parsers.doc_classifier import classify_document_content
+from ..parsers.evidence_builder import build_evidence_from_citations, stamp_document_id_on_evidence
 from ..parsers.gst_bill_extractor import GstBillClassifierExtractor, detect_document_classification
 from ..parsers.structured_doc_extractor import StructuredDocumentExtractor, sanitize_excel_formula_injection
 from ..services.tenant_resolver import resolve_authorized_client
@@ -173,6 +176,12 @@ def _db_doc_to_record(d: DBUploadedDocument) -> DocumentRecord:
     if ev_score is None:
         ev_score = getattr(d, "ocr_confidence", None)
 
+    dup_meta = (extracted_data or {}).get("_phase8_duplicate_analysis") or {}
+    id_meta = (extracted_data or {}).get("_phase8_identity_check") or {}
+    val_warns = list((extracted_data or {}).get("_phase8_validation_warnings") or [])
+    if id_meta.get("warnings"):
+        val_warns.extend([w for w in id_meta["warnings"] if w not in val_warns])
+
     return DocumentRecord(
         id=d.id,
         client_id=d.client_id,
@@ -180,15 +189,22 @@ def _db_doc_to_record(d: DBUploadedDocument) -> DocumentRecord:
         case_id=d.case_id,
         assessment_year=d.assessment_year or "AY 2025-26",
         filename=d.filename,
+        original_filename=getattr(d, "original_filename", None) or d.filename,
         category=d.category,
         page_count=d.page_count or 1,
         processing_status=d.processing_status or "PARSED",
         ca_review_status=d.ca_review_status or "PENDING_REVIEW",
+        version_number=int(getattr(d, "version_number", None) or 1),
+        parent_document_id=getattr(d, "parent_document_id", None),
+        is_latest_version=bool(getattr(d, "is_latest_version", True)),
+        is_duplicate=bool(getattr(d, "is_duplicate", False)),
+        duplicate_of_doc_id=getattr(d, "duplicate_of_doc_id", None),
         checklist_item_ids=checklist_items,
         file_size_bytes=d.file_size_bytes or 0,
         file_hash_sha256=d.file_hash_sha256,
         file_type=d.file_type or "application/pdf",
         storage_path=d.storage_path,
+        extracted_json_path=getattr(d, "extracted_json_path", None),
         review_notes=d.review_notes,
         waive_reason=d.waive_reason,
         citations_count=len(citations),
@@ -199,6 +215,14 @@ def _db_doc_to_record(d: DBUploadedDocument) -> DocumentRecord:
         extraction_supported=(engine in SUPPORTED_ENGINE_NAMES),
         evidence_score=ev_score,
         evidence_methodology="COORDINATE_LOCALIZATION_RATIO" if engine in SUPPORTED_ENGINE_NAMES and ev_score is not None else None,
+        duplicate_level=dup_meta.get("duplicate_level"),
+        duplicate_label=dup_meta.get("duplicate_label"),
+        duplicate_matches=dup_meta.get("matches") or None,
+        revision_diff=dup_meta.get("revision_diff") or None,
+        supersedes_doc_id=dup_meta.get("supersedes_doc_id"),
+        validation_warnings=val_warns or None,
+        pan_mismatch=bool(id_meta.get("pan_mismatch", False)),
+        ay_mismatch=bool(id_meta.get("ay_mismatch", False)),
         uploaded_at=d.uploaded_at.isoformat() if d.uploaded_at else datetime.now(timezone.utc).isoformat(),
     )
 
@@ -245,10 +269,11 @@ def _run_two_layer_extraction(
     unlock_passwords: List[str],
     default_page_count: int = 1,
     for_reextract: bool = False,
+    manual_document_type: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Shared Layer 1 (Deterministic / Free-Tier LLM + Layout) + Layer 2 (Python Cross-Verification) pipeline.
-    Preserves strict distinction between verified extractable PDFs/JSONs and unparseable/unsupported files.
+    Shared Layer 1 (Deterministic / Local OCR + Layout) + Layer 2 (Python Cross-Verification) pipeline.
+    Preserves strict distinction between verified extractable documents and unparseable/unsupported files.
     """
     unsupported_status = (
         DocumentProcessingStatusEnum.UPLOADED.value
@@ -258,7 +283,7 @@ def _run_two_layer_extraction(
     unsupported_payload = {
         "extracted_data": {
             "_extraction_notice": (
-                f"Automated deterministic extraction requires a readable text PDF/JSON for '{cat_upper}' ({ext or 'unknown'}). "
+                f"Automated deterministic extraction requires a readable text PDF/JSON/spreadsheet for '{cat_upper}' ({ext or 'unknown'}). "
                 "Manual CA review and field verification required."
             ),
             "extraction_supported": False,
@@ -275,8 +300,10 @@ def _run_two_layer_extraction(
             res = StructuredDocumentExtractor.extract_csv(target_path, filename)
         except ValueError as csv_exc:
             raise HTTPException(status_code=422, detail=str(csv_exc))
+        ed = res["extracted_data"]
+        ed.setdefault("field_evidence", build_evidence_from_citations(res["citations"], filename=filename, extraction_method="PYTHON_CSV_READER"))
         return {
-            "extracted_data": res["extracted_data"],
+            "extracted_data": ed,
             "citations": res["citations"],
             "extraction_engine": res["extraction_engine"],
             "processing_status": DocumentProcessingStatusEnum.PARSED.value,
@@ -289,8 +316,10 @@ def _run_two_layer_extraction(
             res = StructuredDocumentExtractor.extract_xlsx(target_path, filename)
         except ValueError as xlsx_exc:
             raise HTTPException(status_code=422, detail=str(xlsx_exc))
+        ed = res["extracted_data"]
+        ed.setdefault("field_evidence", build_evidence_from_citations(res["citations"], filename=filename, extraction_method="OPENPYXL_XLSX_CELLS"))
         return {
-            "extracted_data": res["extracted_data"],
+            "extracted_data": ed,
             "citations": res["citations"],
             "extraction_engine": res["extraction_engine"],
             "processing_status": DocumentProcessingStatusEnum.PARSED.value,
@@ -302,12 +331,13 @@ def _run_two_layer_extraction(
         img_res = StructuredDocumentExtractor.extract_image(target_path, filename)
         img_data = img_res.get("extracted_data") or {}
         if img_res.get("extraction_supported") and isinstance(img_data, dict):
-            raw_ocr = "\n".join(str(c.get("raw_text") or "") for c in (img_res.get("citations") or []))
+            raw_ocr = str(img_data.get("raw_ocr_text") or "") or "\n".join(str(c.get("raw_text") or "") for c in (img_res.get("citations") or []))
             if raw_ocr:
                 gst_meta = GstBillClassifierExtractor.extract(raw_ocr, filename=filename)
                 for gk, gv in gst_meta.items():
                     if gv not in (None, "", [], 0.0) and gk not in img_data:
                         img_data[gk] = gv
+            img_data.setdefault("field_evidence", build_evidence_from_citations(img_res["citations"], filename=filename, extraction_method=str(img_data.get("ocr_engine") or "LOCAL_OCR")))
         return {
             "extracted_data": img_data,
             "citations": img_res["citations"],
@@ -317,33 +347,115 @@ def _run_two_layer_extraction(
             "page_count": 1,
         }
 
-    # Auto-classify OTHER_PROOF PDFs when uploaded via generic dropzone or client upload link
+    # Content-based classification probe for PDFs (never relies exclusively on filenames)
     effective_cat = cat_upper
-    if ext == ".pdf" and cat_upper in ("OTHER_PROOF", "BUSINESS_RECORD"):
+    cls_info: Optional[Dict[str, Any]] = None
+    if ext == ".pdf":
         try:
             probe_text, _, probe_pdf, _ = HybridTwoLayerExtractor.extract_text_from_file(
                 target_path, filename, passwords=unlock_passwords
             )
             if probe_pdf is not None:
                 probe_pdf.close()
-            auto_cls = detect_document_classification(probe_text, filename=filename, requested_category=cat_upper)
-            if cat_upper == "OTHER_PROOF" and auto_cls in ("FORM_16", "FORM_16A", "FORM_16B"):
+        except Exception as probe_exc:
+            # Preserve legacy unsupported fallback for synthetic %PDF- stub fixtures in supporting categories
+            # while failing closed on corrupt non-PDF files, password-locked PDFs, or deterministic tax forms.
+            is_pdf_stub = False
+            try:
+                with open(target_path, "rb") as _fh:
+                    is_pdf_stub = _fh.read(8).startswith(b"%PDF-")
+            except Exception:
+                is_pdf_stub = False
+            err_low = str(probe_exc).lower()
+            if "password" in err_low:
+                return {
+                    "extracted_data": {
+                        "error": f"Document '{filename}' is password-protected. Supply document_password to unlock and extract.",
+                        "password_required": True,
+                        "document_state": DocumentProcessingStatusEnum.PASSWORD_REQUIRED.value,
+                        "extraction_supported": True,
+                    },
+                    "citations": [],
+                    "extraction_engine": "DETERMINISTIC_PDF",
+                    "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
+                    "evidence_score": 0.0,
+                    "page_count": default_page_count,
+                }
+            if (
+                is_pdf_stub
+                and "password" not in err_low
+                and cat_upper not in SUPPORTED_DETERMINISTIC_CATEGORIES
+            ):
+                return unsupported_payload
+            return {
+                "extracted_data": {"error": f"Extraction failed: {str(probe_exc)}", "extraction_supported": False},
+                "citations": [],
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
+                "evidence_score": 0.0,
+                "page_count": default_page_count,
+            }
+
+        cls_info = classify_document_content(
+            probe_text,
+            filename=filename,
+            requested_category=cat_upper,
+            manual_document_type=manual_document_type,
+        )
+        doc_t = cls_info["document_type"]
+        # Form 16A is non-salary TDS: keep strictly out of FORM_16 salary pipeline
+        if doc_t == "FORM_16A":
+            res16a = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+            ed16a = dict(res16a.extracted_data)
+            ed16a["classification"] = cls_info
+            ed16a["detected_classification"] = "FORM_16A"
+            cits16a = [c.model_dump() for c in res16a.citations]
+            return {
+                "extracted_data": ed16a,
+                "citations": cits16a,
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                "evidence_score": res16a.evidence_score,
+                "page_count": default_page_count,
+            }
+        if doc_t == "FORM_16B":
+            res16b = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+            ed16b = dict(res16b.extracted_data)
+            ed16b["classification"] = cls_info
+            ed16b["detected_classification"] = "FORM_16B"
+            cits16b = [c.model_dump() for c in res16b.citations]
+            return {
+                "extracted_data": ed16b,
+                "citations": cits16b,
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                "evidence_score": res16b.evidence_score,
+                "page_count": default_page_count,
+            }
+
+        if manual_document_type:
+            effective_cat = cls_info["category"]
+        elif cat_upper in ("OTHER_PROOF", "BUSINESS_RECORD"):
+            if doc_t in ("FORM_16_PART_A", "FORM_16_PART_B", "COMBINED_FORM_16"):
                 effective_cat = DocumentCategoryEnum.FORM_16.value
-            elif cat_upper == "OTHER_PROOF" and auto_cls == "FORM_26AS":
+            elif doc_t == "FORM_26AS":
                 effective_cat = DocumentCategoryEnum.FORM_26AS.value
-            elif cat_upper == "OTHER_PROOF" and auto_cls == "AIS_TIS":
+            elif doc_t == "AIS":
                 effective_cat = DocumentCategoryEnum.AIS.value
-            elif auto_cls in ("GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GSTR_2B_ITC", "GST_SALES_INVOICE", "GST_PURCHASE_BILL", "GST_EXPENSE_BILL"):
-                if cat_upper == "OTHER_PROOF":
-                    effective_cat = DocumentCategoryEnum.GST_RETURN.value
-        except Exception:
-            pass
+            elif doc_t == "TIS":
+                effective_cat = DocumentCategoryEnum.TIS.value
+            elif doc_t == "BANK_STATEMENT" and cat_upper == "OTHER_PROOF":
+                effective_cat = DocumentCategoryEnum.BANK_STATEMENT.value
+            elif doc_t == "GST_INVOICE" and cat_upper == "OTHER_PROOF":
+                effective_cat = DocumentCategoryEnum.GST_RETURN.value
 
     if effective_cat in SUPPORTED_DETERMINISTIC_CATEGORIES:
         if ext != ".pdf":
             return unsupported_payload
         try:
-            struct_res = StructuredDocumentExtractor.extract_pdf(target_path, filename, passwords=unlock_passwords)
+            struct_res = StructuredDocumentExtractor.extract_pdf(
+                target_path, filename, passwords=unlock_passwords, manual_document_type=manual_document_type
+            )
             if struct_res.get("manual_review_required"):
                 return {
                     "extracted_data": struct_res["extracted_data"],
@@ -379,7 +491,6 @@ def _run_two_layer_extraction(
                     pdf_doc.close()
 
             s_data = struct_res.get("extracted_data") or {}
-            # Enrich simplified tabular PDFs seamlessly when legacy TRACES regex misses table rows
             if isinstance(verified_data, dict):
                 if effective_cat == DocumentCategoryEnum.FORM_16.value:
                     if s_data.get("document_subtype") == "FORM_16_PART_B" and float((verified_data.get("part_b") or {}).get("gross_salary") or 0) == 0.0:
@@ -387,20 +498,27 @@ def _run_two_layer_extraction(
                     if s_data.get("document_subtype") == "FORM_16_PART_A" and float((verified_data.get("part_a") or {}).get("total_tax_deducted") or 0) == 0.0:
                         verified_data["part_a"] = {**(verified_data.get("part_a") or {}), **(s_data.get("part_a") or {})}
                 elif effective_cat == DocumentCategoryEnum.FORM_26AS.value:
-                    if float(verified_data.get("total_tds_credit_claimed") or 0) == 0.0 and s_data.get("tds_salary_part_a"):
+                    if (
+                        float(verified_data.get("total_tds_credit_claimed") or 0) == 0.0
+                        and not verified_data.get("tds_non_salary_part_b")
+                        and s_data.get("tds_salary_part_a")
+                        and float(s_data.get("total_tds_credit_claimed") or 0.0) > 0.0
+                    ):
                         verified_data["tds_salary_part_a"] = s_data["tds_salary_part_a"]
                         verified_data["total_tds_credit_claimed"] = s_data.get("total_tds_credit_claimed", 0.0)
                 elif effective_cat in (DocumentCategoryEnum.AIS.value, DocumentCategoryEnum.TIS.value, "AIS_TIS"):
                     if not (verified_data.get("items") or []) and s_data.get("items"):
                         verified_data["items"] = s_data["items"]
 
-                for meta_k in ("document_subtype", "identity_metadata", "normalized_financials", "line_items", "ledger_fingerprint", "warnings", "is_corrected_statement", "is_overlapping_summary"):
-                    if s_data.get(meta_k) is not None:
+                if s_data.get("document_subtype") in ("CORRECTED_FORM_26AS", "FORM_16_PART_A", "FORM_16_PART_B", "AIS", "TIS"):
+                    if verified_data.get("document_subtype") not in ("FORM_16_COMBINED", "AIS", "TIS"):
+                        verified_data["document_subtype"] = s_data["document_subtype"]
+                for meta_k in ("identity_metadata", "normalized_financials", "line_items", "ledger_fingerprint", "warnings", "is_corrected_statement", "is_overlapping_summary"):
+                    if s_data.get(meta_k) is not None and verified_data.get(meta_k) is None:
                         verified_data[meta_k] = s_data[meta_k]
-                verified_data.setdefault(
-                    "detected_classification",
-                    detect_document_classification(full_text, filename=filename, requested_category=effective_cat),
-                )
+                if cls_info:
+                    verified_data.setdefault("classification", cls_info)
+                    verified_data.setdefault("detected_classification", cls_info["document_type"])
 
             citations_dicts = [c.model_dump() for c in citations]
             if struct_res.get("citations"):
@@ -408,17 +526,24 @@ def _run_two_layer_extraction(
                 for sc in struct_res["citations"]:
                     if sc.get("raw_text") not in existing_raws:
                         citations_dicts.append(sc)
+            if isinstance(verified_data, dict):
+                verified_data["field_evidence"] = build_evidence_from_citations(
+                    citations_dicts,
+                    filename=filename,
+                    extraction_method=str(verified_data.get("extraction_method") or "DETERMINISTIC_PDF"),
+                    existing_evidence=verified_data.get("field_evidence"),
+                )
             return {
                 "extracted_data": verified_data,
                 "citations": citations_dicts,
-                "extraction_engine": "DETERMINISTIC_PDF",
+                "extraction_engine": struct_res.get("extraction_engine", "DETERMINISTIC_PDF"),
                 "processing_status": DocumentProcessingStatusEnum.PARSED.value,
                 "evidence_score": res.evidence_score if citations else struct_res.get("evidence_score", 0.85),
                 "page_count": page_cnt or default_page_count,
             }
         except Exception as ex:
             return {
-                "extracted_data": {"error": f"Extraction failed: {str(ex)}"},
+                "extracted_data": {"error": f"Extraction failed: {str(ex)}", "extraction_supported": False},
                 "citations": [],
                 "extraction_engine": "DETERMINISTIC_PDF",
                 "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
@@ -426,11 +551,13 @@ def _run_two_layer_extraction(
                 "page_count": default_page_count,
             }
 
-    # Supporting / Business / GST / Bank / Property / Other categories:
+    # Supporting / Business / GST / Bank / Interest / FD / PaySlip / GPF / Property / Other categories:
     if effective_cat in HYBRID_SUPPORTING_CATEGORIES and ext in (".pdf", ".json"):
         try:
             if ext == ".pdf":
-                struct_res = StructuredDocumentExtractor.extract_pdf(target_path, filename, passwords=unlock_passwords)
+                struct_res = StructuredDocumentExtractor.extract_pdf(
+                    target_path, filename, passwords=unlock_passwords, manual_document_type=manual_document_type
+                )
                 if struct_res.get("manual_review_required"):
                     return {
                         "extracted_data": struct_res["extracted_data"],
@@ -451,23 +578,46 @@ def _run_two_layer_extraction(
             if len((full_text or "").strip()) < 25:
                 return unsupported_payload
 
-            verified_data, citations, ev_score, page_cnt = HybridTwoLayerExtractor.extract_and_verify(
-                file_path=target_path,
-                filename=filename,
-                category=effective_cat,
-                passwords=unlock_passwords,
+            s_data = (struct_res or {}).get("extracted_data") or {}
+            is_specialized_bank_payroll = bool(
+                s_data
+                and any(
+                    k in s_data
+                    for k in ("transactions", "term_deposit_interest", "earnings", "monthly_contributions", "deposit_reference", "difference_to_resolve")
+                )
             )
-            merged_data = dict(verified_data) if isinstance(verified_data, dict) else {}
-            citations_dicts = [c.model_dump() for c in citations]
-            if struct_res and isinstance(struct_res.get("extracted_data"), dict):
-                s_data = struct_res["extracted_data"]
-                for k, v in s_data.items():
-                    if k not in merged_data or merged_data.get(k) in (None, "", 0, 0.0, [], {}):
-                        merged_data[k] = v
-                existing_raws = {c.get("raw_text") for c in citations_dicts}
-                for sc in (struct_res.get("citations") or []):
-                    if sc.get("raw_text") not in existing_raws:
-                        citations_dicts.append(sc)
+            if is_specialized_bank_payroll:
+                merged_data = dict(s_data)
+                citations_dicts = list((struct_res or {}).get("citations") or [])
+                ev_score = (struct_res or {}).get("evidence_score", 0.85)
+                page_cnt = (struct_res or {}).get("page_count") or page_cnt_probe
+            else:
+                verified_data, citations, ev_score, page_cnt = HybridTwoLayerExtractor.extract_and_verify(
+                    file_path=target_path,
+                    filename=filename,
+                    category=effective_cat,
+                    passwords=unlock_passwords,
+                )
+                merged_data = dict(verified_data) if isinstance(verified_data, dict) else {}
+                citations_dicts = [c.model_dump() for c in citations]
+                if isinstance(s_data, dict):
+                    for k, v in s_data.items():
+                        if k not in merged_data or merged_data.get(k) in (None, "", 0, 0.0, [], {}):
+                            merged_data[k] = v
+                    existing_raws = {c.get("raw_text") for c in citations_dicts}
+                    for sc in ((struct_res or {}).get("citations") or []):
+                        if sc.get("raw_text") not in existing_raws:
+                            citations_dicts.append(sc)
+
+            if cls_info:
+                merged_data.setdefault("classification", cls_info)
+                merged_data.setdefault("detected_classification", cls_info["document_type"])
+            merged_data["field_evidence"] = build_evidence_from_citations(
+                citations_dicts,
+                filename=filename,
+                extraction_method=str(merged_data.get("extraction_method") or (struct_res or {}).get("extraction_engine") or "DETERMINISTIC_PDF"),
+                existing_evidence=merged_data.get("field_evidence"),
+            )
 
             non_meta_fields = [
                 k for k in merged_data.keys() if not k.startswith("_") and k not in ("error", "extraction_supported")
@@ -478,13 +628,20 @@ def _run_two_layer_extraction(
             return {
                 "extracted_data": merged_data,
                 "citations": citations_dicts,
-                "extraction_engine": struct_res.get("extraction_engine", "DETERMINISTIC_PDF") if struct_res else "DETERMINISTIC_PDF",
+                "extraction_engine": (struct_res or {}).get("extraction_engine", "DETERMINISTIC_PDF"),
                 "processing_status": DocumentProcessingStatusEnum.PARSED.value,
-                "evidence_score": (struct_res.get("evidence_score") if struct_res and citations_dicts else (ev_score if citations else 0.75)),
+                "evidence_score": (struct_res.get("evidence_score") if struct_res and citations_dicts else (ev_score if citations_dicts else 0.75)),
                 "page_count": page_cnt or page_cnt_probe or default_page_count,
             }
-        except Exception:
-            return unsupported_payload
+        except Exception as ex:
+            return {
+                "extracted_data": {"error": f"Extraction failed: {str(ex)}", "extraction_supported": False},
+                "citations": [],
+                "extraction_engine": "DETERMINISTIC_PDF",
+                "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
+                "evidence_score": 0.0,
+                "page_count": default_page_count,
+            }
 
     return unsupported_payload
 
@@ -498,25 +655,41 @@ def extract_document_bytes(
     unlock_passwords: List[str],
     default_page_count: int = 1,
     for_reextract: bool = False,
+    manual_document_type: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Runs deterministic two-layer extraction on plaintext bytes via a short-lived temp file."""
-    tmp_path: Optional[str] = None
-    try:
-        fd, tmp_path = tempfile.mkstemp(prefix="cabharat_extract_", suffix=ext or ".pdf")
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(content)
-        return _run_two_layer_extraction(
-            cat_upper=cat_upper,
-            ext=ext,
-            target_path=tmp_path,
-            filename=filename,
-            unlock_passwords=unlock_passwords,
-            default_page_count=default_page_count,
-            for_reextract=for_reextract,
-        )
-    finally:
-        if tmp_path:
-            secure_delete_file(tmp_path)
+    """Runs deterministic two-layer extraction on plaintext bytes with bounded retry on transient I/O errors."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(2):
+        tmp_path: Optional[str] = None
+        try:
+            fd, tmp_path = tempfile.mkstemp(prefix="cabharat_extract_", suffix=ext or ".pdf")
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(content)
+            return _run_two_layer_extraction(
+                cat_upper=cat_upper,
+                ext=ext,
+                target_path=tmp_path,
+                filename=filename,
+                unlock_passwords=unlock_passwords,
+                default_page_count=default_page_count,
+                for_reextract=for_reextract,
+                manual_document_type=manual_document_type,
+            )
+        except (OSError, PermissionError) as io_exc:
+            last_exc = io_exc
+            if attempt == 1:
+                return {
+                    "extracted_data": {"error": f"Transient file access error after retry: {io_exc}", "extraction_supported": False},
+                    "citations": [],
+                    "extraction_engine": "DETERMINISTIC_PDF",
+                    "processing_status": DocumentProcessingStatusEnum.PARSING_FAILED.value,
+                    "evidence_score": 0.0,
+                    "page_count": default_page_count,
+                }
+        finally:
+            if tmp_path:
+                secure_delete_file(tmp_path)
+    raise last_exc or RuntimeError("Extraction retry exhausted")
 
 
 def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerRepository) -> DBUploadedDocument:
@@ -574,13 +747,24 @@ def _execute_extraction_for_db_doc(d: DBUploadedDocument, repo: TaxpayerReposito
 
     updated_doc = repo.save_document_extraction(
         doc_id=d.id,
-        extracted_data=outcome["extracted_data"],
+        extracted_data=stamp_document_id_on_evidence(outcome["extracted_data"], d.id),
         citations=outcome["citations"],
         extraction_engine=outcome["extraction_engine"],
         processing_status=outcome["processing_status"],
         evidence_score=outcome["evidence_score"],
         page_count=outcome["page_count"],
     )
+    if updated_doc:
+        try:
+            from ..services.financial_persistence_service import persist_document_json_and_excel
+            persist_document_json_and_excel(
+                db=repo.db,
+                doc=updated_doc,
+                actor_label="Re-Extraction Engine",
+                customer_name=getattr(client, "name", None),
+            )
+        except Exception:
+            repo.db.rollback()
     if (
         outcome["extraction_engine"] in SUPPORTED_ENGINE_NAMES
         and outcome["processing_status"] == DocumentProcessingStatusEnum.PARSED.value
@@ -902,6 +1086,53 @@ def correct_extracted_field(
         ca_actor_id=actor.actor_id,
         ca_actor_role=actor.role,
     )
+    if updated_doc:
+        try:
+            from ..services.financial_persistence_service import (
+                persist_document_json_and_excel,
+                persist_consolidated_json_and_excel,
+            )
+            from ..services.canonical_service import CanonicalTaxCaseService
+            from ..services.filing_lifecycle import invalidate_active_approvals_if_drifted
+
+            persist_document_json_and_excel(
+                db=db,
+                doc=updated_doc,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+            repo.invalidate_downstream_approvals_and_artifacts(
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                reason=f"Field '{effective_field_key}' corrected in {updated_doc.filename}",
+            )
+            canon_obj = CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+                db=db,
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                actor_id=actor.actor_id,
+                actor_name=actor.actor_name,
+                actor_role=actor.role,
+                force_refresh_sources=True,
+            )
+            invalidate_active_approvals_if_drifted(
+                db=db,
+                canon=canon_obj,
+                actor_id=actor.actor_id,
+                actor_name=actor.actor_name,
+                actor_role=actor.role,
+                reason=f"Field '{effective_field_key}' corrected in {updated_doc.filename}",
+            )
+            persist_consolidated_json_and_excel(
+                db=db,
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+        except Exception:
+            db.rollback()
 
     rec = _db_doc_to_record(updated_doc)
     corr_entry = rec.corrected_fields.get(effective_field_key, {})
@@ -952,6 +1183,16 @@ def verify_extracted_field(
         ca_actor_id=actor.actor_id,
         ca_actor_role=actor.role,
     )
+    if updated_doc:
+        try:
+            from ..services.financial_persistence_service import persist_document_json_and_excel
+            persist_document_json_and_excel(
+                db=db,
+                doc=updated_doc,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+        except Exception:
+            db.rollback()
 
     case_manager.log_event(
         actor=f"{actor.actor_name} ({actor.role})",
@@ -966,6 +1207,221 @@ def verify_extracted_field(
 # AUTHENTICATED STEP 05 VAULT & LEGACY ROUTES (STRICT AUTH + OWNERSHIP CHECKS)
 # ==============================================================================
 
+def persist_document_with_versioning(
+    *,
+    db: Session,
+    content: bytes,
+    firm_id: str,
+    client_id: str,
+    pan_upper: str,
+    customer_name: Optional[str],
+    case_id: Optional[str],
+    effective_ay: str,
+    matched_cat: str,
+    raw_filename: str,
+    ext: str,
+    content_type: str,
+    checklist_item_ids: List[str],
+    unlock_passwords: List[str],
+    actor_label: str,
+    reject_duplicates: bool = False,
+    manual_document_type: Optional[str] = None,
+    integrity_warnings: Optional[List[str]] = None,
+) -> DBUploadedDocument:
+    """
+    Shared Phase 01–08 upload pipeline:
+    1) Computes SHA-256 and checks case-level duplicates across 4 levels without overwriting existing files
+    2) Assigns sequential version_number for updated/corrected uploads in the same category
+    3) Saves original file atomically inside 01_original_documents/
+    4) Runs local deterministic extraction + PAN/AY cross-customer consistency checks
+    5) Persists document, version, extraction job, and generated artifact rows in SQLite
+    """
+    from pathlib import Path
+    import hashlib
+    from ..services.duplicate_detector import (
+        check_identity_and_period_consistency,
+        evaluate_four_level_duplicates,
+    )
+
+    repo = TaxpayerRepository(db)
+    original_name = Path(raw_filename or "uploaded_document.pdf").name
+    clean_name = sanitize_filename(original_name)
+    sha256_hash = hashlib.sha256(content).hexdigest()
+    firm_policy = get_firm_retention_policy(db, firm_id)
+
+    existing_case_docs = repo.get_documents_by_client_id(client_id, case_id=case_id)
+    existing_dup = repo.find_duplicate_in_case(
+        firm_id=firm_id,
+        client_id=client_id,
+        file_hash_sha256=sha256_hash,
+        case_id=case_id,
+    )
+    if existing_dup and reject_duplicates:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Duplicate file already uploaded in this case (document_id={existing_dup.id}, sha256={sha256_hash[:12]}).",
+        )
+
+    is_duplicate = existing_dup is not None
+    duplicate_of_id = existing_dup.id if existing_dup else None
+
+    if is_duplicate and existing_dup.storage_path and os.path.exists(existing_dup.storage_path):
+        # Preserve original immutable file without duplicating or overwriting disk bytes
+        storage_meta = {
+            "storage_path": existing_dup.storage_path,
+            "sha256": sha256_hash,
+            "size_bytes": len(content),
+            "storage_encrypted": bool(existing_dup.storage_encrypted),
+            "retention_until": existing_dup.retention_until,
+            "sanitized_filename": clean_name,
+        }
+        version_number = existing_dup.version_number or 1
+        parent_doc_id = existing_dup.parent_document_id
+        is_latest_version = False
+    else:
+        prev_doc = repo.get_latest_category_document(
+            firm_id=firm_id,
+            client_id=client_id,
+            category=matched_cat,
+            case_id=case_id,
+        )
+        version_number = (prev_doc.version_number + 1) if prev_doc else 1
+        parent_doc_id = prev_doc.id if prev_doc else None
+        is_latest_version = True
+        try:
+            storage_meta = PrivateStorageService.save_private_file(
+                data=content,
+                firm_id=firm_id,
+                client_id=client_id,
+                case_id=case_id,
+                bucket="01_original_documents",
+                filename=clean_name,
+                assessment_year=effective_ay,
+                document_category=matched_cat,
+                firm_policy=firm_policy,
+                customer_name=customer_name,
+                db=db,
+            )
+        except StorageIntegrityError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    outcome = extract_document_bytes(
+        content=content,
+        cat_upper=matched_cat,
+        ext=ext,
+        filename=clean_name,
+        unlock_passwords=unlock_passwords,
+        default_page_count=1,
+        manual_document_type=manual_document_type,
+    )
+    extracted_data = outcome["extracted_data"]
+    citations_data = outcome["citations"]
+    processing_status = outcome["processing_status"]
+    extraction_engine = outcome["extraction_engine"]
+    evidence_score = outcome["evidence_score"]
+    page_count = outcome["page_count"]
+
+    if isinstance(extracted_data, dict):
+        dup_eval = evaluate_four_level_duplicates(
+            existing_docs=existing_case_docs,
+            new_sha256=sha256_hash,
+            new_extracted_data=extracted_data,
+            new_category=matched_cat,
+            new_filename=clean_name,
+        )
+        id_check = check_identity_and_period_consistency(
+            extracted_data=extracted_data,
+            client_pan=pan_upper,
+            expected_ay=effective_ay,
+        )
+        extracted_data["_phase8_duplicate_analysis"] = dup_eval
+        extracted_data["_phase8_identity_check"] = id_check
+        if integrity_warnings:
+            extracted_data["_phase8_validation_warnings"] = list(integrity_warnings)
+
+        if dup_eval.get("is_duplicate_or_possible") and not is_duplicate:
+            is_duplicate = True
+            duplicate_of_id = dup_eval.get("primary_match_doc_id")
+            if reject_duplicates:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Possible duplicate detected ({dup_eval.get('duplicate_label')}): matches document '{duplicate_of_id}'.",
+                )
+        if dup_eval.get("supersedes_doc_id") and not parent_doc_id:
+            parent_doc_id = dup_eval["supersedes_doc_id"]
+        if id_check.get("pan_mismatch"):
+            extracted_data["document_state"] = DocumentProcessingStatusEnum.REVIEW_REQUIRED.value
+
+    db_doc = repo.save_document(
+        pan=pan_upper,
+        filename=clean_name,
+        original_filename=original_name,
+        category=matched_cat,
+        page_count=page_count,
+        extracted_data=extracted_data,
+        citations=citations_data,
+        client_id=client_id,
+        case_id=case_id,
+        assessment_year=effective_ay,
+        checklist_item_ids=checklist_item_ids,
+        file_size_bytes=len(content),
+        file_hash_sha256=sha256_hash,
+        file_type=content_type or "application/pdf",
+        storage_path=storage_meta["storage_path"],
+        processing_status=processing_status,
+        ca_review_status=CAReviewStatusEnum.PENDING_REVIEW.value,
+        extraction_engine=extraction_engine,
+        evidence_score=evidence_score,
+        firm_id=firm_id,
+        storage_encrypted=bool(storage_meta["storage_encrypted"]),
+        retention_until=storage_meta["retention_until"],
+        version_number=version_number,
+        parent_document_id=parent_doc_id,
+        is_latest_version=is_latest_version,
+        is_duplicate=is_duplicate,
+        duplicate_of_doc_id=duplicate_of_id,
+        extracted_json_path=None,
+    )
+    if isinstance(extracted_data, dict) and extracted_data.get("field_evidence"):
+        stamped = stamp_document_id_on_evidence(extracted_data, db_doc.id)
+        db_doc.extracted_data_json = json.dumps(stamped, default=str)
+        db.commit()
+        db.refresh(db_doc)
+
+    persisted_json_path: Optional[str] = None
+    try:
+        from ..services.financial_persistence_service import persist_document_json_and_excel
+        repo.record_document_version_and_job(
+            doc=db_doc,
+            sanitized_filename=clean_name,
+            actor_label=actor_label,
+            extracted_json_path=None,
+            job_status=processing_status,
+            artifact_info=None,
+        )
+        persisted_artifacts = persist_document_json_and_excel(
+            db=db,
+            doc=db_doc,
+            actor_label=actor_label,
+            customer_name=customer_name,
+        )
+        persisted_json_path = persisted_artifacts["json_artifact"].storage_path
+        from ..db.models import DBExtractionJob
+        latest_job = (
+            db.query(DBExtractionJob)
+            .filter(DBExtractionJob.document_id == db_doc.id)
+            .order_by(DBExtractionJob.started_at.desc())
+            .first()
+        )
+        if latest_job and persisted_json_path:
+            latest_job.extracted_json_path = persisted_json_path
+            db.commit()
+    except Exception:
+        db.rollback()
+
+    return db_doc
+
+
 @router.post("/upload", response_model=DocumentRecord)
 async def upload_document(
     file: UploadFile = File(...),
@@ -975,6 +1431,10 @@ async def upload_document(
     assessment_year: Optional[str] = Form(None),
     category: str = Form(DocumentCategoryEnum.OTHER_PROOF.value),
     checklist_item_ids: Optional[str] = Form(None),
+    reject_duplicates: bool = Form(False),
+    strict_validation: bool = Form(False),
+    manual_document_type: Optional[str] = Form(None),
+    document_password: Optional[str] = Form(None),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
@@ -1044,6 +1504,12 @@ async def upload_document(
     if file_size == 0:
         raise HTTPException(status_code=400, detail="Cannot upload empty file.")
 
+    from ..services.duplicate_detector import inspect_file_integrity_and_mime
+    integrity = inspect_file_integrity_and_mime(content, filename, ext, file.content_type)
+    if integrity.get("hard_reject") or (strict_validation and integrity.get("is_corrupted")):
+        raise HTTPException(status_code=400, detail=integrity.get("error") or "Invalid or corrupted file upload.")
+    actual_mime = integrity.get("actual_mime") or file.content_type or "application/pdf"
+
     effective_firm_id = target_firm_id or actor.firm_id or "firm-sharma-01"
     db_tax_case = (
         db.query(DBTaxCase)
@@ -1062,25 +1528,6 @@ async def upload_document(
     if matched_cat not in valid_categories:
         matched_cat = DocumentCategoryEnum.OTHER_PROOF.value
 
-    firm_policy = get_firm_retention_policy(db, effective_firm_id)
-    try:
-        storage_meta = PrivateStorageService.save_private_file(
-            data=content,
-            firm_id=effective_firm_id,
-            client_id=effective_client_id or pan_upper,
-            case_id=case_id,
-            bucket="documents",
-            filename=filename,
-            assessment_year=effective_ay,
-            document_category=matched_cat,
-            firm_policy=firm_policy,
-        )
-    except StorageIntegrityError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    sha256_hash = storage_meta["sha256"]
-    storage_path = storage_meta["storage_path"]
-
     parsed_checklist_item_ids: List[str] = []
     if checklist_item_ids:
         try:
@@ -1091,48 +1538,35 @@ async def upload_document(
             parsed_checklist_item_ids = [s.strip() for s in checklist_item_ids.split(",") if s.strip()]
 
     unlock_passwords = _build_client_unlock_passwords(resolved_client, pan_upper)
-    outcome = extract_document_bytes(
+    if document_password and document_password.strip() and document_password.strip() not in unlock_passwords:
+        unlock_passwords.insert(0, document_password.strip())
+    db_doc = persist_document_with_versioning(
+        db=db,
         content=content,
-        cat_upper=matched_cat,
-        ext=ext,
-        filename=filename,
-        unlock_passwords=unlock_passwords,
-        default_page_count=1,
-    )
-    extracted_data = outcome["extracted_data"]
-    citations_data = outcome["citations"]
-    processing_status = outcome["processing_status"]
-    extraction_engine = outcome["extraction_engine"]
-    evidence_score = outcome["evidence_score"]
-    page_count = outcome["page_count"]
-
-    repo = TaxpayerRepository(db)
-    db_doc = repo.save_document(
-        pan=pan_upper,
-        filename=filename,
-        category=matched_cat,
-        page_count=page_count,
-        extracted_data=extracted_data,
-        citations=citations_data,
-        client_id=effective_client_id,
+        firm_id=effective_firm_id,
+        client_id=effective_client_id or pan_upper,
+        pan_upper=pan_upper,
+        customer_name=getattr(resolved_client, "name", None),
         case_id=case_id,
-        assessment_year=effective_ay,
+        effective_ay=effective_ay,
+        matched_cat=matched_cat,
+        raw_filename=filename,
+        ext=ext,
+        content_type=actual_mime,
         checklist_item_ids=parsed_checklist_item_ids,
-        file_size_bytes=file_size,
-        file_hash_sha256=sha256_hash,
-        file_type=file.content_type or "application/pdf",
-        storage_path=storage_path,
-        processing_status=processing_status,
-        ca_review_status=CAReviewStatusEnum.PENDING_REVIEW.value,
-        extraction_engine=extraction_engine,
-        evidence_score=evidence_score,
-        firm_id=target_firm_id or actor.firm_id,
-        storage_encrypted=bool(storage_meta["storage_encrypted"]),
-        retention_until=storage_meta["retention_until"],
+        unlock_passwords=unlock_passwords,
+        actor_label=f"{actor.actor_name} ({actor.role})",
+        reject_duplicates=reject_duplicates,
+        manual_document_type=manual_document_type,
+        integrity_warnings=integrity.get("warnings"),
     )
+    sha256_hash = db_doc.file_hash_sha256 or ""
+    extracted_data = json.loads(db_doc.extracted_data_json or "{}")
+    processing_status = db_doc.processing_status or DocumentProcessingStatusEnum.PARSED.value
+    extraction_engine = db_doc.extraction_engine or "DETERMINISTIC_PDF"
 
-    if outcome["extraction_engine"] in SUPPORTED_ENGINE_NAMES and outcome["processing_status"] == DocumentProcessingStatusEnum.PARSED.value:
-        _sync_extracted_to_case_manager(pan_upper, matched_cat, filename, db_doc.id, extracted_data)
+    if extraction_engine in SUPPORTED_ENGINE_NAMES and processing_status == DocumentProcessingStatusEnum.PARSED.value:
+        _sync_extracted_to_case_manager(pan_upper, matched_cat, db_doc.filename, db_doc.id, extracted_data)
 
     try:
         from ..services.canonical_service import CanonicalTaxCaseService
@@ -1153,13 +1587,12 @@ async def upload_document(
         firm_id=target_firm_id or actor.firm_id,
         case_id=case_id,
         actor=f"{actor.actor_name} ({actor.role})",
-        action="DOCUMENT_UPLOADED",
+        action="DOCUMENT_DUPLICATE_DETECTED" if db_doc.is_duplicate else "DOCUMENT_UPLOADED",
         client_name=getattr(resolved_client, "name", None),
         pan=pan_upper,
         details=(
-            f"Stored '{filename}' ({matched_cat}) in confined vault "
-            f"[Encrypted={storage_meta['storage_encrypted']}, SHA-256={sha256_hash[:12]}..., "
-            f"RetentionUntil={storage_meta['retention_until'].date().isoformat()}]."
+            f"Stored '{db_doc.filename}' ({matched_cat}, v{db_doc.version_number}) in confined vault "
+            f"[Duplicate={db_doc.is_duplicate}, Encrypted={db_doc.storage_encrypted}, SHA-256={sha256_hash[:12]}...]."
         ),
         category="Document Vault",
     )
@@ -1168,7 +1601,7 @@ async def upload_document(
         actor=f"{actor.actor_name} ({actor.role})",
         action="DOCUMENT_UPLOADED",
         details=(
-            f"Uploaded '{filename}' ({matched_cat}) for client {effective_client_id}. "
+            f"Uploaded '{db_doc.filename}' ({matched_cat}) for client {effective_client_id}. "
             f"Size: {file_size} bytes. SHA-256: {sha256_hash[:12]}... "
             f"Engine: {extraction_engine}, Status: {processing_status}."
         ),
@@ -1211,6 +1644,53 @@ def update_document_review_status(
         review_notes=payload.review_notes,
         waive_reason=payload.waive_reason,
     )
+    if updated_doc:
+        try:
+            from ..services.financial_persistence_service import (
+                persist_document_json_and_excel,
+                persist_consolidated_json_and_excel,
+            )
+            from ..services.canonical_service import CanonicalTaxCaseService
+            from ..services.filing_lifecycle import invalidate_active_approvals_if_drifted
+
+            persist_document_json_and_excel(
+                db=db,
+                doc=updated_doc,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+            repo.invalidate_downstream_approvals_and_artifacts(
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                reason=f"Document '{updated_doc.filename}' review status -> {new_status}",
+            )
+            canon_obj = CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+                db=db,
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                actor_id=actor.actor_id,
+                actor_name=actor.actor_name,
+                actor_role=actor.role,
+                force_refresh_sources=True,
+            )
+            invalidate_active_approvals_if_drifted(
+                db=db,
+                canon=canon_obj,
+                actor_id=actor.actor_id,
+                actor_name=actor.actor_name,
+                actor_role=actor.role,
+                reason=f"Document '{updated_doc.filename}' review status -> {new_status}",
+            )
+            persist_consolidated_json_and_excel(
+                db=db,
+                firm_id=updated_doc.firm_id,
+                client_id=updated_doc.client_id,
+                case_id=updated_doc.case_id,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+        except Exception:
+            db.rollback()
 
     repo.add_audit_log(
         firm_id=doc.firm_id,
@@ -1236,6 +1716,116 @@ def update_document_review_status(
     )
 
     return _db_doc_to_record(updated_doc)
+
+
+class RevisionResolutionRequest(BaseModel):
+    action: str  # ACCEPT_REVISION_SUPERSEDE_PREVIOUS | MARK_AS_DUPLICATE_IGNORE | KEEP_BOTH_SEPARATE_PERIODS
+    target_previous_doc_id: Optional[str] = None
+    ca_notes: str = Field(..., min_length=3, description="Mandatory CA justification for revision/duplicate decision")
+
+
+@router.post("/{doc_id}/resolve-revision", response_model=DocumentRecord)
+def resolve_document_revision_or_duplicate(
+    doc_id: str,
+    payload: RevisionResolutionRequest,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Phase 08 CA revision & duplicate resolution:
+      - ACCEPT_REVISION_SUPERSEDE_PREVIOUS: approves this version and marks prior doc SUPERSEDED so amounts never double-count
+      - MARK_AS_DUPLICATE_IGNORE: rejects duplicate upload while keeping immutable storage & audit history
+      - KEEP_BOTH_SEPARATE_PERIODS: marks non-duplicate complementary period (e.g., Q1-Q2 vs Q3-Q4)
+    Invalidates affected downstream approvals & reports so recomputation uses the latest reviewed set.
+    """
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=True,
+        target_firm_id=doc.firm_id,
+    )
+
+    act = (payload.action or "").strip().upper()
+    valid_actions = ("ACCEPT_REVISION_SUPERSEDE_PREVIOUS", "MARK_AS_DUPLICATE_IGNORE", "KEEP_BOTH_SEPARATE_PERIODS")
+    if act not in valid_actions:
+        raise HTTPException(status_code=400, detail=f"Invalid action '{act}'. Must be one of {valid_actions}")
+
+    prev_id = payload.target_previous_doc_id or doc.parent_document_id or doc.duplicate_of_doc_id
+    if act == "ACCEPT_REVISION_SUPERSEDE_PREVIOUS":
+        if prev_id and prev_id != doc.id:
+            prev_doc = repo.get_document_by_id(prev_id)
+            if prev_doc and prev_doc.client_id == doc.client_id:
+                prev_doc.processing_status = DocumentProcessingStatusEnum.SUPERSEDED.value
+                prev_doc.is_latest_version = False
+                prev_doc.ca_review_status = CAReviewStatusEnum.REJECTED.value
+                prev_doc.review_notes = f"Superseded by v{doc.version_number} ({doc.id}): {payload.ca_notes}"
+        doc.is_latest_version = True
+        doc.is_duplicate = False
+        doc.processing_status = DocumentProcessingStatusEnum.CA_REVIEWED.value
+        doc.ca_review_status = CAReviewStatusEnum.VERIFIED.value
+        doc.review_notes = f"Accepted revision (supersedes {prev_id or 'prior'}): {payload.ca_notes}"
+    elif act == "MARK_AS_DUPLICATE_IGNORE":
+        doc.is_duplicate = True
+        doc.is_latest_version = False
+        doc.processing_status = DocumentProcessingStatusEnum.DUPLICATE_DETECTED.value
+        doc.ca_review_status = CAReviewStatusEnum.REJECTED.value
+        doc.review_notes = f"Confirmed duplicate/ignored: {payload.ca_notes}"
+    else:
+        doc.is_duplicate = False
+        doc.is_latest_version = True
+        doc.ca_review_status = CAReviewStatusEnum.VERIFIED.value
+        doc.review_notes = f"Kept as distinct period/document: {payload.ca_notes}"
+
+    db.commit()
+    db.refresh(doc)
+
+    try:
+        from ..services.canonical_service import CanonicalTaxCaseService
+        from ..services.filing_lifecycle import invalidate_active_approvals_if_drifted
+
+        repo.invalidate_downstream_approvals_and_artifacts(
+            firm_id=doc.firm_id,
+            client_id=doc.client_id,
+            case_id=doc.case_id,
+            reason=f"Document revision decision ({act}) on '{doc.filename}'",
+        )
+        canon_obj = CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+            db=db,
+            firm_id=doc.firm_id,
+            client_id=doc.client_id,
+            case_id=doc.case_id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            force_refresh_sources=True,
+        )
+        invalidate_active_approvals_if_drifted(
+            db=db,
+            canon=canon_obj,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            reason=f"Document revision decision ({act}) on '{doc.filename}'",
+        )
+    except Exception:
+        db.rollback()
+
+    repo.add_audit_log(
+        firm_id=doc.firm_id,
+        case_id=doc.case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_REVISION_RESOLVED",
+        pan=doc.client_pan,
+        details=f"Resolved '{doc.filename}' ({doc.id}) with action={act}, prior={prev_id}. Notes: {payload.ca_notes}",
+        category="Document Vault",
+    )
+    return _db_doc_to_record(doc)
 
 
 @router.post("/request-missing", response_model=MissingDocDraftNotice)
@@ -1350,6 +1940,184 @@ _CA Bharat AI Compliance Team_"""
         is_simulated_dispatch=True,
         notice_disclaimer="Draft outreach preview only. No external SMS/email transmission performed.",
         generated_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+class ManualClassificationRequest(BaseModel):
+    document_type: str
+    document_password: Optional[str] = None
+
+
+@router.patch("/{doc_id}/classification", response_model=DocumentRecord)
+def override_document_classification(
+    doc_id: str,
+    payload: ManualClassificationRequest,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Allows CA Partner/Staff to manually set a document's classification when auto-classification is uncertain."""
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=True,
+        target_firm_id=doc.firm_id,
+    )
+
+    from ..parsers.doc_classifier import CANONICAL_TYPE_TO_CATEGORY
+    manual_type = payload.document_type.strip().upper()
+    if not manual_type:
+        raise HTTPException(status_code=400, detail="document_type is required.")
+    mapped_cat = CANONICAL_TYPE_TO_CATEGORY.get(manual_type, doc.category or "OTHER_PROOF")
+
+    file_bytes = PrivateStorageService.read_private_file(
+        storage_path=doc.storage_path,
+        expected_sha256=doc.file_hash_sha256,
+        is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+    )
+    _, ext = os.path.splitext((doc.filename or "").lower())
+    client = case_manager.get_client_by_id(doc.client_id) if doc.client_id else case_manager.get_client(doc.client_pan)
+    unlock_passwords = _build_client_unlock_passwords(client, doc.client_pan)
+    if payload.document_password and payload.document_password.strip():
+        unlock_passwords.insert(0, payload.document_password.strip())
+
+    outcome = extract_document_bytes(
+        content=file_bytes,
+        cat_upper=mapped_cat,
+        ext=ext,
+        filename=doc.filename,
+        unlock_passwords=unlock_passwords,
+        default_page_count=doc.page_count or 1,
+        for_reextract=True,
+        manual_document_type=manual_type,
+    )
+    doc.category = mapped_cat
+    updated = repo.save_document_extraction(
+        doc_id=doc.id,
+        extracted_data=stamp_document_id_on_evidence(outcome["extracted_data"], doc.id),
+        citations=outcome["citations"],
+        extraction_engine=outcome["extraction_engine"],
+        processing_status=outcome["processing_status"],
+        evidence_score=outcome["evidence_score"],
+        page_count=outcome["page_count"],
+    )
+    if updated:
+        try:
+            from ..services.financial_persistence_service import persist_document_json_and_excel
+            persist_document_json_and_excel(
+                db=db,
+                doc=updated,
+                actor_label=f"{actor.actor_name} ({actor.role})",
+            )
+        except Exception:
+            db.rollback()
+    return _db_doc_to_record(updated)
+
+
+def _serve_document_stage_artifact(
+    *,
+    doc_id: str,
+    artifact_type: str,
+    media_type: str,
+    actor: ActorContext,
+    db: Session,
+) -> Response:
+    from ..services.financial_persistence_service import persist_document_json_and_excel
+
+    repo = TaxpayerRepository(db)
+    doc = repo.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found.")
+    assert_client_case_access(
+        actor,
+        target_client_id=doc.client_id,
+        target_case_id=doc.case_id,
+        require_ca_role=False,
+        target_firm_id=doc.firm_id,
+    )
+    art = repo.get_latest_generated_artifact(
+        firm_id=doc.firm_id or actor.firm_id,
+        client_id=doc.client_id or doc.client_pan,
+        artifact_type=artifact_type,
+        case_id=doc.case_id,
+        source_document_id=doc.id,
+    )
+    if not art or not art.storage_path or not os.path.exists(art.storage_path):
+        res = persist_document_json_and_excel(
+            db=db,
+            doc=doc,
+            actor_label=f"{actor.actor_name} ({actor.role})",
+        )
+        art = res["json_artifact"] if artifact_type == "EXTRACTED_JSON" else res["excel_artifact"]
+
+    try:
+        raw_bytes = PrivateStorageService.read_private_file(
+            storage_path=art.storage_path,
+            expected_sha256=art.sha256,
+            is_encrypted=False,
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    clean_name = sanitize_filename(art.filename)
+    repo.add_audit_log(
+        firm_id=doc.firm_id,
+        case_id=doc.case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="DOCUMENT_ARTIFACT_DOWNLOADED",
+        pan=doc.client_pan,
+        details=f"Downloaded {artifact_type} '{clean_name}' v{art.version_number} for document '{doc_id}'.",
+        category="Deliverable Generation",
+    )
+    return Response(
+        content=raw_bytes,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-Artifact-ID": art.id,
+            "X-Artifact-Version": str(art.version_number),
+            "X-File-SHA256": art.sha256,
+            "X-Review-Locked": "true" if art.review_locked else "false",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+@router.get("/{doc_id}/extracted-json")
+def download_document_extracted_json(
+    doc_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads persisted structured extracted JSON (02_extracted_json/) for an authorized document."""
+    return _serve_document_stage_artifact(
+        doc_id=doc_id,
+        artifact_type="EXTRACTED_JSON",
+        media_type="application/json",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/{doc_id}/extracted-excel")
+def download_document_extracted_excel(
+    doc_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads persisted 6-sheet extracted Excel workbook (03_extracted_excel/) for an authorized document."""
+    return _serve_document_stage_artifact(
+        doc_id=doc_id,
+        artifact_type="DOCUMENT_EXTRACTED_EXCEL",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        actor=actor,
+        db=db,
     )
 
 

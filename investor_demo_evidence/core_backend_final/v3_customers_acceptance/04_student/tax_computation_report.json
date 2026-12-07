@@ -1,0 +1,394 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-stu-d4ae15",
+  "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+  "assessment_year": "2026-27",
+  "tax_computation": {
+    "client_id": "cli-v3-stu-d4ae15",
+    "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+    "client_pan": "TESTP0004D",
+    "client_name": "Rohan Deshmukh",
+    "assessment_year": "2026-27",
+    "is_corporate_preview": false,
+    "tax_liability_note": null,
+    "new_regime": {
+      "regime": "NEW_REGIME_115BAC",
+      "assessment_year": "2026-27",
+      "gross_total_income": 280000.0,
+      "total_deductions": 0.0,
+      "total_taxable_income": 280000.0,
+      "basic_tax": 0.0,
+      "rebate_87a": 0.0,
+      "tax_after_rebate": 0.0,
+      "surcharge": 0.0,
+      "health_and_education_cess": 0.0,
+      "total_tax_liability": 0.0,
+      "tds_tcs_credit": 32000.0,
+      "advance_tax_paid": 0.0,
+      "self_assessment_tax_paid": 0.0,
+      "total_prepaid_tax": 32000.0,
+      "net_tax_payable_or_refund": -32000.0,
+      "effective_tax_rate": 0.0,
+      "is_refund": true,
+      "refund_amount": 32000.0,
+      "tax_due_amount": 0.0,
+      "tax_before_rounding": 0.0,
+      "rounded_base_tax_liability": 0.0,
+      "base_tax_payable_before_interest_fees": 0.0,
+      "statutory_version_id": "1961_AY2026_27",
+      "slab_trace": [
+        {
+          "slab_min": 0,
+          "slab_max": 400000,
+          "rate": 0.0,
+          "taxable_amount": 280000,
+          "tax_amount": 0.0
+        }
+      ],
+      "interest_fee_status": "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+      "unresolved_adjustments_note": "Base tax liability (Sec 288B rounded: \u20b90; exact before rounding: \u20b90.00) less prepaid TDS/TCS \u20b932,000 yields remaining base tax refund \u20b932,000. Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+    },
+    "old_regime": {
+      "regime": "OLD_REGIME",
+      "assessment_year": "2026-27",
+      "gross_total_income": 280000.0,
+      "total_deductions": 8000.0,
+      "total_taxable_income": 272000.0,
+      "basic_tax": 1100.0,
+      "rebate_87a": 1100.0,
+      "tax_after_rebate": 0.0,
+      "surcharge": 0.0,
+      "health_and_education_cess": 0.0,
+      "total_tax_liability": 0.0,
+      "tds_tcs_credit": 32000.0,
+      "advance_tax_paid": 0.0,
+      "self_assessment_tax_paid": 0.0,
+      "total_prepaid_tax": 32000.0,
+      "net_tax_payable_or_refund": -32000.0,
+      "effective_tax_rate": 0.0,
+      "is_refund": true,
+      "refund_amount": 32000.0,
+      "tax_due_amount": 0.0,
+      "tax_before_rounding": 0.0,
+      "rounded_base_tax_liability": 0.0,
+      "base_tax_payable_before_interest_fees": 0.0,
+      "statutory_version_id": "1961_AY2026_27",
+      "slab_trace": [
+        {
+          "slab_min": 0,
+          "slab_max": 250000,
+          "rate": 0.0,
+          "taxable_amount": 250000,
+          "tax_amount": 0.0
+        },
+        {
+          "slab_min": 250000,
+          "slab_max": 500000,
+          "rate": 0.05,
+          "taxable_amount": 22000,
+          "tax_amount": 1100.0
+        }
+      ],
+      "interest_fee_status": "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+      "unresolved_adjustments_note": "Base tax liability (Sec 288B rounded: \u20b90; exact before rounding: \u20b90.00) less prepaid TDS/TCS \u20b932,000 yields remaining base tax refund \u20b932,000. Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+    },
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "tax_savings": 0.0,
+    "ca_sign_off_status": "PENDING_CA_REVIEW",
+    "ca_approver": null,
+    "ca_approval_timestamp": null,
+    "verification_hash": null,
+    "ca_notes": null,
+    "data_source": "VALIDATED_BACKEND_DOCUMENTS",
+    "validation_status": "READY",
+    "validation_gate": {
+      "total_docs": 21,
+      "parsed_docs": 21,
+      "core_parsed_docs": 21,
+      "verified_docs": 21,
+      "pending_review_docs": 0,
+      "applied_corrections_count": 0,
+      "unverified_correction_fields": 0,
+      "has_validated_data": true,
+      "duplicate_count": 0,
+      "unresolved_discrepancies_count": 0,
+      "unresolved_row_ids": [],
+      "is_ready_for_sign_off": true
+    },
+    "income_summary": {
+      "income_salaries": 0.0,
+      "income_house_property": 0.0,
+      "income_pgbp": 272000.0,
+      "is_presumptive_44ada": false,
+      "gross_professional_receipts": 320000.0,
+      "stcg_111a": 0.0,
+      "stcg_slab": 0.0,
+      "ltcg_112a": 0.0,
+      "ltcg_112": 0.0,
+      "total_capital_gains": 0.0,
+      "savings_interest": 8000.0,
+      "fd_interest": 0.0,
+      "dividend_income": 0.0,
+      "other_sources_misc": 0.0,
+      "total_other_sources": 8000.0,
+      "gross_total_income": 280000.0
+    },
+    "deductions_summary": {
+      "standard_deduction": 0.0,
+      "professional_tax": 0.0,
+      "sec_80c": 0.0,
+      "sec_80ccd_1b_nps": 0.0,
+      "sec_80d_health": 0.0,
+      "sec_80e_education_loan": 0.0,
+      "sec_80g_donations": 0.0,
+      "sec_80tta_ttb_interest": 8000.0,
+      "total_chapter_via_deductions": 0.0
+    },
+    "taxes_paid": {
+      "tds_tcs_credit": 32000.0,
+      "advance_tax": 0.0,
+      "total_taxes_paid": 32000.0
+    },
+    "business_financials": {
+      "gross_revenue": 320000.0,
+      "gross_professional_receipts": 320000.0,
+      "base_revenue": 0,
+      "revenue_adjustment": 0.0,
+      "total_expenses": 48000.0,
+      "has_actual_books": true,
+      "book_profit": 272000.0,
+      "expense_breakdown": {},
+      "gst_taxable_supplies": null,
+      "unposted_invoice_total": null,
+      "illustrative_44ada_profit": 160000.0,
+      "is_44ada_elected_and_confirmed": false
+    },
+    "balance_sheet_financials": {},
+    "house_property_details": {
+      "gross_rent": null,
+      "municipal_tax_paid": null,
+      "net_annual_value_before_std_ded": null,
+      "standard_deduction_30pct": null,
+      "net_hp_income": null
+    },
+    "classified_non_revenue_items": {
+      "loan_receipt_excluded_from_income": null,
+      "family_transfer_separate": 20000.0,
+      "fd_principal_transfer_non_income": null
+    },
+    "agricultural_financials": {},
+    "financial_validation": {
+      "findings": [
+        {
+          "id": "VAL-IDENTITY-CHECK",
+          "finding_code": "TAXPAYER_IDENTITY_AND_PERIOD",
+          "title": "Taxpayer Identity & Period Verification",
+          "status": "MISSING_INFORMATION",
+          "category": "Identity",
+          "explanation": "Missing mandatory fields: Taxpayer Name, Taxpayer Identifier (PAN), Date of Birth.",
+          "recommended_action": "Complete taxpayer identity profile before ITR sign-off."
+        },
+        {
+          "id": "VAL-F16A-NONSAL-0",
+          "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+          "title": "Form 16A Payment & Challan Verification (form16a_Q1.pdf)",
+          "status": "PASSED",
+          "category": "Non-Salary TDS",
+          "expected_value": 8000.0,
+          "actual_value": 8000.0,
+          "difference": 0.0,
+          "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-F16A-NONSAL-1",
+          "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+          "title": "Form 16A Payment & Challan Verification (form16a_Q2.pdf)",
+          "status": "PASSED",
+          "category": "Non-Salary TDS",
+          "expected_value": 8000.0,
+          "actual_value": 8000.0,
+          "difference": 0.0,
+          "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-F16A-NONSAL-2",
+          "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+          "title": "Form 16A Payment & Challan Verification (form16a_Q3.pdf)",
+          "status": "PASSED",
+          "category": "Non-Salary TDS",
+          "expected_value": 8000.0,
+          "actual_value": 8000.0,
+          "difference": 0.0,
+          "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-F16A-NONSAL-3",
+          "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+          "title": "Form 16A Payment & Challan Verification (form16a_Q4.pdf)",
+          "status": "PASSED",
+          "category": "Non-Salary TDS",
+          "expected_value": 8000.0,
+          "actual_value": 8000.0,
+          "difference": 0.0,
+          "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-BANK-ARITHMETIC",
+          "finding_code": "BANK_STATEMENT_ARITHMETIC_AND_RUNNING_BALANCE",
+          "title": "Bank Statement Balance Check (10 Transactions)",
+          "status": "PASSED",
+          "category": "Bank Statement",
+          "expected_value": 328000.0,
+          "actual_value": 328000.0,
+          "difference": 0.0,
+          "explanation": "Opening \u20b960,000.00 + Credits \u20b9316,000.00 - Debits \u20b948,000.00 = Closing \u20b9328,000.00; all 10 running balances reconciled.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-DUP-TXNS",
+          "finding_code": "DUPLICATE_TRANSACTION_CHECK",
+          "title": "Duplicate Financial Transactions Scan",
+          "status": "PASSED",
+          "category": "Duplicate Prevention",
+          "explanation": "Zero duplicate transactions detected across 10 bank entries and statutory certificates.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-BANK-PERSONAL-EXP",
+          "finding_code": "PERSONAL_EXPENDITURE_NON_DEDUCTIBLE",
+          "title": "Personal & Household Debits (Non-Deductible by Default)",
+          "status": "PASSED",
+          "category": "Expense Classification",
+          "actual_value": 48000.0,
+          "explanation": "Personal bank debits totaling \u20b948,000.00 (household/card/rent settlements) flagged non-deductible; never auto-claimed without statutory deduction proof.",
+          "recommended_action": "Maintain exclusion from deductions unless CA proves eligible claim under Old Regime."
+        },
+        {
+          "id": "VAL-BANK-UNCLASSIFIED-CR",
+          "finding_code": "UNCLASSIFIED_BANK_CREDITS",
+          "title": "Unclassified Bank Credits Requiring CA Review",
+          "status": "REQUIRES_CLASSIFICATION",
+          "category": "Bank Classification",
+          "explanation": "Unclassified bank credits: 2025-05-12 Professional fee net of TDS (\u20b972,000.00); 2025-08-12 Professional fee net of TDS (\u20b972,000.00); 2025-11-12 Professional fee net of TDS (\u20b972,000.00); 2026-02-12 Professional fee net of TDS (\u20b972,000.00).",
+          "recommended_action": "Classify each credit as income, internal transfer, refund, loan, or gift."
+        },
+        {
+          "id": "VAL-INTEREST-CERT",
+          "finding_code": "BANK_INTEREST_CERTIFICATE_PARITY",
+          "title": "Bank Interest Certificate vs Bank Statement & FD Advice",
+          "status": "PASSED",
+          "category": "Other Sources",
+          "expected_value": 0.0,
+          "actual_value": 8000.0,
+          "explanation": "Interest certificate matches underlying records: FD interest \u20b90.00 (TDS \u20b90.00), Savings interest \u20b90.00.",
+          "recommended_action": "No action required."
+        },
+        {
+          "id": "VAL-AIS-TIS-PARITY",
+          "finding_code": "AIS_VS_TIS_TOTAL_PARITY",
+          "title": "AIS Gross vs TIS Processed Income Parity",
+          "status": "PASSED",
+          "category": "AIS / TIS",
+          "expected_value": 8000.0,
+          "actual_value": 8000.0,
+          "difference": 0.0,
+          "explanation": "AIS reported total (\u20b98,000.00) equals TIS processed total (\u20b98,000.00) without SFT-005/TDS-194A double counting.",
+          "recommended_action": "No action required."
+        }
+      ],
+      "counts": {
+        "PASSED": 9,
+        "MISSING_INFORMATION": 1,
+        "MISMATCH": 0,
+        "POSSIBLE_DUPLICATE": 0,
+        "REQUIRES_CLASSIFICATION": 1,
+        "REQUIRES_CA_REVIEW": 0,
+        "BLOCKING_ISSUE": 0
+      },
+      "has_blocking": false,
+      "has_issues": true
+    },
+    "selected_itr_form": "ITR-3",
+    "missing_information_flags": [],
+    "ca_return_reason": null,
+    "regime_comparison_reason": "New Tax Regime (Sec 115BAC) is optimal: saves \u20b90.00 over Old Regime. The enhanced Standard Deduction of \u20b90 (AY 2026-27) and wider concessional slabs (5%-20%) yield lower net tax liability than available Old Regime deductions.",
+    "calculation_breakdown": {
+      "income_heads": {
+        "salary": 0.0,
+        "house_property": 0.0,
+        "pgbp": 272000.0,
+        "capital_gains": 0.0,
+        "other_sources": 8000.0,
+        "gross_total_income": 280000.0
+      },
+      "new_regime_steps": {
+        "statutory_version_id": "1961_AY2026_27",
+        "standard_deduction": 0.0,
+        "taxable_income": 280000.0,
+        "slab_tax": 0.0,
+        "slab_trace": [
+          {
+            "slab_min": 0,
+            "slab_max": 400000,
+            "rate": 0.0,
+            "taxable_amount": 280000,
+            "tax_amount": 0.0
+          }
+        ],
+        "rebate_87a": 0.0,
+        "tax_after_rebate": 0.0,
+        "surcharge": 0.0,
+        "cess_4pct": 0.0,
+        "tax_before_rounding": 0.0,
+        "rounded_base_tax_liability": 0.0,
+        "total_liability": 0.0,
+        "total_prepaid_tax": 32000.0,
+        "net_tax_payable_or_refund": -32000.0,
+        "base_tax_payable_before_interest_fees": 0.0,
+        "interest_fee_status": "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+        "unresolved_adjustments_note": "Base tax liability (Sec 288B rounded: \u20b90; exact before rounding: \u20b90.00) less prepaid TDS/TCS \u20b932,000 yields remaining base tax refund \u20b932,000. Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+      },
+      "old_regime_steps": {
+        "statutory_version_id": "1961_AY2026_27",
+        "standard_deduction": 0.0,
+        "professional_tax": 0.0,
+        "chapter_via_deductions": 8000.0,
+        "total_deductions": 8000.0,
+        "taxable_income": 272000.0,
+        "slab_tax": 1100.0,
+        "slab_trace": [
+          {
+            "slab_min": 0,
+            "slab_max": 250000,
+            "rate": 0.0,
+            "taxable_amount": 250000,
+            "tax_amount": 0.0
+          },
+          {
+            "slab_min": 250000,
+            "slab_max": 500000,
+            "rate": 0.05,
+            "taxable_amount": 22000,
+            "tax_amount": 1100.0
+          }
+        ],
+        "rebate_87a": 1100.0,
+        "tax_after_rebate": 0.0,
+        "surcharge": 0.0,
+        "cess_4pct": 0.0,
+        "tax_before_rounding": 0.0,
+        "rounded_base_tax_liability": 0.0,
+        "total_liability": 0.0,
+        "total_prepaid_tax": 32000.0,
+        "net_tax_payable_or_refund": -32000.0,
+        "base_tax_payable_before_interest_fees": 0.0,
+        "interest_fee_status": "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+        "unresolved_adjustments_note": "Base tax liability (Sec 288B rounded: \u20b90; exact before rounding: \u20b90.00) less prepaid TDS/TCS \u20b932,000 yields remaining base tax refund \u20b932,000. Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+      }
+    }
+  }
+}

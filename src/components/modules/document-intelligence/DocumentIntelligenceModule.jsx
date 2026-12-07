@@ -31,6 +31,7 @@ import {
   Link2,
   Copy,
   Search,
+  Download,
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import { formatDate, formatINR } from '../../../utils/formatters'
@@ -40,7 +41,9 @@ import apiClient from '../../../services/apiClient'
 import ExtractedDataReviewPanel from './ExtractedDataReviewPanel'
 import FieldCorrectionModal from './FieldCorrectionModal'
 import BackendAuthModal from '../../common/BackendAuthModal'
+import WorkbenchSourceViewer from '../tax-reconciliation/WorkbenchSourceViewer'
 import { resolveBackendCaseId } from '../../../utils/documentMapper'
+import { triggerBlobDownload } from '../../../utils/downloadHelper'
 import { getAdaptiveVaultDropzones } from '../../../utils/workflowHelper'
 import { generateDynamicChecklist, DEFAULT_INTAKE_DISCOVERY } from '../../../data/intakeSchema'
 
@@ -83,7 +86,10 @@ export default function DocumentIntelligenceModule() {
     verifyDocumentField,
     ensureClientSynced,
     runClientReconciliation,
+    fetchClientDocumentsFromBackend,
+    refreshClientArtifacts,
     backendTaxComparison,
+    backendReconciliation,
     demoManifest,
     loadDemoSampleFileToCase,
     t,
@@ -119,8 +125,11 @@ export default function DocumentIntelligenceModule() {
   const [uploadError, setUploadError] = useState(null)
   const [uploadSuccessMsg, setUploadSuccessMsg] = useState(null)
   const fileInputRef = useRef(null)
-  const [uploadCategoryTarget, setUploadCategoryTarget] = useState('FORM_16')
+  const [uploadCategoryTarget, setUploadCategoryTarget] = useState('OTHER_PROOF')
   const [uploadChecklistTarget, setUploadChecklistTarget] = useState([])
+  const [rejectDuplicatesOnUpload, setRejectDuplicatesOnUpload] = useState(false)
+  const [uploadDocPassword, setUploadDocPassword] = useState('')
+  const [overridingDocId, setOverridingDocId] = useState(null)
 
   // Missing documents outreach modal state
   const [isOutreachModalOpen, setIsOutreachModalOpen] = useState(false)
@@ -438,16 +447,21 @@ export default function DocumentIntelligenceModule() {
           assessmentYear: effectiveAy,
           category: categoryKey,
           checklistItemIds: checklistIds,
+          rejectDuplicates: rejectDuplicatesOnUpload,
+          documentPassword: uploadDocPassword.trim() || null,
         })
         addDocument(result)
         uploadedNames.push(file.name)
         if (result.processing_status === 'PARSED') parsedAny = true
       }
-
+      if (fetchClientDocumentsFromBackend) {
+        await fetchClientDocumentsFromBackend(effectiveClientId, effectiveCaseId).catch(() => {})
+      }
       if (parsedAny && runClientReconciliation) {
         const ayClean = String(effectiveAy || '2026-27').replace(/^AY\s*/i, '')
         await runClientReconciliation(effectiveClientId, effectiveCaseId, ayClean).catch(() => null)
       }
+      refreshClientArtifacts?.(effectiveClientId, effectiveCaseId)
       setUploadSuccessMsg(
         uploadedNames.length === 1
           ? `Uploaded and verified '${uploadedNames[0]}' in backend private storage.`
@@ -457,6 +471,62 @@ export default function DocumentIntelligenceModule() {
       setUploadError(err?.message || `Failed to upload file batch.`)
     } finally {
       setIsUploading(false)
+    }
+  }
+
+  const handleManualDocClassification = async (docId, documentType) => {
+    if (!docId || !documentType) return
+    setOverridingDocId(docId)
+    setUploadError(null)
+    try {
+      await apiClient.overrideDocumentClassification(docId, {
+        documentType,
+        documentPassword: uploadDocPassword.trim() || null,
+      })
+      const cid = activeClient?.id
+      const caseId = resolveEffectiveCaseId()
+      if (fetchClientDocumentsFromBackend && cid) {
+        await fetchClientDocumentsFromBackend(cid, caseId)
+      }
+      if (runClientReconciliation && cid) {
+        const ayClean = String(effectiveAy || '2026-27').replace(/^AY\s*/i, '')
+        await runClientReconciliation(cid, caseId, ayClean).catch(() => null)
+      }
+      setUploadSuccessMsg(`Updated document classification to ${documentType}.`)
+    } catch (err) {
+      setUploadError(err?.message || 'Unable to override document classification.')
+    } finally {
+      setOverridingDocId(null)
+    }
+  }
+
+  const handleDownloadOriginalDoc = async (doc) => {
+    setUploadError(null)
+    try {
+      const res = await apiClient.downloadVaultDocument(doc.id)
+      triggerBlobDownload(res.blob, res.filename || doc.originalFilename || doc.name)
+    } catch (err) {
+      setUploadError(err?.message || `Unable to download original file for ${doc.name}.`)
+    }
+  }
+
+  const handleDownloadDocExtractedJson = async (doc) => {
+    setUploadError(null)
+    try {
+      const res = await apiClient.downloadDocumentExtractedJson(doc.id)
+      triggerBlobDownload(res.blob, res.filename || `${doc.name}.extracted.json`)
+    } catch (err) {
+      setUploadError(err?.message || `Extracted JSON unavailable for ${doc.name}. Run extraction first.`)
+    }
+  }
+
+  const handleDownloadDocExtractedExcel = async (doc) => {
+    setUploadError(null)
+    try {
+      const res = await apiClient.downloadDocumentExtractedExcel(doc.id)
+      triggerBlobDownload(res.blob, res.filename || `${doc.name}.extracted.xlsx`)
+    } catch (err) {
+      setUploadError(err?.message || `Extracted Excel unavailable for ${doc.name}. Run extraction first.`)
     }
   }
 
@@ -1083,34 +1153,104 @@ export default function DocumentIntelligenceModule() {
                 await uploadFileBatch(e.dataTransfer.files, uploadCategoryTarget || 'OTHER_PROOF', [])
               }
             }}
-            className={`rounded-xl border-2 border-dashed p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+            className={`rounded-xl border-2 border-dashed p-4 space-y-3 transition-colors ${
               isDraggingFiles
                 ? 'border-[#2563EB] bg-blue-50/80'
                 : 'border-slate-300 bg-white hover:border-[#2563EB]/60'
             }`}
           >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#F5F7FB] border border-slate-200 flex items-center justify-center text-[#2563EB] shrink-0">
-                <Upload className="w-4 h-4" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[#F5F7FB] border border-slate-200 flex items-center justify-center text-[#2563EB] shrink-0">
+                  <Upload className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-[#142B4A]">
+                    Drag &amp; Drop Financial Documents Here (Batch Multi-File Upload)
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Accepts Form 16/16A, 26AS, AIS/TIS, Bank Statements, Interest Certs, FD Advice, Salary Slips, GPF, or Invoices (PDF, Excel, CSV, Image).
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-bold text-[#142B4A]">
-                  Drag &amp; Drop Financial Documents Here (Batch Multi-File Upload)
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  Accepts Form 16, 26AS, AIS/TIS, Bank Statements, or Invoices (PDF, Excel, CSV, or Image).
-                </p>
+              <button
+                type="button"
+                disabled={isUploading}
+                data-testid="browse-batch-upload-btn"
+                onClick={() => handleTriggerFileInput(uploadCategoryTarget || 'OTHER_PROOF', [])}
+                className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                {isUploading ? 'Uploading...' : 'Browse & Batch Upload'}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-[11px]">
+              <label className="flex items-center gap-1.5 text-slate-700 font-medium">
+                <span>Upload Category:</span>
+                <select
+                  aria-label="Select Upload Category"
+                  data-testid="vault-upload-category-select"
+                  value={uploadCategoryTarget}
+                  onChange={(e) => setUploadCategoryTarget(e.target.value)}
+                  className="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs font-semibold text-slate-800"
+                >
+                  {Object.values(DOCUMENT_CATEGORIES).map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-700">
+                <span>PDF Password (Optional):</span>
+                <input
+                  type="password"
+                  value={uploadDocPassword}
+                  onChange={(e) => setUploadDocPassword(e.target.value)}
+                  placeholder="If encrypted"
+                  className="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs w-28"
+                />
+              </label>
+              <label className="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rejectDuplicatesOnUpload}
+                  onChange={(e) => setRejectDuplicatesOnUpload(e.target.checked)}
+                  className="accent-blue-600"
+                />
+                <span>Reject exact SHA-256 duplicates</span>
+              </label>
+            </div>
+          </div>
+
+          {activeChecklistItems.some((item) => item.status !== 'RECEIVED') && (
+            <div
+              data-testid="vault-missing-requirements-banner"
+              className="bg-amber-50/70 border border-amber-200 rounded-xl px-4 py-3 text-xs space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-amber-950">
+                  Missing Document Requirements ({activeChecklistItems.filter((i) => i.status !== 'RECEIVED').length} pending)
+                </span>
+                <span className="text-[11px] text-amber-800">
+                  Files stored permanently in client&apos;s local AY directory upon upload
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {activeChecklistItems
+                  .filter((i) => i.status !== 'RECEIVED')
+                  .map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleTriggerFileInput(item.uploadCategory || 'OTHER_PROOF', [item.id])}
+                      className="px-2.5 py-1 rounded-md bg-white border border-amber-300 hover:bg-amber-100/70 text-amber-950 text-[11px] font-medium cursor-pointer"
+                    >
+                      + {item.title}
+                    </button>
+                  ))}
               </div>
             </div>
-            <button
-              type="button"
-              disabled={isUploading}
-              onClick={() => handleTriggerFileInput('OTHER_PROOF', [])}
-              className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
-            >
-              Browse &amp; Batch Upload
-            </button>
-          </div>
+          )}
 
           {/* Compact Customer-Specific Document Checklist (No redundant giant upload cards) */}
           <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 space-y-2.5">
@@ -1281,24 +1421,75 @@ export default function DocumentIntelligenceModule() {
                             <div className="flex items-center gap-2.5">
                               <FileText className="w-4 h-4 text-[#2563EB] shrink-0" />
                               <div>
-                                <p className="font-semibold text-slate-900 truncate max-w-xs">{doc.name}</p>
+                                <div className="flex items-center gap-1.5">
+                                  <p className="font-semibold text-slate-900 truncate max-w-xs" title={doc.originalFilename || doc.name}>
+                                    {doc.originalFilename || doc.name}
+                                  </p>
+                                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                    v{doc.versionNumber || 1}
+                                  </span>
+                                  {doc.isDuplicate && (
+                                    <span
+                                      data-testid={`doc-duplicate-badge-${doc.id}`}
+                                      title={doc.duplicateOfDocId ? `Duplicate of ${doc.duplicateOfDocId}` : 'Duplicate file'}
+                                      className="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300"
+                                    >
+                                      DUPLICATE
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-[11px] text-slate-400 font-mono">
-                                  {doc.fileSize || '1.2 MB'} • {doc.pageCount || 1} pg • {formatDate(doc.uploadDate || doc.uploaded_at, true)}
+                                  {doc.fileSize || '—'} • {doc.pageCount || 1} pg • {formatDate(doc.uploadDate || doc.uploaded_at, true)}
                                 </p>
                               </div>
                             </div>
                           </td>
 
                           <td className="py-3 px-3">
-                            <span className="font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                              {DOCUMENT_CATEGORIES[doc.category]?.label || doc.category}
-                            </span>
+                            <div className="space-y-1">
+                              <span className="font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block">
+                                {DOCUMENT_CATEGORIES[doc.category]?.label || doc.category}
+                              </span>
+                              {doc.detectedDocumentType && (
+                                <div className="flex items-center gap-1 text-[10px] text-slate-500 font-mono">
+                                  <span>Detected: {doc.detectedDocumentType}</span>
+                                  {doc.isBackendSynced && (doc.classificationUncertain || doc.detectedDocumentType === 'UNCLASSIFIED') && (
+                                    <select
+                                      aria-label={`Override classification for ${doc.name}`}
+                                      disabled={overridingDocId === doc.id}
+                                      defaultValue=""
+                                      onChange={(e) => handleManualDocClassification(doc.id, e.target.value)}
+                                      className="ml-1 border border-amber-300 bg-amber-50 text-amber-900 rounded px-1 py-0.5 text-[10px]"
+                                    >
+                                      <option value="" disabled>Set type...</option>
+                                      <option value="FORM_16_PART_A">Form 16 Part A</option>
+                                      <option value="FORM_16_PART_B">Form 16 Part B</option>
+                                      <option value="FORM_16A">Form 16A</option>
+                                      <option value="FORM_26AS">Form 26AS</option>
+                                      <option value="AIS">AIS</option>
+                                      <option value="TIS">TIS</option>
+                                      <option value="BANK_STATEMENT">Bank Statement</option>
+                                      <option value="BANK_INTEREST_CERTIFICATE">Interest Cert</option>
+                                      <option value="FIXED_DEPOSIT_ADVICE">FD Advice</option>
+                                      <option value="SALARY_SLIP">Salary Slip</option>
+                                      <option value="GPF_STATEMENT">GPF Statement</option>
+                                      <option value="SUPPORTING_CERTIFICATE">Supporting Cert</option>
+                                    </select>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           </td>
 
                           <td className="py-3 px-3 font-mono text-[10px] text-slate-600">
                             <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-sans font-bold mr-1">
                               STORED
                             </span>
+                            {doc.isDuplicate && (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-sans font-semibold mr-1">
+                                Dup
+                              </span>
+                            )}
                             {doc.fileHashSha256 ? `${doc.fileHashSha256.substring(0, 8)}…` : 'Vault'}
                           </td>
 
@@ -1362,12 +1553,24 @@ export default function DocumentIntelligenceModule() {
                           <td className="py-3 px-4 text-right">
                             <div className="inline-flex items-center gap-1.5">
                               <button
+                                type="button"
                                 onClick={() => setSelectedDocForPreview(doc)}
                                 className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition-colors inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Eye className="w-3 h-3" />
                                 <span>Preview</span>
                               </button>
+                              {doc.isBackendSynced && (
+                                <button
+                                  type="button"
+                                  title="Download original uploaded file from local vault"
+                                  onClick={() => handleDownloadOriginalDoc(doc)}
+                                  className="px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Download className="w-3 h-3" />
+                                  <span>Original</span>
+                                </button>
+                              )}
                               <button
                                 onClick={() => handleDeleteDoc(doc.id)}
                                 title="Delete document from vault"
@@ -1528,9 +1731,13 @@ export default function DocumentIntelligenceModule() {
           onInspectCitation={(doc, citation, correction) =>
             setSelectedCitationForInspection({ doc, citation, correction })
           }
+          onDownloadExtractedJson={handleDownloadDocExtractedJson}
+          onDownloadExtractedExcel={handleDownloadDocExtractedExcel}
+          onDownloadOriginal={handleDownloadOriginalDoc}
+          onPreviewDoc={(doc) => setSelectedDocForPreview(doc)}
           onOpenAuthModal={() => setShowAuthModal(true)}
           onGoToVault={() => setActiveTab('VAULT')}
-          onProceedToRecon={() => navigate('/tax-reconciliation')}
+          onProceedToRecon={() => setActiveTab('VALIDATION')}
         />
       )}
 
@@ -1574,47 +1781,79 @@ export default function DocumentIntelligenceModule() {
             </div>
           )}
 
-          {Array.isArray(backendTaxComparison?.financialValidation?.findings) && backendTaxComparison.financialValidation.findings.length > 0 ? (
-            <div className="space-y-2.5">
-              {backendTaxComparison.financialValidation.findings.map((vf, i) => {
-                const st = String(vf.status || 'REVIEW').toUpperCase()
-                const isOk = st === 'PASSED'
-                return (
-                  <div
-                    key={vf.finding_code || i}
-                    className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      isOk ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200'
-                    }`}
-                  >
-                    <div className="text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}`}>
-                          {vf.finding_code || `VAL-${i + 1}`} • {st}
-                        </span>
-                        <strong className="text-slate-900">{vf.title}</strong>
+          {(() => {
+            const valFindings =
+              backendTaxComparison?.financialValidation?.findings ||
+              backendReconciliation?.validationSummary?.findings ||
+              []
+            if (Array.isArray(valFindings) && valFindings.length > 0) {
+              return (
+                <div className="space-y-2.5">
+                  {valFindings.map((vf, i) => {
+                    const st = String(vf.status || vf.classification || 'REVIEW').toUpperCase()
+                    const isOk = st === 'PASSED'
+                    const isBlock = st === 'BLOCKING_ISSUE' || st === 'MISMATCH' || st === 'MISSING_INFORMATION'
+                    return (
+                      <div
+                        key={vf.finding_code || vf.id || i}
+                        className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          isOk
+                            ? 'bg-emerald-50/50 border-emerald-200'
+                            : isBlock
+                            ? 'bg-rose-50/60 border-rose-200'
+                            : 'bg-amber-50/60 border-amber-200'
+                        }`}
+                      >
+                        <div className="text-xs">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                                isOk
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : isBlock
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-200 text-amber-900'
+                              }`}
+                            >
+                              {vf.finding_code || vf.id || `VAL-${i + 1}`} • {st}
+                            </span>
+                            <strong className="text-slate-900">{vf.title || vf.summary}</strong>
+                          </div>
+                          <p className="text-slate-600 text-[11.5px] mt-1">{vf.explanation || vf.detail}</p>
+                        </div>
+                        {vf.recommended_action && (
+                          <span className="text-[11px] font-semibold text-[#142B4A] bg-white px-2.5 py-1 rounded border border-slate-200 shrink-0">
+                            {vf.recommended_action}
+                          </span>
+                        )}
                       </div>
-                      <p className="text-slate-600 text-[11.5px] mt-1">{vf.explanation}</p>
-                    </div>
-                    {vf.recommended_action && (
-                      <span className="text-[11px] font-semibold text-[#142B4A] bg-white px-2.5 py-1 rounded border border-slate-200 shrink-0">
-                        {vf.recommended_action}
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="p-4 rounded-xl bg-[#F5F7FB] border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
-              <div>
+                    )
+                  })}
+                </div>
+              )
+            }
+            return (
+              <div className="p-4 rounded-xl bg-[#F5F7FB] border border-slate-200 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <p className="font-semibold text-[#142B4A]">
                   {activeClientDocs.length === 0
                     ? 'Awaiting documents in Vault before structural validation runs.'
                     : `${extractionSummaryStats.totalExtractedFields} field(s) extracted across ${activeClientDocs.length} document(s); ${extractionSummaryStats.duplicateLedgerCount} duplicate(s) flagged; ${extractionSummaryStats.missingChecklistCount} checklist item(s) pending.`}
                 </p>
+                {activeClientDocs.length > 0 && authSession?.access_token && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ayClean = String(effectiveAy || '2026-27').replace(/^AY\s*/i, '')
+                      await runClientReconciliation?.(activeClient.id, resolveEffectiveCaseId(), ayClean).catch(() => null)
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#10243E] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Run Financial Validation Now
+                  </button>
+                )}
               </div>
-            </div>
-          )}
+            )
+          })()}
         </div>
       )}
 
@@ -2031,65 +2270,55 @@ export default function DocumentIntelligenceModule() {
         </Modal>
       )}
 
-      {/* MODAL: DOCUMENT PREVIEW */}
+      {/* MODAL: DOCUMENT PREVIEW (REAL BACKEND PAGE & SPREADSHEET VIEWER) */}
       {selectedDocForPreview && (
         <Modal
           isOpen={!!selectedDocForPreview}
           onClose={() => setSelectedDocForPreview(null)}
-          title={`Document Preview: ${selectedDocForPreview.name}`}
-          subtitle={`${DOCUMENT_CATEGORIES[selectedDocForPreview.category]?.label || selectedDocForPreview.category} • ${selectedDocForPreview.fileSize || '1.2 MB'} • Assessment Year: ${effectiveAy}`}
-          maxWidth="max-w-3xl"
+          title={`Document Preview: ${selectedDocForPreview.originalFilename || selectedDocForPreview.name}`}
+          subtitle={`${DOCUMENT_CATEGORIES[selectedDocForPreview.category]?.label || selectedDocForPreview.category} • ${selectedDocForPreview.fileSize || '—'} • ${effectiveAy}`}
+          maxWidth="max-w-4xl"
         >
-          <div className="space-y-4 text-xs">
-            <div
-              data-testid="doc-preview-original-sheet"
-              className="cb-preserve-light bg-slate-100 p-6 rounded-xl border border-slate-300 min-h-[380px] flex flex-col justify-between font-mono relative overflow-hidden"
-            >
-              <div className="border-b border-slate-300 pb-3 mb-4 flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    {DOCUMENT_CATEGORIES[selectedDocForPreview.category]?.label || selectedDocForPreview.category}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Government of India — Income Tax Department</p>
-                </div>
-                <span className="text-[11px] bg-slate-200 px-2 py-0.5 rounded text-slate-700 font-bold">
-                  PAGE 1 OF {selectedDocForPreview.pageCount || 1}
-                </span>
+          <div className="space-y-4 text-xs" data-testid="doc-preview-original-sheet">
+            {selectedDocForPreview.isBackendSynced ? (
+              <div className="max-h-[540px] overflow-hidden rounded-xl border border-slate-200">
+                <WorkbenchSourceViewer documents={[selectedDocForPreview]} selectedField={null} />
               </div>
-
-              <div className="space-y-3 bg-white p-5 rounded-lg border border-slate-200 shadow-inner">
-                <div className="flex justify-between border-b pb-1.5">
-                  <span className="text-slate-500">Taxpayer Legal Name:</span>
-                  <span className="font-bold text-slate-900">{activeClient.name}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1.5">
-                  <span className="text-slate-500">PAN of Assessee:</span>
-                  <span className="font-bold text-slate-900">{activeClient.pan}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1.5">
-                  <span className="text-slate-500">Assessment Year:</span>
-                  <span className="font-bold text-blue-700">{effectiveAy}</span>
-                </div>
-                <div className="flex justify-between border-b pb-1.5">
-                  <span className="text-slate-500">CA Review Status:</span>
-                  <span className="font-bold text-emerald-700">{selectedDocForPreview.caReviewStatus || 'PENDING_REVIEW'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Private Storage Integrity:</span>
-                  <span className="text-slate-600 text-[10px]">
-                    {selectedDocForPreview.fileHashSha256
-                      ? `SHA-256 Verified (${selectedDocForPreview.fileHashSha256.substring(0, 16)}...)`
-                      : 'Secure Private Sandbox'}
-                  </span>
-                </div>
+            ) : (
+              <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 text-center text-slate-600">
+                Sign in and upload this document to the local vault to inspect its rendered PDF pages and source tables.
               </div>
+            )}
 
-              <div className="mt-4 text-center text-slate-400 text-[11px]">
-                Preview rendered safely from verified document record. Original files preserved in private storage.
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedDocForPreview.isBackendSynced && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadOriginalDoc(selectedDocForPreview)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download Original</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadDocExtractedJson(selectedDocForPreview)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold cursor-pointer"
+                    >
+                      Extracted JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadDocExtractedExcel(selectedDocForPreview)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold cursor-pointer"
+                    >
+                      Extracted Excel
+                    </button>
+                  </>
+                )}
               </div>
-            </div>
-
-            <div className="flex justify-end pt-2">
               <button
                 onClick={() => setSelectedDocForPreview(null)}
                 className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"

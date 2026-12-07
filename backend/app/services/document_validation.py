@@ -421,6 +421,7 @@ def resolve_client_documents_for_engine(
     f26as_followup: Optional[Dict[str, Any]] = None
     ais_norm: Optional[Dict[str, Any]] = None
     tis_norm: Optional[Dict[str, Any]] = None
+    form_16a_docs: List[Dict[str, Any]] = []
     business_data: Optional[Dict[str, Any]] = None
     gst_data: Optional[Dict[str, Any]] = None
     bank_data: Optional[Dict[str, Any]] = None
@@ -481,8 +482,9 @@ def resolve_client_documents_for_engine(
             else:
                 seen_sha[d.file_hash_sha256] = d
 
-        subtype = str(eff_raw.get("document_subtype") or "") if isinstance(eff_raw, dict) else ""
-        norm_fin = dict(eff_raw.get("normalized_financials") or {}) if isinstance(eff_raw, dict) else {}
+        eff_nf = dict(eff_raw.get("normalized_financials") or {}) if isinstance(eff_raw, dict) else {}
+        subtype = str(eff_nf.get("document_subtype") or eff_raw.get("document_subtype") or "") if isinstance(eff_raw, dict) else ""
+        norm_fin = eff_nf
         fp = eff_raw.get("ledger_fingerprint") if isinstance(eff_raw, dict) else None
         if fp and subtype in ("SALES_REGISTER", "EXPENSE_LEDGER", "INVOICE_REGISTER", "BANK_TRANSACTIONS"):
             fp_key = f"{subtype}:{fp}"
@@ -552,7 +554,12 @@ def resolve_client_documents_for_engine(
             continue
 
         # Merge Form 16 Part A + Part B cleanly without overwriting one with the other
-        if cat_canon == "FORM_16" or subtype in ("FORM_16_PART_A", "FORM_16_PART_B"):
+        # Never classify Form 16A non-salary certificates as salary TDS
+        if subtype == "FORM_16A" or (isinstance(eff_raw, dict) and eff_raw.get("tds_classification") == "NON_SALARY"):
+            if isinstance(eff_raw.get("form_16a"), dict):
+                form_16a_docs.append({"doc_id": d.id, "filename": d.filename, **eff_raw["form_16a"]})
+            originals.setdefault("FORM_16A", []).append(orig_raw) if isinstance(originals.get("FORM_16A"), list) else originals.__setitem__("FORM_16A", [orig_raw])
+        elif cat_canon == "FORM_16" or subtype in ("FORM_16_PART_A", "FORM_16_PART_B"):
             cand_norm = normalize_form16_payload(eff_raw, corr_keys)
             cand_orig = normalize_form16_payload(orig_raw)
             if f16_norm is None:
@@ -565,13 +572,11 @@ def resolve_client_documents_for_engine(
                 if _to_float((cand_norm.get("part_a") or {}).get("total_tax_deposited")) > 0 and _to_float((f16_norm.get("part_a") or {}).get("total_tax_deposited")) == 0.0:
                     f16_norm["part_a"] = cand_norm["part_a"]
                     f16_orig["part_a"] = cand_orig.get("part_a") or {}
-                if isinstance(eff_raw.get("form_16a"), dict):
-                    f16_norm.setdefault("form_16a_certificates", []).append(eff_raw["form_16a"])
             originals["FORM_16"] = f16_orig
         elif cat_canon == "FORM_26AS" or subtype in ("FORM_26AS", "CORRECTED_FORM_26AS"):
             cand_norm = normalize_form26as_payload(eff_raw, corr_keys)
             cand_orig = normalize_form26as_payload(orig_raw)
-            if subtype == "CORRECTED_FORM_26AS" or f26as_norm is not None:
+            if subtype == "CORRECTED_FORM_26AS" or bool(eff_raw.get("is_corrected_statement")) or f26as_norm is not None:
                 f26as_followup = {
                     "doc_id": d.id,
                     "filename": d.filename,
@@ -596,7 +601,17 @@ def resolve_client_documents_for_engine(
             if ais_norm is None:
                 ais_norm = normalize_ais_payload(eff_raw)
                 originals["AIS_TIS"] = normalize_ais_payload(orig_raw)
-        elif cat_canon == "BUSINESS_RECORD" or subtype in ("PROFIT_LOSS", "SALES_REGISTER", "EXPENSE_LEDGER", "INVOICE_REGISTER", "BALANCE_SHEET", "FREELANCE_INVOICES"):
+        elif subtype in ("PROFIT_LOSS", "SALES_REGISTER", "EXPENSE_LEDGER", "INVOICE_REGISTER", "BALANCE_SHEET", "FREELANCE_INVOICES") or (
+            cat_canon == "BUSINESS_RECORD"
+            and subtype not in (
+                "AGRICULTURAL_SALE_RECEIPT",
+                "FARM_EXPENSE_BILL",
+                "FARM_DECLARATION",
+                "AGRICULTURAL_LAND_RECORD",
+                "PURCHASE_INVOICE",
+                "EXPENSE_BILL",
+            )
+        ):
             if business_data is None:
                 business_data = dict(eff_raw)
                 originals["BUSINESS_RECORD"] = orig_raw
@@ -605,10 +620,13 @@ def resolve_client_documents_for_engine(
                 for k, v in eff_raw.items():
                     if k in ("revenue", "sales_turnover", "total_expenses", "book_profit", "invoice_total", "total_assets", "total_liabilities_and_equity", "receivables", "current_year_pbt") and v is not None:
                         business_data.setdefault(k, v)
-        elif cat_canon == "GST_RETURN" or subtype == "GST_SUMMARY":
-            gst_data = eff_raw
-            originals["GST_RETURN"] = orig_raw
-        elif cat_canon == "BANK_STATEMENT" or subtype in ("BANK_RECEIPTS_SUMMARY", "BANK_TRANSACTIONS"):
+        elif subtype in ("GST_SUMMARY", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY") or (
+            cat_canon == "GST_RETURN" and subtype not in ("PURCHASE_INVOICE", "GST_PURCHASE_BILL", "GST_PAYMENT_RECEIPT", "FARM_EXPENSE_BILL")
+        ):
+            if gst_data is None or subtype in ("GST_SUMMARY", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY"):
+                gst_data = eff_raw
+                originals["GST_RETURN"] = orig_raw
+        elif cat_canon == "BANK_STATEMENT" or subtype in ("BANK_RECEIPTS_SUMMARY", "BANK_TRANSACTIONS", "BANK_STATEMENT"):
             if bank_data is None:
                 bank_data = dict(eff_raw)
                 originals["BANK_STATEMENT"] = orig_raw
@@ -692,6 +710,7 @@ def resolve_client_documents_for_engine(
 
     return {
         "f16_data": f16_norm,
+        "f16a_data": form_16a_docs,
         "f26as_data": f26as_norm,
         "f26as_followup": f26as_followup,
         "ais_data": ais_norm,
@@ -839,10 +858,12 @@ def derive_validated_tax_inputs_from_db(
     decl_entry = (by_sub.get("TAXPAYER_DECLARATION") or [None])[-1]
     rent_entry = (by_sub.get("RENT_STATEMENT") or [None])[-1]
     muni_entry = (by_sub.get("MUNICIPAL_TAX_RECEIPT") or [None])[-1]
-    int_cert_entry = (by_sub.get("INTEREST_CERTIFICATE") or [None])[-1]
+    int_cert_entry = (by_sub.get("INTEREST_CERTIFICATE") or by_sub.get("BANK_INTEREST_CERTIFICATE") or [None])[-1]
+    fd_advice_entry = (by_sub.get("FIXED_DEPOSIT_ADVICE") or [None])[-1]
+    gpf_entry = (by_sub.get("GPF_STATEMENT") or [None])[-1]
     loan_entry = (by_sub.get("LOAN_CONFIRMATION") or [None])[-1]
     fam_entry = (by_sub.get("FAMILY_TRANSFER_CONFIRMATION") or [None])[-1]
-    bank_tx_entry = (by_sub.get("BANK_TRANSACTIONS") or [None])[-1]
+    bank_tx_entry = (by_sub.get("BANK_TRANSACTIONS") or by_sub.get("BANK_STATEMENT") or [None])[-1]
     bank_sum_entry = (by_sub.get("BANK_RECEIPTS_SUMMARY") or [None])[-1]
 
     # Business / Corporate P&L financials
@@ -898,29 +919,78 @@ def derive_validated_tax_inputs_from_db(
     bs_liab_eq = _to_float(bs_nf.get("total_liabilities_and_equity")) + revenue_adj if bs_entry else None
     bs_current_pbt = effective_book_profit if (bs_entry and effective_book_profit is not None) else bs_nf.get("current_year_pbt")
 
-    # Freelance / Student Professional Receipts + Conditional 44ADA Election
+    # Aggregate V3 individual invoice/expense/receipt/farm documents cleanly without double counting
+    def _unique_by_ref(entries: List[Dict[str, Any]], ref_keys: Tuple[str, ...]) -> List[Dict[str, Any]]:
+        seen: Dict[str, Dict[str, Any]] = {}
+        fallback: List[Dict[str, Any]] = []
+        for ent in entries:
+            nf = ent.get("normalized") or {}
+            ref_val = next((str(nf.get(k)).strip().upper() for k in ref_keys if nf.get(k)), None)
+            if ref_val:
+                seen[ref_val] = ent
+            else:
+                fallback.append(ent)
+        return list(seen.values()) + fallback
+
+    fee_inv_entries = _unique_by_ref(by_sub.get("PROFESSIONAL_FEE_INVOICE") or [], ("invoice_number",))
+    fee_inv_total = round(
+        sum(_to_float((e.get("normalized") or {}).get("taxable_amount") or (e.get("normalized") or {}).get("invoice_total")) for e in fee_inv_entries),
+        2,
+    )
+    exp_inv_entries = _unique_by_ref(
+        (by_sub.get("EXPENSE_BILL") or []) + (by_sub.get("PURCHASE_INVOICE") or []),
+        ("invoice_number",),
+    )
+    prof_expense_bills_total = round(
+        sum(_to_float((e.get("normalized") or {}).get("taxable_amount") or (e.get("normalized") or {}).get("invoice_total")) for e in exp_inv_entries),
+        2,
+    )
+    sales_inv_entries = _unique_by_ref(by_sub.get("SALES_INVOICE") or [], ("invoice_number",))
+    sales_inv_total = round(
+        sum(_to_float((e.get("normalized") or {}).get("taxable_amount") or (e.get("normalized") or {}).get("invoice_total")) for e in sales_inv_entries),
+        2,
+    )
+
+    f16a_list = bundle.get("f16a_data") or []
+    f16a_194j_paid = round(
+        sum(_to_float(c.get("amount_paid_credited")) for c in f16a_list if "194J" in str(c.get("section") or "").upper()),
+        2,
+    )
+    f16a_194j_tds = round(
+        sum(_to_float(c.get("tax_deposited") or c.get("tax_deducted")) for c in f16a_list if "194J" in str(c.get("section") or "").upper()),
+        2,
+    )
+
     stu_rec_recon = row_map.get("row-student-receipts")
     freelance_total = _to_float(freelance_entry["normalized"].get("invoice_total")) if freelance_entry else 0.0
+    if freelance_total == 0.0 and fee_inv_total > 0 and not pnl_entry:
+        freelance_total = fee_inv_total
     declared_consulting = _to_float(decl_entry["normalized"].get("declared_consulting_receipts")) if decl_entry else 0.0
     if prof_receipts == 0.0:
         if stu_rec_recon and stu_rec_recon["is_resolved"] and stu_rec_recon["resolved_value"] is not None:
             prof_receipts = stu_rec_recon["resolved_value"]
         elif freelance_total > 0 and (
-            not declared_consulting or (freelance_entry and freelance_entry.get("ca_review_status") == "VERIFIED")
+            not declared_consulting
+            or (freelance_entry and freelance_entry.get("ca_review_status") == "VERIFIED")
+            or bool(fee_inv_entries)
         ):
             prof_receipts = freelance_total
+        elif f16a_194j_paid > 0:
+            prof_receipts = f16a_194j_paid
         elif declared_consulting > 0:
             prof_receipts = declared_consulting
-        elif freelance_total > 0:
-            prof_receipts = freelance_total
 
     discovery = (client_profile or {}).get("intake_discovery") or {}
     biz_disc = discovery.get("businessProfession") or {}
     pres_election = str(biz_disc.get("presumptiveElection") or "").upper()
     ca_pres_validated = bool(biz_disc.get("caPresumptiveValidated"))
+    has_actual_prof_expenses = prof_expense_bills_total > 0 and pres_election != "44ADA" and not ca_pres_validated
     is_44ada_active = bool(
-        (prof_receipts > 0 and any(str(i.get("section", "")).upper() == "194J" for i in (f26as.get("tds_non_salary_part_b") or [])))
-        or (prof_receipts > 0 and pres_election == "44ADA" and ca_pres_validated)
+        not has_actual_prof_expenses
+        and (
+            (prof_receipts > 0 and any(str(i.get("section", "")).upper() == "194J" for i in (f26as.get("tds_non_salary_part_b") or [])))
+            or (prof_receipts > 0 and pres_election == "44ADA" and ca_pres_validated)
+        )
     )
 
     biz_pgbp_profit = 0.0
@@ -952,38 +1022,70 @@ def derive_validated_tax_inputs_from_db(
     if "row-44ad-profit" in row_map and row_map["row-44ad-profit"]["is_resolved"] and row_map["row-44ad-profit"]["resolved_value"] is not None:
         biz_pgbp_profit = row_map["row-44ad-profit"]["resolved_value"]
 
-    if prof_receipts > 0:
-        income_pgbp = round(prof_receipts * 0.50, 2) if is_44ada_active else round(prof_receipts, 2)
+    if (occupation_profile or "").upper() == "FARMER":
+        income_pgbp = 0.0
+    elif prof_receipts > 0 and not pnl_entry:
+        if is_44ada_active:
+            income_pgbp = round(prof_receipts * 0.50, 2)
+        elif has_actual_prof_expenses:
+            income_pgbp = round(max(0.0, prof_receipts - prof_expense_bills_total), 2)
+        else:
+            income_pgbp = round(prof_receipts, 2)
     else:
         income_pgbp = round(biz_pgbp_profit, 2)
 
-    # 3. Head 5: Other Sources (Savings Interest + Dividend; strictly exclude financing loans & separate family gifts)
+    # 3. Head 5: Other Sources (Savings Interest + FD Interest + Dividend; strictly exclude FD principals, loans & separate family gifts)
     bank_int = _to_float(
         (bank_sum_entry["normalized"].get("savings_interest") if bank_sum_entry else None)
         or (bank_tx_entry["normalized"].get("savings_interest") if bank_tx_entry else None)
+        or (bank_tx_entry["effective"].get("savings_interest_credits_identified") if bank_tx_entry else None)
         or bank_doc.get("savings_interest_credited")
+        or bank_doc.get("savings_interest_credits_identified")
     )
-    decl_int = _to_float(decl_entry["normalized"].get("declared_interest")) if decl_entry else 0.0
-    cert_int = _to_float(int_cert_entry["normalized"].get("savings_interest")) if int_cert_entry else 0.0
-    savings_interest = cert_int if (int_cert_entry and int_cert_entry.get("ca_review_status") == "VERIFIED") else (bank_int or decl_int)
+    farm_decl_entry = (by_sub.get("FARM_DECLARATION") or [None])[-1]
+    decl_int = _to_float(
+        (decl_entry["normalized"].get("declared_interest") if decl_entry else None)
+        or (farm_decl_entry["normalized"].get("declared_interest") if farm_decl_entry else None)
+    )
+    cert_sav = _to_float(
+        (int_cert_entry["normalized"].get("savings_interest") if int_cert_entry else None)
+        or (int_cert_entry["effective"].get("savings_interest_total") if int_cert_entry else None)
+    )
+    cert_fd = _to_float(
+        (int_cert_entry["effective"].get("fd_gross_interest") if int_cert_entry else None)
+        or (fd_advice_entry["effective"].get("fy_gross_interest") if fd_advice_entry else None)
+    )
+    savings_interest = cert_sav if cert_sav > 0 else (bank_int or decl_int)
+    fd_interest = _to_float(bank_doc.get("fd_interest_credited")) or cert_fd
     dividend_income = _to_float(cg_doc.get("dividend_income"))
     ais_sav = 0.0
+    ais_fd = 0.0
     ais_div = 0.0
     for item in ais.get("items") or []:
-        code = item.get("info_code", "")
-        cat = item.get("category", "")
-        if code == "INT-SAV" or "Interest" in cat:
+        code = str(item.get("info_code", "") or "").upper()
+        cat = str(item.get("category", "") or "")
+        cat_low = cat.lower()
+        # Avoid double counting AIS SFT rows that explicitly overlap with TDS-194A / INT-TD
+        if "sft" in code.lower() and (item.get("overlaps_with") or "deposit" in cat_low or "term" in cat_low):
+            continue
+        if code in ("TDS-194A", "INT-TD") or "term deposit" in cat_low or "fixed deposit" in cat_low or "194a" in cat_low:
+            ais_fd += _to_float(item.get("taxable_amount"))
+        elif code == "INT-SAV" or "saving" in cat_low or ("interest" in cat_low and not code.startswith("TDS-194")):
             ais_sav += _to_float(item.get("taxable_amount"))
-        elif code == "DIV-001" or "Dividend" in cat:
+        elif code == "DIV-001" or "dividend" in cat_low:
             ais_div += _to_float(item.get("taxable_amount"))
     if ais_sav > 0 and not (decl_int > 0 and savings_interest == decl_int):
         savings_interest = ais_sav
+    if ais_fd > 0 and fd_interest == 0.0:
+        fd_interest = ais_fd
     if ais_div > 0:
         dividend_income = ais_div
 
     for rk_int in ("row-shop-interest", "row-ais-savings-interest"):
         if rk_int in row_map and row_map[rk_int]["is_resolved"] and row_map[rk_int]["resolved_value"] is not None:
             savings_interest = row_map[rk_int]["resolved_value"]
+    if "row-fd-interest" in row_map and row_map["row-fd-interest"]["is_resolved"] and row_map["row-fd-interest"]["resolved_value"] is not None:
+        fd_interest = row_map["row-fd-interest"]["resolved_value"]
     if "row-ais-dividend" in row_map and row_map["row-ais-dividend"]["is_resolved"] and row_map["row-ais-dividend"]["resolved_value"] is not None:
         dividend_income = row_map["row-ais-dividend"]["resolved_value"]
 
@@ -991,12 +1093,34 @@ def derive_validated_tax_inputs_from_db(
         (loan_entry["normalized"].get("loan_principal_credited") if loan_entry else None)
         or (bank_sum_entry["normalized"].get("loan_receipts") if bank_sum_entry else None)
         or (bank_tx_entry["normalized"].get("loan_receipts") if bank_tx_entry else None)
+        or (bank_tx_entry["effective"].get("loan_credits_identified") if bank_tx_entry else None)
     )
     family_transfer_separate = _to_float(
         (fam_entry["normalized"].get("family_transfer_amount") if fam_entry else None)
         or (bank_sum_entry["normalized"].get("family_support_transfer") if bank_sum_entry else None)
         or (bank_tx_entry["normalized"].get("family_support_transfer") if bank_tx_entry else None)
+        or (bank_tx_entry["effective"].get("family_gift_credits_identified") if bank_tx_entry else None)
     )
+    fd_principal_excluded = _to_float(
+        (fd_advice_entry["effective"].get("principal_amount") if fd_advice_entry else None)
+        or bank_doc.get("non_income_fd_principal_transfers")
+    )
+
+    # Agricultural Land, Produce Receipts & Cultivation Cost Separation (Customer 5 / Sec 10(1))
+    agri_sale_entries = _unique_by_ref(by_sub.get("AGRICULTURAL_SALE_RECEIPT") or [], ("receipt_reference",))
+    agri_exp_entries = _unique_by_ref(by_sub.get("FARM_EXPENSE_BILL") or [], ("invoice_number",))
+    land_entries = by_sub.get("AGRICULTURAL_LAND_RECORD") or []
+    agri_gross = round(sum(_to_float((e.get("normalized") or {}).get("gross_sale_value")) for e in agri_sale_entries), 2)
+    agri_mkt = round(sum(_to_float((e.get("normalized") or {}).get("market_charges")) for e in agri_sale_entries), 2)
+    agri_cult = round(
+        sum(_to_float((e.get("normalized") or {}).get("taxable_amount") or (e.get("normalized") or {}).get("invoice_total")) for e in agri_exp_entries),
+        2,
+    )
+    if agri_gross == 0.0 and farm_decl_entry:
+        agri_gross = _to_float(farm_decl_entry["normalized"].get("declared_crop_gross_sales"))
+        agri_mkt = _to_float(farm_decl_entry["normalized"].get("declared_market_charges"))
+        agri_cult = _to_float(farm_decl_entry["normalized"].get("declared_cultivation_expense"))
+    net_agri_income = round(max(0.0, agri_gross - agri_mkt - agri_cult), 2) if agri_gross > 0 else 0.0
 
     # 4. Head 4: Capital Gains & Head 2: House Property
     stcg_111a = _to_float(cg_doc.get("stcg_111a"))
@@ -1007,9 +1131,17 @@ def derive_validated_tax_inputs_from_db(
     if "row-ais-capital-gains" in row_map and row_map["row-ais-capital-gains"]["is_resolved"] and row_map["row-ais-capital-gains"]["resolved_value"] is not None:
         stcg_111a = row_map["row-ais-capital-gains"]["resolved_value"]
 
+    rent_receipt_entries = _unique_by_ref(by_sub.get("RENT_RECEIPT") or [], ("reference",))
+    rent_receipts_total = round(
+        sum(_to_float((e.get("normalized") or {}).get("receipt_amount")) for e in rent_receipt_entries),
+        2,
+    )
+    rent_agmt_entry = (by_sub.get("RENT_AGREEMENT") or [None])[-1]
     hp_income = 0.0
     hp_gross_rent = _to_float(
         (rent_entry["normalized"].get("annual_gross_rent") if rent_entry else None)
+        or (rent_receipts_total if rent_receipts_total > 0 else None)
+        or (rent_agmt_entry["normalized"].get("annual_gross_rent") if rent_agmt_entry else None)
         or (decl_entry["normalized"].get("declared_gross_rent") if decl_entry else None)
         or prop_doc.get("annual_rent_received")
     )
@@ -1036,11 +1168,12 @@ def derive_validated_tax_inputs_from_db(
     elif loan_int_24b > 0:
         hp_income = -min(loan_int_24b, 200000.0)
 
-    total_other_sources = savings_interest + dividend_income
+    total_other_sources = savings_interest + fd_interest + dividend_income
     gross_total_income = income_salaries + hp_income + income_pgbp + stcg_111a + ltcg_112a + total_other_sources
 
-    # 5. Chapter VI-A Deductions (from validated Form 16 Part B + Investment Proofs)
-    sec_80c = max(_to_float(part_b.get("deductions_80c")), _to_float(inv_doc.get("sec_80c_amount")), _to_float(prop_doc.get("principal_repaid_80c")))
+    # 5. Chapter VI-A Deductions (from validated Form 16 Part B + GPF + Investment Proofs)
+    gpf_sub = _to_float((gpf_entry["effective"].get("total_subscription") if gpf_entry else None))
+    sec_80c = max(_to_float(part_b.get("deductions_80c")), _to_float(inv_doc.get("sec_80c_amount")), _to_float(prop_doc.get("principal_repaid_80c")), gpf_sub)
     sec_80ccd = max(_to_float(part_b.get("deductions_80ccd_1b")), _to_float(inv_doc.get("sec_80ccd_1b_nps")))
     sec_80d = max(_to_float(part_b.get("deductions_80d")), _to_float(inv_doc.get("sec_80d_amount")))
     sec_80tta = min(savings_interest, 10000.0) if savings_interest > 0 else 0.0
@@ -1072,19 +1205,28 @@ def derive_validated_tax_inputs_from_db(
     if "row-tds-194j" in row_map:
         non_sal_tds_credit += row_map["row-tds-194j"]["resolved_value"]
     else:
-        non_sal_tds_credit += sum(
+        f26as_194j_sum = sum(
             _to_float(i.get("total_tax_deposited"))
             for i in (f26as.get("tds_non_salary_part_b") or [])
             if str(i.get("section", "")) == "194J"
         )
+        non_sal_tds_credit += (f26as_194j_sum if f26as_194j_sum > 0 else f16a_194j_tds)
     if "row-tds-194a" in row_map:
         non_sal_tds_credit += row_map["row-tds-194a"]["resolved_value"]
     else:
-        non_sal_tds_credit += sum(
+        f26as_non_194j = sum(
             _to_float(i.get("total_tax_deposited"))
             for i in (f26as.get("tds_non_salary_part_b") or [])
             if str(i.get("section", "")) != "194J"
         )
+        if f26as_non_194j > 0:
+            non_sal_tds_credit += f26as_non_194j
+        elif bundle.get("f16a_data"):
+            non_sal_tds_credit += sum(
+                _to_float(c.get("tax_deposited") or c.get("tax_deducted"))
+                for c in bundle.get("f16a_data") or []
+                if "194J" not in str(c.get("section") or "").upper()
+            )
 
     prepaid_tds = sal_tds_credit + non_sal_tds_credit
     if prepaid_tds == 0.0 and _to_float(f26as.get("effective_total_tds_credit")) > 0:
@@ -1123,6 +1265,7 @@ def derive_validated_tax_inputs_from_db(
         ltcg_112a=ltcg_112a,
         total_capital_gains=stcg_111a + ltcg_112a,
         savings_interest=savings_interest,
+        fd_interest=fd_interest,
         dividend_income=dividend_income,
         total_other_sources=total_other_sources,
         gross_total_income=gross_total_income,
@@ -1151,19 +1294,45 @@ def derive_validated_tax_inputs_from_db(
         },
         "financial_validation": financial_validation,
         "business_financials": {
-            "gross_revenue": effective_rev,
+            "gross_revenue": effective_rev or (prof_receipts if prof_receipts > 0 else (sales_inv_total if sales_inv_total > 0 else 0.0)),
             "gross_professional_receipts": prof_receipts,
-            "base_revenue": base_rev,
+            "base_revenue": base_rev or sales_inv_total,
             "revenue_adjustment": revenue_adj,
-            "total_expenses": base_exp,
-            "has_actual_books": bool(pnl_entry is not None or base_exp > 0 or bs_entry is not None),
-            "book_profit": effective_book_profit if (pnl_entry is not None or base_exp > 0) else None,
+            "total_expenses": base_exp if base_exp > 0 else prof_expense_bills_total,
+            "has_actual_books": bool(pnl_entry is not None or base_exp > 0 or bs_entry is not None or has_actual_prof_expenses),
+            "book_profit": effective_book_profit if (pnl_entry is not None or base_exp > 0) else (income_pgbp if has_actual_prof_expenses else None),
             "expense_breakdown": expense_breakdown,
-            "gst_taxable_supplies": _to_float(gst_entry["normalized"].get("gst_taxable_supplies")) if gst_entry else None,
+            "gst_taxable_supplies": _to_float(gst_entry["normalized"].get("gst_taxable_supplies")) if gst_entry else (_to_float(gst_doc.get("taxable_turnover")) or None),
             "unposted_invoice_total": unposted_amt or None,
             "illustrative_44ada_profit": round(prof_receipts * 0.50, 2) if prof_receipts > 0 else None,
             "is_44ada_elected_and_confirmed": is_44ada_active,
         },
+        "agricultural_financials": (
+            {
+                "has_land_cultivation_evidence": bool(land_entries),
+                "land_holding_hectares": (land_entries[-1]["normalized"].get("holding_hectares") if land_entries else None),
+                "gross_agricultural_receipts": agri_gross,
+                "market_charges": agri_mkt,
+                "cultivation_expenses": agri_cult,
+                "net_agricultural_income": net_agri_income,
+                "non_agricultural_income": round(gross_total_income, 2),
+                "crop_loan_excluded": loan_excluded if loan_excluded > 0 else None,
+                "sec_10_1_exemption_status": (
+                    "EXEMPT_US_10_1_SUBJECT_TO_CA_LAND_VERIFICATION"
+                    if (land_entries and agri_gross > 0)
+                    else "UNVERIFIED_PENDING_LAND_CULTIVATION_EVIDENCE"
+                ),
+                "partial_integration_applicable": bool(net_agri_income > 5000.0 and gross_total_income > 400000.0),
+                "mandatory_filing_triggered": bool(gross_total_income > 400000.0 or prepaid_tds > 0),
+                "filing_obligation_note": (
+                    "Non-agricultural income does not exceed basic exemption ceiling; rate aggregation (partial integration) does not trigger tax. Verify Section 139(1) seventh proviso criteria before concluding no return is required (ITR-2 if filed because net agricultural income > Rs 5,000)."
+                    if gross_total_income <= 400000.0
+                    else "Non-agricultural income exceeds basic exemption limit with net agricultural income > Rs 5,000; apply partial integration under ITR-2."
+                ),
+            }
+            if (agri_gross > 0 or land_entries or farm_decl_entry)
+            else {}
+        ),
         "balance_sheet_financials": {
             "fixed_assets": bs_nf.get("fixed_assets"),
             "receivables": bs_receivables,
@@ -1186,6 +1355,7 @@ def derive_validated_tax_inputs_from_db(
         "classified_non_revenue_items": {
             "loan_receipt_excluded_from_income": loan_excluded if loan_excluded > 0 else None,
             "family_transfer_separate": family_transfer_separate if family_transfer_separate > 0 else None,
+            "fd_principal_transfer_non_income": fd_principal_excluded if fd_principal_excluded > 0 else None,
         },
         "income_summary": income_model.model_dump(),
         "deductions_summary": deductions_model.model_dump(),

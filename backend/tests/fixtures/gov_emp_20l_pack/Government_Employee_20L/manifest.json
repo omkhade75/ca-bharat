@@ -1,0 +1,157 @@
+{
+  "case_id": "GOV-SAL-001",
+  "synthetic": true,
+  "documents": [
+    {
+      "path": "follow_up/04_Form_26AS_Corrected.pdf",
+      "pages": 2,
+      "sha256": "654bc51c5bae5d1feeaf2bcd1079b4a03ab93b0c3013bf974fb766ff102888f1",
+      "role": "source_follow_up"
+    },
+    {
+      "path": "follow_up/Payroll_TDS_Correction_Note.pdf",
+      "pages": 1,
+      "sha256": "86b33dbe91a06b5fef5753a30dc9a5ac63fa47acfb224d520c2e649483b8326f",
+      "role": "source_follow_up"
+    },
+    {
+      "path": "onboarding/Client_Intake_and_Document_Checklist.pdf",
+      "pages": 2,
+      "sha256": "4c8c5989a58bf75896ec0b8084ed2fa9bc87d87ccb219c9aa37300c5bc9a1824",
+      "role": "onboarding"
+    },
+    {
+      "path": "upload_first/01_Form_16_Part_A.pdf",
+      "pages": 2,
+      "sha256": "2a98d5f4d058f35ed53b7f0f43a91ef792ed4fa0a66e0daa3a0853d993e6ff05",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/02_Form_16_Part_B.pdf",
+      "pages": 3,
+      "sha256": "16b72ee7763633d7847f24029ccba9acaa084876aa49052521a70ba84bd0c7d4",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/03_Form_16A_Bank_Interest_Q4.pdf",
+      "pages": 2,
+      "sha256": "fa81460deb4f82bd06e86a6894e4019755831fea2ae0ec14eeb68c70b5a53852",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/04_Form_26AS_Initial.pdf",
+      "pages": 2,
+      "sha256": "a71525fb54068c09f1e9c0777f2a6935ea3d5a9c854c9ea18f55744c67810e81",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/05_AIS.pdf",
+      "pages": 1,
+      "sha256": "82180e1f83a16fcbd1e5ed5b71183bddf8c3cf720bc0a155197d38840aa89391",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/06_TIS.pdf",
+      "pages": 1,
+      "sha256": "2dcd725d01c81ec6b4801633d4413f705950fbc5ad41b8bfb9336f4273546585",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/07_Bank_Statement_Full_Year.pdf",
+      "pages": 3,
+      "sha256": "29597bdcd557d707f5acb538d88a35facf43576a23e8388efaba35340d7e357a",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/08_Bank_Interest_Certificate.pdf",
+      "pages": 1,
+      "sha256": "424fa44f298325328a992b0c5dd66846d1d167facb74100de32444876eea10a0",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/09_Fixed_Deposit_Advice.pdf",
+      "pages": 1,
+      "sha256": "61d1ededd63d6f10bd11a616a3a68361508398be98851adf570905a12de524fd",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/10_GPF_Contribution_Statement.pdf",
+      "pages": 1,
+      "sha256": "4ddf75dd823107d9afa8cb70f2fddd7375c0506f7cf89a8dd6543b171cda42f8",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/01_PaySlip_2025-04.pdf",
+      "pages": 1,
+      "sha256": "3f5b1b863ba760dc53c7b7c23655c7273c8b2f8d29e3f7db0c76bbf61f6f25a9",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/02_PaySlip_2025-05.pdf",
+      "pages": 1,
+      "sha256": "081174dad2c20a3544422eeb96be0ec487b6ba3d943cc390cacbadb3da3a849e",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/03_PaySlip_2025-06.pdf",
+      "pages": 1,
+      "sha256": "d258839f12fd53b4ec4743e4b72c90aa5cd56bce42a7a54abc80d9c9eee509b2",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/04_PaySlip_2025-07.pdf",
+      "pages": 1,
+      "sha256": "7ead59ee6b0034ab38733b835af038e8f0679718ed871951391de3c48377cb90",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/05_PaySlip_2025-08.pdf",
+      "pages": 1,
+      "sha256": "88c71a9eebaef1c51fba9974a53cf993a4345ffd9cd844a24115f0682d0a12c5",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/06_PaySlip_2025-09.pdf",
+      "pages": 1,
+      "sha256": "a63e24b72e62f0e03269104af7d6e71134d25a9641c24d66f64580f6da36f223",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/07_PaySlip_2025-10.pdf",
+      "pages": 1,
+      "sha256": "8ab7b7e4853c8f8a38ae04f4e6c02ec171b5b9ae7dbec953e08c256d5605bd74",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/08_PaySlip_2025-11.pdf",
+      "pages": 1,
+      "sha256": "6ce8b8a669979b01f6ab2fe6ec5cd9730ff6d4008c7727f18f381c26767907de",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/09_PaySlip_2025-12.pdf",
+      "pages": 1,
+      "sha256": "4bcc0029e05b5f54a8b138dfbc19fb6915efc410610d609bfeb53c64daaac4b2",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/10_PaySlip_2026-01.pdf",
+      "pages": 1,
+      "sha256": "7340f71c6ddd49a3cac9ebd0f75b906b143aec4a95300259a087f6b75bc509be",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/11_PaySlip_2026-02.pdf",
+      "pages": 1,
+      "sha256": "4c36140a501aed1fbc5376157a735ccba6015ccfc46d668990d8b5b54ab5e5ec",
+      "role": "source_initial"
+    },
+    {
+      "path": "upload_first/salary_slips/12_PaySlip_2026-03.pdf",
+      "pages": 1,
+      "sha256": "7f1e5f2297755ca51504c1bc8da7cf15a0693d5087ee7d08bb926a4b3b2a27d8",
+      "role": "source_initial"
+    }
+  ],
+  "qa_expected_upload_allowed": false
+}

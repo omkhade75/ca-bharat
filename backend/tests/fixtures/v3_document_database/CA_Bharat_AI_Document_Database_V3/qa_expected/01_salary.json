@@ -1,0 +1,15 @@
+{
+  "gross_salary": 1500000,
+  "standard_deduction": 75000,
+  "salary_income": 1425000,
+  "tds_initial_26as": 95500,
+  "tds_form16": 97500,
+  "tds_corrected": 97500,
+  "interest": 12000,
+  "itr_candidate": "ITR-1",
+  "bank_account_number": null,
+  "bank_opening": 100000,
+  "bank_credits": 1414500,
+  "bank_debits": 360000,
+  "bank_closing": 1154500
+}

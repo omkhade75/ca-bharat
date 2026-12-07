@@ -1,0 +1,132 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-shop-f408fb",
+  "case_id": "case-cli-v3-shop-f408fb-202627-1f589c",
+  "assessment_year": "2026-27",
+  "validation_status": "UNRESOLVED_DISCREPANCIES",
+  "validation_gate": {
+    "total_docs": 72,
+    "parsed_docs": 72,
+    "core_parsed_docs": 72,
+    "verified_docs": 72,
+    "pending_review_docs": 0,
+    "applied_corrections_count": 0,
+    "unverified_correction_fields": 0,
+    "has_validated_data": true,
+    "duplicate_count": 0,
+    "unresolved_discrepancies_count": 1,
+    "unresolved_row_ids": [
+      "row-ais-savings-interest"
+    ],
+    "is_ready_for_sign_off": false
+  },
+  "financial_validation": {
+    "findings": [
+      {
+        "id": "VAL-IDENTITY-CHECK",
+        "finding_code": "TAXPAYER_IDENTITY_AND_PERIOD",
+        "title": "Taxpayer Identity & Period Verification",
+        "status": "MISSING_INFORMATION",
+        "category": "Identity",
+        "explanation": "Missing mandatory fields: Taxpayer Name, Taxpayer Identifier (PAN), Date of Birth.",
+        "recommended_action": "Complete taxpayer identity profile before ITR sign-off."
+      },
+      {
+        "id": "VAL-BANK-ARITHMETIC",
+        "finding_code": "BANK_STATEMENT_ARITHMETIC_AND_RUNNING_BALANCE",
+        "title": "Bank Statement Balance Check (62 Transactions)",
+        "status": "PASSED",
+        "category": "Bank Statement",
+        "expected_value": 1861434.0,
+        "actual_value": 1861434.0,
+        "difference": 0.0,
+        "explanation": "Opening \u20b9500,000.00 + Credits \u20b95,204,000.00 - Debits \u20b93,842,566.00 = Closing \u20b91,861,434.00; all 62 running balances reconciled.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-DUP-TXNS",
+        "finding_code": "DUPLICATE_TRANSACTION_CHECK",
+        "title": "Duplicate Financial Transactions Scan",
+        "status": "PASSED",
+        "category": "Duplicate Prevention",
+        "explanation": "Zero duplicate transactions detected across 62 bank entries and statutory certificates.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-BANK-PERSONAL-EXP",
+        "finding_code": "PERSONAL_EXPENDITURE_NON_DEDUCTIBLE",
+        "title": "Personal & Household Debits (Non-Deductible by Default)",
+        "status": "PASSED",
+        "category": "Expense Classification",
+        "actual_value": 3842566.0,
+        "explanation": "Personal bank debits totaling \u20b93,842,566.00 (household/card/rent settlements) flagged non-deductible; never auto-claimed without statutory deduction proof.",
+        "recommended_action": "Maintain exclusion from deductions unless CA proves eligible claim under Old Regime."
+      },
+      {
+        "id": "VAL-BANK-UNCLASSIFIED-CR",
+        "finding_code": "UNCLASSIFIED_BANK_CREDITS",
+        "title": "Unclassified Bank Credits Requiring CA Review",
+        "status": "REQUIRES_CLASSIFICATION",
+        "category": "Bank Classification",
+        "explanation": "Unclassified bank credits: 2025-04-05 Residential rent received (\u20b915,000.00); 2025-04-08 Sales invoice settlement (\u20b9413,000.00); 2025-05-05 Residential rent received (\u20b915,000.00); 2025-05-08 Sales invoice settlement (\u20b9413,000.00); 2025-06-05 Residential rent received (\u20b915,000.00).",
+        "recommended_action": "Classify each credit as income, internal transfer, refund, loan, or gift."
+      },
+      {
+        "id": "VAL-INTEREST-CERT",
+        "finding_code": "BANK_INTEREST_CERTIFICATE_PARITY",
+        "title": "Bank Interest Certificate vs Bank Statement & FD Advice",
+        "status": "PASSED",
+        "category": "Other Sources",
+        "expected_value": 0.0,
+        "actual_value": 18000.0,
+        "explanation": "Interest certificate matches underlying records: FD interest \u20b90.00 (TDS \u20b90.00), Savings interest \u20b90.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-AIS-TIS-PARITY",
+        "finding_code": "AIS_VS_TIS_TOTAL_PARITY",
+        "title": "AIS Gross vs TIS Processed Income Parity",
+        "status": "PASSED",
+        "category": "AIS / TIS",
+        "expected_value": 18000.0,
+        "actual_value": 18000.0,
+        "difference": 0.0,
+        "explanation": "AIS reported total (\u20b918,000.00) equals TIS processed total (\u20b918,000.00) without SFT-005/TDS-194A double counting.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-PNL-ARITH",
+        "finding_code": "BOOK_PROFIT_ARITHMETIC",
+        "title": "Profit & Loss Arithmetic (Revenue - Expenses = Book Profit)",
+        "status": "PASSED",
+        "category": "Business & P&L",
+        "expected_value": 1100000.0,
+        "actual_value": 1100000.0,
+        "difference": 0.0,
+        "explanation": "Revenue \u20b94,200,000.00 - Expenses \u20b93,100,000.00 = Net Book Profit \u20b91,100,000.00.",
+        "recommended_action": "Verified book profit arithmetic."
+      },
+      {
+        "id": "VAL-BANK-LOAN-CLASS",
+        "finding_code": "NON_INCOME_LOAN_RECEIPT",
+        "title": "Financing Loan Credit Excluded from Taxable Turnover",
+        "status": "PASSED",
+        "category": "Bank Classification",
+        "actual_value": 50000.0,
+        "explanation": "Loan credit \u20b950,000.00 verified by loan confirmation and excluded from shop sales/income.",
+        "recommended_action": "Excluded from revenue."
+      }
+    ],
+    "counts": {
+      "PASSED": 7,
+      "MISSING_INFORMATION": 1,
+      "MISMATCH": 0,
+      "POSSIBLE_DUPLICATE": 0,
+      "REQUIRES_CLASSIFICATION": 1,
+      "REQUIRES_CA_REVIEW": 0,
+      "BLOCKING_ISSUE": 0
+    },
+    "has_blocking": false,
+    "has_issues": true
+  }
+}

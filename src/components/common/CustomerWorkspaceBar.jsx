@@ -39,6 +39,8 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
     activeClientDocs = [],
     backendReconciliation,
     backendTaxComparison,
+    backendInsightsSummary,
+    clientArtifacts = [],
     operationsQueue,
     activeAy,
     activeWorkflowMeta,
@@ -94,6 +96,8 @@ export default function CustomerWorkspaceBar({ onOpenGuidedDemo = null }) {
     activeClientDocs,
     backendReconciliation,
     backendTaxComparison,
+    backendInsights: backendInsightsSummary,
+    clientArtifacts,
     firmQueueItem,
   })
 

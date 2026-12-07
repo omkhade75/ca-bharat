@@ -1,0 +1,15 @@
+{
+  "name": "Apex Technologies Demo Pvt Ltd",
+  "taxpayer_ref": "TEST-03",
+  "pan": null,
+  "aadhaar": null,
+  "bank_account": "TEST-ACCOUNT-03",
+  "financial_year": "2025-26",
+  "assessment_year": "2026-27",
+  "occupation": "Domestic engineering consultancy company",
+  "itr_candidate": "ITR-6 preparation preview",
+  "synthetic": true,
+  "entity_type": "Domestic private limited company",
+  "income_sources": "Engineering consultancy fees; corporate accounts",
+  "regime": "Corporate regime election not evidenced; statutory tax unsupported"
+}

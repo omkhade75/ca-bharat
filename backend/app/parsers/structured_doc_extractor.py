@@ -182,42 +182,50 @@ def _cluster_words_into_table_rows(page: fitz.Page) -> List[Dict[str, Any]]:
 
 
 def _try_ocr_pdf_pages(doc: fitz.Document) -> Tuple[List[Tuple[int, str]], bool]:
-    """Attempts optional pytesseract OCR when a PDF has no selectable text layer."""
-    if not shutil.which("tesseract"):
-        return [], False
-    try:
-        import pytesseract
-        from PIL import Image
-    except ImportError:
-        return [], False
+    """Runs local offline OCR (Tesseract or Windows.Media.Ocr) when a PDF has no selectable text layer."""
+    from .local_ocr import ocr_pdf_pages
 
-    ocr_pages: List[Tuple[int, str]] = []
-    for idx in range(len(doc)):
-        pix = doc[idx].get_pixmap(dpi=200)
-        img = Image.open(io.BytesIO(pix.tobytes("png")))
-        txt = pytesseract.image_to_string(img) or ""
-        ocr_pages.append((idx + 1, txt))
-    return ocr_pages, True
+    res = ocr_pdf_pages(doc)
+    if not res.get("ok"):
+        return [], False
+    return [(int(p["page_number"]), str(p.get("text") or "")) for p in (res.get("pages") or [])], True
 
 
 def _detect_doc_subtype(full_text: str, headers: List[str], filename: str = "") -> str:
+    from .doc_classifier import classify_document_content
+
     low = (full_text + "\n" + " ".join(headers)).lower()
-    if "corrected form 26as" in low or ("replacing" in low and "26as" in low):
-        return "CORRECTED_FORM_26AS"
-    if "form 16" in low and ("part a" in low or "tds deducted" in low or "employer tan" in low):
-        return "FORM_16_PART_A"
-    if "form 16" in low and ("part b" in low or "gross salary" in low or "basic salary" in low):
-        return "FORM_16_PART_B"
-    if "form 26as" in low or "tds credited" in low or "traces" in low:
-        return "FORM_26AS"
-    if "taxpayer information summary" in low or "tis style" in low or "processed value" in low:
-        return "TIS"
-    if "annual information statement" in low or "ais style" in low:
-        return "AIS"
     if "balance sheet" in low or ("liabilities/equity" in low and "assets" in low):
         return "BALANCE_SHEET"
-    if "profit and loss" in low or ("sales turnover" in low and "total expenses" in low) or ("revenue excluding gst" in low and "profit before tax" in low):
+    if (
+        "profit and loss" in low
+        or "profit & loss" in low
+        or ("sales turnover" in low and "total expenses" in low)
+        or ("revenue excluding gst" in low and "profit before tax" in low)
+    ):
         return "PROFIT_LOSS"
+    if "transaction history" in low or ("debit inr" in low and "credit inr" in low and "balance inr" in low):
+        return "BANK_STATEMENT"
+    if "land and cultivation record" in low or ("survey / gat reference" in low and "crop season" in low):
+        return "AGRICULTURAL_LAND_RECORD"
+    if "agricultural produce sale" in low and ("weighment" in low or "gross value inr" in low):
+        return "AGRICULTURAL_SALE_RECEIPT"
+    if "agricultural income declaration" in low or "crop gross sales declared" in low:
+        return "FARM_DECLARATION"
+    if "wage payment voucher" in low:
+        return "WAGE_VOUCHER"
+    if "leave and licence agreement" in low or ("licensor" in low and "annual consideration" in low):
+        return "RENT_AGREEMENT"
+    if "residential rent receipt" in low:
+        return "RENT_RECEIPT"
+    if "tax invoice specimen" in low or "commercial invoice / bill specimen" in low:
+        return "INVOICE_SPECIMEN"
+    if "gst payment working receipt" in low:
+        return "GST_PAYMENT_RECEIPT"
+    if "vendor withholding remittance working" in low:
+        return "VENDOR_TDS_REMITTANCE"
+    if "opening capital and bank reconciliation" in low:
+        return "OPENING_CAPITAL_RECORD"
     if "gst outward taxable supplies" in low or ("outward taxable" in low and "quarter" in low):
         return "GST_SUMMARY"
     if "unposted service invoice" in low or ("invoice reference" in low and "unpaid at year-end" in low):
@@ -236,16 +244,20 @@ def _detect_doc_subtype(full_text: str, headers: List[str], filename: str = "") 
         return "BANK_RECEIPTS_SUMMARY"
     if "rental statement" in low or ("monthly rent" in low and "months let" in low):
         return "RENT_STATEMENT"
-    if "municipal tax payment record" in low or "municipal tax paid by owner" in low:
+    if "municipal property tax" in low or "municipal tax payment" in low or "municipal tax paid by owner" in low:
         return "MUNICIPAL_TAX_RECEIPT"
     if "savings interest certificate" in low or "interest credited during fy" in low:
         return "INTEREST_CERTIFICATE"
-    if "loan disbursement confirmation" in low or "loan principal credited" in low:
+    if "crop loan disbursement" in low or "loan disbursement confirmation" in low or "loan principal credited" in low:
         return "LOAN_CONFIRMATION"
-    if "family support confirmation" in low or "sender relationship" in low:
+    if "parent-to-child transfer confirmation" in low or "family support confirmation" in low or "sender relationship" in low:
         return "FAMILY_TRANSFER_CONFIRMATION"
     if "declaration" in low or "declared amount" in low:
         return "TAXPAYER_DECLARATION"
+
+    cls_res = classify_document_content(full_text, headers=headers, filename=filename)
+    if cls_res["document_type"] != "UNCLASSIFIED":
+        return cls_res["subtype"]
     return "SUPPORTING_DOCUMENT"
 
 
@@ -270,6 +282,30 @@ def _extract_identity_metadata(full_text: str) -> Dict[str, Any]:
     if m_tan:
         meta["employer_tan"] = m_tan.group(1).strip().upper()
     return meta
+
+
+def _detect_invoice_direction(full_text: str) -> str:
+    """Determines invoice direction from internal Taxpayer vs Supplier vs Recipient headers (never filenames)."""
+    low = (full_text or "").lower()
+    m_tp = re.search(r"Taxpayer\s*:\s*([^\n|]+)", full_text or "", re.IGNORECASE)
+    m_sup = re.search(r"(?:^|\n)Supplier\s*(?:\n|:)\s*([^\n]+)", full_text or "", re.IGNORECASE)
+    m_rec = re.search(r"(?:^|\n)Recipient\s*(?:\n|:)\s*([^\n]+)", full_text or "", re.IGNORECASE)
+    tp_tokens = {w.lower() for w in re.findall(r"[a-zA-Z]{3,}", m_tp.group(1)) if w.lower() not in ("pvt", "ltd", "demo", "example", "the", "and")} if m_tp else set()
+    sup_tokens = {w.lower() for w in re.findall(r"[a-zA-Z]{3,}", m_sup.group(1))} if m_sup else set()
+    rec_tokens = {w.lower() for w in re.findall(r"[a-zA-Z]{3,}", m_rec.group(1))} if m_rec else set()
+    taxpayer_is_supplier = bool(tp_tokens and sup_tokens and (tp_tokens & sup_tokens))
+    taxpayer_is_recipient = bool(tp_tokens and rec_tokens and (tp_tokens & rec_tokens)) and not taxpayer_is_supplier
+    if taxpayer_is_recipient:
+        if any(k in low for k in ("seed", "fertilizer", "cultivation", "farm input", "pesticide", "irrigation", "harvest")):
+            return "FARM_EXPENSE_BILL"
+        if any(k in low for k in ("software", "workstation", "hosting", "license", "training", "broadband", "courier", "internet")):
+            return "EXPENSE_BILL"
+        return "PURCHASE_INVOICE"
+    if taxpayer_is_supplier:
+        if any(k in low for k in ("consultancy", "technical", "freelance", "advisory")):
+            return "PROFESSIONAL_FEE_INVOICE"
+        return "SALES_INVOICE"
+    return "INVOICE_SPECIMEN"
 
 
 def _parse_rows_into_structured_financials(
@@ -530,17 +566,39 @@ def _parse_rows_into_structured_financials(
         if "dividend" in kv or "dividend_income" in kv:
             norm["dividend_income"] = _dec_to_num(kv.get("dividend") or kv.get("dividend_income"))
     elif subtype == "PROFIT_LOSS":
-        rev = kv.get("sales_turnover") or kv.get("revenue_excluding_gst") or kv.get("revenue")
-        stated_exp = kv.get("total_expenses")
-        stated_profit = kv.get("net_book_profit") or kv.get("profit_before_tax")
+        rev = (
+            kv.get("sales_turnover")
+            or kv.get("revenue_excluding_gst")
+            or kv.get("revenue_from_operations")
+            or kv.get("net_sales_exclusive_of_gst")
+            or kv.get("revenue")
+        )
+        stated_exp = kv.get("total_expenses") or kv.get("total_expense")
+        stated_profit = kv.get("net_book_profit") or kv.get("profit_before_tax") or kv.get("book_profit")
         exp_items: Dict[str, float] = {}
         comp_exp_sum = Decimal("0")
+        non_exp_prefixes = (
+            "sales turnover",
+            "revenue excluding gst",
+            "revenue from operations",
+            "total revenue",
+            "net sales",
+            "opening stock",
+            "closing stock",
+            "cost of goods sold",
+            "gross profit",
+            "book profit",
+            "net book profit",
+            "profit before tax",
+            "total expense",
+            "total expenses",
+        )
         for r in line_items:
             if r.get("is_subtotal"):
                 continue
             lbl = (r.get("label") or "").strip()
             low = lbl.lower()
-            if any(k in low for k in ("sales turnover", "revenue excluding gst", "total revenue")):
+            if any(k in low for k in non_exp_prefixes):
                 continue
             amt_v = r.get("amount")
             if amt_v is not None:
@@ -555,6 +613,8 @@ def _parse_rows_into_structured_financials(
         norm.update(
             {
                 "revenue": _dec_to_num(rev),
+                "purchases": _dec_to_num(kv.get("purchases")),
+                "wages": _dec_to_num(kv.get("wages")),
                 "total_expenses": _dec_to_num(eff_exp),
                 "computed_expenses": _dec_to_num(comp_exp_sum) if exp_items else _dec_to_num(eff_exp),
                 "book_profit": _dec_to_num(stated_profit if stated_profit is not None else comp_profit),
@@ -567,23 +627,29 @@ def _parse_rows_into_structured_financials(
         liab_items = [r for r in line_items if str(r.get("side", "")).lower().startswith("liab") and not r.get("is_subtotal")]
         comp_assets = sum((Decimal(str(r["amount"])) for r in asset_items if r.get("amount") is not None), Decimal("0"))
         comp_liab = sum((Decimal(str(r["amount"])) for r in liab_items if r.get("amount") is not None), Decimal("0"))
-        stated_assets = kv.get("assets_total")
-        stated_liab = kv.get("liabilities_equity_total")
+        stated_assets = kv.get("assets_total") or kv.get("total_assets")
+        stated_liab = kv.get("liabilities_equity_total") or kv.get("total_equity_and_liabilities")
         eff_assets = stated_assets if stated_assets is not None else (comp_assets if asset_items else None)
         eff_liab = stated_liab if stated_liab is not None else (comp_liab if liab_items else None)
         diff = (eff_assets - eff_liab) if (eff_assets is not None and eff_liab is not None) else None
         if diff is not None and diff != Decimal("0"):
             warnings.append(f"Balance sheet out of balance by INR {diff}.")
+        payables_val = kv.get("liabilities_equity_payables")
+        if payables_val is None and (kv.get("gst_payable") is not None or kv.get("vendor_tds_payable") is not None):
+            payables_val = (kv.get("gst_payable") or Decimal("0")) + (kv.get("vendor_tds_payable") or Decimal("0"))
         norm.update(
             {
-                "fixed_assets": _dec_to_num(kv.get("assets_fixed_assets_net") or kv.get("assets_fixed_assets")),
-                "receivables": _dec_to_num(kv.get("assets_receivables")),
-                "bank_balance": _dec_to_num(kv.get("assets_bank")),
+                "fixed_assets": _dec_to_num(kv.get("assets_fixed_assets_net") or kv.get("assets_fixed_assets") or kv.get("fixed_assets")),
+                "receivables": _dec_to_num(kv.get("assets_receivables") or kv.get("trade_receivables")),
+                "tds_receivable": _dec_to_num(kv.get("customer_tds_receivable")),
+                "bank_balance": _dec_to_num(kv.get("assets_bank") or kv.get("bank_balance")),
                 "total_assets": _dec_to_num(eff_assets),
-                "share_capital": _dec_to_num(kv.get("liabilities_equity_share_capital")),
-                "borrowings": _dec_to_num(kv.get("liabilities_equity_borrowings")),
-                "payables": _dec_to_num(kv.get("liabilities_equity_payables")),
-                "current_year_pbt": _dec_to_num(kv.get("liabilities_equity_current_year_profit_before_tax")),
+                "share_capital": _dec_to_num(kv.get("liabilities_equity_share_capital") or kv.get("opening_paid_up_capital_fixture") or kv.get("opening_paid_up_capital")),
+                "borrowings": _dec_to_num(kv.get("liabilities_equity_borrowings") or kv.get("borrowings")),
+                "payables": _dec_to_num(payables_val),
+                "gst_payable": _dec_to_num(kv.get("gst_payable")),
+                "vendor_tds_payable": _dec_to_num(kv.get("vendor_tds_payable")),
+                "current_year_pbt": _dec_to_num(kv.get("liabilities_equity_current_year_profit_before_tax") or kv.get("current_year_pre_tax_profit")),
                 "total_liabilities_and_equity": _dec_to_num(eff_liab),
                 "balance_sheet_difference": _dec_to_num(diff),
             }
@@ -695,18 +761,157 @@ def _parse_rows_into_structured_financials(
                 "annual_gross_rent": _dec_to_num(kv.get("annual_gross_rent")),
             }
         )
+    elif subtype == "RENT_RECEIPT":
+        amt = kv.get("amount_inr") or kv.get("amount")
+        norm.update(
+            {
+                "reference": kv_text.get("reference"),
+                "receipt_date": kv_text.get("date"),
+                "monthly_rent": _dec_to_num(amt),
+                "receipt_amount": _dec_to_num(amt),
+            }
+        )
+    elif subtype == "RENT_AGREEMENT":
+        m_mon = re.search(r"Monthly\s*licence\s*fee\s*INR\s*([0-9,]+(?:\.\d+)?)", full_text, re.IGNORECASE)
+        m_ann = re.search(r"Annual\s*consideration\s*INR\s*([0-9,]+(?:\.\d+)?)", full_text, re.IGNORECASE)
+        mon_d = parse_financial_decimal(m_mon.group(1)) if m_mon else None
+        ann_d = parse_financial_decimal(m_ann.group(1)) if m_ann else None
+        norm.update(
+            {
+                "monthly_rent": _dec_to_num(mon_d),
+                "annual_gross_rent": _dec_to_num(ann_d),
+                "security_deposit": 0.0 if "no security deposit" in full_text.lower() else None,
+            }
+        )
     elif subtype == "MUNICIPAL_TAX_RECEIPT":
-        norm["municipal_tax_paid"] = _dec_to_num(kv.get("municipal_tax_paid_by_owner") or next(iter(kv.values()), None))
+        norm["municipal_tax_paid"] = _dec_to_num(
+            kv.get("municipal_tax_paid_by_owner") or kv.get("amount_inr") or next(iter(kv.values()), None)
+        )
     elif subtype == "INTEREST_CERTIFICATE":
-        norm["savings_interest"] = _dec_to_num(kv.get("interest_credited_during_fy") or next(iter(kv.values()), None))
+        norm["savings_interest"] = _dec_to_num(
+            kv.get("interest_credited_during_fy") or kv.get("amount_inr") or next(iter(kv.values()), None)
+        )
     elif subtype == "LOAN_CONFIRMATION":
-        norm["loan_principal_credited"] = _dec_to_num(kv.get("loan_principal_credited") or next(iter(kv.values()), None))
+        norm["loan_principal_credited"] = _dec_to_num(
+            kv.get("loan_principal_credited") or kv.get("amount_inr") or next(iter(kv.values()), None)
+        )
     elif subtype == "FAMILY_TRANSFER_CONFIRMATION":
         norm.update(
             {
-                "family_transfer_amount": _dec_to_num(kv.get("amount")),
-                "sender_relationship": kv_text.get("sender_relationship"),
-                "transfer_purpose": kv_text.get("purpose"),
+                "family_transfer_amount": _dec_to_num(kv.get("amount_inr") or kv.get("amount")),
+                "sender_relationship": kv_text.get("sender_relationship") or kv_text.get("counterparty"),
+                "transfer_purpose": kv_text.get("purpose") or kv_text.get("narration_purpose"),
+            }
+        )
+    elif subtype == "WAGE_VOUCHER":
+        norm.update(
+            {
+                "reference": kv_text.get("reference"),
+                "payment_date": kv_text.get("date"),
+                "wage_amount": _dec_to_num(kv.get("amount_inr") or kv.get("amount")),
+            }
+        )
+    elif subtype == "VENDOR_TDS_REMITTANCE":
+        norm.update(
+            {
+                "reference": kv_text.get("reference"),
+                "payment_date": kv_text.get("date"),
+                "tds_remitted_amount": _dec_to_num(kv.get("amount_inr") or kv.get("amount")),
+            }
+        )
+    elif subtype == "GST_PAYMENT_RECEIPT":
+        norm.update(
+            {
+                "reference": kv_text.get("reference"),
+                "payment_date": kv_text.get("date"),
+                "gst_paid_amount": _dec_to_num(kv.get("amount_inr") or kv.get("amount")),
+            }
+        )
+    elif subtype == "OPENING_CAPITAL_RECORD":
+        norm.update(
+            {
+                "opening_capital": _dec_to_num(kv.get("opening_paid_up_capital") or kv.get("opening_capital") or kv.get("amount_inr")),
+                "opening_bank_balance": _dec_to_num(kv.get("opening_bank_balance") or kv.get("bank_balance")),
+            }
+        )
+    elif subtype == "AGRICULTURAL_LAND_RECORD":
+        m_ha = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*hectare", full_text, re.IGNORECASE)
+        crop_rows = [
+            {"season": (r.get("columns") or [""])[0], "crop": (r.get("columns") or ["", ""])[1], "area_hectares": r.get("amount")}
+            for r in line_items
+            if r.get("columns") and len(r.get("columns") or []) >= 3
+        ]
+        norm.update(
+            {
+                "survey_gat_ref": kv_text.get("survey_gat_reference"),
+                "recorded_holder": kv_text.get("recorded_holder"),
+                "holding_hectares": float(m_ha.group(1)) if m_ha else None,
+                "tenure": kv_text.get("tenure"),
+                "crop_year": kv_text.get("crop_year"),
+                "crops": crop_rows,
+            }
+        )
+    elif subtype == "AGRICULTURAL_SALE_RECEIPT":
+        gross_v = kv.get("gross_value_inr") or kv.get("total_buyer_settlement")
+        if gross_v is None:
+            for r in line_items:
+                cols = r.get("columns") or []
+                if len(cols) >= 4 and r.get("amount"):
+                    cand_v = parse_financial_decimal(str(cols[-1]))
+                    if cand_v is not None and cand_v > Decimal("0"):
+                        gross_v = cand_v
+                        break
+        if gross_v is None:
+            m_gross = re.search(r"([0-9][0-9,]*(?:\.\d+)?)\s*$", "\n".join(ln for ln in full_text.splitlines() if "Soybean" in ln or "Wheat" in ln), re.MULTILINE)
+            if m_gross:
+                gross_v = parse_financial_decimal(m_gross.group(1))
+        mkt_chg = kv.get("seller_market_commission_charges") or Decimal("0")
+        net_pay = kv.get("net_amount_payable_to_farmer") or kv.get("net_amount_payable") or kv.get("net_amount_paid") or ((gross_v - mkt_chg) if gross_v is not None else None)
+        if gross_v is None and net_pay is not None:
+            gross_v = net_pay + mkt_chg
+        norm.update(
+            {
+                "receipt_reference": kv_text.get("receipt_reference"),
+                "sale_date": kv_text.get("date_of_sale"),
+                "produce": kv_text.get("produce_and_grade"),
+                "gross_sale_value": _dec_to_num(gross_v),
+                "market_charges": _dec_to_num(mkt_chg),
+                "net_sale_proceeds": _dec_to_num(net_pay),
+            }
+        )
+    elif subtype == "FARM_DECLARATION":
+        norm.update(
+            {
+                "own_cultivation": kv_text.get("own_cultivation"),
+                "declared_crop_gross_sales": _dec_to_num(kv.get("crop_gross_sales_declared")),
+                "declared_market_charges": _dec_to_num(kv.get("market_charges_declared")),
+                "declared_cultivation_expense": _dec_to_num(kv.get("cultivation_expense")),
+                "declared_interest": _dec_to_num(kv.get("savings_interest")),
+            }
+        )
+    elif subtype == "INVOICE_SPECIMEN":
+        cls_sub = _detect_invoice_direction(full_text)
+        norm["document_subtype"] = cls_sub
+        taxable_v = kv.get("taxable_amount")
+        cgst_v = kv.get("cgst_9") or kv.get("cgst_0") or kv.get("cgst")
+        sgst_v = kv.get("sgst_9") or kv.get("sgst_0") or kv.get("sgst")
+        tot_v = kv.get("invoice_total")
+        tds_v = kv.get("tds_withheld_separately")
+        net_v = kv.get("net_settlement_receivable")
+        norm.update(
+            {
+                "invoice_direction_type": cls_sub,
+                "invoice_number": kv_text.get("invoice_number"),
+                "invoice_date": kv_text.get("invoice_date"),
+                "supplier": kv_text.get("supplier"),
+                "recipient": kv_text.get("recipient"),
+                "taxable_amount": _dec_to_num(taxable_v),
+                "cgst": _dec_to_num(cgst_v),
+                "sgst": _dec_to_num(sgst_v),
+                "invoice_total": _dec_to_num(tot_v),
+                "tds_withheld": _dec_to_num(tds_v),
+                "net_settlement": _dec_to_num(net_v),
+                "bank_reference": kv_text.get("bank_reference"),
             }
         )
     elif subtype == "UNPOSTED_INVOICE":
@@ -734,9 +939,10 @@ def _parse_rows_into_structured_financials(
     elif subtype == "TAXPAYER_DECLARATION":
         norm.update(
             {
-                "declared_gross_rent": _dec_to_num(kv.get("annual_gross_rent")),
-                "declared_interest": _dec_to_num(kv.get("savings_bank_interest") or kv.get("bank_interest")),
-                "declared_consulting_receipts": _dec_to_num(kv.get("consulting_receipts")),
+                "declared_gross_rent": _dec_to_num(kv.get("annual_gross_rent") or kv.get("residential_rent_declared")),
+                "declared_interest": _dec_to_num(kv.get("savings_bank_interest") or kv.get("bank_interest") or kv.get("declared_savings_interest") or kv.get("savings_interest")),
+                "declared_consulting_receipts": _dec_to_num(kv.get("consulting_receipts") or kv.get("declared_gross_fees")),
+                "declared_expenses": _dec_to_num(kv.get("professional_expenses")),
             }
         )
 
@@ -770,6 +976,7 @@ class StructuredDocumentExtractor:
         file_path: str,
         filename: str,
         passwords: Optional[List[str]] = None,
+        manual_document_type: Optional[str] = None,
     ) -> Dict[str, Any]:
         doc = fitz.open(file_path)
         if doc.needs_pass:
@@ -795,6 +1002,8 @@ class StructuredDocumentExtractor:
                     pages_text = ocr_pages
                     ocr_used = True
                 else:
+                    from .local_ocr import get_ocr_status
+                    ocr_st = get_ocr_status()
                     return {
                         "extraction_supported": False,
                         "manual_review_required": True,
@@ -803,7 +1012,11 @@ class StructuredDocumentExtractor:
                         "extracted_data": {
                             "_extraction_notice": (
                                 f"Scanned or image-only PDF ('{filename}') has no extractable text layer"
-                                + ("; Tesseract OCR not installed." if not ocr_ok else "; OCR returned insufficient text.")
+                                + (
+                                    " (no local OCR engine available)."
+                                    if not ocr_st["available"]
+                                    else f" ({ocr_st['active_engine']} returned insufficient readable text)."
+                                )
                                 + " Genuine manual CA entry is required."
                             ),
                             "extraction_supported": False,
@@ -842,26 +1055,60 @@ class StructuredDocumentExtractor:
             doc.close()
 
         full_text = "\n".join(t for _, t in pages_text)
-        subtype = _detect_doc_subtype(full_text, [], filename)
+        from .doc_classifier import classify_document_content
+        from .bank_payroll_parser import BankAndPayrollExtractor
+        from .evidence_builder import build_evidence_from_citations
+
+        cls_info = classify_document_content(full_text, filename=filename, manual_document_type=manual_document_type)
+        # Preserve legacy tabular subtypes when content explicitly matches Balance Sheet / P&L / Invoice / Rent / Loan
+        legacy_subtype = _detect_doc_subtype(full_text, [], filename)
+        if legacy_subtype not in (
+            "SUPPORTING_DOCUMENT",
+            "SUPPORTING_CERTIFICATE",
+            "PAYROLL_TDS_RECONCILIATION_NOTE",
+            "BANK_STATEMENT",
+            "SALARY_SLIP",
+            "GPF_STATEMENT",
+            "BANK_INTEREST_CERTIFICATE",
+            "FIXED_DEPOSIT_ADVICE",
+        ):
+            bank_payroll_res = None
+        else:
+            bank_payroll_res = BankAndPayrollExtractor.extract(
+                pdf_path=file_path,
+                filename=filename,
+                doc_type=cls_info["document_type"],
+                passwords=passwords,
+            )
+        if bank_payroll_res is not None:
+            bank_payroll_res["extracted_data"]["classification"] = cls_info
+            return bank_payroll_res
+
+        subtype = legacy_subtype
         meta = _extract_identity_metadata(full_text)
+        source_kind = "OCR_LOCAL" if ocr_used else "PYMUPDF_PDFPLUMBER_COORDINATES"
         norm, line_items, citations, warnings = _parse_rows_into_structured_financials(
             subtype=subtype,
             table_rows=all_table_rows,
             full_text=full_text,
             filename=filename,
-            source_kind="OCR_TESSERACT" if ocr_used else "PYMUPDF_PDFPLUMBER_COORDINATES",
+            source_kind=source_kind,
         )
         fingerprint = _compute_ledger_fingerprint(line_items, subtype)
+        field_evidence = build_evidence_from_citations(citations, filename=filename, extraction_method=source_kind)
 
+        resolved_subtype = (norm.get("document_subtype") or subtype) if subtype == "INVOICE_SPECIMEN" else subtype
         extracted_data: Dict[str, Any] = {
             "file_name": filename,
             "extraction_supported": True,
-            "document_subtype": subtype,
+            "document_subtype": resolved_subtype,
+            "classification": cls_info,
             "identity_metadata": meta,
             "normalized_financials": norm,
             "line_items": line_items,
             "ledger_fingerprint": fingerprint,
             "warnings": warnings,
+            "field_evidence": field_evidence,
             **{k: v for k, v in norm.items() if k not in ("document_subtype", "extraction_method") and v is not None},
         }
         if subtype == "FORM_16_PART_B":
@@ -1115,50 +1362,70 @@ class StructuredDocumentExtractor:
 
     @classmethod
     def extract_image(cls, file_path: str, filename: str) -> Dict[str, Any]:
-        if shutil.which("tesseract"):
-            try:
-                import pytesseract
-                from PIL import Image
+        from .local_ocr import ocr_image_file
+        from .doc_classifier import classify_document_content
+        from .evidence_builder import build_evidence_from_citations
 
-                txt = pytesseract.image_to_string(Image.open(file_path)) or ""
-                if len(txt.strip()) >= 20:
-                    table_rows = [
-                        {
-                            "cells": [s.strip() for s in re.split(r"\s{2,}|\t+", line) if s.strip()],
-                            "page_number": 1,
-                            "bbox": [0.0, 0.0, 0.0, 0.0],
-                            "location": f"OCR line {i}",
-                        }
-                        for i, line in enumerate(txt.splitlines(), start=1)
-                        if line.strip()
-                    ]
-                    subtype = _detect_doc_subtype(txt, [], filename)
-                    norm, line_items, citations, warnings = _parse_rows_into_structured_financials(
-                        subtype=subtype,
-                        table_rows=table_rows,
-                        full_text=txt,
-                        filename=filename,
-                        source_kind="OCR_TESSERACT_IMAGE",
-                    )
-                    return {
-                        "extraction_supported": bool(citations),
-                        "manual_review_required": not bool(citations),
-                        "page_count": 1,
-                        "extraction_engine": "DETERMINISTIC_OCR" if citations else "SCAN_MANUAL_REVIEW_REQUIRED",
-                        "extracted_data": {
-                            "file_name": filename,
-                            "extraction_supported": bool(citations),
-                            "document_subtype": subtype,
-                            "normalized_financials": norm,
-                            "line_items": line_items,
-                            "warnings": warnings,
-                            **{k: v for k, v in norm.items() if k not in ("document_subtype", "extraction_method") and v is not None},
-                        },
-                        "citations": citations,
-                        "evidence_score": 0.7 if citations else None,
-                    }
-            except Exception:
-                pass
+        ocr_res = ocr_image_file(file_path, check_rotations=True)
+        txt = str(ocr_res.get("text") or "")
+        if ocr_res.get("ok") and len(txt.strip()) >= 20:
+            from .pdf_utils import _reconstruct_rows_from_ocr_lines
+
+            ocr_lines = ocr_res.get("lines") or []
+            grouped_rows = _reconstruct_rows_from_ocr_lines(ocr_lines, y_tol=16.0)
+            table_rows = [
+                {
+                    "cells": r,
+                    "page_number": 1,
+                    "bbox": [0.0, 0.0, 0.0, 0.0],
+                    "location": f"OCR row {i}",
+                }
+                for i, r in enumerate(grouped_rows, start=1)
+                if r
+            ] or [
+                {
+                    "cells": [s.strip() for s in re.split(r"\s{2,}|\t+", line) if s.strip()],
+                    "page_number": 1,
+                    "bbox": [0.0, 0.0, 0.0, 0.0],
+                    "location": f"OCR line {i}",
+                }
+                for i, line in enumerate(txt.splitlines(), start=1)
+                if line.strip()
+            ]
+            row_joined_txt = "\n".join(" | ".join(r["cells"]) for r in table_rows) or txt
+            cls_info = classify_document_content(row_joined_txt, filename=filename)
+            subtype = _detect_doc_subtype(row_joined_txt, [], filename)
+            ocr_engine_tag = str(ocr_res.get("engine") or "LOCAL_OCR")
+            norm, line_items, citations, warnings = _parse_rows_into_structured_financials(
+                subtype=subtype,
+                table_rows=table_rows,
+                full_text=row_joined_txt,
+                filename=filename,
+                source_kind=ocr_engine_tag,
+            )
+            field_evidence = build_evidence_from_citations(citations, filename=filename, extraction_method=ocr_engine_tag)
+            return {
+                "extraction_supported": bool(citations or line_items),
+                "manual_review_required": not bool(citations or line_items),
+                "page_count": 1,
+                "extraction_engine": "DETERMINISTIC_OCR" if (citations or line_items) else "SCAN_MANUAL_REVIEW_REQUIRED",
+                "extracted_data": {
+                    "file_name": filename,
+                    "extraction_supported": bool(citations or line_items),
+                    "document_subtype": subtype,
+                    "classification": cls_info,
+                    "ocr_engine": ocr_engine_tag,
+                    "ocr_rotation_applied": ocr_res.get("rotation_applied", 0),
+                    "raw_ocr_text": txt,
+                    "normalized_financials": norm,
+                    "line_items": line_items,
+                    "warnings": warnings,
+                    "field_evidence": field_evidence,
+                    **{k: v for k, v in norm.items() if k not in ("document_subtype", "extraction_method") and v is not None},
+                },
+                "citations": citations,
+                "evidence_score": 0.75 if citations else None,
+            }
 
         return {
             "extraction_supported": False,
@@ -1166,7 +1433,7 @@ class StructuredDocumentExtractor:
             "page_count": 1,
             "extraction_engine": "UNSUPPORTED_TYPE",
             "extracted_data": {
-                "_extraction_notice": f"Image document '{filename}' requires manual CA review (OCR engine unavailable or unreadable).",
+                "_extraction_notice": f"Image document '{filename}' requires manual CA review ({ocr_res.get('error') or 'OCR engine unavailable or unreadable'}).",
                 "extraction_supported": False,
                 "manual_review_required": True,
             },

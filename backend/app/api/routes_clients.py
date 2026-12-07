@@ -29,6 +29,9 @@ from ..db.models import (
     DBFilingApproval,
     DBFilingLifecycleEvent,
     DBFilingAcknowledgement,
+    DBDocumentVersion,
+    DBExtractionJob,
+    DBGeneratedArtifact,
 )
 from ..db.repository import TaxpayerRepository
 from ..models.client_models import ClientProfile, DPDPConsentRecord
@@ -102,7 +105,7 @@ def onboard_taxpayer(
     """Onboards a new taxpayer profile in actor.firm_id; restricted to CA_PARTNER / CA_STAFF roles."""
     # For new onboarding inside actor's firm, verify CA role; assign staff automatically if CA_STAFF onboards
     if actor.role not in ("CA_PARTNER", "CA_STAFF"):
-        assert_client_case_access(actor, target_client_id=client.id, require_ca_role=True)
+        assert_client_case_access(actor, target_client_id=client.id or "", require_ca_role=True)
 
     repo = TaxpayerRepository(db)
     existing_same_firm = repo.get_client_by_pan(client.pan, firm_id=actor.firm_id)
@@ -113,10 +116,36 @@ def onboard_taxpayer(
     bank_ifsc = client.bank_details.ifsc_code if client.bank_details else None
     bank_name = client.bank_details.bank_name if client.bank_details else None
 
+    from ..services.storage_service import PrivateStorageService
+
+    raw_cid = (client.id or "").strip()
+    pan_upper = client.pan.upper()
+    # Generate a unique opaque customer ID when caller omitted id; directory slug always scrubs any PAN/Aadhaar
+    if existing_same_firm:
+        resolved_client_id = existing_same_firm.id
+    elif not raw_cid:
+        resolved_client_id = f"cli-{uuid.uuid4().hex[:10]}"
+    else:
+        pk_collision = (
+            db.query(DBClientProfile)
+            .filter(DBClientProfile.id == raw_cid, DBClientProfile.firm_id != actor.firm_id)
+            .first()
+        )
+        resolved_client_id = f"cli-{uuid.uuid4().hex[:10]}" if pk_collision else raw_cid
+
+    effective_ay = getattr(client, "assessment_year", None) or "2026-27"
+    dir_meta = PrivateStorageService.ensure_customer_case_directories(
+        firm_id=actor.firm_id,
+        client_id=resolved_client_id,
+        customer_name=client.name,
+        assessment_year=effective_ay,
+        existing_folder_slug=getattr(existing_same_firm, "storage_folder_slug", None) if existing_same_firm else None,
+    )
+
     db_payload = {
-        "id": existing_same_firm.id if existing_same_firm else (client.id or f"cli-{uuid.uuid4().hex[:10]}"),
+        "id": resolved_client_id,
         "firm_id": actor.firm_id,
-        "pan": client.pan.upper(),
+        "pan": pan_upper,
         "name": client.name,
         "legal_type": client.legal_type.value if hasattr(client.legal_type, "value") else str(client.legal_type or "INDIVIDUAL"),
         "occupation_profile": client.occupation_profile.value if getattr(client, "occupation_profile", None) and hasattr(client.occupation_profile, "value") else client.occupation_profile,
@@ -142,12 +171,12 @@ def onboard_taxpayer(
         "bank_ifsc": bank_ifsc,
         "bank_name": bank_name,
         "status": client.workflow_status or "DOCUMENTS_PENDING",
-        "is_synthetic_demo": False,
+        "is_synthetic_demo": bool(getattr(client, "is_synthetic_demo", False)),
         "synthetic_case_key": None,
+        "storage_folder_slug": dir_meta["folder_slug"],
+        "storage_folder_path": dir_meta["customer_folder_path"],
     }
     saved_db = repo.create_or_update_client(db_payload)
-
-    effective_ay = getattr(client, "assessment_year", None) or "2026-27"
     if not client.consent:
         consent = DPDPConsentRecord(
             consent_id=f"cst-{saved_db.pan.lower()}-auto",
@@ -167,7 +196,7 @@ def onboard_taxpayer(
         firm_id=actor.firm_id,
         selected_itr_form=saved_db.recommended_itr or "ITR-1",
         assessment_year=effective_ay,
-        is_synthetic_demo=False,
+        is_synthetic_demo=bool(getattr(client, "is_synthetic_demo", False)),
     )
 
     if actor.role == "CA_STAFF":
@@ -303,9 +332,19 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
     db.query(DBClientInvitation).filter(DBClientInvitation.client_id.in_(client_ids)).delete(synchronize_session=False)
 
     docs = db.query(DBUploadedDocument).filter(DBUploadedDocument.client_id.in_(client_ids)).all()
+    doc_ids = [d.id for d in docs]
     for d in docs:
         if d.storage_path:
             secure_delete_file(d.storage_path)
+        if getattr(d, "extracted_json_path", None):
+            secure_delete_file(d.extracted_json_path)
+    if doc_ids:
+        db.query(DBExtractionJob).filter(DBExtractionJob.document_id.in_(doc_ids)).delete(synchronize_session=False)
+        db.query(DBDocumentVersion).filter(DBDocumentVersion.document_id.in_(doc_ids)).delete(synchronize_session=False)
+        db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.source_document_id.in_(doc_ids)).delete(synchronize_session=False)
+    db.query(DBExtractionJob).filter(DBExtractionJob.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBDocumentVersion).filter(DBDocumentVersion.client_id.in_(client_ids)).delete(synchronize_session=False)
+    db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.client_id.in_(client_ids)).delete(synchronize_session=False)
     db.query(DBUploadedDocument).filter(DBUploadedDocument.client_id.in_(client_ids)).delete(synchronize_session=False)
 
     canon_ids = [

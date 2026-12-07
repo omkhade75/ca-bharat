@@ -1,0 +1,582 @@
+{
+  "schema_version": "3.0.0",
+  "customer_id": "cli-v3-farm-33444f",
+  "case_id": "case-cli-v3-farm-33444f-202627-d4cf84",
+  "assessment_year": "2026-27",
+  "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+  "document_type": "AGRICULTURAL_LAND_RECORD",
+  "category": "OTHER_PROOF",
+  "version_number": 15,
+  "original_filename": "land_and_crop_record_specimen.pdf",
+  "sanitized_filename": "land_and_crop_record_specimen.pdf",
+  "file_sha256": "d82f6aca0ed42883bff1e179714a8fd0c1fbb42e02b85736b4bb2bf369e35278",
+  "parser_version": "2.0.0-phase2",
+  "extraction_engine": "DETERMINISTIC_PDF",
+  "extraction_timestamp": "2026-12-07T16:42:23.067663",
+  "processing_status": "PARSED",
+  "review_status": "VERIFIED",
+  "extracted_fields": {
+    "detected_classification": "AGRICULTURAL_LAND_RECORD",
+    "_layer2_verification": {
+      "layer1_engine": "PYTHON_LAYOUT_PARSER",
+      "layer2_engine": "PYTHON_DETERMINISTIC_CROSS_VERIFIER",
+      "verified_fields": 1,
+      "flagged_fields": 0,
+      "hallucination_blocked": 0,
+      "hallucination_flags": [],
+      "math_checks": [],
+      "field_status": {
+        "detected_classification": "DERIVED_CHECKED"
+      }
+    },
+    "file_name": "land_and_crop_record_specimen.pdf",
+    "extraction_supported": true,
+    "document_subtype": "AGRICULTURAL_LAND_RECORD",
+    "classification": {
+      "document_type": "AGRICULTURAL_LAND_RECORD",
+      "category": "PROPERTY_DOCUMENT",
+      "subtype": "AGRICULTURAL_LAND_RECORD",
+      "confidence": 0.94,
+      "signals": [
+        "Detected agricultural land & cultivation record markers"
+      ],
+      "classification_source": "AUTO_CONTENT",
+      "uncertain": false,
+      "alternative_candidates": []
+    },
+    "identity_metadata": {
+      "taxpayer_name": "Suresh Jadhav",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27"
+    },
+    "normalized_financials": {
+      "document_subtype": "AGRICULTURAL_LAND_RECORD",
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "is_corrected_statement": false,
+      "is_overlapping_summary": false,
+      "survey_gat_ref": "TEST-GAT-05 (not a cadastral identifier)",
+      "recorded_holder": "Suresh Jadhav",
+      "holding_hectares": 6.4,
+      "tenure": "Owner cultivation (fictional)",
+      "crop_year": "2025-26",
+      "crops": []
+    },
+    "line_items": [
+      {
+        "label": "Village / taluka",
+        "text_value": "Example village, Maharashtra",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Survey / Gat reference",
+        "text_value": "TEST-GAT-05 (not a cadastral identifier)",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Recorded holder",
+        "text_value": "Suresh Jadhav",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Holding",
+        "text_value": "6.40 hectares (fixture)",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Tenure",
+        "text_value": "Owner cultivation (fictional)",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Crop year",
+        "text_value": "2025-26",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Crop season",
+        "text_value": "Kharif and Rabi",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "05_farmer | FY 2025-26 | AY 2026-27 | Land and cultivation record - 7/12-inspired specimen",
+        "text_value": "Page 1",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      }
+    ],
+    "ledger_fingerprint": "6710e206e101804e0d7cfb7a1cc415479d993417217326b7b70f61fdb953abc4",
+    "warnings": [],
+    "is_corrected_statement": false,
+    "is_overlapping_summary": false,
+    "survey_gat_ref": "TEST-GAT-05 (not a cadastral identifier)",
+    "recorded_holder": "Suresh Jadhav",
+    "holding_hectares": 6.4,
+    "tenure": "Owner cultivation (fictional)",
+    "crop_year": "2025-26",
+    "crops": []
+  },
+  "field_statuses": {
+    "normalized.document_subtype": {
+      "field_key": "normalized.document_subtype",
+      "label": "Document Subtype",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "AGRICULTURAL_LAND_RECORD",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.extraction_method": {
+      "field_key": "normalized.extraction_method",
+      "label": "Extraction Method",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_corrected_statement": {
+      "field_key": "normalized.is_corrected_statement",
+      "label": "Is Corrected Statement",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_overlapping_summary": {
+      "field_key": "normalized.is_overlapping_summary",
+      "label": "Is Overlapping Summary",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.survey_gat_ref": {
+      "field_key": "normalized.survey_gat_ref",
+      "label": "Survey Gat Ref",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "TEST-GAT-05 (not a cadastral identifier)",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.recorded_holder": {
+      "field_key": "normalized.recorded_holder",
+      "label": "Recorded Holder",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "Suresh Jadhav",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.holding_hectares": {
+      "field_key": "normalized.holding_hectares",
+      "label": "Holding Hectares",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 6.4,
+      "value_paise": 640,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.tenure": {
+      "field_key": "normalized.tenure",
+      "label": "Tenure",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "Owner cultivation (fictional)",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.crop_year": {
+      "field_key": "normalized.crop_year",
+      "label": "Crop Year",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "2025-26",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.crops": {
+      "field_key": "normalized.crops",
+      "label": "Crops",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": [],
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    }
+  },
+  "missing_fields": [],
+  "financial_tables": [
+    {
+      "table_name": "extracted_line_items",
+      "rows": [
+        {
+          "label": "Village / taluka",
+          "text_value": "Example village, Maharashtra",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Survey / Gat reference",
+          "text_value": "TEST-GAT-05 (not a cadastral identifier)",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Recorded holder",
+          "text_value": "Suresh Jadhav",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Holding",
+          "text_value": "6.40 hectares (fixture)",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Tenure",
+          "text_value": "Owner cultivation (fictional)",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Crop year",
+          "text_value": "2025-26",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Crop season",
+          "text_value": "Kharif and Rabi",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "05_farmer | FY 2025-26 | AY 2026-27 | Land and cultivation record - 7/12-inspired specimen",
+          "text_value": "Page 1",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "row_number": 1,
+      "date": null,
+      "description": "Village / taluka",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 2,
+      "date": null,
+      "description": "Survey / Gat reference",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 3,
+      "date": null,
+      "description": "Recorded holder",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 4,
+      "date": null,
+      "description": "Holding",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 5,
+      "date": null,
+      "description": "Tenure",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 6,
+      "date": null,
+      "description": "Crop year",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 7,
+      "date": null,
+      "description": "Crop season",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 8,
+      "date": null,
+      "description": "05_farmer | FY 2025-26 | AY 2026-27 | Land and cultivation record - 7/12-inspired specimen",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    }
+  ],
+  "source_evidence": [
+    {
+      "field_key": "village_taluka",
+      "raw_label": "village_taluka",
+      "raw_source_text": "Village / taluka: Example village, Maharashtra [page 1]",
+      "normalized_value": "Village / taluka: Example village, Maharashtra [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        164.4,
+        362.37,
+        175.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "survey_gat_reference",
+      "raw_label": "survey_gat_reference",
+      "raw_source_text": "Survey / Gat reference: TEST-GAT-05 (not a cadastral identifier) [page 1]",
+      "normalized_value": "Survey / Gat reference: TEST-GAT-05 (not a cadastral identifier) [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        184.4,
+        400.6,
+        195.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "recorded_holder",
+      "raw_label": "recorded_holder",
+      "raw_source_text": "Recorded holder: Suresh Jadhav [page 1]",
+      "normalized_value": "Recorded holder: Suresh Jadhav [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        204.4,
+        310.36,
+        215.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "holding",
+      "raw_label": "holding",
+      "raw_source_text": "Holding: 6.40 hectares (fixture) [page 1]",
+      "normalized_value": "Holding: 6.40 hectares (fixture) [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        224.4,
+        334.81,
+        235.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "tenure",
+      "raw_label": "tenure",
+      "raw_source_text": "Tenure: Owner cultivation (fictional) [page 1]",
+      "normalized_value": "Tenure: Owner cultivation (fictional) [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        244.4,
+        353.02,
+        255.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "crop_year",
+      "raw_label": "crop_year",
+      "raw_source_text": "Crop year: 2025-26 [page 1]",
+      "normalized_value": "Crop year: 2025-26 [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        264.4,
+        286.35,
+        275.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "crop_season",
+      "raw_label": "crop_season",
+      "raw_source_text": "Crop season: Kharif and Rabi [page 1]",
+      "normalized_value": "Crop season: Kharif and Rabi [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        284.4,
+        312.14,
+        295.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "05_farmer_fy_2025_26_ay_2026_27_land_and_cultivation_record_7_12_inspired_specimen",
+      "raw_label": "05_farmer_fy_2025_26_ay_2026_27_land_and_cultivation_record_7_12_inspired_specimen",
+      "raw_source_text": "05_farmer | FY 2025-26 | AY 2026-27 | Land and cultivation record - 7/12-inspired specimen: Page 1 [page 1]",
+      "normalized_value": "05_farmer | FY 2025-26 | AY 2026-27 | Land and cultivation record - 7/12-inspired specimen: Page 1 [page 1]",
+      "document_id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+      "filename": "land_and_crop_record_specimen.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        40.0,
+        810.29,
+        555.28,
+        821.28
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    }
+  ],
+  "conflicts": [],
+  "ca_corrections": {},
+  "monetary_totals_paise": {
+    "normalized.holding_hectares": 640
+  }
+}

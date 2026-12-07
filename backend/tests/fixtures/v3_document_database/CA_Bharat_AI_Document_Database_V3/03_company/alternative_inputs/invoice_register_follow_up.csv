@@ -1,0 +1,2 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+03_company,follow_up,AX-S13,2026-03-28,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Additional engineering consultancy milestone,1,150000,150000,13500,13500,177000,15000,162000,Unpaid at 31 March; customer withheld TDS at credit

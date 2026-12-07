@@ -1,0 +1,29 @@
+{
+  "case": "04_student",
+  "upload_initial": [
+    "04_student/upload_first/01_client_intake.pdf",
+    "04_student/upload_first/RD-I01.pdf",
+    "04_student/upload_first/form16a_Q1.pdf",
+    "04_student/upload_first/RD-E01.pdf",
+    "04_student/upload_first/RD-I02.pdf",
+    "04_student/upload_first/form16a_Q2.pdf",
+    "04_student/upload_first/RD-E02.pdf",
+    "04_student/upload_first/RD-I03.pdf",
+    "04_student/upload_first/form16a_Q3.pdf",
+    "04_student/upload_first/RD-E03.pdf",
+    "04_student/upload_first/form16a_Q4.pdf",
+    "04_student/upload_first/RD-E04.pdf",
+    "04_student/upload_first/professional_engagement_letter.pdf",
+    "04_student/upload_first/client_declaration_initial.pdf",
+    "04_student/upload_first/bank_interest_certificate.pdf",
+    "04_student/upload_first/form_26as_initial.pdf",
+    "04_student/upload_first/ais.pdf",
+    "04_student/upload_first/tis.pdf",
+    "04_student/upload_first/bank_statement_full_year.pdf"
+  ],
+  "upload_follow_up": [
+    "04_student/follow_up/RD-I04.pdf",
+    "04_student/follow_up/RD-GIFT.pdf"
+  ],
+  "alternative_inputs": "Use in a separate isolated test instead of the overlapping PDFs; never add the amounts twice."
+}

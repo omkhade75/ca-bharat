@@ -1,0 +1,811 @@
+{
+  "schema_version": "3.0.0",
+  "customer_id": "cli-v3-comp-22e04d",
+  "case_id": "case-cli-v3-comp-22e04d-202627-9a395f",
+  "assessment_year": "2026-27",
+  "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+  "document_type": "FINANCIAL_STATEMENT",
+  "category": "BUSINESS_RECORD",
+  "version_number": 5,
+  "original_filename": "balance_sheet_corrected.pdf",
+  "sanitized_filename": "balance_sheet_corrected.pdf",
+  "file_sha256": "d944eb281b5390b6467c4751a15ce47594211ba105a0ef223e4f9bc493b40b4f",
+  "parser_version": "2.0.0-phase2",
+  "extraction_engine": "DETERMINISTIC_PDF",
+  "extraction_timestamp": "2026-12-07T16:41:35.452719",
+  "processing_status": "PARSED",
+  "review_status": "VERIFIED",
+  "extracted_fields": {
+    "sundry_debtors": 162000.0,
+    "_layer2_verification": {
+      "layer1_engine": "PYTHON_LAYOUT_PARSER",
+      "layer2_engine": "PYTHON_DETERMINISTIC_CROSS_VERIFIER",
+      "verified_fields": 1,
+      "flagged_fields": 0,
+      "hallucination_blocked": 0,
+      "hallucination_flags": [],
+      "math_checks": [],
+      "field_status": {
+        "sundry_debtors": "VERIFIED_IN_SOURCE"
+      }
+    },
+    "file_name": "balance_sheet_corrected.pdf",
+    "extraction_supported": true,
+    "document_subtype": "BALANCE_SHEET",
+    "classification": {
+      "document_type": "FINANCIAL_STATEMENT",
+      "category": "BUSINESS_RECORD",
+      "subtype": "BALANCE_SHEET",
+      "confidence": 0.92,
+      "signals": [
+        "Detected Financial Statement (P&L / Balance Sheet / Trial Balance)"
+      ],
+      "classification_source": "AUTO_CONTENT",
+      "uncertain": false,
+      "alternative_candidates": []
+    },
+    "identity_metadata": {
+      "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27"
+    },
+    "normalized_financials": {
+      "document_subtype": "BALANCE_SHEET",
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "is_corrected_statement": false,
+      "is_overlapping_summary": false,
+      "fixed_assets": null,
+      "receivables": 162000.0,
+      "tds_receivable": 865000.0,
+      "bank_balance": 2654000.0,
+      "total_assets": 3681000.0,
+      "share_capital": 2000000.0,
+      "borrowings": null,
+      "payables": 131000.0,
+      "gst_payable": 81000.0,
+      "vendor_tds_payable": 50000.0,
+      "current_year_pbt": 1550000.0,
+      "total_liabilities_and_equity": 3681000.0,
+      "balance_sheet_difference": 0.0
+    },
+    "line_items": [
+      {
+        "label": "Opening paid-up capital (fixture)",
+        "amount": 2000000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Current year pre-tax profit",
+        "amount": 1550000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "GST payable",
+        "amount": 81000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Vendor TDS payable",
+        "amount": 50000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Total equity and liabilities",
+        "amount": 3681000.0,
+        "is_subtotal": true,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Bank balance",
+        "amount": 2654000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Customer TDS receivable",
+        "amount": 865000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Trade receivables",
+        "amount": 162000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Total assets",
+        "amount": 3681000.0,
+        "is_subtotal": true,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working",
+        "text_value": "Page 1",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      }
+    ],
+    "ledger_fingerprint": "4a8b61cc424e0632f61fd6f4d4046b219540c3b0df3fa44392c07bbcfe485ad4",
+    "warnings": [],
+    "is_corrected_statement": false,
+    "is_overlapping_summary": false,
+    "receivables": 162000.0,
+    "tds_receivable": 865000.0,
+    "bank_balance": 2654000.0,
+    "total_assets": 3681000.0,
+    "share_capital": 2000000.0,
+    "payables": 131000.0,
+    "gst_payable": 81000.0,
+    "vendor_tds_payable": 50000.0,
+    "current_year_pbt": 1550000.0,
+    "total_liabilities_and_equity": 3681000.0,
+    "balance_sheet_difference": 0.0,
+    "detected_classification": "FINANCIAL_STATEMENT"
+  },
+  "field_statuses": {
+    "normalized.document_subtype": {
+      "field_key": "normalized.document_subtype",
+      "label": "Document Subtype",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "BALANCE_SHEET",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.extraction_method": {
+      "field_key": "normalized.extraction_method",
+      "label": "Extraction Method",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_corrected_statement": {
+      "field_key": "normalized.is_corrected_statement",
+      "label": "Is Corrected Statement",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_overlapping_summary": {
+      "field_key": "normalized.is_overlapping_summary",
+      "label": "Is Overlapping Summary",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.fixed_assets": {
+      "field_key": "normalized.fixed_assets",
+      "label": "Fixed Assets",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document",
+      "candidates": null
+    },
+    "normalized.receivables": {
+      "field_key": "normalized.receivables",
+      "label": "Receivables",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 162000.0,
+      "value_paise": 16200000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.tds_receivable": {
+      "field_key": "normalized.tds_receivable",
+      "label": "Tds Receivable",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 865000.0,
+      "value_paise": 86500000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.bank_balance": {
+      "field_key": "normalized.bank_balance",
+      "label": "Bank Balance",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 2654000.0,
+      "value_paise": 265400000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.total_assets": {
+      "field_key": "normalized.total_assets",
+      "label": "Total Assets",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 3681000.0,
+      "value_paise": 368100000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.share_capital": {
+      "field_key": "normalized.share_capital",
+      "label": "Share Capital",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 2000000.0,
+      "value_paise": 200000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.borrowings": {
+      "field_key": "normalized.borrowings",
+      "label": "Borrowings",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document",
+      "candidates": null
+    },
+    "normalized.payables": {
+      "field_key": "normalized.payables",
+      "label": "Payables",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 131000.0,
+      "value_paise": 13100000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.gst_payable": {
+      "field_key": "normalized.gst_payable",
+      "label": "Gst Payable",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 81000.0,
+      "value_paise": 8100000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.vendor_tds_payable": {
+      "field_key": "normalized.vendor_tds_payable",
+      "label": "Vendor Tds Payable",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 50000.0,
+      "value_paise": 5000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.current_year_pbt": {
+      "field_key": "normalized.current_year_pbt",
+      "label": "Current Year Pbt",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 1550000.0,
+      "value_paise": 155000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.total_liabilities_and_equity": {
+      "field_key": "normalized.total_liabilities_and_equity",
+      "label": "Total Liabilities And Equity",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 3681000.0,
+      "value_paise": 368100000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.balance_sheet_difference": {
+      "field_key": "normalized.balance_sheet_difference",
+      "label": "Balance Sheet Difference",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    }
+  },
+  "missing_fields": [
+    {
+      "field_key": "normalized.fixed_assets",
+      "label": "Fixed Assets",
+      "section": "Normalized Financials",
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document"
+    },
+    {
+      "field_key": "normalized.borrowings",
+      "label": "Borrowings",
+      "section": "Normalized Financials",
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document"
+    }
+  ],
+  "financial_tables": [
+    {
+      "table_name": "extracted_line_items",
+      "rows": [
+        {
+          "label": "Opening paid-up capital (fixture)",
+          "amount": 2000000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Current year pre-tax profit",
+          "amount": 1550000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "GST payable",
+          "amount": 81000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Vendor TDS payable",
+          "amount": 50000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Total equity and liabilities",
+          "amount": 3681000.0,
+          "is_subtotal": true,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Bank balance",
+          "amount": 2654000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Customer TDS receivable",
+          "amount": 865000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Trade receivables",
+          "amount": 162000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Total assets",
+          "amount": 3681000.0,
+          "is_subtotal": true,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working",
+          "text_value": "Page 1",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "row_number": 1,
+      "date": null,
+      "description": "Opening paid-up capital (fixture)",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 2000000.0,
+      "amount": 2000000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 2,
+      "date": null,
+      "description": "Current year pre-tax profit",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 1550000.0,
+      "amount": 1550000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 3,
+      "date": null,
+      "description": "GST payable",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 81000.0,
+      "amount": 81000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 4,
+      "date": null,
+      "description": "Vendor TDS payable",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 50000.0,
+      "amount": 50000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 5,
+      "date": null,
+      "description": "Total equity and liabilities",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 3681000.0,
+      "amount": 3681000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 6,
+      "date": null,
+      "description": "Bank balance",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 2654000.0,
+      "amount": 2654000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 7,
+      "date": null,
+      "description": "Customer TDS receivable",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 865000.0,
+      "amount": 865000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 8,
+      "date": null,
+      "description": "Trade receivables",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 162000.0,
+      "amount": 162000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 9,
+      "date": null,
+      "description": "Total assets",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 3681000.0,
+      "amount": 3681000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 10,
+      "date": null,
+      "description": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    }
+  ],
+  "source_evidence": [
+    {
+      "field_key": "opening_paid_up_capital_fixture",
+      "raw_label": "opening_paid_up_capital_fixture",
+      "raw_source_text": "Opening paid-up capital (fixture): 2,000,000.00 [page 1]",
+      "normalized_value": "Opening paid-up capital (fixture): 2,000,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        182.4,
+        555.0,
+        193.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "current_year_pre_tax_profit",
+      "raw_label": "current_year_pre_tax_profit",
+      "raw_source_text": "Current year pre-tax profit: 1,550,000.00 [page 1]",
+      "normalized_value": "Current year pre-tax profit: 1,550,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        202.4,
+        555.0,
+        213.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "gst_payable",
+      "raw_label": "gst_payable",
+      "raw_source_text": "GST payable: 81,000.00 [page 1]",
+      "normalized_value": "GST payable: 81,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        222.4,
+        555.0,
+        233.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "vendor_tds_payable",
+      "raw_label": "vendor_tds_payable",
+      "raw_source_text": "Vendor TDS payable: 50,000.00 [page 1]",
+      "normalized_value": "Vendor TDS payable: 50,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        242.4,
+        555.0,
+        253.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "total_equity_and_liabilities",
+      "raw_label": "total_equity_and_liabilities",
+      "raw_source_text": "Total equity and liabilities: 3,681,000.00 [page 1]",
+      "normalized_value": "Total equity and liabilities: 3,681,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        262.4,
+        555.0,
+        273.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "bank_balance",
+      "raw_label": "bank_balance",
+      "raw_source_text": "Bank balance: 2,654,000.00 [page 1]",
+      "normalized_value": "Bank balance: 2,654,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        333.4,
+        555.0,
+        344.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "customer_tds_receivable",
+      "raw_label": "customer_tds_receivable",
+      "raw_source_text": "Customer TDS receivable: 865,000.00 [page 1]",
+      "normalized_value": "Customer TDS receivable: 865,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        353.4,
+        555.0,
+        364.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "trade_receivables",
+      "raw_label": "trade_receivables",
+      "raw_source_text": "Trade receivables: 162,000.00 [page 1]",
+      "normalized_value": "Trade receivables: 162,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        373.4,
+        555.0,
+        384.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "total_assets",
+      "raw_label": "total_assets",
+      "raw_source_text": "Total assets: 3,681,000.00 [page 1]",
+      "normalized_value": "Total assets: 3,681,000.00 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        393.4,
+        555.0,
+        404.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "03_company_fy_2025_26_ay_2026_27_balance_sheet_corrected_pre_tax_working",
+      "raw_label": "03_company_fy_2025_26_ay_2026_27_balance_sheet_corrected_pre_tax_working",
+      "raw_source_text": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working: Page 1 [page 1]",
+      "normalized_value": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working: Page 1 [page 1]",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        40.0,
+        810.29,
+        555.28,
+        821.28
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "sundry_debtors",
+      "raw_label": "sundry_debtors",
+      "raw_source_text": "sundry_debtors: 162,000",
+      "normalized_value": "sundry_debtors: 162,000",
+      "document_id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+      "filename": "balance_sheet_corrected.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        514.97,
+        373.4,
+        543.88,
+        384.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "DETERMINISTIC_PDF",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    }
+  ],
+  "conflicts": [],
+  "ca_corrections": {},
+  "monetary_totals_paise": {
+    "normalized.receivables": 16200000,
+    "normalized.tds_receivable": 86500000,
+    "normalized.bank_balance": 265400000,
+    "normalized.total_assets": 368100000,
+    "normalized.share_capital": 200000000,
+    "normalized.payables": 13100000,
+    "normalized.gst_payable": 8100000,
+    "normalized.vendor_tds_payable": 5000000,
+    "normalized.current_year_pbt": 155000000,
+    "normalized.total_liabilities_and_equity": 368100000,
+    "normalized.balance_sheet_difference": 0
+  }
+}

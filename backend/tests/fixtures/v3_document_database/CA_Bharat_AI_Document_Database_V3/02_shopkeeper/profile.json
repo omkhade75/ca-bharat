@@ -1,0 +1,15 @@
+{
+  "name": "Amit Patil",
+  "taxpayer_ref": "TEST-02",
+  "pan": null,
+  "aadhaar": null,
+  "bank_account": "TEST-ACCOUNT-02",
+  "financial_year": "2025-26",
+  "assessment_year": "2026-27",
+  "occupation": "Hardware retailer / proprietor",
+  "itr_candidate": "ITR-3 candidate",
+  "synthetic": true,
+  "entity_type": "Resident individual proprietor",
+  "income_sources": "Business actual profit; residential letting; savings interest",
+  "regime": "New regime candidate; no presumptive election assumed"
+}

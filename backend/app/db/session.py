@@ -13,11 +13,34 @@ from ..config import settings
 _BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 POSTGRES_SCHEMA = re.sub(r"[^a-zA-Z0-9_]", "", os.getenv("POSTGRES_SCHEMA", "ca_bharat")) or "ca_bharat"
 
+
+def is_local_only_mode() -> bool:
+    raw = os.getenv("LOCAL_ONLY_MODE")
+    if raw is not None and raw.strip() != "":
+        return raw.strip().lower() in ("1", "true", "yes")
+    return bool(getattr(settings, "LOCAL_ONLY_MODE", True))
+
+
+def get_local_data_root() -> Path:
+    raw = (os.getenv("CA_BHARAT_DATA_ROOT") or getattr(settings, "CA_BHARAT_DATA_ROOT", "") or "").strip()
+    if raw:
+        candidate = Path(raw).expanduser()
+        return candidate if candidate.is_absolute() else (_BACKEND_DIR / candidate)
+    return _BACKEND_DIR / "local_data"
+
+
 def get_database_url() -> str:
     url = (os.getenv("DATABASE_URL") or settings.DATABASE_URL or "").strip()
     allow_supabase = os.getenv("ALLOW_SUPABASE", "false").strip().lower() == "true"
+    local_only = is_local_only_mode()
     if not url or ((not allow_supabase) and (".supabase.co" in url or ".supabase.com" in url)):
-        url = f"sqlite:///{(_BACKEND_DIR / 'ca_bharat.db').as_posix()}"
+        db_dir = get_local_data_root() / "database"
+        db_dir.mkdir(parents=True, exist_ok=True)
+        url = f"sqlite:///{(db_dir / 'ca_bharat.db').as_posix()}"
+    elif local_only and (not allow_supabase) and not url.startswith("sqlite"):
+        db_dir = get_local_data_root() / "database"
+        db_dir.mkdir(parents=True, exist_ok=True)
+        url = f"sqlite:///{(db_dir / 'ca_bharat.db').as_posix()}"
     elif url.startswith("sqlite:///./") or url == "sqlite:///ca_bharat.db":
         rel = url.replace("sqlite:///", "", 1).lstrip("./")
         url = f"sqlite:///{(_BACKEND_DIR / rel).as_posix()}"
@@ -236,7 +259,7 @@ def _run_migrations(engine):
                         print(f"Migration column widen note: {e}")
 
 def _backup_database_if_sqlite(migrations_pending: bool = False):
-    """Takes a single rolling pre-migration backup only when pending schema migrations exist."""
+    """Takes a single rolling pre-migration backup inside backups/ when pending schema migrations exist."""
     if not migrations_pending:
         return
     db_url = get_database_url()
@@ -245,7 +268,9 @@ def _backup_database_if_sqlite(migrations_pending: bool = False):
         if os.path.exists(db_path):
             try:
                 import shutil
-                backup_path = f"{db_path}.pre_migration.bak"
+                backups_dir = get_local_data_root() / "backups"
+                backups_dir.mkdir(parents=True, exist_ok=True)
+                backup_path = backups_dir / f"{Path(db_path).stem}.pre_migration.bak"
                 shutil.copy2(db_path, backup_path)
                 print(f"[DB Safety] Pre-migration SQLite backup updated at {backup_path}")
             except Exception as e:

@@ -1,0 +1,236 @@
+{
+  "status": "READY",
+  "client_id": "cli-gov-p7-0c0c46",
+  "client_name": "Raghavendra Kulkarni P7",
+  "pan": "ZZZGE0001A",
+  "case_id": "case-cli-gov-p7-0c0c46-202627-f06abf",
+  "assessment_year": "2026-27",
+  "agent_engine": "LOCAL_DB_PYTHON_INSIGHTS_AGENT_V1",
+  "source_counts": {
+    "uploaded_docs": 24,
+    "parsed_docs": 24,
+    "reconciliation_rows": 8,
+    "unresolved_discrepancies": 0,
+    "ca_approved": true,
+    "dpdp_consent_active": false
+  },
+  "executive_summary": {
+    "gross_income": 2064000.0,
+    "net_taxable_income": 1989000.0,
+    "total_tax_liability": 205712.0,
+    "old_regime_tax": 387192.0,
+    "new_regime_tax": 205712.0,
+    "effective_tax_rate": 9.97,
+    "post_tax_income": 1858288.0,
+    "tds_and_advance_paid": 198400.0,
+    "refund_due": 0.0,
+    "balance_payable": 7312.0,
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "regime_savings": 181480.0,
+    "selected_itr_form": "ITR-1 (Sahaj)",
+    "compliance_health_score": 75,
+    "notice_risk_level": "LOW"
+  },
+  "income_composition": {
+    "salary": 2000000.0,
+    "house_property": 0.0,
+    "pgbp": 0.0,
+    "capital_gains": 0.0,
+    "stcg_111a": 0.0,
+    "ltcg_112a": 0.0,
+    "other_sources": 64000.0,
+    "savings_interest": 4000.0,
+    "fd_interest": 60000.0,
+    "dividend_income": 0.0
+  },
+  "deduction_headroom": [
+    {
+      "section": "Section 80C",
+      "title": "EPF / PPF / ELSS / Tuition / Home Loan Principal",
+      "limit": 150000.0,
+      "utilized": 144000.0,
+      "remaining_gap": 6000.0,
+      "potential_tax_saved": 1872.0,
+      "regime_applicability": "Old Regime"
+    },
+    {
+      "section": "Section 80CCD(1B)",
+      "title": "National Pension System (Exclusive NPS Tier-I)",
+      "limit": 50000.0,
+      "utilized": 0.0,
+      "remaining_gap": 50000.0,
+      "potential_tax_saved": 15600.0,
+      "regime_applicability": "Old Regime"
+    },
+    {
+      "section": "Section 80D",
+      "title": "Health Insurance (Self/Family + Parents)",
+      "limit": 50000.0,
+      "utilized": 0.0,
+      "remaining_gap": 50000.0,
+      "potential_tax_saved": 15600.0,
+      "regime_applicability": "Old Regime"
+    },
+    {
+      "section": "Section 24(b)",
+      "title": "Home Loan Interest (Self-Occupied Property)",
+      "limit": 200000.0,
+      "utilized": 0.0,
+      "remaining_gap": 200000.0,
+      "potential_tax_saved": 62400.0,
+      "regime_applicability": "Old Regime"
+    },
+    {
+      "section": "Section 80CCD(2)",
+      "title": "Employer Corporate NPS (Allowed in New & Old Regime)",
+      "limit": 126000.0,
+      "utilized": 0.0,
+      "remaining_gap": 126000.0,
+      "potential_tax_saved": 39312.0,
+      "regime_applicability": "New & Old Regime"
+    }
+  ],
+  "capital_gains_harvesting": {
+    "ltcg_112a_realized": 0.0,
+    "stcg_111a_realized": 0.0,
+    "ltcg_exempt_limit": 125000.0,
+    "ltcg_tax_free_headroom": 125000.0,
+    "potential_future_tax_saved": 15625.0,
+    "recommendation": "You have INR 125,000 of unused annual tax-free LTCG quota u/s 112A. Before March 31, consider harvesting eligible long-term equity/MF gains up to this limit and reinvesting immediately to step up acquisition cost at 0% tax."
+  },
+  "cash_efficiency": {
+    "savings_interest_detected": 4000.0,
+    "fd_interest_detected": 60000.0,
+    "dividend_income_detected": 0.0,
+    "implied_idle_savings_balance": 133333.33,
+    "sec_80tta_excess_taxable": 0.0,
+    "potential_extra_annual_yield": 5000.0,
+    "recommendation": "Detected INR 4,000 in savings interest (implies ~INR 133,333 idle at ~3% yield). Moving surplus liquidity into a 6.75% sweep-in FD or liquid fund can add ~INR 5,000/yr."
+  },
+  "advance_tax_advisory": {
+    "is_applicable": false,
+    "estimated_non_tds_tax": 7312.0,
+    "advance_tax_already_paid": 0.0,
+    "penalty_interest_at_risk": 0.0,
+    "schedule": [
+      {
+        "installment": "Q1 \u2014 On or before 15 Jun",
+        "pct": 15,
+        "cumulative_due": 1096.8
+      },
+      {
+        "installment": "Q2 \u2014 On or before 15 Sep",
+        "pct": 45,
+        "cumulative_due": 3290.4
+      },
+      {
+        "installment": "Q3 \u2014 On or before 15 Dec",
+        "pct": 75,
+        "cumulative_due": 5484.0
+      },
+      {
+        "installment": "Q4 \u2014 On or before 15 Mar",
+        "pct": 100,
+        "cumulative_due": 7312.0
+      }
+    ],
+    "note": "TDS covers over 90% of tax liability; Sec 208 Advance Tax threshold (INR 10,000) is not breached."
+  },
+  "gst_and_business_insights": {
+    "has_gst_or_business_data": false,
+    "classified_bills_count": 0,
+    "outward_sales_taxable": 0.0,
+    "inward_purchases_taxable": 0.0,
+    "expense_bills_taxable": 0.0,
+    "output_gst_total": 0.0,
+    "eligible_itc_total": 0.0,
+    "net_gst_payable": 0.0,
+    "digital_upi_receipts": 0.0,
+    "cash_receipts": 0.0,
+    "digital_upi_pct": 0.0,
+    "sec_44ad_6pct_vs_8pct_potential_saving": 0.0,
+    "sec_40a3_cash_alerts_count": 0,
+    "sec_40a3_cash_flagged_amount": 0.0
+  },
+  "tax_slab_diagnostic": {
+    "marginal_slab_rate_pct": 31.2,
+    "effective_tax_rate_pct": 9.97,
+    "income_mix": [
+      {
+        "head": "Salary",
+        "amount": 2000000.0,
+        "share_pct": 96.9
+      },
+      {
+        "head": "Business / Profession",
+        "amount": 0.0,
+        "share_pct": 0.0
+      },
+      {
+        "head": "Capital Gains",
+        "amount": 0.0,
+        "share_pct": 0.0
+      },
+      {
+        "head": "Other Sources",
+        "amount": 64000.0,
+        "share_pct": 3.1
+      }
+    ]
+  },
+  "reconciliation_risk_brief": {
+    "total_rows": 8,
+    "unresolved_count": 0,
+    "mismatch_count": 0,
+    "unreported_income_found": 0,
+    "notice_risk_level": "LOW"
+  },
+  "key_insights": [
+    {
+      "id": "regime-opt",
+      "category": "Tax Optimization",
+      "severity": "POSITIVE",
+      "title": "NEW_REGIME_115BAC Tax Regime Saves INR 181,480",
+      "impact_inr": 181480.0,
+      "summary": "Based on extracted income (INR 2,064,000) and verified deductions, selecting NEW_REGIME_115BAC reduces annual tax liability by INR 181,480 compared to the alternative regime.",
+      "action_for_ca": "Lock NEW_REGIME_115BAC in ITR computation and confirm Form 10-IEA eligibility if business income exists.",
+      "source_evidence": "Local DB TaxComputation (2026-27)"
+    },
+    {
+      "id": "idle-cash",
+      "category": "Liquidity & Yield",
+      "severity": "OPPORTUNITY",
+      "title": "Idle Bank Cash Opportunity (+INR 5,000/yr)",
+      "impact_inr": 5000.0,
+      "summary": "Detected INR 4,000 in savings interest (implies ~INR 133,333 idle at ~3% yield). Moving surplus liquidity into a 6.75% sweep-in FD or liquid fund can add ~INR 5,000/yr.",
+      "action_for_ca": "Advise client to set up auto-sweep FD / liquid fund allocation above 3-month emergency buffer.",
+      "source_evidence": "AIS INT-SAV & Bank Statement"
+    },
+    {
+      "id": "corp-nps",
+      "category": "Year-Round Tax Planning",
+      "severity": "OPPORTUNITY",
+      "title": "Employer NPS u/s 80CCD(2) Can Save INR 39,312",
+      "impact_inr": 39312.0,
+      "summary": "Even under the New Tax Regime, employer contributions to Corporate NPS up to INR 126,000 (14% of basic) are tax-deductible.",
+      "action_for_ca": "Include Corporate NPS restructuring in next year's salary CTC planning call.",
+      "source_evidence": "Form 16 Salary Structure"
+    },
+    {
+      "id": "ltcg-harvest",
+      "category": "Capital Gains Harvesting",
+      "severity": "OPPORTUNITY",
+      "title": "INR 125,000 Tax-Free LTCG Quota Available u/s 112A",
+      "impact_inr": 15625.0,
+      "summary": "You have INR 125,000 of unused annual tax-free LTCG quota u/s 112A. Before March 31, consider harvesting eligible long-term equity/MF gains up to this limit and reinvesting immediately to step up acquisition cost at 0% tax.",
+      "action_for_ca": "Review equity/MF holdings with client in February-March for tax harvesting.",
+      "source_evidence": "AIS SFT-017 / Capital Gains Ledger"
+    }
+  ],
+  "ca_talking_points": [
+    "Your total verified gross income for AY 2026-27 is INR 2,064,000 with an effective tax rate of 10.0%.",
+    "Your remaining net tax payable is INR 7,312 after TDS credits of INR 198,400.",
+    "We saved you INR 181,480 by optimizing between Old and New Tax Regimes.",
+    "Shifting idle savings cash can earn ~INR 5,000 extra annual interest."
+  ]
+}

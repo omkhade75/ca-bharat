@@ -1,0 +1,127 @@
+"""
+Official ITR-1 through ITR-7 Support Matrix Registry (Phase 08 Section 10)
+Accurately tracks eligibility rules, field inventories, schedules, calculations, schema mapping,
+validation rules, missing functionality, and official utility compatibility without overstating support.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List
+
+
+ITR_SUPPORT_MATRIX: List[Dict[str, Any]] = [
+    {
+        "itr_form": "ITR-1",
+        "title": "ITR-1 (Sahaj) — Resident Individuals (Salary/Pension, 1 HP, Other Sources <= ₹50L)",
+        "production_support_status": "SUPPORTED_FOR_LOCAL_PREP_WITH_CA_REVIEW",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 542,
+        "implemented_schedules": ["Part A General Info", "Gross Salary & Sec 16", "House Property (1 Property)", "Income from Other Sources", "Chapter VI-A / 115BAC Gating", "Part C Tax & Sec 288B Rounding", "TDS1 / TDS2 / TCS / Tax Paid"],
+        "financial_calculations_supported": True,
+        "conditional_mandatory_fields_tracked": ["Address/PIN", "EmployerCategory", "FilingDate / Sec 139(1)", "Refund Bank IFSC & Account"],
+        "official_schema_mapping_supported": True,
+        "cbdt_business_validation_rules": "Bundled AY 2024-25 / 2025-26 / 2026-27 Draft-04 JSON Schema + Local Validation Rules PDF",
+        "missing_functionality": ["Schedule 80U", "Section 89(1) relief Arrears Form 10E", "Automated 234A/234B/234C computation when filing date unknown", "Notified Gazette PDF Form 45/2026 blocked via HTTP 403 -> local Preparation PDF used"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "SCHEMA_VALIDATED_LOCALLY_EXTERNAL_ITD_UTILITY_NOT_INSTALLED",
+    },
+    {
+        "itr_form": "ITR-2",
+        "title": "ITR-2 — Individuals & HUFs Not Having Business/Profession Income",
+        "production_support_status": "ELIGIBILITY_AND_PARTIAL_PREVIEW_ONLY",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": ["Rule 12 Eligibility Routing (>₹50L, >1 HP, Capital Gains, Agri >₹5k, RNOR/NRI)"],
+        "financial_calculations_supported": False,
+        "conditional_mandatory_fields_tracked": ["Foreign Assets Schedule FA", "Multiple House Properties", "Detailed Scrip-wise 112A"],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Schema reference tracked; full field payload builder not implemented",
+        "missing_functionality": ["Schedule CG scrip-level LTCG/STCG builder", "Schedule FA / FSI", "Schedule AL (>₹50L)", "ITR-2 Preparation PDF & JSON Export"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED_MANUAL_CA_UTILITY_REQUIRED",
+    },
+    {
+        "itr_form": "ITR-3",
+        "title": "ITR-3 — Individuals & HUFs Having Income from Business or Profession (Actual Books)",
+        "production_support_status": "ELIGIBILITY_AND_PARTIAL_PREVIEW_ONLY",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": ["Rule 12 Eligibility Routing", "Actual P&L Book Profit & Expense Summary", "House Property + 194J TDS Summary"],
+        "financial_calculations_supported": True,
+        "conditional_mandatory_fields_tracked": ["Audit applicability u/s 44AB", "Proprietorship Balance Sheet", "Chapter VI-A"],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Not implemented for full Draft-04 export; tax optimizer & reconciliation supported",
+        "missing_functionality": ["Schedule BP / P&L / BS official CBDT JSON mapping", "Depreciation u/s 32 schedule", "Tax Audit Form 3CD link"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED_MANUAL_CA_UTILITY_REQUIRED",
+    },
+    {
+        "itr_form": "ITR-4",
+        "title": "ITR-4 (Sugam) — Presumptive Business/Profession u/s 44AD / 44ADA / 44AE",
+        "production_support_status": "ELIGIBILITY_AND_PARTIAL_PREVIEW_ONLY",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": ["Sec 44AD 6%/8% Floor Check", "Sec 44ADA 50% Floor Check", "Cash/Digital Turnover Split"],
+        "financial_calculations_supported": True,
+        "conditional_mandatory_fields_tracked": ["Explicit taxpayer Sec 44AD/44ADA confirmation required (never auto-assumed over actual books)"],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Partial Draft-04 schema reference only",
+        "missing_functionality": ["Schedule BP Presumptive E-Filing JSON Generator", "Sec 44AE goods carriage schedule"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED_MANUAL_CA_UTILITY_REQUIRED",
+    },
+    {
+        "itr_form": "ITR-5",
+        "title": "ITR-5 — Partnership Firms, LLPs, AOPs, BOIs",
+        "production_support_status": "UNSUPPORTED",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": [],
+        "financial_calculations_supported": False,
+        "conditional_mandatory_fields_tracked": [],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Explicitly blocked from filing preparation",
+        "missing_functionality": ["Partner remuneration & interest u/s 40(b)", "AMT u/s 115JC", "ITR-5 schema & computation"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED",
+    },
+    {
+        "itr_form": "ITR-6",
+        "title": "ITR-6 — Companies Other Than Companies Claiming Exemption u/s 11",
+        "production_support_status": "UNSUPPORTED_PREVIEW_ONLY",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": ["Corporate P&L / Balance Sheet Ingestion Preview", "Individual Slab Computation Explicitly Blocked"],
+        "financial_calculations_supported": False,
+        "conditional_mandatory_fields_tracked": [],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Individual slabs blocked (`is_corporate_preview=True`); Sec 115BAA/MAT unsupported",
+        "missing_functionality": ["Domestic Corporate Tax Rates (22%/25%/30%)", "MAT u/s 115JB", "ICDS & Schedule MAT/SH", "ITR-6 official XML/JSON"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED",
+    },
+    {
+        "itr_form": "ITR-7",
+        "title": "ITR-7 — Charitable Trusts, Institutions & Entities u/s 139(4A)-(4D)",
+        "production_support_status": "UNSUPPORTED",
+        "verified_eligibility_rules": True,
+        "official_field_inventory_count": 0,
+        "implemented_schedules": [],
+        "financial_calculations_supported": False,
+        "conditional_mandatory_fields_tracked": [],
+        "official_schema_mapping_supported": False,
+        "cbdt_business_validation_rules": "Explicitly blocked from filing preparation",
+        "missing_functionality": ["Form 10B / 10BB integration", "Sec 11/12A application & accumulation schedules", "ITR-7 computation & JSON"],
+        "independent_ca_approval_required": True,
+        "official_utility_compatibility": "UNSUPPORTED",
+    },
+]
+
+
+def get_itr_support_matrix() -> Dict[str, Any]:
+    return {
+        "assessment_year": "2026-27",
+        "forms": ITR_SUPPORT_MATRIX,
+        "production_supported_forms": [f["itr_form"] for f in ITR_SUPPORT_MATRIX if f["production_support_status"] == "SUPPORTED_FOR_LOCAL_PREP_WITH_CA_REVIEW"],
+        "unsupported_or_preview_forms": [f["itr_form"] for f in ITR_SUPPORT_MATRIX if f["production_support_status"] != "SUPPORTED_FOR_LOCAL_PREP_WITH_CA_REVIEW"],
+    }

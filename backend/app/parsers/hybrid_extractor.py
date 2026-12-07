@@ -168,7 +168,7 @@ def _search_value_in_pages(
 def _extract_pdf_pages_text(
     file_path: str, passwords: Optional[List[str]] = None
 ) -> Tuple[List[Tuple[int, str]], Optional[fitz.Document], int]:
-    """Opens PDF cleanly via PyMuPDF (handling optional passwords) and extracts page-by-page text."""
+    """Opens PDF cleanly via PyMuPDF (handling optional passwords & local OCR fallback) and extracts page text."""
     doc = fitz.open(file_path)
     if doc.needs_pass:
         unlocked = False
@@ -182,6 +182,11 @@ def _extract_pdf_pages_text(
     pages: List[Tuple[int, str]] = []
     for idx in range(len(doc)):
         pages.append((idx + 1, doc[idx].get_text("text") or ""))
+    if sum(len(t.strip()) for _, t in pages) < 20:
+        from .local_ocr import ocr_pdf_pages
+        ocr_res = ocr_pdf_pages(doc)
+        if ocr_res.get("ok"):
+            pages = [(int(p["page_number"]), str(p.get("text") or "")) for p in (ocr_res.get("pages") or [])]
     return pages, doc, len(doc)
 
 
@@ -542,6 +547,13 @@ class HybridTwoLayerExtractor:
         """
         schema_keys = cls.CATEGORY_SCHEMAS.get(category.upper(), [])
         if not schema_keys or len(full_text.strip()) < 20:
+            return None, "PYTHON_LAYOUT_PARSER"
+
+        # Mandatory Local-Only Guard: never transmit customer documents to external AI APIs
+        from ..config import settings
+        local_only = os.getenv("LOCAL_ONLY_MODE", str(getattr(settings, "LOCAL_ONLY_MODE", True))).strip().lower() in ("1", "true", "yes")
+        disable_ext = os.getenv("DISABLE_EXTERNAL_AI", str(getattr(settings, "DISABLE_EXTERNAL_AI", True))).strip().lower() in ("1", "true", "yes")
+        if local_only or disable_ext:
             return None, "PYTHON_LAYOUT_PARSER"
 
         excerpt = full_text[:12000]

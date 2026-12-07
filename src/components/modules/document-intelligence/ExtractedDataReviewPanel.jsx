@@ -9,6 +9,9 @@ import {
   RefreshCw,
   FileWarning,
   Lock,
+  Download,
+  FileSpreadsheet,
+  FileCode2,
 } from 'lucide-react'
 import { formatINR } from '../../../utils/formatters'
 
@@ -92,6 +95,10 @@ export default function ExtractedDataReviewPanel({
   onOpenCorrection,
   onVerifyField,
   onInspectCitation,
+  onDownloadExtractedJson = null,
+  onDownloadExtractedExcel = null,
+  onDownloadOriginal = null,
+  onPreviewDoc = null,
   onOpenAuthModal,
   onGoToVault,
   onProceedToRecon,
@@ -130,10 +137,11 @@ export default function ExtractedDataReviewPanel({
           {documents.length > 0 && onProceedToRecon && (
             <button
               type="button"
+              data-testid="save-and-continue-extraction-btn"
               onClick={onProceedToRecon}
               className="px-3.5 py-1.5 rounded-lg bg-[#10243E] hover:bg-[#17375B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Next: Financial Review</span>
+              <span>Save &amp; Continue</span>
             </button>
           )}
         </div>
@@ -274,22 +282,100 @@ export default function ExtractedDataReviewPanel({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {doc.extractionSupported && (
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {onPreviewDoc && (
                     <button
                       type="button"
-                      onClick={() => onExtractSingle(doc.id)}
-                      disabled={isExtracting}
-                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      onClick={() => onPreviewDoc(doc)}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw className="w-3 h-3" />
-                      {doc.processingStatus === 'PARSED' ? 'Re-Extract' : 'Extract PDF'}
+                      <Eye className="w-3 h-3" />
+                      <span>Preview</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid={`retry-extract-doc-${doc.id}`}
+                    onClick={() => onExtractSingle(doc.id)}
+                    disabled={isExtracting}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    {doc.processingStatus === 'PARSED'
+                      ? 'Re-Extract'
+                      : doc.processingStatus === 'PARSING_FAILED'
+                      ? 'Retry Extraction'
+                      : 'Run Extraction'}
+                  </button>
+                  {onDownloadExtractedJson && doc.isBackendSynced && (
+                    <button
+                      type="button"
+                      data-testid={`download-doc-json-${doc.id}`}
+                      onClick={() => onDownloadExtractedJson(doc)}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <FileCode2 className="w-3 h-3 text-blue-600" />
+                      <span>JSON</span>
+                    </button>
+                  )}
+                  {onDownloadExtractedExcel && doc.isBackendSynced && (
+                    <button
+                      type="button"
+                      data-testid={`download-doc-excel-${doc.id}`}
+                      onClick={() => onDownloadExtractedExcel(doc)}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-3 h-3 text-emerald-700" />
+                      <span>Excel</span>
+                    </button>
+                  )}
+                  {onDownloadOriginal && doc.isBackendSynced && (
+                    <button
+                      type="button"
+                      data-testid={`download-doc-orig-${doc.id}`}
+                      onClick={() => onDownloadOriginal(doc)}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Download className="w-3 h-3 text-slate-600" />
+                      <span>Original</span>
                     </button>
                   )}
                 </div>
               </div>
 
               {/* Body */}
+              {(doc.processingStatus === 'PARSING_FAILED' || extracted?.error) && (
+                <div
+                  role="alert"
+                  className="px-4 py-2.5 bg-rose-50 border-b border-rose-200 text-xs text-rose-900 flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Processing Failure:</strong>{' '}
+                      {extracted?.error || 'Document could not be parsed cleanly. Check password/PDF readability and retry.'}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {(doc.classificationUncertain || (Array.isArray(doc.missingFields) && doc.missingFields.length > 0)) && (
+                <div className="px-4 py-2 bg-amber-50/70 border-b border-amber-200 text-[11px] text-amber-950 flex flex-wrap items-center gap-2">
+                  {doc.classificationUncertain && (
+                    <span className="font-semibold">
+                      Uncertain Document Type ({doc.detectedDocumentType || 'UNCLASSIFIED'}) — confirm category in Vault.
+                    </span>
+                  )}
+                  {Array.isArray(doc.missingFields) && doc.missingFields.length > 0 && (
+                    <span>
+                      <strong>Missing / Null Fields ({doc.missingFields.length}):</strong>{' '}
+                      {doc.missingFields.slice(0, 8).join(', ')}
+                      {doc.missingFields.length > 8 ? ` (+${doc.missingFields.length - 8} more)` : ''}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {Array.isArray(doc.warnings) && doc.warnings.length > 0 && (
                 <div className="px-4 py-2 bg-amber-50/80 border-b border-amber-200 text-[11px] text-amber-900 space-y-0.5">
                   {doc.warnings.map((w, wIdx) => (
@@ -556,34 +642,69 @@ export default function ExtractedDataReviewPanel({
                     </div>
                   )}
 
-                  {arrayEntries.map(([arrKey, items]) => (
-                    <div key={arrKey} className="p-4 bg-slate-50/40 space-y-2">
-                      <p className="text-[11px] font-bold text-slate-700">
-                        {formatFieldLabel(arrKey)} ({items.length})
-                      </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {items.map((row, idx) => (
-                          <div
-                            key={idx}
-                            className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] space-y-0.5"
-                          >
-                            {typeof row === 'object' && row !== null ? (
-                              Object.entries(row).map(([k, v]) => (
-                                <div key={k} className="flex justify-between gap-2">
-                                  <span className="text-slate-500">{formatFieldLabel(k)}:</span>
-                                  <span className="font-mono font-semibold text-slate-900">
-                                    {formatFieldValue(k, v)}
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <span className="font-mono">{String(row)}</span>
+                  {arrayEntries.map(([arrKey, items]) => {
+                    const objRows = items.filter((r) => r && typeof r === 'object' && !Array.isArray(r))
+                    const tableCols = objRows.length > 0
+                      ? Array.from(
+                          objRows.reduce((set, row) => {
+                            Object.keys(row).forEach((k) => {
+                              if (!k.startsWith('_')) set.add(k)
+                            })
+                            return set
+                          }, new Set())
+                        ).slice(0, 8)
+                      : []
+
+                    return (
+                      <div key={arrKey} className="p-4 bg-slate-50/40 space-y-2">
+                        <p className="text-[11px] font-bold text-slate-700">
+                          {formatFieldLabel(arrKey)} ({items.length})
+                        </p>
+                        {tableCols.length > 0 ? (
+                          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                            <table className="w-full text-left border-collapse text-[11px]">
+                              <thead>
+                                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500">
+                                  {tableCols.map((col) => (
+                                    <th key={col} className="py-2 px-2.5 font-semibold whitespace-nowrap">
+                                      {formatFieldLabel(col)}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {objRows.slice(0, 50).map((row, rIdx) => (
+                                  <tr key={rIdx} className="hover:bg-slate-50/70">
+                                    {tableCols.map((col) => (
+                                      <td key={col} className="py-1.5 px-2.5 font-mono text-slate-800 whitespace-nowrap">
+                                        {formatFieldValue(col, row[col])}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                            {objRows.length > 50 && (
+                              <div className="px-3 py-1.5 text-[10px] text-slate-500 bg-slate-50 border-t border-slate-200">
+                                Showing first 50 of {objRows.length} rows — download Excel or JSON for the full table.
+                              </div>
                             )}
                           </div>
-                        ))}
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {items.map((row, idx) => (
+                              <div
+                                key={idx}
+                                className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] space-y-0.5"
+                              >
+                                <span className="font-mono">{String(row)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>

@@ -281,6 +281,51 @@ def _execute_reconciliation_for_client(
     repo.save_reconciliation_matrix(matrix, firm_id=actor.firm_id)
     case_manager.reconciliations[client_pan.upper()] = matrix
 
+    try:
+        from ..services.financial_persistence_service import (
+            persist_reconciliation_stage_artifact,
+            persist_validation_stage_artifact,
+        )
+        from ..services.financial_validator import FinancialValidationEngine
+
+        actor_label_art = f"{actor.actor_name} ({actor.role})"
+        persist_reconciliation_stage_artifact(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            assessment_year=assessment_year,
+            matrix_payload=matrix.model_dump(),
+            actor_label=actor_label_art,
+        )
+        client_row_db = repo.get_client_by_id(client_id, firm_id=actor.firm_id)
+        fin_val = FinancialValidationEngine.validate_case(
+            client_profile={
+                "name": client_name,
+                "pan": client_pan,
+                "legal_type": getattr(client_row_db, "legal_type", "INDIVIDUAL"),
+                "occupation_profile": getattr(client_row_db, "occupation_profile", None),
+                "dob_or_doi": getattr(client_row_db, "dob_or_doi", None),
+                "is_synthetic_demo": getattr(client_row_db, "is_synthetic_demo", False),
+            },
+            assessment_year=assessment_year,
+            bundle=bundle,
+            reconciled_rows=matrix.rows,
+        )
+        persist_validation_stage_artifact(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            assessment_year=assessment_year,
+            financial_validation=fin_val,
+            validation_gate={"all_reconciled": matrix.all_reconciled, "total_discrepancies": matrix.total_discrepancies},
+            validation_status="READY" if matrix.all_reconciled else "UNRESOLVED_DISCREPANCIES",
+            actor_label=actor_label_art,
+        )
+    except Exception:
+        pass
+
     details = (
         f"Executed 3-way reconciliation from {bundle['validation_summary'].get('core_parsed_docs', 0)} parsed backend document(s) "
         f"({bundle['validation_summary'].get('applied_corrections_count', 0)} CA correction override(s)). "
@@ -461,7 +506,19 @@ def resolve_client_reconciliation_row(
     # Synchronize canonical snapshot immediately so active approvals invalidate if resolved totals changed
     try:
         from ..services.canonical_service import CanonicalTaxCaseService
-        CanonicalTaxCaseService.ensure_and_sync_canonical_case(
+        from ..services.filing_lifecycle import invalidate_active_approvals_if_drifted
+        from ..services.financial_persistence_service import (
+            persist_reconciliation_stage_artifact,
+            persist_consolidated_json_and_excel,
+        )
+
+        repo.invalidate_downstream_approvals_and_artifacts(
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            case_id=req.case_id,
+            reason=f"Reconciliation row '{row_id}' action '{req.action.value}'",
+        )
+        canon_obj = CanonicalTaxCaseService.ensure_and_sync_canonical_case(
             db=db,
             firm_id=actor.firm_id,
             client_id=client.id,
@@ -470,6 +527,31 @@ def resolve_client_reconciliation_row(
             actor_name=actor.actor_name,
             actor_role=actor.role,
             force_refresh_sources=True,
+        )
+        invalidate_active_approvals_if_drifted(
+            db=db,
+            canon=canon_obj,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+            reason=f"Reconciliation row '{row_id}' resolved with '{req.action.value}'",
+        )
+        if updated_matrix:
+            persist_reconciliation_stage_artifact(
+                db=db,
+                firm_id=actor.firm_id,
+                client_id=client.id,
+                case_id=req.case_id,
+                assessment_year=ay,
+                matrix_payload=updated_matrix.model_dump(),
+                actor_label=actor_label,
+            )
+        persist_consolidated_json_and_excel(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            case_id=req.case_id,
+            actor_label=actor_label,
         )
     except Exception:
         pass

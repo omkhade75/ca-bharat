@@ -199,6 +199,125 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
             </div>
           )}
 
+          {!authSession?.access_token && (
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[var(--cb-bg-subtle)] border border-[var(--cb-border)]">
+              <button
+                type="button"
+                data-testid="auth-tab-signin"
+                onClick={() => {
+                  setAuthTab('CREDENTIALS')
+                  setLocalError(null)
+                }}
+                className={`py-1.5 px-2.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                  authTab === 'CREDENTIALS'
+                    ? 'bg-[var(--cb-card)] text-[var(--cb-text)] shadow-2xs'
+                    : 'text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                data-testid="auth-tab-register-firm"
+                onClick={() => {
+                  setAuthTab('REGISTER_FIRM')
+                  setLocalError(null)
+                }}
+                className={`py-1.5 px-2.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                  authTab === 'REGISTER_FIRM'
+                    ? 'bg-[var(--cb-card)] text-[var(--cb-text)] shadow-2xs'
+                    : 'text-[var(--cb-text-secondary)] hover:text-[var(--cb-text)]'
+                }`}
+              >
+                Register New Firm
+              </button>
+            </div>
+          )}
+
+          {authTab === 'REGISTER_FIRM' ? (
+            <form onSubmit={handleRegisterFirmSubmit} className="space-y-3" data-testid="register-firm-form">
+              <div>
+                <label htmlFor="reg-firm-name" className="block font-semibold text-[var(--cb-text)] mb-1">
+                  CA Firm Name
+                </label>
+                <input
+                  id="reg-firm-name"
+                  type="text"
+                  required
+                  value={firmForm.firmName}
+                  onChange={(e) => setFirmForm({ ...firmForm, firmName: e.target.value })}
+                  placeholder="e.g. Kulkarni & Associates"
+                  className="w-full px-3 py-2 border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] rounded-lg text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label htmlFor="reg-partner-name" className="block font-semibold text-[var(--cb-text)] mb-1">
+                    Partner Name
+                  </label>
+                  <input
+                    id="reg-partner-name"
+                    type="text"
+                    required
+                    value={firmForm.partnerName}
+                    onChange={(e) => setFirmForm({ ...firmForm, partnerName: e.target.value })}
+                    placeholder="CA Name"
+                    className="w-full px-3 py-2 border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] rounded-lg text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-icai-frn" className="block font-semibold text-[var(--cb-text)] mb-1">
+                    ICAI FRN (Optional)
+                  </label>
+                  <input
+                    id="reg-icai-frn"
+                    type="text"
+                    value={firmForm.icaiFrn}
+                    onChange={(e) => setFirmForm({ ...firmForm, icaiFrn: e.target.value })}
+                    placeholder="e.g. 123456W"
+                    className="w-full px-3 py-2 border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] rounded-lg text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="reg-email" className="block font-semibold text-[var(--cb-text)] mb-1">
+                  Partner Login Email
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  required
+                  value={firmForm.email}
+                  onChange={(e) => setFirmForm({ ...firmForm, email: e.target.value })}
+                  placeholder="partner@firm.in"
+                  className="w-full px-3 py-2 border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor="reg-password" className="block font-semibold text-[var(--cb-text)] mb-1">
+                  Password (8+ characters)
+                </label>
+                <input
+                  id="reg-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={firmForm.password}
+                  onChange={(e) => setFirmForm({ ...firmForm, password: e.target.value })}
+                  placeholder="Minimum 8 characters"
+                  className="w-full px-3 py-2 border border-[var(--cb-border)] bg-[var(--cb-card)] text-[var(--cb-text)] rounded-lg text-xs"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                data-testid="register-firm-submit-btn"
+                className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-60 shadow-xs"
+              >
+                {isSubmitting ? 'Creating Firm Workspace...' : 'Create Firm & Sign In'}
+              </button>
+            </form>
+          ) : (
           <form onSubmit={handleCredentialsSubmit} className="space-y-3">
             <div>
               <label htmlFor="auth-username" className="block font-semibold text-slate-700 mb-1">
@@ -253,6 +372,7 @@ export default function BackendAuthModal({ isOpen, onClose, onAuthenticated = nu
               </p>
             )}
           </form>
+          )}
         </div>
       </div>
     </div>,

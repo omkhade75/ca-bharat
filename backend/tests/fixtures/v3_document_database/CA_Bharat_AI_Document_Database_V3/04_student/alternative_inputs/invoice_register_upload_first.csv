@@ -1,0 +1,8 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+04_student,upload_first,RD-I01,2025-05-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E01,2025-05-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,upload_first,RD-I02,2025-08-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E02,2025-08-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,upload_first,RD-I03,2025-11-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E03,2025-11-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,upload_first,RD-E04,2026-02-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank

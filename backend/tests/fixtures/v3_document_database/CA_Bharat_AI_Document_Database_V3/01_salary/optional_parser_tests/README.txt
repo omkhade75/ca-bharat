@@ -1,0 +1,1 @@
+OCR test only. Replace the text-native Part A in a separate case; never upload both. This PDF contains image pixels only. No OCR was performed here.

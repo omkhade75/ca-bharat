@@ -1,0 +1,15 @@
+{
+  "name": "Suresh Jadhav",
+  "taxpayer_ref": "TEST-05",
+  "pan": null,
+  "aadhaar": null,
+  "bank_account": "TEST-ACCOUNT-05",
+  "financial_year": "2025-26",
+  "assessment_year": "2026-27",
+  "occupation": "Farmer and savings-account holder",
+  "itr_candidate": "ITR-2 candidate if return required",
+  "synthetic": true,
+  "entity_type": "Resident individual",
+  "income_sources": "Own cultivated land agricultural income; savings interest; crop loan",
+  "regime": "CA to determine filing requirement and treatment"
+}

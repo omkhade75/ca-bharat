@@ -1,0 +1,41 @@
+{
+  "case": "01_salary",
+  "upload_initial": [
+    "01_salary/upload_first/01_client_intake.pdf",
+    "01_salary/upload_first/payslip_01.pdf",
+    "01_salary/upload_first/payslip_02.pdf",
+    "01_salary/upload_first/payslip_03.pdf",
+    "01_salary/upload_first/payslip_04.pdf",
+    "01_salary/upload_first/payslip_05.pdf",
+    "01_salary/upload_first/payslip_06.pdf",
+    "01_salary/upload_first/payslip_07.pdf",
+    "01_salary/upload_first/payslip_08.pdf",
+    "01_salary/upload_first/payslip_09.pdf",
+    "01_salary/upload_first/payslip_10.pdf",
+    "01_salary/upload_first/payslip_11.pdf",
+    "01_salary/upload_first/payslip_12.pdf",
+    "01_salary/upload_first/form16_part_a.pdf",
+    "01_salary/upload_first/form16_part_b.pdf",
+    "01_salary/upload_first/form_26as_initial.pdf",
+    "01_salary/upload_first/ais.pdf",
+    "01_salary/upload_first/tis.pdf",
+    "01_salary/upload_first/bank_interest_certificate.pdf",
+    "01_salary/upload_first/SAL-HH01.pdf",
+    "01_salary/upload_first/SAL-HH02.pdf",
+    "01_salary/upload_first/SAL-HH03.pdf",
+    "01_salary/upload_first/SAL-HH04.pdf",
+    "01_salary/upload_first/SAL-HH05.pdf",
+    "01_salary/upload_first/SAL-HH06.pdf",
+    "01_salary/upload_first/SAL-HH07.pdf",
+    "01_salary/upload_first/SAL-HH08.pdf",
+    "01_salary/upload_first/SAL-HH09.pdf",
+    "01_salary/upload_first/SAL-HH10.pdf",
+    "01_salary/upload_first/SAL-HH11.pdf",
+    "01_salary/upload_first/SAL-HH12.pdf",
+    "01_salary/upload_first/bank_statement_full_year.pdf"
+  ],
+  "upload_follow_up": [
+    "01_salary/follow_up/form_26as_corrected.pdf"
+  ],
+  "alternative_inputs": "Use in a separate isolated test instead of the overlapping PDFs; never add the amounts twice."
+}

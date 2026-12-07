@@ -86,7 +86,7 @@ export function AppProvider({ children }) {
   })
   const [notifications, setNotifications] = useState(() => loadFromStorage(STORAGE_KEYS.NOTIFICATIONS, INITIAL_NOTIFICATIONS))
 
-  const [activeAy, setActiveAy] = useState(() => loadFromStorage(STORAGE_KEYS.ACTIVE_AY, 'AY 2025-26'))
+  const [activeAy, setActiveAy] = useState(() => loadFromStorage(STORAGE_KEYS.ACTIVE_AY, 'AY 2026-27'))
   const [activeClientId, setActiveClientId] = useState(() => loadFromStorage(STORAGE_KEYS.ACTIVE_CLIENT_ID, ''))
   const [globalSearch, setGlobalSearch] = useState('')
   const [isSimulatingExtraction, setIsSimulatingExtraction] = useState(false)
@@ -106,6 +106,8 @@ export function AppProvider({ children }) {
   const [backendFilingPackage, setBackendFilingPackage] = useState(null)
   const [isLoadingFilingPackage, setIsLoadingFilingPackage] = useState(false)
   const [filingPackageError, setFilingPackageError] = useState(null)
+  const [clientArtifacts, setClientArtifacts] = useState([])
+  const [backendInsightsSummary, setBackendInsightsSummary] = useState(null)
   const [firmProfile, setFirmProfile] = useState(null)
   const [firmUsers, setFirmUsers] = useState([])
   const [firmCases, setFirmCases] = useState([])
@@ -253,6 +255,7 @@ export function AppProvider({ children }) {
       intake_discovery: clientObj?.intakeDiscovery || createBlankDiscovery(),
       advisory_tier: clientObj?.tier || 'Gold',
       workflow_status: 'CONSENT_PENDING',
+      is_synthetic_demo: Boolean(clientObj?.isSyntheticDemo),
     }
   }
 
@@ -471,26 +474,35 @@ export function AppProvider({ children }) {
       }
     }
 
+    let backendActiveCaseId = null
     if (apiClient.getAccessToken() && PAN_FORMAT_REGEX.test(panUpper)) {
       const savedBackend = await apiClient.onboardTaxpayer(
         buildBackendClientPayload(newClientBase)
       )
       if (savedBackend?.id) {
         newId = savedBackend.id
+        backendActiveCaseId = savedBackend.active_case_id || null
         backendSynced = true
       }
       refreshOperationsQueue(false)
     }
 
+    const caseAy = clientData.assessmentYear || activeAy || 'AY 2026-27'
+    const resolvedCaseIdForNewClient =
+      backendActiveCaseId || resolveBackendCaseId(newId, caseAy)
     const newClient = {
       ...newClientBase,
       id: newId,
+      activeAY: caseAy,
+      activeCaseId: resolvedCaseIdForNewClient,
       isBackendSynced: backendSynced,
     }
+    if (caseAy !== activeAy) {
+      setActiveAy(caseAy)
+    }
 
-    const targetCaseId = resolveBackendCaseId(newId, activeAy)
+    const targetCaseId = resolvedCaseIdForNewClient
 
-    const caseAy = clientData.assessmentYear || activeAy
     const fyForAy = caseAy === 'AY 2026-27' ? 'FY 2025-26' : caseAy === 'AY 2025-26' ? 'FY 2024-25' : 'FY 2023-24'
 
     // Always start newly onboarded cases with empty extracted financial values
@@ -1369,6 +1381,21 @@ export function AppProvider({ children }) {
     return unsubscribe
   }, [])
 
+  const refreshClientArtifacts = async (clientId = activeClientId, caseId = null) => {
+    if (!clientId || !apiClient.getAccessToken()) {
+      setClientArtifacts([])
+      return []
+    }
+    try {
+      const list = await apiClient.listClientArtifacts?.(clientId, caseId).catch(() => [])
+      const safe = Array.isArray(list) ? list : []
+      setClientArtifacts(safe)
+      return safe
+    } catch {
+      return []
+    }
+  }
+
   const fetchClientReconciliationAndTax = async (clientId, caseId = null) => {
     if (!clientId || !apiClient.getAccessToken()) return null
     const reqSeq = ++activeFetchSeqRef.current
@@ -1376,7 +1403,7 @@ export function AppProvider({ children }) {
     setReconciliationError(null)
     setTaxError(null)
     try {
-      const [rawMatrix, rawTax, rawItr, rawFiling] = await Promise.all([
+      const [rawMatrix, rawTax, rawItr, rawFiling, rawArtifacts, rawInsights] = await Promise.all([
         apiClient.getBackendReconciliation(clientId, caseId).catch((err) => {
           if (err?.status !== 404 && reqSeq === activeFetchSeqRef.current) {
             setReconciliationError(err?.message || 'Unable to load reconciliation.')
@@ -1398,6 +1425,8 @@ export function AppProvider({ children }) {
         apiClient.getFilingPackage(clientId, caseId).catch(() => {
           return null
         }),
+        apiClient.listClientArtifacts?.(clientId, caseId).catch(() => []) || Promise.resolve([]),
+        apiClient.getClientFinancialInsights?.(clientId, caseId).catch(() => null) || Promise.resolve(null),
       ])
       if (reqSeq !== activeFetchSeqRef.current) return null
       const mappedMatrix = rawMatrix ? mapBackendReconciliationToUi(rawMatrix) : null
@@ -1408,6 +1437,8 @@ export function AppProvider({ children }) {
       setBackendTaxComparison(mappedTax)
       setBackendItrSelection(mappedItr)
       setBackendFilingPackage(mappedFiling)
+      setClientArtifacts(Array.isArray(rawArtifacts) ? rawArtifacts : [])
+      setBackendInsightsSummary(rawInsights || null)
       return { matrix: mappedMatrix, tax: mappedTax, itr: mappedItr, filing: mappedFiling }
     } finally {
       if (reqSeq === activeFetchSeqRef.current) {
@@ -1789,6 +1820,7 @@ export function AppProvider({ children }) {
       ])
       if (rawTax) setBackendTaxComparison(mapBackendTaxComparisonToUi(rawTax))
       if (rawItr) setBackendItrSelection(mapBackendITRSelectionToUi(rawItr))
+      refreshClientArtifacts(clientId, caseId)
       refreshOperationsQueue()
       addAuditLog(
         '3WAY_RECONCILIATION_EXECUTED',
@@ -1832,6 +1864,7 @@ export function AppProvider({ children }) {
         .runBackendTaxCalculation(clientId, { caseId, assessmentYear: ayClean })
         .catch(() => null)
       if (rawTax) setBackendTaxComparison(mapBackendTaxComparisonToUi(rawTax))
+      refreshClientArtifacts(clientId, caseId)
       refreshOperationsQueue()
       addAuditLog(
         'DISCREPANCY_RESOLVED',
@@ -1874,7 +1907,7 @@ export function AppProvider({ children }) {
   const approveClientTaxBackend = async (
     clientId = activeClientId,
     {
-      caseId = activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeAy),
+      caseId = activeClient?.activeCaseId || activeTaxCase?.caseId || resolveBackendCaseId(activeClientId, activeClient?.activeAY || activeAy),
       caNotes,
       chosenRegime = 'NEW_REGIME_115BAC',
     }
@@ -2392,7 +2425,7 @@ export function AppProvider({ children }) {
     setTeam(INITIAL_TEAM)
     setAuditLogs(INITIAL_AUDIT_LOGS)
     setNotifications(INITIAL_NOTIFICATIONS)
-    setActiveAy('AY 2025-26')
+    setActiveAy('AY 2026-27')
     setActiveClientId('')
     addAuditLog('SYSTEM_RESET', 'Demo state reset to clean initial configuration.')
   }
@@ -2440,6 +2473,9 @@ export function AppProvider({ children }) {
         backendFilingPackage,
         isLoadingFilingPackage,
         filingPackageError,
+        clientArtifacts,
+        backendInsightsSummary,
+        refreshClientArtifacts,
         fetchClientFilingPackage,
         downloadClientFilingJson,
         returnClientTaxForCorrection,

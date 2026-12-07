@@ -1,0 +1,201 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-gov-p7-0c0c46",
+  "case_id": "case-cli-gov-p7-0c0c46-202627-f06abf",
+  "assessment_year": "2026-27",
+  "validation_status": "READY",
+  "validation_gate": {
+    "total_docs": 24,
+    "parsed_docs": 24,
+    "core_parsed_docs": 24,
+    "verified_docs": 24,
+    "pending_review_docs": 0,
+    "applied_corrections_count": 0,
+    "unverified_correction_fields": 0,
+    "has_validated_data": true,
+    "duplicate_count": 0,
+    "unresolved_discrepancies_count": 0,
+    "unresolved_row_ids": [],
+    "is_ready_for_sign_off": true
+  },
+  "financial_validation": {
+    "findings": [
+      {
+        "id": "VAL-IDENTITY-CHECK",
+        "finding_code": "TAXPAYER_IDENTITY_AND_PERIOD",
+        "title": "Taxpayer Identity & Period Verification",
+        "status": "MISSING_INFORMATION",
+        "category": "Identity",
+        "explanation": "Missing mandatory fields: Taxpayer Name, Taxpayer Identifier (PAN), Date of Birth.",
+        "recommended_action": "Complete taxpayer identity profile before ITR sign-off."
+      },
+      {
+        "id": "VAL-SAL-DEDUP",
+        "finding_code": "OVERLAPPING_SALARY_DEDUPLICATED",
+        "title": "Overlapping Salary Sources Deduplicated (Form 16 + AIS + TIS)",
+        "status": "PASSED",
+        "category": "Duplicate Prevention",
+        "explanation": "Salary reported in AIS and TIS was recognized as overlapping with Form 16 Part B and was NOT summed multiple times.",
+        "recommended_action": "Confirmed canonical single salary stream."
+      },
+      {
+        "id": "VAL-F16B-ARITH",
+        "finding_code": "FORM16_PART_B_ARITHMETIC",
+        "title": "Form 16 Part B Statutory Salary Flow",
+        "status": "PASSED",
+        "category": "Salary",
+        "expected_value": 2000000.0,
+        "actual_value": 2000000.0,
+        "difference": 0.0,
+        "explanation": "Form 16 Part B Sec 17 gross \u20b92,000,000.00, Sec 16 deductions \u20b975,000.00, chargeable salary \u20b91,925,000.00 verified.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-F16A-QUARTERLY",
+        "finding_code": "FORM16_QUARTERLY_AND_BIN_TDS",
+        "title": "Form 16 Part A Quarterly & Form 24G BIN TDS Totals",
+        "status": "PASSED",
+        "category": "Salary TDS",
+        "expected_value": 192400.0,
+        "actual_value": 192400.0,
+        "difference": 0.0,
+        "explanation": "Quarterly Q1\u2013Q4 TDS sum (\u20b9192,400.00) matches annual Form 16 Part A TDS \u20b9192,400.00 and 12 Form 24G BIN rows (\u20b9192,400.00).",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-SLIPS-VS-FORM16",
+        "finding_code": "SALARY_SLIPS_ANNUAL_PARITY",
+        "title": "12 Monthly Salary Slips vs Annual Form 16 (Gross \u20b92,000,000, TDS \u20b9192,400)",
+        "status": "PASSED",
+        "category": "Salary Slips",
+        "expected_value": 2000000.0,
+        "actual_value": 2000000.0,
+        "difference": 0.0,
+        "explanation": "Sum of 12 payslips matches Form 16: Gross \u20b92,000,000.00, GPF \u20b9144,000.00, Prof Tax \u20b92,500.00, TDS \u20b9192,400.00, Net Pay \u20b91,661,100.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-GPF-PARITY",
+        "finding_code": "GPF_STATEMENT_VS_PAYSLIPS",
+        "title": "GPF Subscription Statement vs Payslips",
+        "status": "PASSED",
+        "category": "Payroll Deductions",
+        "expected_value": 144000.0,
+        "actual_value": 144000.0,
+        "difference": 0.0,
+        "explanation": "GPF annual subscription \u20b9144,000.00 matches 12 monthly payslip deductions (\u20b9144,000.00).",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-F16A-NONSAL-0",
+        "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+        "title": "Form 16A Payment & Challan Verification (03_Form_16A_Bank_Interest_Q4.pdf)",
+        "status": "PASSED",
+        "category": "Non-Salary TDS",
+        "expected_value": 6000.0,
+        "actual_value": 6000.0,
+        "difference": 0.0,
+        "explanation": "Form 16A u/s 194A amount paid \u20b960,000.00, TDS deducted \u20b96,000.00 equals deposited CIN challan \u20b96,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-BANK-ARITHMETIC",
+        "finding_code": "BANK_STATEMENT_ARITHMETIC_AND_RUNNING_BALANCE",
+        "title": "Bank Statement Balance Check (42 Transactions)",
+        "status": "PASSED",
+        "category": "Bank Statement",
+        "expected_value": 269100.0,
+        "actual_value": 269100.0,
+        "difference": 0.0,
+        "explanation": "Opening \u20b9850,000.00 + Credits \u20b91,719,100.00 - Debits \u20b92,300,000.00 = Closing \u20b9269,100.00; all 42 running balances reconciled.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-DUP-TXNS",
+        "finding_code": "DUPLICATE_TRANSACTION_CHECK",
+        "title": "Duplicate Financial Transactions Scan",
+        "status": "PASSED",
+        "category": "Duplicate Prevention",
+        "explanation": "Zero duplicate transactions detected across 42 bank entries and statutory certificates.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-NET-PAYROLL-VS-BANK",
+        "finding_code": "BANK_SALARY_CREDITS_VS_NET_PAYROLL",
+        "title": "Bank Salary Credits vs Net Payroll (After GPF, PT & TDS)",
+        "status": "PASSED",
+        "category": "Salary Slips",
+        "expected_value": 1661100.0,
+        "actual_value": 1661100.0,
+        "difference": 0.0,
+        "explanation": "Bank salary credits (\u20b91,661,100.00) match net payroll after payroll deductions (Gross \u20b92,000,000.00 - GPF \u20b9144,000.00 - PT \u20b92,500.00 - TDS \u20b9192,400.00 = \u20b91,661,100.00).",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-BANK-FD-PRINCIPAL",
+        "finding_code": "NON_INCOME_FD_PRINCIPAL_TRANSFER",
+        "title": "Fixed Deposit Principal Transfer (Excluded from Income)",
+        "status": "PASSED",
+        "category": "Non-Income Classification",
+        "actual_value": 800000.0,
+        "explanation": "Own-funds FD principal transfer \u20b9800,000.00 matched with Fixed Deposit Advice and excluded from taxable income.",
+        "recommended_action": "Excluded from income."
+      },
+      {
+        "id": "VAL-BANK-PERSONAL-EXP",
+        "finding_code": "PERSONAL_EXPENDITURE_NON_DEDUCTIBLE",
+        "title": "Personal & Household Debits (Non-Deductible by Default)",
+        "status": "PASSED",
+        "category": "Expense Classification",
+        "actual_value": 1500000.0,
+        "explanation": "Personal bank debits totaling \u20b91,500,000.00 (household/card/rent settlements) flagged non-deductible; never auto-claimed without statutory deduction proof.",
+        "recommended_action": "Maintain exclusion from deductions unless CA proves eligible claim under Old Regime."
+      },
+      {
+        "id": "VAL-INTEREST-CERT",
+        "finding_code": "BANK_INTEREST_CERTIFICATE_PARITY",
+        "title": "Bank Interest Certificate vs Bank Statement & FD Advice",
+        "status": "PASSED",
+        "category": "Other Sources",
+        "expected_value": 64000.0,
+        "actual_value": 64000.0,
+        "explanation": "Interest certificate matches underlying records: FD interest \u20b960,000.00 (TDS \u20b96,000.00), Savings interest \u20b94,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-26AS-VERSIONING",
+        "finding_code": "FORM26AS_CORRECTED_VERSION_TRACKED",
+        "title": "Form 26AS Version History Preserved (04_Form_26AS_Corrected.pdf)",
+        "status": "PASSED",
+        "category": "TDS Verification",
+        "expected_value": 192400.0,
+        "actual_value": null,
+        "explanation": "Initial and corrected Form 26AS stored separately (never summed). Corrected 26AS total TDS \u20b90.00 status: VERIFIED.",
+        "recommended_action": "Verified corrected Form 26AS."
+      },
+      {
+        "id": "VAL-AIS-TIS-PARITY",
+        "finding_code": "AIS_VS_TIS_TOTAL_PARITY",
+        "title": "AIS Gross vs TIS Processed Income Parity",
+        "status": "PASSED",
+        "category": "AIS / TIS",
+        "expected_value": 2064000.0,
+        "actual_value": 2064000.0,
+        "difference": 0.0,
+        "explanation": "AIS reported total (\u20b92,064,000.00) equals TIS processed total (\u20b92,064,000.00) without SFT-005/TDS-194A double counting.",
+        "recommended_action": "No action required."
+      }
+    ],
+    "counts": {
+      "PASSED": 14,
+      "MISSING_INFORMATION": 1,
+      "MISMATCH": 0,
+      "POSSIBLE_DUPLICATE": 0,
+      "REQUIRES_CLASSIFICATION": 0,
+      "REQUIRES_CA_REVIEW": 0,
+      "BLOCKING_ISSUE": 0
+    },
+    "has_blocking": false,
+    "has_issues": true
+  }
+}

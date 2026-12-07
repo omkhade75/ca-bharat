@@ -1,0 +1,19 @@
+{
+  "initial_revenue": 8500000,
+  "corrected_revenue": 8650000,
+  "missing_invoice": 150000,
+  "expenses": 7100000,
+  "initial_book_profit": 1400000,
+  "corrected_book_profit": 1550000,
+  "itr_candidate": "ITR-6",
+  "corporate_tax": null,
+  "bank_opening": 2000000,
+  "bank_credits": 9180000,
+  "bank_debits": 8526000,
+  "bank_closing": 2654000,
+  "gst_payable": 81000,
+  "vendor_tds_payable": 50000,
+  "customer_tds_credit": 865000,
+  "corrected_receivable": 162000,
+  "corrected_total_assets": 3681000
+}

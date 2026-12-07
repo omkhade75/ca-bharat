@@ -1,0 +1,53 @@
+{
+  "rules_version": "AY2026-27.V2",
+  "statutory_authority": "Rule 12 of Income-tax Rules, 1962 read with Section 139(1) of the Income-tax Act, 1961 and CBDT AY 2024-25 to AY 2026-27 Return Filing Instructions.",
+  "taxpayer_entity": "Company (Domestic / Foreign)",
+  "residential_status": "RESIDENT",
+  "recommended_form": "ITR-6",
+  "form_code": "ITR-6",
+  "selection_rationale": "Statutory corporate entity filing under Section 139(1) of the Income-tax Act, 1961.",
+  "satisfied_conditions": [
+    "Assessee entity is a Body Corporate registered under the Companies Act (Section 2(31)(iii)).",
+    "Statutory electronic filing required under Section 139(1) with mandatory Digital Signature Certificate (DSC)."
+  ],
+  "ineligible_forms": [
+    {
+      "form": "ITR-1",
+      "status": "Ineligible",
+      "reason": "ITR-1 is strictly reserved for natural individuals."
+    },
+    {
+      "form": "ITR-2",
+      "status": "Ineligible",
+      "reason": "ITR-2 is restricted to Individuals and HUFs."
+    },
+    {
+      "form": "ITR-3",
+      "status": "Ineligible",
+      "reason": "ITR-3 is restricted to Individuals and HUFs."
+    },
+    {
+      "form": "ITR-4",
+      "status": "Ineligible",
+      "reason": "ITR-4 excludes corporate entities."
+    },
+    {
+      "form": "ITR-5",
+      "status": "Ineligible",
+      "reason": "ITR-5 is reserved for Firms, LLPs, AOPs, and BOIs."
+    },
+    {
+      "form": "ITR-7",
+      "status": "Alternative Applicable",
+      "reason": "Applicable only if company is claiming Section 11 charitable/religious exemption."
+    }
+  ],
+  "ca_review_flags": [
+    "Confirm whether company claims Section 11 charitable exemption (requires ITR-7) or standard corporate tax (ITR-6).",
+    "Verify mandatory MCA financial statements, Form 3CA/3CD tax audit report, and Transfer Pricing Form 3CEB if international transactions exist."
+  ],
+  "is_ca_confirmed": false,
+  "confirmed_by": null,
+  "confirmed_at": null,
+  "confirmation_notes": null
+}

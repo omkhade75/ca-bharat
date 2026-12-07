@@ -1,0 +1,251 @@
+{
+  "schema_version": "3.0.0",
+  "customer_id": "cli-v3-stu-d4ae15",
+  "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+  "assessment_year": "2026-27",
+  "document_id": "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+  "document_type": "FORM_16A",
+  "category": "OTHER_PROOF",
+  "version_number": 4,
+  "original_filename": "form16a_Q1.pdf",
+  "sanitized_filename": "form16a_Q1.pdf",
+  "file_sha256": "de033626cb0d48b44e2b753688d0ae1377a216fa6122755e08292e82aca28d7f",
+  "parser_version": "2.0.0-phase2",
+  "extraction_engine": "DETERMINISTIC_PDF",
+  "extraction_timestamp": "2026-12-07T16:41:09.536605",
+  "processing_status": "PARSED",
+  "review_status": "VERIFIED",
+  "extracted_fields": {
+    "document_subtype": "FORM_16A",
+    "classification": {
+      "document_type": "FORM_16A",
+      "category": "OTHER_PROOF",
+      "subtype": "FORM_16A",
+      "confidence": 0.98,
+      "signals": [
+        "Matched Form 16A / Rule 31(1)(b) / non-salary TDS certificate markers"
+      ],
+      "classification_source": "AUTO_CONTENT",
+      "uncertain": false,
+      "alternative_candidates": []
+    },
+    "certificate_reference": "TEST-16A-Q1",
+    "last_updated_on": null,
+    "financial_year": "2025-26",
+    "assessment_year": "2026-27",
+    "extraction_method": "PYMUPDF_PDFPLUMBER",
+    "parser_version": "2.0.0-phase2",
+    "tds_classification": "NON_SALARY",
+    "is_salary_tds": false,
+    "form_16a": {
+      "certificate_type": "FORM_16A",
+      "tds_classification": "NON_SALARY",
+      "certificate_no": "TEST-16A-Q1",
+      "last_updated_on": null,
+      "section": "194J",
+      "deductor_name": "Example Research and Design Pvt Ltd",
+      "deductor_address": null,
+      "deductor_pan": null,
+      "deductor_tan": null,
+      "deductee_name": "Rohan Deshmukh",
+      "deductee_address": null,
+      "deductee_pan": null,
+      "assessment_year": "2026-27",
+      "period_from": null,
+      "period_to": null,
+      "quarters": [
+        {
+          "quarter": "Q1",
+          "receipt_number": null,
+          "amount_paid_credited": 80000.0,
+          "tax_deducted": 8000.0,
+          "tax_deposited": 8000.0
+        }
+      ],
+      "payment_transactions": [],
+      "cin_challans": [],
+      "amount_paid_credited": 80000.0,
+      "tax_deducted": 8000.0,
+      "tax_deposited": 8000.0
+    },
+    "detected_classification": "FORM_16A"
+  },
+  "field_statuses": {
+    "form_16a.certificate_reference": {
+      "field_key": "form_16a.certificate_reference",
+      "label": "Form 16A Certificate Reference",
+      "section": "Form 16A",
+      "value_type": "text",
+      "value": "TEST-16A-Q1",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "form_16a.deductor_name": {
+      "field_key": "form_16a.deductor_name",
+      "label": "Deductor Name",
+      "section": "Form 16A",
+      "value_type": "text",
+      "value": "Example Research and Design Pvt Ltd",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "form_16a.deductor_tan": {
+      "field_key": "form_16a.deductor_tan",
+      "label": "Deductor TAN",
+      "section": "Form 16A",
+      "value_type": "text",
+      "value": null,
+      "value_paise": null,
+      "status": "MISSING_REQUIRED",
+      "reason": "Required field missing in source document",
+      "candidates": null
+    },
+    "form_16a.section": {
+      "field_key": "form_16a.section",
+      "label": "TDS Section (Non-Salary)",
+      "section": "Form 16A",
+      "value_type": "text",
+      "value": "194J",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "form_16a.amount_paid_credited": {
+      "field_key": "form_16a.amount_paid_credited",
+      "label": "Gross Amount Paid / Credited",
+      "section": "Form 16A",
+      "value_type": "currency",
+      "value": 80000.0,
+      "value_paise": 8000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "form_16a.tax_deducted": {
+      "field_key": "form_16a.tax_deducted",
+      "label": "Non-Salary TDS Deducted",
+      "section": "Form 16A",
+      "value_type": "currency",
+      "value": 8000.0,
+      "value_paise": 800000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "form_16a.tax_deposited": {
+      "field_key": "form_16a.tax_deposited",
+      "label": "Non-Salary TDS Deposited",
+      "section": "Form 16A",
+      "value_type": "currency",
+      "value": 8000.0,
+      "value_paise": 800000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    }
+  },
+  "missing_fields": [
+    {
+      "field_key": "form_16a.deductor_tan",
+      "label": "Deductor TAN",
+      "section": "Form 16A",
+      "status": "MISSING_REQUIRED",
+      "reason": "Required field missing in source document"
+    }
+  ],
+  "financial_tables": [
+    {
+      "table_name": "form16a_quarters",
+      "rows": [
+        {
+          "quarter": "Q1",
+          "receipt_number": null,
+          "amount_paid_credited": 80000.0,
+          "tax_deducted": 8000.0,
+          "tax_deposited": 8000.0
+        }
+      ]
+    }
+  ],
+  "transactions": [],
+  "source_evidence": [
+    {
+      "field_key": "part_a.quarter_Q1",
+      "raw_label": "Quarter Q1 TDS",
+      "raw_source_text": "2025-05-12 | 80,000.00 | 8,000.00 | 8,000.00",
+      "normalized_value": {
+        "quarter": "Q1",
+        "receipt": null,
+        "paid": 80000.0,
+        "deducted": 8000.0,
+        "deposited": 8000.0
+      },
+      "document_id": "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+      "filename": "form16a_Q1.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        388.86,
+        367.4,
+        420.0,
+        378.39
+      ],
+      "table_row": 2,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "form_16a.tax_deposited",
+      "raw_label": "Total TDS Deposited",
+      "raw_source_text": "8,000",
+      "normalized_value": 8000.0,
+      "document_id": "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+      "filename": "form16a_Q1.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        388.86,
+        367.4,
+        408.88,
+        378.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "form_16a.amount_paid_credited",
+      "raw_label": "Form 16A Gross Amount Credited",
+      "raw_source_text": "80,000",
+      "normalized_value": 80000.0,
+      "document_id": "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+      "filename": "form16a_Q1.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        249.42,
+        367.4,
+        273.88,
+        378.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    }
+  ],
+  "conflicts": [],
+  "ca_corrections": {},
+  "monetary_totals_paise": {
+    "form_16a.amount_paid_credited": 8000000,
+    "form_16a.tax_deducted": 800000,
+    "form_16a.tax_deposited": 800000
+  }
+}

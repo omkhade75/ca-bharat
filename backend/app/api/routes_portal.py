@@ -975,59 +975,29 @@ async def upload_portal_supporting_document(
         raise HTTPException(status_code=400, detail="File must be non-empty and under 25MB.")
 
     cat_upper = category.strip().upper() or "OTHER_PROOF"
-    firm_policy = get_firm_retention_policy(db, tax_case.firm_id)
-    try:
-        storage_meta = PrivateStorageService.save_private_file(
-            data=content,
-            firm_id=tax_case.firm_id,
-            client_id=tax_case.client_id,
-            case_id=tax_case.id,
-            bucket="documents",
-            filename=filename,
-            assessment_year=tax_case.assessment_year,
-            document_category=cat_upper,
-            firm_policy=firm_policy,
-        )
-    except StorageIntegrityError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    sha256_hash = storage_meta["sha256"]
-    storage_path = storage_meta["storage_path"]
-
     client = db.query(DBClientProfile).filter(DBClientProfile.id == tax_case.client_id).first()
     unlock_pw = _build_client_unlock_passwords(client, tax_case.client_pan)
-    outcome = extract_document_bytes(
+    from .routes_documents import persist_document_with_versioning
+    db_doc = persist_document_with_versioning(
+        db=db,
         content=content,
-        cat_upper=cat_upper,
-        ext=ext,
-        filename=filename,
-        unlock_passwords=unlock_pw,
-        default_page_count=1,
-    )
-
-    repo = TaxpayerRepository(db)
-    db_doc = repo.save_document(
-        pan=tax_case.client_pan,
-        filename=filename,
-        category=cat_upper,
-        page_count=outcome["page_count"],
-        extracted_data=outcome["extracted_data"],
-        citations=outcome["citations"],
-        client_id=tax_case.client_id,
-        case_id=tax_case.id,
-        assessment_year=f"AY {tax_case.assessment_year}",
-        file_size_bytes=file_size,
-        file_hash_sha256=sha256_hash,
-        file_type=file.content_type or "application/pdf",
-        storage_path=storage_path,
-        processing_status=outcome["processing_status"],
-        ca_review_status="PENDING_REVIEW",
-        extraction_engine=outcome["extraction_engine"],
-        evidence_score=outcome["evidence_score"],
         firm_id=tax_case.firm_id,
-        storage_encrypted=bool(storage_meta["storage_encrypted"]),
-        retention_until=storage_meta["retention_until"],
+        client_id=tax_case.client_id,
+        pan_upper=tax_case.client_pan,
+        customer_name=client.name if client else None,
+        case_id=tax_case.id,
+        effective_ay=f"AY {tax_case.assessment_year}",
+        matched_cat=cat_upper,
+        raw_filename=filename,
+        ext=ext,
+        content_type=file.content_type or "application/pdf",
+        checklist_item_ids=[],
+        unlock_passwords=unlock_pw,
+        actor_label=f"{actor.actor_name} (CLIENT)",
+        reject_duplicates=False,
     )
+    sha256_hash = db_doc.file_hash_sha256 or ""
+    repo = TaxpayerRepository(db)
 
     CanonicalTaxCaseService.ensure_and_sync_canonical_case(
         db=db,
@@ -1047,8 +1017,8 @@ async def upload_portal_supporting_document(
         client_name=client.name if client else tax_case.client_pan,
         pan=tax_case.client_pan,
         details=(
-            f"Taxpayer uploaded '{filename}' ({cat_upper}) via Client Portal "
-            f"[Encrypted={storage_meta['storage_encrypted']}, SHA-256={sha256_hash[:12]}...]."
+            f"Taxpayer uploaded '{db_doc.filename}' ({cat_upper}) via Client Portal "
+            f"[Encrypted={db_doc.storage_encrypted}, SHA-256={sha256_hash[:12]}...]."
         ),
         category="Client Portal",
     )
@@ -1226,32 +1196,6 @@ async def upload_via_client_link(
         raise HTTPException(status_code=400, detail="File must be non-empty and under 25MB.")
 
     cat_upper = category.strip().upper() or "OTHER_PROOF"
-    firm_policy = get_firm_retention_policy(db, link.firm_id)
-    try:
-        storage_meta = PrivateStorageService.save_private_file(
-            data=content,
-            firm_id=link.firm_id,
-            client_id=client.id,
-            case_id=case_id,
-            bucket="documents",
-            filename=filename,
-            assessment_year=ay_raw,
-            document_category=cat_upper,
-            firm_policy=firm_policy,
-        )
-    except StorageIntegrityError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    unlock_pw = _build_client_unlock_passwords(client, client.pan)
-    outcome = extract_document_bytes(
-        content=content,
-        cat_upper=cat_upper,
-        ext=ext,
-        filename=filename,
-        unlock_passwords=unlock_pw,
-        default_page_count=1,
-    )
-
     repo = TaxpayerRepository(db)
     existing_consent = (
         db.query(DBDPDPConsent)
@@ -1277,27 +1221,25 @@ async def upload_via_client_link(
         )
         db.flush()
 
-    db_doc = repo.save_document(
-        pan=client.pan,
-        filename=filename,
-        category=cat_upper,
-        page_count=outcome["page_count"],
-        extracted_data=outcome["extracted_data"],
-        citations=outcome["citations"],
-        client_id=client.id,
-        case_id=case_id,
-        assessment_year=f"AY {ay_raw}",
-        file_size_bytes=file_size,
-        file_hash_sha256=storage_meta["sha256"],
-        file_type=file.content_type or "application/pdf",
-        storage_path=storage_meta["storage_path"],
-        processing_status=outcome["processing_status"],
-        ca_review_status="PENDING_REVIEW",
-        extraction_engine=outcome["extraction_engine"],
-        evidence_score=outcome["evidence_score"],
+    unlock_pw = _build_client_unlock_passwords(client, client.pan)
+    from .routes_documents import persist_document_with_versioning
+    db_doc = persist_document_with_versioning(
+        db=db,
+        content=content,
         firm_id=link.firm_id,
-        storage_encrypted=bool(storage_meta["storage_encrypted"]),
-        retention_until=storage_meta["retention_until"],
+        client_id=client.id,
+        pan_upper=client.pan,
+        customer_name=client.name,
+        case_id=case_id,
+        effective_ay=f"AY {ay_raw}",
+        matched_cat=cat_upper,
+        raw_filename=filename,
+        ext=ext,
+        content_type=file.content_type or "application/pdf",
+        checklist_item_ids=[],
+        unlock_passwords=unlock_pw,
+        actor_label=f"{client.name} (CLIENT_UPLOAD_LINK)",
+        reject_duplicates=False,
     )
 
     CanonicalTaxCaseService.ensure_and_sync_canonical_case(

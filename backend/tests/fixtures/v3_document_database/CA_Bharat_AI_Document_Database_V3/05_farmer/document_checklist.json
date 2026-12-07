@@ -1,0 +1,29 @@
+{
+  "case": "05_farmer",
+  "upload_initial": [
+    "05_farmer/upload_first/01_client_intake.pdf",
+    "05_farmer/upload_first/land_and_crop_record_specimen.pdf",
+    "05_farmer/upload_first/FARM-S01.pdf",
+    "05_farmer/upload_first/FARM-S02.pdf",
+    "05_farmer/upload_first/FARM-S03.pdf",
+    "05_farmer/upload_first/FARM-S04.pdf",
+    "05_farmer/upload_first/FARM-S05.pdf",
+    "05_farmer/upload_first/FARM-E01.pdf",
+    "05_farmer/upload_first/FARM-E02.pdf",
+    "05_farmer/upload_first/FARM-E03.pdf",
+    "05_farmer/upload_first/FARM-E04.pdf",
+    "05_farmer/upload_first/FARM-E05.pdf",
+    "05_farmer/upload_first/FARM-E06.pdf",
+    "05_farmer/upload_first/bank_interest_certificate.pdf",
+    "05_farmer/upload_first/form_26as_initial.pdf",
+    "05_farmer/upload_first/ais.pdf",
+    "05_farmer/upload_first/tis.pdf",
+    "05_farmer/upload_first/farm_declaration_initial.pdf",
+    "05_farmer/upload_first/bank_statement_full_year.pdf"
+  ],
+  "upload_follow_up": [
+    "05_farmer/follow_up/FARM-S06.pdf",
+    "05_farmer/follow_up/FARM-LOAN.pdf"
+  ],
+  "alternative_inputs": "Use in a separate isolated test instead of the overlapping PDFs; never add the amounts twice."
+}

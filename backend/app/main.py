@@ -59,8 +59,11 @@ def _get_allowed_cors_origins() -> list[str]:
         return [o.strip() for o in raw.split(",") if o.strip() and o.strip() != "*"]
     return [
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
         "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "http://localhost:3000",
+        "http://127.0.0.1:3000",
         "https://ca-bharat-ai.onrender.com",
     ]
 

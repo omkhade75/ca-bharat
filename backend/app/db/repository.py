@@ -6,6 +6,7 @@ Documents, Reconciliations, and Computations.
 
 from typing import List, Optional, Dict, Any
 import json
+import os
 import uuid
 import hashlib
 import secrets
@@ -24,6 +25,7 @@ from .models import (
     DBTaxComputation,
     DBDPDPConsent,
     DBAuditLog,
+    DBGeneratedArtifact,
 )
 
 class TaxpayerRepository:
@@ -36,11 +38,21 @@ class TaxpayerRepository:
         if firm_id:
             query = query.filter(DBClientProfile.firm_id == firm_id)
         if not include_demo:
-            query = query.filter((DBClientProfile.is_synthetic_demo == False) | (DBClientProfile.is_synthetic_demo.is_(None)))
+            # Exclude pre-seeded Investor Demo showcase profiles (tagged with synthetic_case_key),
+            # while keeping firm-onboarded test/synthetic taxpayers (synthetic_case_key IS NULL)
+            # visible across page reloads and restarts.
+            query = query.filter(
+                (DBClientProfile.is_synthetic_demo == False)
+                | (DBClientProfile.is_synthetic_demo.is_(None))
+                | (DBClientProfile.synthetic_case_key.is_(None))
+            )
         return query.order_by(DBClientProfile.name).all()
 
     def get_demo_clients(self, firm_id: Optional[str] = None) -> List[DBClientProfile]:
-        query = self.db.query(DBClientProfile).filter(DBClientProfile.is_synthetic_demo == True)
+        query = self.db.query(DBClientProfile).filter(
+            DBClientProfile.is_synthetic_demo == True,
+            DBClientProfile.synthetic_case_key.isnot(None),
+        )
         if firm_id:
             query = query.filter(DBClientProfile.firm_id == firm_id)
         return query.order_by(DBClientProfile.synthetic_case_key, DBClientProfile.name).all()
@@ -100,7 +112,12 @@ class TaxpayerRepository:
         )
         if existing:
             for k, v in cleaned.items():
-                if hasattr(existing, k) and k not in ("id", "firm_id") and v is not None:
+                if k in ("id", "firm_id"):
+                    continue
+                # Preserve immutable physical directory slug/path across customer renames
+                if k in ("storage_folder_slug", "storage_folder_path") and getattr(existing, k, None):
+                    continue
+                if hasattr(existing, k) and v is not None:
                     setattr(existing, k, v)
             existing.updated_at = datetime.now(timezone.utc)
             self.db.commit()
@@ -140,6 +157,43 @@ class TaxpayerRepository:
     def get_document_by_id(self, doc_id: str) -> Optional[DBUploadedDocument]:
         return self.db.query(DBUploadedDocument).filter(DBUploadedDocument.id == doc_id).first()
 
+    def find_duplicate_in_case(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        file_hash_sha256: str,
+        case_id: Optional[str] = None,
+    ) -> Optional[DBUploadedDocument]:
+        q = self.db.query(DBUploadedDocument).filter(
+            DBUploadedDocument.firm_id == firm_id,
+            DBUploadedDocument.client_id == client_id,
+            DBUploadedDocument.file_hash_sha256 == file_hash_sha256,
+            DBUploadedDocument.archived_at.is_(None),
+        )
+        if case_id:
+            q = q.filter(DBUploadedDocument.case_id == case_id)
+        return q.order_by(DBUploadedDocument.uploaded_at.asc()).first()
+
+    def get_latest_category_document(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        category: str,
+        case_id: Optional[str] = None,
+    ) -> Optional[DBUploadedDocument]:
+        q = self.db.query(DBUploadedDocument).filter(
+            DBUploadedDocument.firm_id == firm_id,
+            DBUploadedDocument.client_id == client_id,
+            DBUploadedDocument.category == category.upper(),
+            DBUploadedDocument.archived_at.is_(None),
+            DBUploadedDocument.is_duplicate == False,  # noqa: E712
+        )
+        if case_id:
+            q = q.filter(DBUploadedDocument.case_id == case_id)
+        return q.order_by(DBUploadedDocument.version_number.desc(), DBUploadedDocument.uploaded_at.desc()).first()
+
     def save_document(
         self,
         pan: str,
@@ -164,6 +218,13 @@ class TaxpayerRepository:
         storage_encrypted: bool = False,
         retention_until: Optional[datetime] = None,
         legal_hold: bool = False,
+        original_filename: Optional[str] = None,
+        version_number: int = 1,
+        parent_document_id: Optional[str] = None,
+        is_latest_version: bool = True,
+        is_duplicate: bool = False,
+        duplicate_of_doc_id: Optional[str] = None,
+        extracted_json_path: Optional[str] = None,
     ) -> DBUploadedDocument:
         resolved_firm = firm_id
         resolved_client_id = client_id
@@ -178,7 +239,16 @@ class TaxpayerRepository:
                 resolved_firm = resolved_firm or cli.firm_id
         resolved_firm = resolved_firm or "firm-sharma-01"
 
-        doc_id = f"doc-{pan.upper()}-{category.lower()}-{int(datetime.now(timezone.utc).timestamp()*1000)}"
+        if parent_document_id and is_latest_version and not is_duplicate:
+            self.db.query(DBUploadedDocument).filter(
+                DBUploadedDocument.firm_id == resolved_firm,
+                DBUploadedDocument.client_id == resolved_client_id,
+                DBUploadedDocument.category == category,
+                DBUploadedDocument.case_id == case_id,
+                DBUploadedDocument.is_latest_version == True,  # noqa: E712
+            ).update({"is_latest_version": False})
+
+        doc_id = f"doc-{pan.upper()}-{category.lower()}-{int(datetime.now(timezone.utc).timestamp()*1000)}-{uuid.uuid4().hex[:4]}"
         doc = DBUploadedDocument(
             id=doc_id,
             firm_id=resolved_firm,
@@ -187,16 +257,23 @@ class TaxpayerRepository:
             case_id=case_id,
             assessment_year=assessment_year,
             filename=filename,
+            original_filename=original_filename or filename,
             category=category,
             checklist_item_ids_json=json.dumps(checklist_item_ids or []),
             page_count=page_count,
             status=processing_status,
             processing_status=processing_status,
             ca_review_status=ca_review_status,
+            version_number=version_number,
+            parent_document_id=parent_document_id,
+            is_latest_version=is_latest_version,
+            is_duplicate=is_duplicate,
+            duplicate_of_doc_id=duplicate_of_doc_id,
             file_hash_sha256=file_hash_sha256,
             file_size_bytes=file_size_bytes,
             file_type=file_type,
             storage_path=storage_path,
+            extracted_json_path=extracted_json_path,
             storage_encrypted=storage_encrypted,
             retention_until=retention_until or __import__("app.services.storage_service", fromlist=["default_retention_until"]).default_retention_until(assessment_year=assessment_year, document_category=category),
             legal_hold=legal_hold,
@@ -211,6 +288,278 @@ class TaxpayerRepository:
         self.db.commit()
         self.db.refresh(doc)
         return doc
+
+    def record_document_version_and_job(
+        self,
+        *,
+        doc: DBUploadedDocument,
+        sanitized_filename: str,
+        actor_label: str,
+        extracted_json_path: Optional[str] = None,
+        job_status: str = "COMPLETED",
+        error_detail: Optional[str] = None,
+        artifact_info: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        from .models import DBDocumentVersion, DBExtractionJob, DBGeneratedArtifact, DBTaxCase
+        if not doc.client_id:
+            return
+        client_row = self.get_client_by_id(doc.client_id)
+        if not client_row:
+            return
+
+        safe_case_id = doc.case_id
+        if safe_case_id:
+            case_row = self.db.query(DBTaxCase).filter(DBTaxCase.id == safe_case_id).first()
+            if not case_row:
+                ay_clean = (doc.assessment_year or "2026-27").replace("AY ", "").strip() or "2026-27"
+                self.db.add(
+                    DBTaxCase(
+                        id=safe_case_id,
+                        firm_id=client_row.firm_id or doc.firm_id,
+                        client_id=client_row.id,
+                        client_pan=client_row.pan or doc.client_pan,
+                        assessment_year=ay_clean,
+                        selected_itr_form=client_row.recommended_itr or "ITR-1 (Sahaj)",
+                        workflow_status="DOCUMENTS_PENDING",
+                    )
+                )
+                self.db.flush()
+
+        if doc.parent_document_id and doc.is_latest_version and not doc.is_duplicate:
+            self.db.query(DBDocumentVersion).filter(
+                DBDocumentVersion.firm_id == doc.firm_id,
+                DBDocumentVersion.client_id == doc.client_id,
+                DBDocumentVersion.case_id == safe_case_id,
+                DBDocumentVersion.category == doc.category,
+                DBDocumentVersion.is_latest == True,  # noqa: E712
+            ).update({"is_latest": False})
+
+        if doc.storage_path and not doc.is_duplicate:
+            self.db.add(
+                DBDocumentVersion(
+                    id=f"ver-{uuid.uuid4().hex[:12]}",
+                    firm_id=doc.firm_id,
+                    client_id=doc.client_id,
+                    case_id=safe_case_id,
+                    document_id=doc.id,
+                    parent_document_id=doc.parent_document_id,
+                    version_number=doc.version_number or 1,
+                    category=doc.category,
+                    original_filename=doc.original_filename or doc.filename,
+                    sanitized_filename=sanitized_filename,
+                    file_hash_sha256=doc.file_hash_sha256 or "",
+                    file_size_bytes=doc.file_size_bytes or 0,
+                    storage_path=doc.storage_path,
+                    is_latest=bool(doc.is_latest_version),
+                    uploaded_by=actor_label,
+                )
+            )
+        self.db.add(
+            DBExtractionJob(
+                id=f"job-{uuid.uuid4().hex[:12]}",
+                firm_id=doc.firm_id,
+                client_id=doc.client_id,
+                case_id=safe_case_id,
+                document_id=doc.id,
+                extraction_engine=doc.extraction_engine or "DETERMINISTIC_PDF",
+                status=job_status,
+                evidence_score=doc.evidence_score,
+                page_count=doc.page_count or 1,
+                extracted_json_path=extracted_json_path,
+                error_detail=error_detail,
+            )
+        )
+        if artifact_info:
+            self.db.add(
+                DBGeneratedArtifact(
+                    id=f"art-{uuid.uuid4().hex[:12]}",
+                    firm_id=doc.firm_id,
+                    client_id=doc.client_id,
+                    case_id=safe_case_id,
+                    source_document_id=doc.id,
+                    artifact_type="EXTRACTED_JSON",
+                    stage_folder=artifact_info.get("stage_folder", "02_extracted_json"),
+                    filename=artifact_info["filename"],
+                    storage_path=artifact_info["storage_path"],
+                    sha256=artifact_info["sha256"],
+                    size_bytes=artifact_info["size_bytes"],
+                    version_number=doc.version_number or 1,
+                    is_latest=True,
+                    is_reviewed_snapshot=False,
+                    review_locked=False,
+                    created_by=actor_label,
+                )
+            )
+        self.db.commit()
+
+    def register_generated_artifact(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        case_id: Optional[str],
+        artifact_type: str,
+        stage_folder: str,
+        filename: str,
+        storage_path: str,
+        sha256: str,
+        size_bytes: int,
+        created_by: str,
+        source_document_id: Optional[str] = None,
+        is_reviewed_snapshot: bool = False,
+        review_locked: bool = False,
+        canonical_snapshot_version: Optional[int] = None,
+        canonical_snapshot_hash: Optional[str] = None,
+        allow_new_reviewed_version: bool = True,
+    ) -> DBGeneratedArtifact:
+        """
+        Registers a persisted JSON/XLSX artifact with sequential version tracking.
+        Never silently overwrites an existing reviewed/locked artifact: instead flips
+        `is_latest = False` on the prior version and records a new version row.
+        """
+        from .models import DBGeneratedArtifact, DBTaxCase
+
+        if case_id:
+            case_row = self.db.query(DBTaxCase).filter(DBTaxCase.id == case_id).first()
+            if not case_row:
+                cli_row = self.get_client_by_id(client_id)
+                if cli_row:
+                    self.db.add(
+                        DBTaxCase(
+                            id=case_id,
+                            firm_id=cli_row.firm_id or firm_id,
+                            client_id=cli_row.id,
+                            client_pan=cli_row.pan,
+                            assessment_year=cli_row.assessment_year if hasattr(cli_row, "assessment_year") else "2025-26",
+                            selected_itr_form=cli_row.recommended_itr or "ITR-1 (Sahaj)",
+                            workflow_status="DOCUMENTS_PENDING",
+                        )
+                    )
+                    self.db.flush()
+                else:
+                    case_id = None
+
+        q = self.db.query(DBGeneratedArtifact).filter(
+            DBGeneratedArtifact.firm_id == firm_id,
+            DBGeneratedArtifact.client_id == client_id,
+            DBGeneratedArtifact.artifact_type == artifact_type,
+        )
+        if case_id:
+            q = q.filter(DBGeneratedArtifact.case_id == case_id)
+        else:
+            q = q.filter(DBGeneratedArtifact.case_id.is_(None))
+        if source_document_id:
+            q = q.filter(DBGeneratedArtifact.source_document_id == source_document_id)
+        else:
+            q = q.filter(DBGeneratedArtifact.source_document_id.is_(None))
+
+        existing_latest = (
+            q.filter(DBGeneratedArtifact.is_latest == True)  # noqa: E712
+            .order_by(DBGeneratedArtifact.version_number.desc(), DBGeneratedArtifact.created_at.desc())
+            .first()
+        )
+        if existing_latest:
+            if (
+                existing_latest.sha256 == sha256
+                and existing_latest.storage_path == storage_path
+                and os.path.exists(storage_path)
+            ):
+                if is_reviewed_snapshot and not existing_latest.is_reviewed_snapshot:
+                    existing_latest.is_reviewed_snapshot = True
+                    existing_latest.review_locked = review_locked
+                    self.db.commit()
+                    self.db.refresh(existing_latest)
+                return existing_latest
+            if existing_latest.review_locked and not allow_new_reviewed_version:
+                raise ValueError(
+                    f"Artifact '{existing_latest.id}' is review-locked and cannot be overwritten silently."
+                )
+
+        max_ver = max((int(r.version_number or 1) for r in q.all()), default=0)
+        next_ver = max_ver + 1
+        supersedes_id = existing_latest.id if existing_latest else None
+
+        if existing_latest:
+            q.filter(DBGeneratedArtifact.is_latest == True).update({"is_latest": False})  # noqa: E712
+
+        art = DBGeneratedArtifact(
+            id=f"art-{uuid.uuid4().hex[:12]}",
+            firm_id=firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            source_document_id=source_document_id,
+            artifact_type=artifact_type,
+            stage_folder=stage_folder,
+            filename=filename,
+            storage_path=storage_path,
+            sha256=sha256,
+            size_bytes=size_bytes,
+            version_number=next_ver,
+            is_latest=True,
+            is_reviewed_snapshot=is_reviewed_snapshot,
+            review_locked=review_locked,
+            supersedes_artifact_id=supersedes_id,
+            canonical_snapshot_version=canonical_snapshot_version,
+            canonical_snapshot_hash=canonical_snapshot_hash,
+            created_by=created_by,
+        )
+        self.db.add(art)
+        self.db.commit()
+        self.db.refresh(art)
+        return art
+
+    def get_generated_artifact_by_id(self, artifact_id: str) -> Optional["DBGeneratedArtifact"]:
+        from .models import DBGeneratedArtifact
+        return self.db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.id == artifact_id).first()
+
+    def get_latest_generated_artifact(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        artifact_type: str,
+        case_id: Optional[str] = None,
+        source_document_id: Optional[str] = None,
+    ) -> Optional["DBGeneratedArtifact"]:
+        from .models import DBGeneratedArtifact
+        q = self.db.query(DBGeneratedArtifact).filter(
+            DBGeneratedArtifact.firm_id == firm_id,
+            DBGeneratedArtifact.client_id == client_id,
+            DBGeneratedArtifact.artifact_type == artifact_type,
+        )
+        if case_id:
+            q = q.filter(DBGeneratedArtifact.case_id == case_id)
+        if source_document_id:
+            q = q.filter(DBGeneratedArtifact.source_document_id == source_document_id)
+        else:
+            q = q.filter(DBGeneratedArtifact.source_document_id.is_(None))
+        return (
+            q.order_by(
+                DBGeneratedArtifact.is_latest.desc(),
+                DBGeneratedArtifact.version_number.desc(),
+                DBGeneratedArtifact.created_at.desc(),
+            )
+            .first()
+        )
+
+    def list_generated_artifacts(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        case_id: Optional[str] = None,
+        artifact_type: Optional[str] = None,
+    ) -> List["DBGeneratedArtifact"]:
+        from .models import DBGeneratedArtifact
+        q = self.db.query(DBGeneratedArtifact).filter(
+            DBGeneratedArtifact.firm_id == firm_id,
+            DBGeneratedArtifact.client_id == client_id,
+        )
+        if case_id:
+            q = q.filter(DBGeneratedArtifact.case_id == case_id)
+        if artifact_type:
+            q = q.filter(DBGeneratedArtifact.artifact_type == artifact_type)
+        return q.order_by(DBGeneratedArtifact.created_at.desc(), DBGeneratedArtifact.version_number.desc()).all()
 
     def save_document_extraction(
         self,
@@ -447,8 +796,12 @@ class TaxpayerRepository:
         return None
 
     def delete_document(self, doc_id: str) -> bool:
+        from .models import DBDocumentVersion, DBExtractionJob, DBGeneratedArtifact
         doc = self.get_document_by_id(doc_id)
         if doc:
+            self.db.query(DBExtractionJob).filter(DBExtractionJob.document_id == doc_id).delete(synchronize_session=False)
+            self.db.query(DBDocumentVersion).filter(DBDocumentVersion.document_id == doc_id).delete(synchronize_session=False)
+            self.db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.source_document_id == doc_id).delete(synchronize_session=False)
             self.db.delete(doc)
             self.db.commit()
             return True
@@ -646,13 +999,22 @@ class TaxpayerRepository:
 
         is_info_request = action == "REQUEST_ADDITIONAL_INFO"
         target.is_accepted = not is_info_request
-        target.status = "INFO_REQUESTED" if is_info_request else "RESOLVED"
+        if is_info_request:
+            target.status = "INFO_REQUESTED"
+        elif action == "REJECT_UNSUPPORTED":
+            target.status = "REJECTED_UNSUPPORTED"
+        elif action == "EXCLUDE_NON_INCOME":
+            target.status = "EXCLUDED_NON_INCOME"
+        else:
+            target.status = "RESOLVED"
         target.resolution_action = action
         target.ca_notes = ca_notes
         target.resolved_by = resolved_by
         target.resolved_at = datetime.now(timezone.utc).isoformat()
         if resolved_value is not None:
             target.resolved_value = float(resolved_value)
+        elif action in ("REJECT_UNSUPPORTED", "EXCLUDE_NON_INCOME"):
+            target.resolved_value = 0.0
         elif action == "CLAIM_PORTAL_SAFE":
             candidates = [v for v in (target.amount_b, target.ais_value) if v is not None]
             if candidates:
@@ -781,6 +1143,51 @@ class TaxpayerRepository:
         self.db.commit()
         self.db.refresh(comp)
         return comp
+
+    def invalidate_downstream_approvals_and_artifacts(
+        self,
+        *,
+        firm_id: str,
+        client_id: str,
+        case_id: Optional[str],
+        reason: str,
+    ) -> int:
+        """
+        Invalidates prior active CA approvals on DBTaxComputation and unlocks
+        superseding artifact regeneration flags whenever source fields or reconciliation items change.
+        """
+        from .models import DBGeneratedArtifact
+
+        changed = 0
+        q_comp = self.db.query(DBTaxComputation).filter(
+            DBTaxComputation.firm_id == firm_id,
+            DBTaxComputation.client_id == client_id,
+            DBTaxComputation.is_ca_approved == True,  # noqa: E712
+        )
+        if case_id:
+            q_comp = q_comp.filter((DBTaxComputation.case_id == case_id) | (DBTaxComputation.case_id.is_(None)))
+        for c in q_comp.all():
+            c.is_ca_approved = False
+            c.ca_review_status = "PENDING_CA_REVIEW"
+            c.ca_notes = f"INVALIDATED_BY_CHANGE: {reason}"
+            changed += 1
+
+        q_art = self.db.query(DBGeneratedArtifact).filter(
+            DBGeneratedArtifact.firm_id == firm_id,
+            DBGeneratedArtifact.client_id == client_id,
+            DBGeneratedArtifact.is_latest == True,  # noqa: E712
+            DBGeneratedArtifact.review_locked == True,  # noqa: E712
+            DBGeneratedArtifact.source_document_id.is_(None),
+        )
+        if case_id:
+            q_art = q_art.filter((DBGeneratedArtifact.case_id == case_id) | (DBGeneratedArtifact.case_id.is_(None)))
+        for art in q_art.all():
+            art.review_locked = False
+            changed += 1
+
+        if changed:
+            self.db.commit()
+        return changed
 
     def update_itr_selection(
         self,

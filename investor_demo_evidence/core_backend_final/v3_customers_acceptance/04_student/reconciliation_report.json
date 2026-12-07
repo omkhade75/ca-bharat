@@ -1,0 +1,2190 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-stu-d4ae15",
+  "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+  "assessment_year": "2026-27",
+  "reconciliation": {
+    "client_id": "cli-v3-stu-d4ae15",
+    "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+    "client_pan": "TESTP0004D",
+    "client_name": "Rohan Deshmukh",
+    "assessment_year": "2026-27",
+    "rows": [
+      {
+        "id": "row-tds-194j",
+        "category": "Professional Receipts",
+        "field_label": "TDS u/s 194J (Professional / Clinic Fees)",
+        "source_a_label": null,
+        "source_b_label": null,
+        "source_a_value": 32000.0,
+        "source_b_value": 32000.0,
+        "form_16_value": 32000.0,
+        "form_26as_value": 32000.0,
+        "ais_value": null,
+        "variance": 0.0,
+        "signed_difference": null,
+        "absolute_difference": null,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 143(1)(a)(iv) - Disallowance of TDS credit in excess of Form 26AS",
+        "explanation": "Section 194J TDS certificate matches TRACES Form 26AS & AIS.",
+        "simple_explanation": "TDS u/s 194J (Professional / Clinic Fees) matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "taxes_paid.tds_non_salary",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 32000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "tds_payment_information_deductor_reports_320_000",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              280.4,
+              555.0,
+              291.39
+            ],
+            "raw_text": "TDS payment information | Deductor reports | 320,000.00 | 320,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "Quarter Q1 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              420.0,
+              378.39
+            ],
+            "raw_text": "8000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "8,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Quarter Q2 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              420.0,
+              378.39
+            ],
+            "raw_text": "8000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "8,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Quarter Q3 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              420.0,
+              378.39
+            ],
+            "raw_text": "8000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "8,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Quarter Q4 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              420.0,
+              378.39
+            ],
+            "raw_text": "8000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              388.86,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "8,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "Non-Salary TDS (194J)",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              429.4,
+              292.58,
+              440.39
+            ],
+            "raw_text": "32,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tds_credit_claimed",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              429.4,
+              281.46,
+              440.39
+            ],
+            "raw_text": "total_tds_credit_claimed: 32,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-05-12",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              269.4,
+              555.0,
+              280.39
+            ],
+            "raw_text": "2025-05-12: Paid=Example Research and Design Pvt 194J, TDS=80,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-08-12",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              299.4,
+              555.0,
+              310.39
+            ],
+            "raw_text": "2025-08-12: Paid=Example Research and Design Pvt 194J, TDS=80,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-11-12",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              329.4,
+              555.0,
+              340.39
+            ],
+            "raw_text": "2025-11-12: Paid=Example Research and Design Pvt 194J, TDS=80,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2026-02-12",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              359.4,
+              555.0,
+              370.39
+            ],
+            "raw_text": "2026-02-12: Paid=Example Research and Design Pvt 194J, TDS=80,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tds_deducted",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              429.4,
+              292.58,
+              440.39
+            ],
+            "raw_text": "Total TDS deducted: 32,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              272.57,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 0.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              272.57,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 0.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              272.57,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 0.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              272.57,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 0.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              288.14,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              288.14,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              288.14,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "tds_payment_information_320_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              555.0,
+              149.39
+            ],
+            "raw_text": "TDS payment information | 320,000.00 | 320,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              288.14,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "form_16_original": 32000.0,
+          "form_26as_original": 32000.0,
+          "ais_original": null
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0004D-other_proof-1796661668508-31ac",
+          "doc-TESTP0004D-ais-1796661668717-3f3e",
+          "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+          "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+          "doc-TESTP0004D-other_proof-1796661669364-276e",
+          "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+          "doc-TESTP0004D-other_proof-1796661669718-111d",
+          "doc-TESTP0004D-other_proof-1796661669927-fd97",
+          "doc-TESTP0004D-other_proof-1796661670127-638f",
+          "doc-TESTP0004D-form_26as-1796661670331-4bef",
+          "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+          "doc-TESTP0004D-other_proof-1796661670692-c577",
+          "doc-TESTP0004D-other_proof-1796661670878-204f",
+          "doc-TESTP0004D-other_proof-1796661671064-1f13",
+          "doc-TESTP0004D-other_proof-1796661671270-30b7",
+          "doc-TESTP0004D-other_proof-1796661671471-13d1",
+          "doc-TESTP0004D-other_proof-1796661671645-f84a",
+          "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+          "doc-TESTP0004D-tis-1796661672216-2e38",
+          "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+          "doc-TESTP0004D-other_proof-1796661672568-c09e"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-shop-interest",
+        "category": "Income from Other Sources",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a_label": "Taxpayer Declaration",
+        "source_b_label": "AIS / Savings Interest Certificate",
+        "source_a_value": 8000.0,
+        "source_b_value": 8000.0,
+        "form_16_value": 8000.0,
+        "form_26as_value": 8000.0,
+        "ais_value": 8000.0,
+        "variance": 0.0,
+        "signed_difference": 0.0,
+        "absolute_difference": 0.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 56(2) Interest Reconciliation (Declared vs SFT AIS & Certificate)",
+        "explanation": "Declared savings interest matches bank/AIS records.",
+        "simple_explanation": "Interest income (Declared vs AIS / Bank Certificate) matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 8000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "income_sources",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              298.4,
+              470.88,
+              309.39
+            ],
+            "raw_text": "Income sources: Professional fees; savings interest; documented parental gift [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              418.86,
+              300.4,
+              450.0,
+              311.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "savings_interest_example_cooperative_bank_8_000_",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              300.4,
+              555.0,
+              311.39
+            ],
+            "raw_text": "Savings interest | Example Cooperative Bank | 8,000.00 | 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "declared_savings_interest",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              288.14,
+              169.39
+            ],
+            "raw_text": "Declared savings interest: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "client_declaration_initial.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              383.86,
+              158.4,
+              415.0,
+              169.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "savings_interest_8_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              555.0,
+              169.39
+            ],
+            "raw_text": "Savings interest | 8,000.00 | 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "declared": 8000.0,
+          "ais_or_bank": 8000.0,
+          "interest_certificate": null
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0004D-other_proof-1796661668508-31ac",
+          "doc-TESTP0004D-ais-1796661668717-3f3e",
+          "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+          "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+          "doc-TESTP0004D-other_proof-1796661669364-276e",
+          "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+          "doc-TESTP0004D-other_proof-1796661669718-111d",
+          "doc-TESTP0004D-other_proof-1796661669927-fd97",
+          "doc-TESTP0004D-other_proof-1796661670127-638f",
+          "doc-TESTP0004D-form_26as-1796661670331-4bef",
+          "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+          "doc-TESTP0004D-other_proof-1796661670692-c577",
+          "doc-TESTP0004D-other_proof-1796661670878-204f",
+          "doc-TESTP0004D-other_proof-1796661671064-1f13",
+          "doc-TESTP0004D-other_proof-1796661671270-30b7",
+          "doc-TESTP0004D-other_proof-1796661671471-13d1",
+          "doc-TESTP0004D-other_proof-1796661671645-f84a",
+          "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+          "doc-TESTP0004D-tis-1796661672216-2e38",
+          "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+          "doc-TESTP0004D-other_proof-1796661672568-c09e"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+        "followup_doc_name": "bank_interest_certificate.pdf",
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-student-receipts",
+        "category": "Professional Receipts",
+        "field_label": "Professional receipts",
+        "source_a_label": "Taxpayer Declaration",
+        "source_b_label": "Freelance Invoice Register",
+        "source_a_value": 300000.0,
+        "source_b_value": 320000.0,
+        "form_16_value": 300000.0,
+        "form_26as_value": 320000.0,
+        "ais_value": null,
+        "variance": 20000.0,
+        "signed_difference": 20000.0,
+        "absolute_difference": 20000.0,
+        "match_status": "MISMATCH_VARIANCE",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 28 / 44ADA Professional Gross Receipts Completeness",
+        "explanation": "Invoice register total (\u20b9320,000.00) differs from taxpayer declaration (\u20b9300,000.00) by \u20b920,000.00. Confirm invoice register.",
+        "simple_explanation": "A variance of \u20b920,000.00 was found in 'Professional receipts'. Confirm the right figure so we can prevent a Section 143(1) notice.",
+        "suggested_clarification_prompt": "Please confirm the correct figure or upload a supporting statement for 'Professional receipts' (variance \u20b920,000.00).",
+        "suggested_field_path": "business_profession.gross_turnover",
+        "recommended_action": "ACCEPT_SOURCE",
+        "is_resolved": true,
+        "resolved_value": 320000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-E01",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-05-20",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-E01 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-05-20 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 12,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E01.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-E02",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-08-20",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-E02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-08-20 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 12,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E02.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-E03",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-11-20",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-E03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-11-20 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 12,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E03.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-E04",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2026-02-20",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              285.45,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-E04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2026-02-20 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 12,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-E04.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-I01",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-05-12",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-I01 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-05-12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 80,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I01.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-I02",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-08-12",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-I02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-08-12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 80,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I02.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-I03",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2025-11-12",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-I03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2025-11-12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 80,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I03.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "invoice_number: RD-I04",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "invoice_date: 2026-02-12",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          },
+          {
+            "field_name": "invoice_number",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              282.34,
+              149.39
+            ],
+            "raw_text": "Invoice number: RD-I04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          },
+          {
+            "field_name": "invoice_date",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.91,
+              169.39
+            ],
+            "raw_text": "Invoice date: 2026-02-12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          },
+          {
+            "field_name": "invoice_total",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              480.4,
+              292.58,
+              491.39
+            ],
+            "raw_text": "Invoice total: 80,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_commercial_invoice_bill_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Commercial invoice / bill specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "RD-I04.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "declared": 300000.0,
+          "invoice_total": 320000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0004D-other_proof-1796661668508-31ac",
+          "doc-TESTP0004D-ais-1796661668717-3f3e",
+          "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+          "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+          "doc-TESTP0004D-other_proof-1796661669364-276e",
+          "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+          "doc-TESTP0004D-other_proof-1796661669718-111d",
+          "doc-TESTP0004D-other_proof-1796661669927-fd97",
+          "doc-TESTP0004D-other_proof-1796661670127-638f",
+          "doc-TESTP0004D-form_26as-1796661670331-4bef",
+          "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+          "doc-TESTP0004D-other_proof-1796661670692-c577",
+          "doc-TESTP0004D-other_proof-1796661670878-204f",
+          "doc-TESTP0004D-other_proof-1796661671064-1f13",
+          "doc-TESTP0004D-other_proof-1796661671270-30b7",
+          "doc-TESTP0004D-other_proof-1796661671471-13d1",
+          "doc-TESTP0004D-other_proof-1796661671645-f84a",
+          "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+          "doc-TESTP0004D-tis-1796661672216-2e38",
+          "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+          "doc-TESTP0004D-other_proof-1796661672568-c09e"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Potential missing income",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-student-bank-credits",
+        "category": "Bank Credit Classification",
+        "field_label": "Bank credits vs invoices",
+        "source_a_label": "Freelance Invoice Register",
+        "source_b_label": "Annual Bank Credits",
+        "source_a_value": 320000.0,
+        "source_b_value": 316000.0,
+        "form_16_value": 320000.0,
+        "form_26as_value": 316000.0,
+        "ais_value": 20000.0,
+        "variance": 4000.0,
+        "signed_difference": -4000.0,
+        "absolute_difference": 4000.0,
+        "match_status": "MISMATCH_VARIANCE",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 56(2)(x) Relative Support Transfer Segregation vs Consulting Receipts",
+        "explanation": "Bank credits (\u20b9316,000.00) exceed invoice register (\u20b9320,000.00) by \u20b94,000.00. Classify \u20b920,000 family support transfer and \u20b98,000 interest separately; review gift treatment.",
+        "simple_explanation": "A variance of \u20b94,000.00 was found in 'Bank credits vs invoices'. Confirm the right figure so we can prevent a Section 143(1) notice.",
+        "suggested_clarification_prompt": "Please confirm the correct figure or upload a supporting statement for 'Bank credits vs invoices' (variance \u20b94,000.00).",
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "resolved_value": 320000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "income_sources",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              298.4,
+              470.88,
+              309.39
+            ],
+            "raw_text": "Income sources: Professional fees; savings interest; documented parental gift [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              418.86,
+              300.4,
+              450.0,
+              311.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "savings_interest_example_cooperative_bank_8_000_",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              300.4,
+              555.0,
+              311.39
+            ],
+            "raw_text": "Savings interest | Example Cooperative Bank | 8,000.00 | 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "Total credits",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              540.4,
+              297.03,
+              551.39
+            ],
+            "raw_text": "316,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "bank_statement_full_year.pdf"
+          },
+          {
+            "field_name": "declared_savings_interest",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              288.14,
+              169.39
+            ],
+            "raw_text": "Declared savings interest: 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "client_declaration_initial.pdf"
+          },
+          {
+            "field_name": "other_bank_credit",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              178.4,
+              413.09,
+              189.39
+            ],
+            "raw_text": "Other bank credit: INR 20,000; supporting explanation pending [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "client_declaration_initial.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              249.42,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "80,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              249.42,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "80,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              249.42,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "80,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              249.42,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "80,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "total_tds_credit_claimed",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              429.4,
+              281.46,
+              440.39
+            ],
+            "raw_text": "total_tds_credit_claimed: 32,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_amount_paid_credited",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              409.4,
+              297.03,
+              420.39
+            ],
+            "raw_text": "Total amount paid / credited: 320,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              383.86,
+              158.4,
+              415.0,
+              169.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "savings_interest_8_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              555.0,
+              169.39
+            ],
+            "raw_text": "Savings interest | 8,000.00 | 8,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "invoice_total": 320000.0,
+          "bank_credits": 316000.0,
+          "family_transfer": 20000.0,
+          "interest": 8000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0004D-other_proof-1796661668508-31ac",
+          "doc-TESTP0004D-ais-1796661668717-3f3e",
+          "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+          "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+          "doc-TESTP0004D-other_proof-1796661669364-276e",
+          "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+          "doc-TESTP0004D-other_proof-1796661669718-111d",
+          "doc-TESTP0004D-other_proof-1796661669927-fd97",
+          "doc-TESTP0004D-other_proof-1796661670127-638f",
+          "doc-TESTP0004D-form_26as-1796661670331-4bef",
+          "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+          "doc-TESTP0004D-other_proof-1796661670692-c577",
+          "doc-TESTP0004D-other_proof-1796661670878-204f",
+          "doc-TESTP0004D-other_proof-1796661671064-1f13",
+          "doc-TESTP0004D-other_proof-1796661671270-30b7",
+          "doc-TESTP0004D-other_proof-1796661671471-13d1",
+          "doc-TESTP0004D-other_proof-1796661671645-f84a",
+          "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+          "doc-TESTP0004D-tis-1796661672216-2e38",
+          "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+          "doc-TESTP0004D-other_proof-1796661672568-c09e"
+        ],
+        "followup_evidence_value": 20000.0,
+        "followup_doc_id": "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+        "followup_doc_name": "RD-GIFT.pdf",
+        "classification_label": "Family Transfer (\u20b920,000) + Interest (\u20b98,000)",
+        "discrepancy_category": "Non-income transaction",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-ais-vs-tis",
+        "category": "AIS / TIS Cross-Check",
+        "field_label": "AIS Gross vs TIS Processed Income Total",
+        "source_a_label": "AIS Total Reported",
+        "source_b_label": "TIS Processed Total",
+        "source_a_value": 8000.0,
+        "source_b_value": 8000.0,
+        "form_16_value": null,
+        "form_26as_value": 8000.0,
+        "ais_value": 8000.0,
+        "variance": 0.0,
+        "signed_difference": 0.0,
+        "absolute_difference": 0.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "AIS-TIS Derived Processing Parity (Without SFT/TDS Double Counting)",
+        "explanation": "AIS reported income total (\u20b98,000.00) matches TIS processed summary (\u20b98,000.00).",
+        "simple_explanation": "AIS Gross vs TIS Processed Income Total matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 8000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              418.86,
+              300.4,
+              450.0,
+              311.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "document_subtype",
+            "page_number": 1,
+            "bounding_box": [
+              307.28,
+              810.29,
+              320.18,
+              821.28
+            ],
+            "raw_text": "document_subtype: AIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "source_type",
+            "page_number": 1,
+            "bounding_box": [
+              307.28,
+              810.29,
+              320.18,
+              821.28
+            ],
+            "raw_text": "source_type: AIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_annual_information_statement_ais_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Annual Information Statement (AIS) specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              383.86,
+              158.4,
+              415.0,
+              169.39
+            ],
+            "raw_text": "8,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "document_subtype",
+            "page_number": 1,
+            "bounding_box": [
+              313.48,
+              810.29,
+              325.93,
+              821.28
+            ],
+            "raw_text": "document_subtype: TIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "source_type",
+            "page_number": 1,
+            "bounding_box": [
+              313.48,
+              810.29,
+              325.93,
+              821.28
+            ],
+            "raw_text": "source_type: TIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "04_student_fy_2025_26_ay_2026_27_taxpayer_information_summary_tis_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "04_student | FY 2025-26 | AY 2026-27 | Taxpayer Information Summary (TIS) specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "ais_total": 8000.0,
+          "tis_total": 8000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0004D-other_proof-1796661668508-31ac",
+          "doc-TESTP0004D-ais-1796661668717-3f3e",
+          "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+          "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+          "doc-TESTP0004D-other_proof-1796661669364-276e",
+          "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+          "doc-TESTP0004D-other_proof-1796661669718-111d",
+          "doc-TESTP0004D-other_proof-1796661669927-fd97",
+          "doc-TESTP0004D-other_proof-1796661670127-638f",
+          "doc-TESTP0004D-form_26as-1796661670331-4bef",
+          "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+          "doc-TESTP0004D-other_proof-1796661670692-c577",
+          "doc-TESTP0004D-other_proof-1796661670878-204f",
+          "doc-TESTP0004D-other_proof-1796661671064-1f13",
+          "doc-TESTP0004D-other_proof-1796661671270-30b7",
+          "doc-TESTP0004D-other_proof-1796661671471-13d1",
+          "doc-TESTP0004D-other_proof-1796661671645-f84a",
+          "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+          "doc-TESTP0004D-tis-1796661672216-2e38",
+          "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+          "doc-TESTP0004D-other_proof-1796661672568-c09e"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      }
+    ],
+    "total_items": 5,
+    "total_discrepancies": 2,
+    "high_risk_count": 0,
+    "all_reconciled": true,
+    "reconciled_at": "2026-12-07T16:41:19.923807+00:00",
+    "ca_reviewer_name": "CA V3 Partner (CA_PARTNER)",
+    "data_source": "BACKEND_EXTRACTED_DOCS",
+    "source_documents": [
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661668508-31ac",
+        "filename": "01_client_intake.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-ais-1796661668717-3f3e",
+        "filename": "ais.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "AIS",
+        "document_subtype": "AIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661668909-fb6e",
+        "filename": "bank_interest_certificate.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "BANK_INTEREST_CERTIFICATE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.75,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-bank_statement-1796661669116-f36e",
+        "filename": "bank_statement_full_year.pdf",
+        "category": "BANK_STATEMENT",
+        "raw_category": "BANK_STATEMENT",
+        "document_subtype": "BANK_STATEMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661669364-276e",
+        "filename": "client_declaration_initial.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "TAXPAYER_DECLARATION",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661669536-a5eb",
+        "filename": "form16a_Q1.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661669718-111d",
+        "filename": "form16a_Q2.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661669927-fd97",
+        "filename": "form16a_Q3.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661670127-638f",
+        "filename": "form16a_Q4.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-form_26as-1796661670331-4bef",
+        "filename": "form_26as_initial.pdf",
+        "category": "FORM_26AS",
+        "raw_category": "FORM_26AS",
+        "document_subtype": "FORM_26AS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661670534-1e8d",
+        "filename": "professional_engagement_letter.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "ENGAGEMENT_LETTER",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661670692-c577",
+        "filename": "RD-E01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661670878-204f",
+        "filename": "RD-E02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661671064-1f13",
+        "filename": "RD-E03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661671270-30b7",
+        "filename": "RD-E04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661671471-13d1",
+        "filename": "RD-I01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661671645-f84a",
+        "filename": "RD-I02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661671834-c0bb",
+        "filename": "RD-I03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-tis-1796661672216-2e38",
+        "filename": "tis.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "TIS",
+        "document_subtype": "TIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661672400-7a1b",
+        "filename": "RD-GIFT.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FAMILY_TRANSFER_CONFIRMATION",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0004D-other_proof-1796661672568-c09e",
+        "filename": "RD-I04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Rohan Deshmukh",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      }
+    ],
+    "validation_summary": {
+      "total_docs": 21,
+      "parsed_docs": 21,
+      "core_parsed_docs": 21,
+      "verified_docs": 21,
+      "pending_review_docs": 0,
+      "applied_corrections_count": 0,
+      "unverified_correction_fields": 0,
+      "has_validated_data": true,
+      "duplicate_count": 0
+    }
+  }
+}

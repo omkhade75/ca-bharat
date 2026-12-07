@@ -1,0 +1,25 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+02_shopkeeper,upload_first,HP-S01,2025-04-08,sale,Patil Example Hardware,Example local trade buyer 01,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P01,2025-04-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S02,2025-05-08,sale,Patil Example Hardware,Example local trade buyer 02,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P02,2025-05-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S03,2025-06-08,sale,Patil Example Hardware,Example local trade buyer 03,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P03,2025-06-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S04,2025-07-08,sale,Patil Example Hardware,Example local trade buyer 04,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P04,2025-07-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S05,2025-08-08,sale,Patil Example Hardware,Example local trade buyer 05,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P05,2025-08-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S06,2025-09-08,sale,Patil Example Hardware,Example local trade buyer 06,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P06,2025-09-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S07,2025-10-08,sale,Patil Example Hardware,Example local trade buyer 07,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P07,2025-10-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S08,2025-11-08,sale,Patil Example Hardware,Example local trade buyer 08,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P08,2025-11-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S09,2025-12-08,sale,Patil Example Hardware,Example local trade buyer 09,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P09,2025-12-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S10,2026-01-08,sale,Patil Example Hardware,Example local trade buyer 10,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P10,2026-01-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S11,2026-02-08,sale,Patil Example Hardware,Example local trade buyer 11,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P11,2026-02-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S12,2026-03-08,sale,Patil Example Hardware,Example local trade buyer 12,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P12,2026-03-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208700,208700,18783,18783,246266,0,246266,Paid by bank

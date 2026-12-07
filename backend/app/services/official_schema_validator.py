@@ -787,6 +787,21 @@ class OfficialCBDTPayloadBuilder:
         if itr_key == "ITR3":
             verification_base["Date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
+        def _infer_employer_category() -> str:
+            explicit = str(pers_info.get("employer_category") or client_dict.get("employer_category") or "").upper().strip()
+            if explicit in {"CGOV", "SGOV", "PSU", "PE", "PESG", "PEPS", "PEO", "OTH", "NA"}:
+                return explicit
+            emp_name = " ".join(str(e.get("employer_name") or "") for e in tds_entries if e.get("tds_type", "SALARY") == "SALARY").lower()
+            if any(k in emp_name for k in ("state public works", "state govt", "state government", "pwd")):
+                return "SGOV"
+            if any(k in emp_name for k in ("central govt", "central government", "ministry of", "indian railways")):
+                return "CGOV"
+            if any(k in emp_name for k in ("public sector", "psu", "bharat heavy", "ntpc", "ongc")):
+                return "PSU"
+            if inc_sal > 0 or gross_sal > 0:
+                return "OTH"
+            return "NA"
+
         def _personal_info_dict(include_emp: bool, include_status: bool) -> Dict[str, Any]:
             pi: Dict[str, Any] = {
                 "AssesseeName": assessee_name,
@@ -795,7 +810,7 @@ class OfficialCBDTPayloadBuilder:
                 "DOB": dob,
             }
             if include_emp:
-                pi["EmployerCategory"] = "OTH"
+                pi["EmployerCategory"] = _infer_employer_category()
             if include_status:
                 pi["Status"] = "H" if str(client_dict.get("legal_type") or "").upper() == "HUF" else "I"
             if ay_year_4 == "2026":
@@ -832,32 +847,48 @@ class OfficialCBDTPayloadBuilder:
             gti_for_itr1 = gti_excl_112a if (norm_ay != "2024-25" and ltcg_112a > 0) else gti
             gti_inc_112a_itr1 = (gti_for_itr1 + ltcg_112a) if (norm_ay != "2024-25" and ltcg_112a > 0) else gti_for_itr1
             ti_for_itr1 = max(0, gti_for_itr1 - total_via_elig) if (norm_ay != "2024-25" and ltcg_112a > 0) else total_income
-            inc_ded_block = fill_tree(
-                ["ITR1_IncomeDeductions"],
-                {
-                    "GrossSalary": gross_sal,
-                    "Salary": max(0, gross_sal - perq),
-                    "PerquisitesValue": perq,
-                    "IncomeNotified89A": 0,
-                    "AllwncExemptUs10": {"TotalAllwncExemptUs10": ex_10},
-                    "NetSalary": net_sal,
-                    "DeductionUs16": ded_16,
-                    "DeductionUs16ia": std_16ia,
-                    "EntertainmentAlw16ii": 0,
-                    "ProfessionalTaxUs16iii": prof_tax,
-                    "IncomeFromSal": inc_sal,
-                    "AnnualValue": annual_val,
-                    "StandardDeduction": hp_std_ded,
-                    "InterestPayable": hp_int,
-                    "TotalIncomeOfHP": inc_hp,
-                    "IncomeOthSrc": inc_os,
-                    "GrossTotIncome": gti_for_itr1,
-                    "GrossTotIncomeIncLTCG112A": gti_inc_112a_itr1,
-                    "UsrDeductUndChapVIA": via_overrides,
-                    "DeductUndChapVIA": ded_via_overrides,
-                    "TotalIncome": ti_for_itr1,
-                },
-            )
+            oth_src_list: List[Dict[str, Any]] = []
+            if sav_int > 0:
+                oth_src_list.append({"OthSrcNatureDesc": "SAV", "OthSrcOthAmount": sav_int})
+            if fd_int > 0:
+                oth_src_list.append({"OthSrcNatureDesc": "IFD", "OthSrcOthAmount": fd_int})
+            if div_inc > 0:
+                oth_src_list.append({
+                    "OthSrcNatureDesc": "DIV",
+                    "OthSrcOthAmount": div_inc,
+                    "DividendInc": {"DateRange": {"Upto15Of6": div_inc, "Upto15Of9": 0, "Up16Of9To15Of12": 0, "Up16Of12To15Of3": 0, "Up16Of3To31Of3": 0}},
+                })
+            rem_os = max(0, inc_os - (sav_int + fd_int + div_inc))
+            if rem_os > 0:
+                oth_src_list.append({"OthSrcNatureDesc": "OTH", "OthSrcOthNatOfInc": "Other Sources Income", "OthSrcOthAmount": rem_os})
+
+            inc_ded_overrides = {
+                "GrossSalary": gross_sal,
+                "Salary": max(0, gross_sal - perq),
+                "PerquisitesValue": perq,
+                "IncomeNotified89A": 0,
+                "AllwncExemptUs10": {"TotalAllwncExemptUs10": ex_10},
+                "NetSalary": net_sal,
+                "DeductionUs16": ded_16,
+                "DeductionUs16ia": std_16ia,
+                "EntertainmentAlw16ii": 0,
+                "ProfessionalTaxUs16iii": prof_tax,
+                "IncomeFromSal": inc_sal,
+                "AnnualValue": annual_val,
+                "StandardDeduction": hp_std_ded,
+                "InterestPayable": hp_int,
+                "TotalIncomeOfHP": inc_hp,
+                "TotalIncomeChargeableUnHP": inc_hp,
+                "IncomeOthSrc": inc_os,
+                "GrossTotIncome": gti_for_itr1,
+                "GrossTotIncomeIncLTCG112A": gti_inc_112a_itr1,
+                "UsrDeductUndChapVIA": via_overrides,
+                "DeductUndChapVIA": ded_via_overrides,
+                "TotalIncome": ti_for_itr1,
+            }
+            if oth_src_list and ay_year_4 == "2026":
+                inc_ded_overrides["OthersInc"] = {"OthersIncDtlsOthSrc": oth_src_list}
+            inc_ded_block = fill_tree(["ITR1_IncomeDeductions"], inc_ded_overrides)
             tax_comp_block = {
                 "TotalTaxPayable": basic_tax,
                 "Rebate87A": rebate_87a,
@@ -911,7 +942,7 @@ class OfficialCBDTPayloadBuilder:
                         "TAN": str(e.get("tan") or "").upper()[:10],
                         "EmployerOrDeductorOrCollecterName": str(e.get("employer_name") or "Employer")[:125],
                     },
-                    "IncChrgSal": max(0, round(float(e.get("gross_salary") or gross_sal))),
+                    "IncChrgSal": max(0, round(float(inc_sal if inc_sal > 0 else (e.get("gross_salary") or gross_sal)))),
                     "TotalTDSSal": max(0, round(float(e.get("tds_deducted") or 0))),
                 }
                 for e in tds_entries
@@ -921,6 +952,33 @@ class OfficialCBDTPayloadBuilder:
                 body["TDSonSalaries"] = {
                     "TDSonSalary": sal_tan_rows,
                     "TotalTDSonSalaries": sum(r["TotalTDSSal"] for r in sal_tan_rows),
+                }
+            sec_enum_map = {"194A": "94A", "194": "194", "194J": "94J-B", "194H": "4H", "194C": "94C", "193": "193"}
+            ded_yr_str = str(max(2008, int(ay_year_4) - 1)) if ay_year_4.isdigit() else "2025"
+            nonsal_tan_rows = [
+                {
+                    "EmployerOrDeductorOrCollectDetl": {
+                        "TAN": str(e.get("tan") or "").upper()[:10],
+                        "EmployerOrDeductorOrCollecterName": str(e.get("employer_name") or "Deductor")[:125],
+                    },
+                    "TDSSection": sec_enum_map.get(str(e.get("section") or "194A").upper().strip(), "94A"),
+                    "AmtForTaxDeduct": max(0, round(float(e.get("amount_paid") or fd_int or 0))),
+                    "DeductedYr": ded_yr_str,
+                    "TotTDSOnAmtPaid": max(0, round(float(e.get("tds_deducted") or 0))),
+                    "ClaimOutOfTotTDSOnAmtPaid": max(0, round(float(e.get("tds_claimed") or e.get("tds_deducted") or 0))),
+                }
+                for e in tds_entries
+                if re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type") == "NON_SALARY"
+            ]
+            if nonsal_tan_rows:
+                body["TDSonOthThanSals"] = {
+                    "TDSonOthThanSal": nonsal_tan_rows,
+                    "TotalTDSonOthThanSals": sum(r["ClaimOutOfTotTDSOnAmtPaid"] for r in nonsal_tan_rows),
+                }
+            if not is_new_reg and sec80c > 0 and ay_year_4 == "2026":
+                body["Schedule80C"] = {
+                    "Schedule80CDtls": [{"IdentificationNo": "GPF-80C", "Amount": min(sec80c, 150000)}],
+                    "TotalAmt": min(sec80c, 150000),
                 }
             if norm_ay != "2024-25" and ltcg_112a > 0:
                 body["LTCG112A"] = {
@@ -1956,6 +2014,21 @@ class OfficialSchemaValidator:
                         message="TaxPaid.TDS > 0 without TAN-level Schedule TDS1/TDS2 rows; confirm pre-filled TAN rows inside CBDT Offline Utility / Portal (Rule 108/131).",
                         expected="Matched TAN rows in TDS1/TDS2",
                         actual="Pre-fill confirmation needed on portal/utility",
+                    )
+                )
+            elif tds_claimed > 0 and abs((tds1_sum + tds2_sum) - tds_claimed) > 10:
+                arith_cnt += 1
+                issues.append(
+                    SchemaValidationIssue(
+                        issue_code="ARITH_TDS_SCHEDULE_TOTAL_MISMATCH",
+                        severity="ERROR",
+                        category="CROSS_SCHEDULE_ARITHMETIC",
+                        schedule_id="TaxPaid",
+                        field_id="TDS",
+                        json_path=f"$.ITR.{expected_itr_key}.TaxPaid.TaxesPaid.TDS",
+                        message=f"TaxPaid.TDS ({tds_claimed:.0f}) != Schedule TDS1 ({tds1_sum:.0f}) + Schedule TDS2 ({tds2_sum:.0f}) (CBDT Validation Rule P10).",
+                        expected=f"{tds1_sum + tds2_sum:.0f}",
+                        actual=f"{tds_claimed:.0f}",
                     )
                 )
         if expected_itr_key in ("ITR1", "ITR2") and canonical_payload:

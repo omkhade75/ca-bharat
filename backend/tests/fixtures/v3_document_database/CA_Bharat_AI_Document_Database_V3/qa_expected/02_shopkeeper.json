@@ -1,0 +1,17 @@
+{
+  "turnover": 4200000,
+  "purchases": 2500000,
+  "operating_expenses": 600000,
+  "book_profit": 1100000,
+  "gross_rent": 180000,
+  "municipal_tax": 12000,
+  "interest_declared": 12000,
+  "interest_verified": 18000,
+  "loan_principal": 50000,
+  "itr_candidate": "ITR-3",
+  "gst_payable": 25434,
+  "bank_opening": 500000,
+  "bank_credits": 5204000,
+  "bank_debits": 3842566,
+  "bank_closing": 1861434
+}

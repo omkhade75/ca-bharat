@@ -1,0 +1,672 @@
+{
+  "schema_version": "3.0.0",
+  "customer_id": "cli-v3-shop-f408fb",
+  "case_id": "case-cli-v3-shop-f408fb-202627-1f589c",
+  "assessment_year": "2026-27",
+  "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+  "document_type": "FINANCIAL_STATEMENT",
+  "category": "BUSINESS_RECORD",
+  "version_number": 3,
+  "original_filename": "profit_loss.pdf",
+  "sanitized_filename": "profit_loss.pdf",
+  "file_sha256": "9a11fc5802e6a69183c56d92df6449b47bc9927c866587124dbfb520e6583db4",
+  "parser_version": "2.0.0-phase2",
+  "extraction_engine": "DETERMINISTIC_PDF",
+  "extraction_timestamp": "2026-12-07T16:40:26.875430",
+  "processing_status": "PARSED",
+  "review_status": "VERIFIED",
+  "extracted_fields": {
+    "closing_stock": 0.0,
+    "purchases": 2500000.0,
+    "_layer2_verification": {
+      "layer1_engine": "PYTHON_LAYOUT_PARSER",
+      "layer2_engine": "PYTHON_DETERMINISTIC_CROSS_VERIFIER",
+      "verified_fields": 2,
+      "flagged_fields": 0,
+      "hallucination_blocked": 0,
+      "hallucination_flags": [],
+      "math_checks": [],
+      "field_status": {
+        "closing_stock": "VERIFIED_IN_SOURCE",
+        "purchases": "VERIFIED_IN_SOURCE"
+      }
+    },
+    "file_name": "profit_loss.pdf",
+    "extraction_supported": true,
+    "document_subtype": "PROFIT_LOSS",
+    "classification": {
+      "document_type": "FINANCIAL_STATEMENT",
+      "category": "BUSINESS_RECORD",
+      "subtype": "PROFIT_LOSS",
+      "confidence": 0.92,
+      "signals": [
+        "Detected Financial Statement (P&L / Balance Sheet / Trial Balance)"
+      ],
+      "classification_source": "AUTO_CONTENT",
+      "uncertain": false,
+      "alternative_candidates": []
+    },
+    "identity_metadata": {
+      "taxpayer_name": "Amit Patil",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27"
+    },
+    "normalized_financials": {
+      "document_subtype": "PROFIT_LOSS",
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "is_corrected_statement": false,
+      "is_overlapping_summary": false,
+      "revenue": 4200000.0,
+      "purchases": 2500000.0,
+      "wages": 600000.0,
+      "total_expenses": 3100000.0,
+      "computed_expenses": 3100000.0,
+      "book_profit": 1100000.0,
+      "computed_book_profit": 1100000.0,
+      "expense_breakdown": {
+        "Purchases": 2500000.0,
+        "Wages": 600000.0
+      }
+    },
+    "line_items": [
+      {
+        "label": "Net sales (exclusive of GST)",
+        "amount": 4200000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Opening stock",
+        "amount": 0.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Purchases",
+        "amount": 2500000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Closing stock",
+        "amount": 0.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Cost of goods sold",
+        "amount": 2500000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Gross profit",
+        "amount": 1700000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Wages",
+        "amount": 600000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "Book profit",
+        "amount": 1100000.0,
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "02_shopkeeper | FY 2025-26 | AY 2026-27 | Trading and profit and loss account",
+        "text_value": "Page 1",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      }
+    ],
+    "ledger_fingerprint": "66b263e7c348bc8372448800293dfd8989cb12b503ead956d4febb92a43f8513",
+    "warnings": [],
+    "is_corrected_statement": false,
+    "is_overlapping_summary": false,
+    "revenue": 4200000.0,
+    "wages": 600000.0,
+    "total_expenses": 3100000.0,
+    "computed_expenses": 3100000.0,
+    "book_profit": 1100000.0,
+    "computed_book_profit": 1100000.0,
+    "expense_breakdown": {
+      "Purchases": 2500000.0,
+      "Wages": 600000.0
+    },
+    "detected_classification": "FINANCIAL_STATEMENT"
+  },
+  "field_statuses": {
+    "normalized.document_subtype": {
+      "field_key": "normalized.document_subtype",
+      "label": "Document Subtype",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "PROFIT_LOSS",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.extraction_method": {
+      "field_key": "normalized.extraction_method",
+      "label": "Extraction Method",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_corrected_statement": {
+      "field_key": "normalized.is_corrected_statement",
+      "label": "Is Corrected Statement",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.is_overlapping_summary": {
+      "field_key": "normalized.is_overlapping_summary",
+      "label": "Is Overlapping Summary",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.revenue": {
+      "field_key": "normalized.revenue",
+      "label": "Revenue",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 4200000.0,
+      "value_paise": 420000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.purchases": {
+      "field_key": "normalized.purchases",
+      "label": "Purchases",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 2500000.0,
+      "value_paise": 250000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.wages": {
+      "field_key": "normalized.wages",
+      "label": "Wages",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 600000.0,
+      "value_paise": 60000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.total_expenses": {
+      "field_key": "normalized.total_expenses",
+      "label": "Total Expenses",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 3100000.0,
+      "value_paise": 310000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.computed_expenses": {
+      "field_key": "normalized.computed_expenses",
+      "label": "Computed Expenses",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 3100000.0,
+      "value_paise": 310000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.book_profit": {
+      "field_key": "normalized.book_profit",
+      "label": "Book Profit",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 1100000.0,
+      "value_paise": 110000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.computed_book_profit": {
+      "field_key": "normalized.computed_book_profit",
+      "label": "Computed Book Profit",
+      "section": "Normalized Financials",
+      "value_type": "currency",
+      "value": 1100000.0,
+      "value_paise": 110000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "normalized.expense_breakdown": {
+      "field_key": "normalized.expense_breakdown",
+      "label": "Expense Breakdown",
+      "section": "Normalized Financials",
+      "value_type": "text",
+      "value": {
+        "Purchases": 2500000.0,
+        "Wages": 600000.0
+      },
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    }
+  },
+  "missing_fields": [],
+  "financial_tables": [
+    {
+      "table_name": "extracted_line_items",
+      "rows": [
+        {
+          "label": "Net sales (exclusive of GST)",
+          "amount": 4200000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Opening stock",
+          "amount": 0.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Purchases",
+          "amount": 2500000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Closing stock",
+          "amount": 0.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Cost of goods sold",
+          "amount": 2500000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Gross profit",
+          "amount": 1700000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Wages",
+          "amount": 600000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Book profit",
+          "amount": 1100000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "02_shopkeeper | FY 2025-26 | AY 2026-27 | Trading and profit and loss account",
+          "text_value": "Page 1",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "row_number": 1,
+      "date": null,
+      "description": "Net sales (exclusive of GST)",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 4200000.0,
+      "amount": 4200000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 2,
+      "date": null,
+      "description": "Opening stock",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 0.0,
+      "amount": 0.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 3,
+      "date": null,
+      "description": "Purchases",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 2500000.0,
+      "amount": 2500000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 4,
+      "date": null,
+      "description": "Closing stock",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 0.0,
+      "amount": 0.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 5,
+      "date": null,
+      "description": "Cost of goods sold",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 2500000.0,
+      "amount": 2500000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 6,
+      "date": null,
+      "description": "Gross profit",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 1700000.0,
+      "amount": 1700000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 7,
+      "date": null,
+      "description": "Wages",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 600000.0,
+      "amount": 600000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 8,
+      "date": null,
+      "description": "Book profit",
+      "reference": "page 1",
+      "debit": null,
+      "credit": 1100000.0,
+      "amount": 1100000.0,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    },
+    {
+      "row_number": 9,
+      "date": null,
+      "description": "02_shopkeeper | FY 2025-26 | AY 2026-27 | Trading and profit and loss account",
+      "reference": "page 1",
+      "debit": null,
+      "credit": null,
+      "amount": null,
+      "balance": null,
+      "page_number": 1,
+      "table_row": null,
+      "status": "EXTRACTED"
+    }
+  ],
+  "source_evidence": [
+    {
+      "field_key": "net_sales_exclusive_of_gst",
+      "raw_label": "net_sales_exclusive_of_gst",
+      "raw_source_text": "Net sales (exclusive of GST): 4,200,000.00 [page 1]",
+      "normalized_value": "Net sales (exclusive of GST): 4,200,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        138.4,
+        555.0,
+        149.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "opening_stock",
+      "raw_label": "opening_stock",
+      "raw_source_text": "Opening stock: 0.00 [page 1]",
+      "normalized_value": "Opening stock: 0.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        158.4,
+        555.0,
+        169.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "purchases",
+      "raw_label": "purchases",
+      "raw_source_text": "Purchases: 2,500,000.00 [page 1]",
+      "normalized_value": "Purchases: 2,500,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        178.4,
+        555.0,
+        189.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "closing_stock",
+      "raw_label": "closing_stock",
+      "raw_source_text": "Closing stock: 0.00 [page 1]",
+      "normalized_value": "Closing stock: 0.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        198.4,
+        555.0,
+        209.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "cost_of_goods_sold",
+      "raw_label": "cost_of_goods_sold",
+      "raw_source_text": "Cost of goods sold: 2,500,000.00 [page 1]",
+      "normalized_value": "Cost of goods sold: 2,500,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        218.4,
+        555.0,
+        229.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "gross_profit",
+      "raw_label": "gross_profit",
+      "raw_source_text": "Gross profit: 1,700,000.00 [page 1]",
+      "normalized_value": "Gross profit: 1,700,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        238.4,
+        555.0,
+        249.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "wages",
+      "raw_label": "wages",
+      "raw_source_text": "Wages: 600,000.00 [page 1]",
+      "normalized_value": "Wages: 600,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        258.4,
+        555.0,
+        269.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "book_profit",
+      "raw_label": "book_profit",
+      "raw_source_text": "Book profit: 1,100,000.00 [page 1]",
+      "normalized_value": "Book profit: 1,100,000.00 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        52.0,
+        278.4,
+        555.0,
+        289.39
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "02_shopkeeper_fy_2025_26_ay_2026_27_trading_and_profit_and_loss_account",
+      "raw_label": "02_shopkeeper_fy_2025_26_ay_2026_27_trading_and_profit_and_loss_account",
+      "raw_source_text": "02_shopkeeper | FY 2025-26 | AY 2026-27 | Trading and profit and loss account: Page 1 [page 1]",
+      "normalized_value": "02_shopkeeper | FY 2025-26 | AY 2026-27 | Trading and profit and loss account: Page 1 [page 1]",
+      "document_id": "doc-TESTP0002A-business_record-1796661626875-e6f8",
+      "filename": "profit_loss.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        40.0,
+        810.29,
+        555.28,
+        821.28
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    }
+  ],
+  "conflicts": [],
+  "ca_corrections": {},
+  "monetary_totals_paise": {
+    "normalized.revenue": 420000000,
+    "normalized.purchases": 250000000,
+    "normalized.wages": 60000000,
+    "normalized.total_expenses": 310000000,
+    "normalized.computed_expenses": 310000000,
+    "normalized.book_profit": 110000000,
+    "normalized.computed_book_profit": 110000000
+  }
+}

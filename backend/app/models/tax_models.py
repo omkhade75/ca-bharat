@@ -74,6 +74,16 @@ class TaxComputationResult(BaseModel):
     is_refund: bool
     refund_amount: float
     tax_due_amount: float
+    tax_before_rounding: Optional[float] = None
+    rounded_base_tax_liability: Optional[float] = None
+    base_tax_payable_before_interest_fees: Optional[float] = None
+    statutory_version_id: Optional[str] = None
+    slab_trace: List[Dict[str, Any]] = Field(default_factory=list)
+    interest_fee_status: str = "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS"
+    unresolved_adjustments_note: Optional[str] = (
+        "Base tax liability only: Sections 234A/234B/234C interest, Section 234F late fees, "
+        "filing date, and post-year challans are unresolved and excluded from remaining base tax payable."
+    )
 
 class RegimeComparisonResult(BaseModel):
     client_id: Optional[str] = None
@@ -102,6 +112,7 @@ class RegimeComparisonResult(BaseModel):
     balance_sheet_financials: Dict[str, Any] = Field(default_factory=dict)
     house_property_details: Dict[str, Any] = Field(default_factory=dict)
     classified_non_revenue_items: Dict[str, Any] = Field(default_factory=dict)
+    agricultural_financials: Dict[str, Any] = Field(default_factory=dict)
     financial_validation: Dict[str, Any] = Field(default_factory=dict)
     selected_itr_form: str = "ITR-1 (Sahaj)"
     missing_information_flags: List[str] = Field(default_factory=list)

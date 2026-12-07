@@ -1,0 +1,64 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+02_shopkeeper,upload_first,HP-S01,2025-04-08,sale,Patil Example Hardware,Example local trade buyer 01,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P01,2025-04-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S02,2025-05-08,sale,Patil Example Hardware,Example local trade buyer 02,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P02,2025-05-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S03,2025-06-08,sale,Patil Example Hardware,Example local trade buyer 03,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P03,2025-06-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S04,2025-07-08,sale,Patil Example Hardware,Example local trade buyer 04,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P04,2025-07-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S05,2025-08-08,sale,Patil Example Hardware,Example local trade buyer 05,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P05,2025-08-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S06,2025-09-08,sale,Patil Example Hardware,Example local trade buyer 06,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P06,2025-09-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S07,2025-10-08,sale,Patil Example Hardware,Example local trade buyer 07,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P07,2025-10-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S08,2025-11-08,sale,Patil Example Hardware,Example local trade buyer 08,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P08,2025-11-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S09,2025-12-08,sale,Patil Example Hardware,Example local trade buyer 09,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P09,2025-12-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S10,2026-01-08,sale,Patil Example Hardware,Example local trade buyer 10,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P10,2026-01-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S11,2026-02-08,sale,Patil Example Hardware,Example local trade buyer 11,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P11,2026-02-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208300,208300,18747,18747,245794,0,245794,Paid by bank
+02_shopkeeper,upload_first,HP-S12,2026-03-08,sale,Patil Example Hardware,Example local trade buyer 12,Steel fasteners - monthly trade lot,1,350000,350000,31500,31500,413000,0,413000,Paid by bank
+02_shopkeeper,upload_first,HP-P12,2026-03-03,purchase,Example Fastener Distributors,Patil Example Hardware,Steel fasteners - matching monthly stock lot,1,208700,208700,18783,18783,246266,0,246266,Paid by bank
+03_company,upload_first,AX-S01,2025-04-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P01,2025-04-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S02,2025-05-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P02,2025-05-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S03,2025-06-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P03,2025-06-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S04,2025-07-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P04,2025-07-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S05,2025-08-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P05,2025-08-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S06,2025-09-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P06,2025-09-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S07,2025-10-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P07,2025-10-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S08,2025-11-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P08,2025-11-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S09,2025-12-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P09,2025-12-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S10,2026-01-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P10,2026-01-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S11,2026-02-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P11,2026-02-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S12,2026-03-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,800000,800000,72000,72000,944000,80000,864000,Paid by bank
+03_company,upload_first,AX-P12,2026-03-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,follow_up,AX-S13,2026-03-28,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Additional engineering consultancy milestone,1,150000,150000,13500,13500,177000,15000,162000,Unpaid at 31 March; customer withheld TDS at credit
+04_student,upload_first,RD-I01,2025-05-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E01,2025-05-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,upload_first,RD-I02,2025-08-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E02,2025-08-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,upload_first,RD-I03,2025-11-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E03,2025-11-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+04_student,follow_up,RD-I04,2026-02-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank
+04_student,upload_first,RD-E04,2026-02-20,purchase,Example Independent Research Services,Rohan Deshmukh,Research assistance - business expense,1,12000,12000,0,0,12000,0,12000,Paid by bank
+05_farmer,upload_first,FARM-E01,2025-06-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Seed and planting material,1,45000,45000,0,0,45000,0,45000,Paid by bank
+05_farmer,upload_first,FARM-E02,2025-07-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Fertilizer and nutrients,1,35000,35000,0,0,35000,0,35000,Paid by bank
+05_farmer,upload_first,FARM-E03,2025-08-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Field labour,1,40000,40000,0,0,40000,0,40000,Paid by bank
+05_farmer,upload_first,FARM-E04,2025-11-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Seed and planting material,1,25000,25000,0,0,25000,0,25000,Paid by bank
+05_farmer,upload_first,FARM-E05,2026-01-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Irrigation and field labour,1,35000,35000,0,0,35000,0,35000,Paid by bank
+05_farmer,upload_first,FARM-E06,2026-03-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Harvest and transport service,1,30000,30000,0,0,30000,0,30000,Paid by bank

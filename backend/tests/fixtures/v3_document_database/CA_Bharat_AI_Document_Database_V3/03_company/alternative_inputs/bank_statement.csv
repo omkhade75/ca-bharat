@@ -1,0 +1,59 @@
+case,date,reference,narration,credit,debit,category,balance
+03_company,2025-04-08,AX-S01,Consultancy collection net of TDS,756000,0,business_sales,2756000
+03_company,2025-04-12,AX-P01,Subcontract payment net of TDS,0,540000,subcontract,2216000
+03_company,2025-04-26,AX-W01,Payroll,0,91600,wages,2124400
+03_company,2025-05-07,AX-TDS02,Prior month vendor withholding remittance,0,50000,tds_payment,2074400
+03_company,2025-05-08,AX-S02,Consultancy collection net of TDS,756000,0,business_sales,2830400
+03_company,2025-05-12,AX-P02,Subcontract payment net of TDS,0,540000,subcontract,2290400
+03_company,2025-05-20,AX-GST02,Prior month GST payment,0,36000,gst_payment,2254400
+03_company,2025-05-26,AX-W02,Payroll,0,91600,wages,2162800
+03_company,2025-06-07,AX-TDS03,Prior month vendor withholding remittance,0,50000,tds_payment,2112800
+03_company,2025-06-08,AX-S03,Consultancy collection net of TDS,756000,0,business_sales,2868800
+03_company,2025-06-12,AX-P03,Subcontract payment net of TDS,0,540000,subcontract,2328800
+03_company,2025-06-20,AX-GST03,Prior month GST payment,0,36000,gst_payment,2292800
+03_company,2025-06-26,AX-W03,Payroll,0,91600,wages,2201200
+03_company,2025-07-07,AX-TDS04,Prior month vendor withholding remittance,0,50000,tds_payment,2151200
+03_company,2025-07-08,AX-S04,Consultancy collection net of TDS,756000,0,business_sales,2907200
+03_company,2025-07-12,AX-P04,Subcontract payment net of TDS,0,540000,subcontract,2367200
+03_company,2025-07-20,AX-GST04,Prior month GST payment,0,36000,gst_payment,2331200
+03_company,2025-07-26,AX-W04,Payroll,0,91600,wages,2239600
+03_company,2025-08-07,AX-TDS05,Prior month vendor withholding remittance,0,50000,tds_payment,2189600
+03_company,2025-08-08,AX-S05,Consultancy collection net of TDS,756000,0,business_sales,2945600
+03_company,2025-08-12,AX-P05,Subcontract payment net of TDS,0,540000,subcontract,2405600
+03_company,2025-08-20,AX-GST05,Prior month GST payment,0,36000,gst_payment,2369600
+03_company,2025-08-26,AX-W05,Payroll,0,91600,wages,2278000
+03_company,2025-09-07,AX-TDS06,Prior month vendor withholding remittance,0,50000,tds_payment,2228000
+03_company,2025-09-08,AX-S06,Consultancy collection net of TDS,756000,0,business_sales,2984000
+03_company,2025-09-12,AX-P06,Subcontract payment net of TDS,0,540000,subcontract,2444000
+03_company,2025-09-20,AX-GST06,Prior month GST payment,0,36000,gst_payment,2408000
+03_company,2025-09-26,AX-W06,Payroll,0,91600,wages,2316400
+03_company,2025-10-07,AX-TDS07,Prior month vendor withholding remittance,0,50000,tds_payment,2266400
+03_company,2025-10-08,AX-S07,Consultancy collection net of TDS,756000,0,business_sales,3022400
+03_company,2025-10-12,AX-P07,Subcontract payment net of TDS,0,540000,subcontract,2482400
+03_company,2025-10-20,AX-GST07,Prior month GST payment,0,36000,gst_payment,2446400
+03_company,2025-10-26,AX-W07,Payroll,0,91600,wages,2354800
+03_company,2025-11-07,AX-TDS08,Prior month vendor withholding remittance,0,50000,tds_payment,2304800
+03_company,2025-11-08,AX-S08,Consultancy collection net of TDS,756000,0,business_sales,3060800
+03_company,2025-11-12,AX-P08,Subcontract payment net of TDS,0,540000,subcontract,2520800
+03_company,2025-11-20,AX-GST08,Prior month GST payment,0,36000,gst_payment,2484800
+03_company,2025-11-26,AX-W08,Payroll,0,91600,wages,2393200
+03_company,2025-12-07,AX-TDS09,Prior month vendor withholding remittance,0,50000,tds_payment,2343200
+03_company,2025-12-08,AX-S09,Consultancy collection net of TDS,756000,0,business_sales,3099200
+03_company,2025-12-12,AX-P09,Subcontract payment net of TDS,0,540000,subcontract,2559200
+03_company,2025-12-20,AX-GST09,Prior month GST payment,0,36000,gst_payment,2523200
+03_company,2025-12-26,AX-W09,Payroll,0,91600,wages,2431600
+03_company,2026-01-07,AX-TDS10,Prior month vendor withholding remittance,0,50000,tds_payment,2381600
+03_company,2026-01-08,AX-S10,Consultancy collection net of TDS,756000,0,business_sales,3137600
+03_company,2026-01-12,AX-P10,Subcontract payment net of TDS,0,540000,subcontract,2597600
+03_company,2026-01-20,AX-GST10,Prior month GST payment,0,36000,gst_payment,2561600
+03_company,2026-01-26,AX-W10,Payroll,0,91600,wages,2470000
+03_company,2026-02-07,AX-TDS11,Prior month vendor withholding remittance,0,50000,tds_payment,2420000
+03_company,2026-02-08,AX-S11,Consultancy collection net of TDS,756000,0,business_sales,3176000
+03_company,2026-02-12,AX-P11,Subcontract payment net of TDS,0,540000,subcontract,2636000
+03_company,2026-02-20,AX-GST11,Prior month GST payment,0,36000,gst_payment,2600000
+03_company,2026-02-26,AX-W11,Payroll,0,91600,wages,2508400
+03_company,2026-03-07,AX-TDS12,Prior month vendor withholding remittance,0,50000,tds_payment,2458400
+03_company,2026-03-08,AX-S12,Consultancy collection net of TDS,864000,0,business_sales,3322400
+03_company,2026-03-12,AX-P12,Subcontract payment net of TDS,0,540000,subcontract,2782400
+03_company,2026-03-20,AX-GST12,Prior month GST payment,0,36000,gst_payment,2746400
+03_company,2026-03-26,AX-W12,Payroll,0,92400,wages,2654000

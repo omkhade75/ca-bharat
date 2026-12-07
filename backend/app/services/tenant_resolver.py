@@ -243,9 +243,27 @@ def ensure_tax_case_for_client(
     synthetic_case_key: Optional[str] = None,
 ) -> DBTaxCase:
     from ..registry.statutory_versions import get_statutory_version
+    from .storage_service import PrivateStorageService
+
     ay_clean = assessment_year.replace("AY ", "").strip()
     law = get_statutory_version(ay_clean)
     ay_clean = law.assessment_year
+
+    db_client = db.query(DBClientProfile).filter(DBClientProfile.id == client_id).first()
+    dir_meta = PrivateStorageService.ensure_customer_case_directories(
+        firm_id=firm_id,
+        client_id=client_id,
+        customer_name=db_client.name if db_client else None,
+        assessment_year=ay_clean,
+        existing_folder_slug=getattr(db_client, "storage_folder_slug", None) if db_client else None,
+    )
+    if db_client and (
+        not getattr(db_client, "storage_folder_slug", None)
+        or not getattr(db_client, "storage_folder_path", None)
+    ):
+        db_client.storage_folder_slug = dir_meta["folder_slug"]
+        db_client.storage_folder_path = dir_meta["customer_folder_path"]
+
     existing = (
         db.query(DBTaxCase)
         .filter(
@@ -256,7 +274,12 @@ def ensure_tax_case_for_client(
         .first()
     )
     if existing:
+        if not getattr(existing, "storage_case_path", None):
+            existing.storage_case_path = dir_meta["case_folder_path"]
+        db.commit()
+        db.refresh(existing)
         return existing
+
     tc = DBTaxCase(
         id=f"case-{client_id}-{ay_clean.lower().replace('-', '')}-{uuid.uuid4().hex[:6]}",
         firm_id=firm_id,
@@ -270,6 +293,7 @@ def ensure_tax_case_for_client(
         ca_review_status="PENDING_CA_REVIEW",
         is_synthetic_demo=is_synthetic_demo,
         synthetic_case_key=synthetic_case_key,
+        storage_case_path=dir_meta["case_folder_path"],
     )
     db.add(tc)
     db.commit()

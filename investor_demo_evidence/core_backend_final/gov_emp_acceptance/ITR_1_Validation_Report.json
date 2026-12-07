@@ -1,0 +1,246 @@
+{
+  "schema_version": "5.0.0",
+  "generated_at": "2026-12-07T15:54:30.368877+00:00",
+  "client_id": "cli-gov-p7-0c0c46",
+  "case_id": "case-cli-gov-p7-0c0c46-202627-f06abf",
+  "assessment_year": "2026-27",
+  "canonical_snapshot_version": 1,
+  "canonical_snapshot_hash": "ef1c193191f015e68701018296849ae6",
+  "is_synthetic_demo": true,
+  "official_export_allowed": false,
+  "official_export_block_reasons": [
+    "SYNTHETIC_DEMO_CASE: Synthetic/demo data cannot produce an unrestricted official portal filing export.",
+    "MISSING_MANDATORY_FIELDS: 60 mandatory field(s) missing/placeholder.",
+    "OFFICIAL_SCHEMA_VALIDATION_FAILED: 12 schema error(s), 0 arithmetic error(s).",
+    "CBDT_REGISTERED_SOFTWARE_ID_UNPROVISIONED: Official portal upload requires registered SWxxxxxxxx software ID."
+  ],
+  "official_resources": {
+    "assessment_year": "2026-27",
+    "portal_downloads_url": "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-returns",
+    "download_date": "2026-12-07",
+    "json_schema": {
+      "filename": "ITR-1_2026_Main_V1.1.json",
+      "version": "ITR-1_2026_Main_V1.1",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/ITR-1_2026_Main_V1.1.json",
+      "sha256": "6a0ef9f64065431879dcc724869d8455a640bcf11279d1818eb19f11448ce763",
+      "size_bytes": 148921,
+      "verified": true
+    },
+    "validation_rules": {
+      "filename": "CBDT_e-Filing_ITR_1_Validation_Rules_AY_2026-27.pdf",
+      "version": "V1.0 (2026-05-15)",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-05/CBDT_e-Filing_ITR%201_Validation%20Rules_AY%202026-27.pdf",
+      "sha256": "fd0e447af6c0a6ed43c29697722c4d469f42d5e7a0bad54e21bd4600803a100a",
+      "size_bytes": 555796,
+      "verified": true
+    },
+    "schema_change_corrigendum": {
+      "filename": "ITR_1_Schema_change_document_AY2026-27_V1.1.pdf",
+      "version": "V1.1 (2026-06-30)",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/ITR%201_Schema%20change%20document_AY2026-27_V1.1.pdf",
+      "sha256": "86fd1bcf287877b5a4c8ff091cc57ddcfd51d21fc41260eacec4ca070811b393",
+      "size_bytes": 226726,
+      "verified": true
+    },
+    "notified_blank_gazette_pdf": {
+      "notifications": "Notification No. 45/2026 (G.S.R. 226(E), 2026-03-30) & Corrigendum No. 57/2026 (G.S.R. 262(E), 2026-04-11)",
+      "url": "https://incometaxindia.gov.in/Pages/downloads/income-tax-return.aspx",
+      "status": "BLOCKED_HTTP_403_ACCESS_DENIED",
+      "blocker": "Gazette-notified blank Form ITR-1 (SAHAJ) AY 2026-27 (CBDT Notification No. 45/2026, G.S.R. 226(E) dated 2026-03-30, and Corrigendum Notification No. 57/2026, G.S.R. 262(E) dated 2026-04-11) on www.incometaxindia.gov.in returned HTTP 403 Access Denied (errors.edgesuite.net). Official JSON schema V1.1, Validation Rules V1.0 PDF, and Schema Change Document V1.1 PDF are stored locally with verified SHA-256 digests."
+    }
+  },
+  "official_schema_validation": {
+    "schema_id": "CBDT-ITR1-AY2026-27-V1.1",
+    "itr_form": "ITR-1",
+    "assessment_year": "2026-27",
+    "statutory_version_id": "1961_AY2026_27",
+    "official_schema_version": "ITR-1_2026_Main_V1.1",
+    "official_schema_sha256": "6a0ef9f64065431879dcc724869d8455a640bcf11279d1818eb19f11448ce763",
+    "official_schema_source_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-06/ITR-1_2026_Main_V1.1.json",
+    "schema_checksum_verified": true,
+    "official_schema_verified": false,
+    "schema_compliance_passed": false,
+    "strict_portal_creation_info_passed": false,
+    "category_a_validation_passed": false,
+    "software_id_registered": false,
+    "portal_acceptance_verified": false,
+    "category_a_scope_note": "Executes CA Bharat AI deterministic local checks derived from published CBDT Category-A Validation Rules; CI/Pytest validation does NOT prove live portal (incometax.gov.in) or desktop offline utility acceptance.",
+    "total_checks_run": 12,
+    "schema_errors_count": 12,
+    "statutory_errors_count": 1,
+    "arithmetic_errors_count": 0,
+    "warnings_count": 1,
+    "passed": false,
+    "can_mark_ready": false,
+    "issues": [
+      {
+        "issue_code": "PORTAL_SOFTWARE_ID_UNREGISTERED",
+        "severity": "WARNING",
+        "category": "MANDATORY_FIELD",
+        "schedule_id": "CreationInfo",
+        "field_id": "SWCreatedBy",
+        "json_path": "$.ITR.ITR1.CreationInfo.SWCreatedBy",
+        "message": "CBDT_REGISTERED_SOFTWARE_ID is not provisioned; CreationInfo uses an explicit unregistered local marker instead of fabricating a SW[0-9]{8} vendor ID. Direct upload of third-party software JSON to incometax.gov.in requires an allotted registered vendor/ERI Software ID.",
+        "expected": "Registered CBDT Software ID matching ^SW[0-9]{8}$ (if exporting for direct portal vendor submission)",
+        "actual": "UNREGISTERED_CA_BHARAT_LOCAL"
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "PersonalInfo",
+        "field_id": "ResidenceNo",
+        "json_path": "$.ITR.ITR1.PersonalInfo.Address.ResidenceNo",
+        "message": "Field 'ResidenceNo' in 'PersonalInfo' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "PersonalInfo",
+        "field_id": "LocalityOrArea",
+        "json_path": "$.ITR.ITR1.PersonalInfo.Address.LocalityOrArea",
+        "message": "Field 'LocalityOrArea' in 'PersonalInfo' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "PersonalInfo",
+        "field_id": "CityOrTownOrDistrict",
+        "json_path": "$.ITR.ITR1.PersonalInfo.Address.CityOrTownOrDistrict",
+        "message": "Field 'CityOrTownOrDistrict' in 'PersonalInfo' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "SCHEMA_INT_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "PersonalInfo",
+        "field_id": "MobileNo",
+        "json_path": "$.ITR.ITR1.PersonalInfo.Address.MobileNo",
+        "message": "Numeric field 'MobileNo' value '0' does not match official CBDT format '[1-9]{1}[0-9]{9}|[1-9]{1}[0-9]{4,9}'.",
+        "expected": "[1-9]{1}[0-9]{9}|[1-9]{1}[0-9]{4,9}",
+        "actual": "0"
+      },
+      {
+        "issue_code": "SCHEMA_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "PersonalInfo",
+        "field_id": "EmailAddress",
+        "json_path": "$.ITR.ITR1.PersonalInfo.Address.EmailAddress",
+        "message": "Field 'EmailAddress' value '' does not match official CBDT pattern '([\\.a-zA-Z0-9_\\-])+@([a-zA-Z0-9_\\-])+(([a-zA-Z0-9_\\-])*\\.([a-zA-Z0-9_\\-])+)+'.",
+        "expected": "([\\.a-zA-Z0-9_\\-])+@([a-zA-Z0-9_\\-])+(([a-zA-Z0-9_\\-])*\\.([a-zA-Z0-9_\\-])+)+",
+        "actual": null
+      },
+      {
+        "issue_code": "SCHEMA_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "IFSCCode",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].IFSCCode",
+        "message": "Field 'IFSCCode' value '' does not match official CBDT pattern '[A-Z]{4}[0][A-Z0-9]{6}'.",
+        "expected": "[A-Z]{4}[0][A-Z0-9]{6}",
+        "actual": null
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "BankName",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankName",
+        "message": "Field 'BankName' in 'Refund' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "BankAccountNo",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo",
+        "message": "Field 'BankAccountNo' in 'Refund' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "SCHEMA_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "BankAccountNo",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo",
+        "message": "Field 'BankAccountNo' value '' does not match official CBDT pattern '[a-zA-Z0-9]([/-]?(((\\d*[1-9]\\d*)*[a-zA-Z/-])|(\\d*[1-9]\\d*[a-zA-Z]*))+)*[0-9]*'.",
+        "expected": "[a-zA-Z0-9]([/-]?(((\\d*[1-9]\\d*)*[a-zA-Z/-])|(\\d*[1-9]\\d*[a-zA-Z]*))+)*[0-9]*",
+        "actual": null
+      },
+      {
+        "issue_code": "SCHEMA_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "BankAccountNo",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo",
+        "message": "Field 'BankAccountNo' value '' does not match official CBDT pattern '.*[1-9].*'.",
+        "expected": ".*[1-9].*",
+        "actual": null
+      },
+      {
+        "issue_code": "SCHEMA_PATTERN_MISMATCH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Refund",
+        "field_id": "BankAccountNo",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo",
+        "message": "Field 'BankAccountNo' value '' does not match official CBDT pattern '.*[0-9]'.",
+        "expected": ".*[0-9]",
+        "actual": null
+      },
+      {
+        "issue_code": "SCHEMA_MIN_LENGTH",
+        "severity": "ERROR",
+        "category": "OFFICIAL_SCHEMA",
+        "schedule_id": "Verification",
+        "field_id": "FatherName",
+        "json_path": "$.ITR.ITR1.Verification.Declaration.FatherName",
+        "message": "Field 'FatherName' in 'Verification' is shorter than minimum length 1.",
+        "expected": ">= 1 chars",
+        "actual": "0 chars"
+      },
+      {
+        "issue_code": "MANDATORY_BANK_PLACEHOLDER",
+        "severity": "ERROR",
+        "category": "MANDATORY_FIELD",
+        "schedule_id": "Refund",
+        "field_id": "BankAccountNo",
+        "json_path": "$.ITR.ITR1.Refund.BankAccountDtls.AddtnlBankDetails[0].BankAccountNo",
+        "message": "Bank Account Number is missing or placeholder ('PENDING_MANDATE'). Real verified account number required.",
+        "expected": "Valid Bank Account No",
+        "actual": "Missing"
+      }
+    ],
+    "ca_readable_summary": "Validation BLOCKED (13 error(s): 12 official schema, 0 arithmetic/AY, 1 statutory/gate). Top issues: [PersonalInfo.ResidenceNo] Field 'ResidenceNo' in 'PersonalInfo' is shorter than minimum length 1.; [PersonalInfo.LocalityOrArea] Field 'LocalityOrArea' in 'PersonalInfo' is shorter than minimum length 1.",
+    "validated_at": "2026-12-07T15:54:30.366937+00:00"
+  },
+  "eligibility_summary": {
+    "recommended_form": "ITR-1 (Sahaj)",
+    "satisfied_conditions": [
+      "Assessee is an Individual assessed under Section 2(31)(i).",
+      "Resident & Ordinarily Resident (ROR) individual.",
+      "Total Income (\u20b92,064,000.00) is within the statutory ceiling of \u20b950,00,000.",
+      "Income limited to Salary (\u20b92,000,000.00), up to 2 house property(ies), and other sources (interest/dividends).",
+      "Agricultural income (\u20b90.00) does not exceed \u20b95,000.",
+      "No business income, disqualifying capital gains, unlisted equity, or foreign assets."
+    ]
+  },
+  "portal_acceptance_disclaimer": "Local validation executes against the downloaded official CBDT Draft-04 JSON Schema (ITR-1_2026_Main_V1.1.json) and published CBDT Category A/B/D rules; it does NOT guarantee live acceptance by incometax.gov.in or desktop utilities."
+}

@@ -1,0 +1,4797 @@
+{
+  "schema_version": "3.0.0",
+  "customer_id": "cli-gov-p7-0c0c46",
+  "case_id": "case-cli-gov-p7-0c0c46-202627-f06abf",
+  "assessment_year": "2026-27",
+  "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+  "document_type": "FORM_16_PART_B",
+  "category": "FORM_16",
+  "version_number": 2,
+  "original_filename": "02_Form_16_Part_B.pdf",
+  "sanitized_filename": "02_Form_16_Part_B.pdf",
+  "file_sha256": "16b72ee7763633d7847f24029ccba9acaa084876aa49052521a70ba84bd0c7d4",
+  "parser_version": "2.0.0-phase2",
+  "extraction_engine": "DETERMINISTIC_PDF",
+  "extraction_timestamp": "2026-12-07T15:54:10.784507",
+  "processing_status": "PARSED",
+  "review_status": "VERIFIED",
+  "extracted_fields": {
+    "document_subtype": "FORM_16_PART_B",
+    "classification": {
+      "document_type": "FORM_16_PART_B",
+      "category": "FORM_16",
+      "subtype": "FORM_16_PART_B",
+      "confidence": 0.97,
+      "signals": [
+        "Detected Form 16 Part B (Section 17(1), Sec 16, Chapter VI-A, tax computation)"
+      ],
+      "classification_source": "AUTO_CONTENT",
+      "uncertain": false,
+      "alternative_candidates": []
+    },
+    "certificate_reference": "TEST-SAL-2026-001",
+    "last_updated_on": null,
+    "financial_year": "2025-26",
+    "assessment_year": "2026-27",
+    "extraction_method": "PYMUPDF_PDFPLUMBER",
+    "parser_version": "2.0.0-phase2",
+    "tds_classification": "SALARY_192",
+    "part_a": {
+      "employer_name": "State Public Works Department - Fictional Training Unit",
+      "employer_tan": "UNKNOWN_TAN",
+      "employer_pan": null,
+      "employee_name": "Vikram Kulkarni",
+      "employee_pan": "ZZZPK0000Z",
+      "assessment_year": "2026-27",
+      "period_from": "01-Apr-2024",
+      "period_to": "31-Mar-2025",
+      "quarters": [],
+      "total_tax_deducted": 0.0,
+      "total_tax_deposited": 0.0,
+      "certificate_no": "TEST-SAL-2026-001",
+      "last_updated_on": null,
+      "cit_tds_jurisdiction": null,
+      "employer_address": null,
+      "employee_address": null,
+      "reported_annual_totals": {
+        "amount_paid_credited": null,
+        "tax_deducted": null,
+        "tax_deposited": null,
+        "bin_total_tax_deposited": null,
+        "cin_total_tax_deposited": null
+      },
+      "bin_records": [],
+      "cin_records": []
+    },
+    "part_b": {
+      "salary_us_17_1": 2000000.0,
+      "perquisites_us_17_2": 0.0,
+      "profits_in_lieu_us_17_3": 0.0,
+      "gross_salary": 2000000.0,
+      "hra_us_10_13a": 0.0,
+      "lta_us_10_5": 0.0,
+      "other_exempt_allowances": 0.0,
+      "total_exempt_allowances": 0.0,
+      "net_salary_after_exemptions": 2000000.0,
+      "standard_deduction_us_16ia": 75000.0,
+      "entertainment_allowance_us_16ii": 0.0,
+      "professional_tax_us_16iii": 0.0,
+      "total_deductions_us_16": 75000.0,
+      "income_chargeable_under_salaries": 1925000.0,
+      "income_from_house_property": 0.0,
+      "income_from_other_sources": 0.0,
+      "gross_total_income": 1925000.0,
+      "chapter_via_deductions": [
+        {
+          "section": "80C",
+          "gross_amount": 144000.0,
+          "deductible_amount": 0.0
+        }
+      ],
+      "total_chapter_via": 0.0,
+      "total_taxable_income": 1925000.0,
+      "tax_on_total_income": 185000.0,
+      "rebate_us_87a": 0.0,
+      "surcharge": 0.0,
+      "health_and_education_cess": 7400.0,
+      "relief_us_89": 0.0,
+      "net_tax_payable": 192400.0,
+      "opting_out_115bac": "NO",
+      "salary_components_optional": {
+        "basic_pay": null,
+        "dearness_allowance": null,
+        "hra_received": null,
+        "other_allowances": null
+      },
+      "chapter_via_schedule": [
+        {
+          "section": "80C",
+          "gross_amount": 144000.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCC",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1)+80C",
+          "gross_amount": 144000.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1B)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(2)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80D",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80E",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80G",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80TTA",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        }
+      ],
+      "employer_reported_tax_computation": {
+        "is_employer_computation_only": true,
+        "note": "Employer-reported Sec 192 tax computation only; independent ITR computation may differ when other income/deductions apply.",
+        "opting_out_115bac": "NO",
+        "total_taxable_income": 1925000.0,
+        "tax_on_total_income": 185000.0,
+        "rebate_us_87a": 0.0,
+        "surcharge": 0.0,
+        "health_and_education_cess": 7400.0,
+        "tax_payable": 192400.0,
+        "relief_us_89": 0.0,
+        "net_tax_payable": 192400.0
+      }
+    },
+    "employer_metadata": {
+      "employer_name": "State Public Works Department - Fictional Training Unit",
+      "employer_address": null,
+      "employer_pan": null,
+      "employer_tan": null,
+      "employee_name": "Vikram Kulkarni",
+      "employee_address": null,
+      "employee_pan": "ZZZPK0000Z",
+      "certificate_reference": "TEST-SAL-2026-001",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27"
+    },
+    "_layer2_verification": {
+      "layer1_engine": "FORM_16_DETERMINISTIC_PARSER",
+      "layer2_engine": "PYTHON_DETERMINISTIC_CROSS_VERIFIER",
+      "verified_fields": 3,
+      "flagged_fields": 4,
+      "hallucination_blocked": 0,
+      "hallucination_flags": [],
+      "math_checks": [
+        {
+          "rule": "Sec 17 Salary Sum Check",
+          "status": "PASS",
+          "detail": "17(1)+17(2)+17(3) matches Gross \u20b92,000,000.00"
+        },
+        {
+          "rule": "TDS <= Gross Sanity",
+          "status": "PASS",
+          "detail": "TDS \u20b90.00 within Gross \u20b92,000,000.00"
+        }
+      ],
+      "field_status": {
+        "document_subtype": "NOT_IN_SOURCE_FLAGGED",
+        "certificate_reference": "VERIFIED_IN_SOURCE",
+        "financial_year": "VERIFIED_IN_SOURCE",
+        "assessment_year": "VERIFIED_IN_SOURCE",
+        "extraction_method": "NOT_IN_SOURCE_FLAGGED",
+        "parser_version": "NOT_IN_SOURCE_FLAGGED",
+        "tds_classification": "NOT_IN_SOURCE_FLAGGED"
+      }
+    },
+    "identity_metadata": {
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27"
+    },
+    "normalized_financials": {
+      "document_subtype": "FORM_16_PART_B",
+      "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+      "is_corrected_statement": false,
+      "is_overlapping_summary": false,
+      "basic_salary": null,
+      "hra_received": null,
+      "other_allowance": null,
+      "gross_salary": null,
+      "computed_gross_salary": null,
+      "exempt_allowances": null,
+      "professional_tax": null
+    },
+    "line_items": [
+      {
+        "label": "1",
+        "text_value": "Gross salary",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "(a)",
+        "columns": [
+          "(a)",
+          "Salary under section 17(1)",
+          "2,000,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Salary under section 17(1)",
+        "amount": 2000000.0
+      },
+      {
+        "label": "(b)",
+        "columns": [
+          "(b)",
+          "Perquisites under section 17(2)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Perquisites under section 17(2)",
+        "amount": 0.0
+      },
+      {
+        "label": "(c)",
+        "columns": [
+          "(c)",
+          "Profits in lieu of salary under section 17(3)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Profits in lieu of salary under section 17(3)",
+        "amount": 0.0
+      },
+      {
+        "label": "(d)",
+        "columns": [
+          "(d)",
+          "Total gross salary",
+          "2,000,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Total gross salary",
+        "amount": 2000000.0
+      },
+      {
+        "label": "(e)",
+        "columns": [
+          "(e)",
+          "Reported salary from other employer(s)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Reported salary from other employer(s)",
+        "amount": 0.0
+      },
+      {
+        "label": "2",
+        "text_value": "Allowances exempt under section 10",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "(a)",
+        "columns": [
+          "(a)",
+          "Travel concession / assistance - 10(5)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Travel concession / assistance - 10(5)",
+        "amount": 0.0
+      },
+      {
+        "label": "(b)",
+        "columns": [
+          "(b)",
+          "Death-cum-retirement gratuity - 10(10)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Death-cum-retirement gratuity - 10(10)",
+        "amount": 0.0
+      },
+      {
+        "label": "(c)",
+        "columns": [
+          "(c)",
+          "Commuted pension - 10(10A)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Commuted pension - 10(10A)",
+        "amount": 0.0
+      },
+      {
+        "label": "(d)",
+        "columns": [
+          "(d)",
+          "Leave salary encashment - 10(10AA)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Leave salary encashment - 10(10AA)",
+        "amount": 0.0
+      },
+      {
+        "label": "(e)",
+        "columns": [
+          "(e)",
+          "House rent allowance exemption - 10(13A)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "House rent allowance exemption - 10(13A)",
+        "amount": 0.0
+      },
+      {
+        "label": "(f)",
+        "columns": [
+          "(f)",
+          "Other special allowances - 10(14)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Other special allowances - 10(14)",
+        "amount": 0.0
+      },
+      {
+        "label": "(g)",
+        "text_value": "Other section 10 exemption - clause / details",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "(h)",
+        "columns": [
+          "(h)",
+          "Total of other exemptions",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Total of other exemptions",
+        "amount": 0.0
+      },
+      {
+        "label": "(i)",
+        "columns": [
+          "(i)",
+          "Total exemption under section 10",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Total exemption under section 10",
+        "amount": 0.0
+      },
+      {
+        "label": "3",
+        "columns": [
+          "3",
+          "Salary received from current employer [1(d)-2(i)]",
+          "2,000,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Salary received from current employer [1(d)-2(i)]",
+        "amount": 2000000.0
+      },
+      {
+        "label": "4",
+        "text_value": "Deductions under section 16",
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1
+      },
+      {
+        "label": "(a)",
+        "columns": [
+          "(a)",
+          "Standard deduction - 16(ia)",
+          "75,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Standard deduction - 16(ia)",
+        "amount": 75000.0
+      },
+      {
+        "label": "(b)",
+        "columns": [
+          "(b)",
+          "Entertainment allowance - 16(ii)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Entertainment allowance - 16(ii)",
+        "amount": 0.0
+      },
+      {
+        "label": "(c)",
+        "columns": [
+          "(c)",
+          "Tax on employment - 16(iii)",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Tax on employment - 16(iii)",
+        "amount": 0.0
+      },
+      {
+        "label": "5",
+        "columns": [
+          "5",
+          "Total section 16 deductions",
+          "75,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Total section 16 deductions",
+        "amount": 75000.0
+      },
+      {
+        "label": "6",
+        "columns": [
+          "6",
+          "Income chargeable under Salaries",
+          "1,925,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 1",
+        "page_number": 1,
+        "date": null,
+        "description": "Income chargeable under Salaries",
+        "amount": 1925000.0
+      },
+      {
+        "label": "7",
+        "text_value": "Other income reported by employee for employer TDS",
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2
+      },
+      {
+        "label": "(a)",
+        "columns": [
+          "(a)",
+          "House property income / admissible loss reported",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "House property income / admissible loss reported",
+        "amount": 0.0
+      },
+      {
+        "label": "(b)",
+        "columns": [
+          "(b)",
+          "Other sources offered to employer for TDS",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "Other sources offered to employer for TDS",
+        "amount": 0.0
+      },
+      {
+        "label": "8",
+        "columns": [
+          "8",
+          "Total other income reported to employer",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "Total other income reported to employer",
+        "amount": 0.0
+      },
+      {
+        "label": "9",
+        "columns": [
+          "9",
+          "Gross total income (employer calculation)",
+          "1,925,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "Gross total income (employer calculation)",
+        "amount": 1925000.0
+      },
+      {
+        "label": "(a)",
+        "columns": [
+          "(a)",
+          "80C - provident fund and eligible investments",
+          "144,000",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80C - provident fund and eligible investments | 144,000",
+        "amount": 0.0
+      },
+      {
+        "label": "(b)",
+        "columns": [
+          "(b)",
+          "80CCC - pension funds",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCC - pension funds | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(c)",
+        "columns": [
+          "(c)",
+          "80CCD(1) - employee pension contribution",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCD(1) - employee pension contribution | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(d)",
+        "columns": [
+          "(d)",
+          "Combined 80C / 80CCC / 80CCD(1)",
+          "144,000",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "Combined 80C / 80CCC / 80CCD(1) | 144,000",
+        "amount": 0.0
+      },
+      {
+        "label": "(e)",
+        "columns": [
+          "(e)",
+          "80CCD(1B) - additional NPS",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCD(1B) - additional NPS | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(f)",
+        "columns": [
+          "(f)",
+          "80CCD(2) - employer pension contribution",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCD(2) - employer pension contribution | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(g)",
+        "columns": [
+          "(g)",
+          "80D - health insurance",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80D - health insurance | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(h)",
+        "columns": [
+          "(h)",
+          "80E - education loan interest",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80E - education loan interest | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(i)",
+        "columns": [
+          "(i)",
+          "80CCH - employee TEST Agnipath contribution",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCH - employee TEST Agnipath contribution | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(j)",
+        "columns": [
+          "(j)",
+          "80CCH - Central Government contribution",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 2",
+        "page_number": 2,
+        "date": null,
+        "description": "80CCH - Central Government contribution | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "amount",
+        "text_value": "amount",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      },
+      {
+        "label": "(k)",
+        "columns": [
+          "(k)",
+          "80G - donations",
+          "0",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "80G - donations | 0 | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(l)",
+        "columns": [
+          "(l)",
+          "80TTA - savings interest",
+          "0",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "80TTA - savings interest | 0 | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "(m)",
+        "text_value": "Other Chapter VI-A provision / section",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      },
+      {
+        "label": "(n)",
+        "columns": [
+          "(n)",
+          "Total of other deductions",
+          "0",
+          "0",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Total of other deductions | 0 | 0",
+        "amount": 0.0
+      },
+      {
+        "label": "11",
+        "columns": [
+          "11",
+          "Aggregate deductible Chapter VI-A amount",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Aggregate deductible Chapter VI-A amount",
+        "amount": 0.0
+      },
+      {
+        "label": "12",
+        "columns": [
+          "12",
+          "Total taxable income (9-11)",
+          "1,925,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Total taxable income (9-11)",
+        "amount": 1925000.0
+      },
+      {
+        "label": "13",
+        "columns": [
+          "13",
+          "Tax on total income",
+          "185,000"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Tax on total income",
+        "amount": 185000.0
+      },
+      {
+        "label": "14",
+        "columns": [
+          "14",
+          "Rebate under section 87A",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Rebate under section 87A",
+        "amount": 0.0
+      },
+      {
+        "label": "15",
+        "columns": [
+          "15",
+          "Surcharge",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Surcharge",
+        "amount": 0.0
+      },
+      {
+        "label": "16",
+        "columns": [
+          "16",
+          "Health and education cess @ 4%",
+          "7,400"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Health and education cess @ 4%",
+        "amount": 7400.0
+      },
+      {
+        "label": "17",
+        "columns": [
+          "17",
+          "Tax payable",
+          "192,400"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Tax payable",
+        "amount": 192400.0
+      },
+      {
+        "label": "18",
+        "columns": [
+          "18",
+          "Relief under section 89",
+          "0"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Relief under section 89",
+        "amount": 0.0
+      },
+      {
+        "label": "19",
+        "columns": [
+          "19",
+          "Net tax payable",
+          "192,400"
+        ],
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3,
+        "date": null,
+        "description": "Net tax payable",
+        "amount": 192400.0
+      },
+      {
+        "label": "Place",
+        "text_value": "Pune (test)",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      },
+      {
+        "label": "Date",
+        "text_value": "10/06/2026",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      },
+      {
+        "label": "Responsible officer",
+        "text_value": "Drawing and Disbursing Officer (fictional)",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      },
+      {
+        "label": "Signature",
+        "text_value": "Not signed - synthetic specimen",
+        "is_subtotal": false,
+        "location": "page 3",
+        "page_number": 3
+      }
+    ],
+    "ledger_fingerprint": "2cbde9792e2957e0eef5235e4349492e2795169269dc9d237c7a9d2d42e1e272",
+    "warnings": [],
+    "is_corrected_statement": false,
+    "is_overlapping_summary": false,
+    "detected_classification": "FORM_16_PART_B"
+  },
+  "field_statuses": {
+    "part_a.certificate_no": {
+      "field_key": "part_a.certificate_no",
+      "label": "Certificate Number",
+      "section": "Part A",
+      "value_type": "text",
+      "value": "TEST-SAL-2026-001",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.employer_name": {
+      "field_key": "part_a.employer_name",
+      "label": "Employer Name",
+      "section": "Part A",
+      "value_type": "text",
+      "value": "State Public Works Department - Fictional Training Unit",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.employer_tan": {
+      "field_key": "part_a.employer_tan",
+      "label": "Employer TAN",
+      "section": "Part A",
+      "value_type": "text",
+      "value": "UNKNOWN_TAN",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.employee_name": {
+      "field_key": "part_a.employee_name",
+      "label": "Employee Name",
+      "section": "Part A",
+      "value_type": "text",
+      "value": "Vikram Kulkarni",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.employee_pan": {
+      "field_key": "part_a.employee_pan",
+      "label": "Employee PAN",
+      "section": "Part A",
+      "value_type": "text",
+      "value": "ZZZPK0000Z",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.period_from": {
+      "field_key": "part_a.period_from",
+      "label": "Employment Period From",
+      "section": "Part A",
+      "value_type": "date",
+      "value": "01-Apr-2024",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.period_to": {
+      "field_key": "part_a.period_to",
+      "label": "Employment Period To",
+      "section": "Part A",
+      "value_type": "date",
+      "value": "31-Mar-2025",
+      "value_paise": null,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_a.reported_annual_totals.amount_paid_credited": {
+      "field_key": "part_a.reported_annual_totals.amount_paid_credited",
+      "label": "Annual Amount Paid / Credited",
+      "section": "Part A",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document",
+      "candidates": null
+    },
+    "part_a.total_tax_deducted": {
+      "field_key": "part_a.total_tax_deducted",
+      "label": "Total Salary TDS Deducted",
+      "section": "Part A",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_a.total_tax_deposited": {
+      "field_key": "part_a.total_tax_deposited",
+      "label": "Total Salary TDS Deposited",
+      "section": "Part A",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_b.salary_us_17_1": {
+      "field_key": "part_b.salary_us_17_1",
+      "label": "Salary u/s 17(1)",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 2000000.0,
+      "value_paise": 200000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.perquisites_us_17_2": {
+      "field_key": "part_b.perquisites_us_17_2",
+      "label": "Perquisites u/s 17(2)",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_b.profits_in_lieu_us_17_3": {
+      "field_key": "part_b.profits_in_lieu_us_17_3",
+      "label": "Profits in Lieu u/s 17(3)",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_b.gross_salary": {
+      "field_key": "part_b.gross_salary",
+      "label": "Gross Salary",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 2000000.0,
+      "value_paise": 200000000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.standard_deduction_us_16ia": {
+      "field_key": "part_b.standard_deduction_us_16ia",
+      "label": "Standard Deduction u/s 16(ia)",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 75000.0,
+      "value_paise": 7500000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.professional_tax_us_16iii": {
+      "field_key": "part_b.professional_tax_us_16iii",
+      "label": "Professional Tax u/s 16(iii)",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_b.income_chargeable_under_salaries": {
+      "field_key": "part_b.income_chargeable_under_salaries",
+      "label": "Income Chargeable Under Salaries",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 1925000.0,
+      "value_paise": 192500000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.total_chapter_via": {
+      "field_key": "part_b.total_chapter_via",
+      "label": "Total Chapter VI-A Deductions",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 0.0,
+      "value_paise": 0,
+      "status": "CONFIRMED_ZERO",
+      "reason": "Explicitly reported as zero in source document",
+      "candidates": null
+    },
+    "part_b.total_taxable_income": {
+      "field_key": "part_b.total_taxable_income",
+      "label": "Employer Reported Taxable Income",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 1925000.0,
+      "value_paise": 192500000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.net_tax_payable": {
+      "field_key": "part_b.net_tax_payable",
+      "label": "Employer Reported Net Tax Payable",
+      "section": "Part B",
+      "value_type": "currency",
+      "value": 192400.0,
+      "value_paise": 19240000,
+      "status": "EXTRACTED",
+      "reason": null,
+      "candidates": null
+    },
+    "part_b.salary_components_optional.basic_pay": {
+      "field_key": "part_b.salary_components_optional.basic_pay",
+      "label": "Basic Pay (Optional Breakup in Form 16 Part B)",
+      "section": "Part B Optional",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "UNKNOWN",
+      "reason": "Not itemized separately in statutory Form 16 Part B",
+      "candidates": null
+    },
+    "part_b.salary_components_optional.dearness_allowance": {
+      "field_key": "part_b.salary_components_optional.dearness_allowance",
+      "label": "Dearness Allowance (Optional Breakup)",
+      "section": "Part B Optional",
+      "value_type": "currency",
+      "value": null,
+      "value_paise": null,
+      "status": "UNKNOWN",
+      "reason": "Not itemized separately in statutory Form 16 Part B",
+      "candidates": null
+    }
+  },
+  "missing_fields": [
+    {
+      "field_key": "part_a.reported_annual_totals.amount_paid_credited",
+      "label": "Annual Amount Paid / Credited",
+      "section": "Part A",
+      "status": "UNKNOWN",
+      "reason": "Not present or blank in source document"
+    },
+    {
+      "field_key": "part_b.salary_components_optional.basic_pay",
+      "label": "Basic Pay (Optional Breakup in Form 16 Part B)",
+      "section": "Part B Optional",
+      "status": "UNKNOWN",
+      "reason": "Not itemized separately in statutory Form 16 Part B"
+    },
+    {
+      "field_key": "part_b.salary_components_optional.dearness_allowance",
+      "label": "Dearness Allowance (Optional Breakup)",
+      "section": "Part B Optional",
+      "status": "UNKNOWN",
+      "reason": "Not itemized separately in statutory Form 16 Part B"
+    }
+  ],
+  "financial_tables": [
+    {
+      "table_name": "form16_part_b_chapter_via_schedule",
+      "rows": [
+        {
+          "section": "80C",
+          "gross_amount": 144000.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCC",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1)+80C",
+          "gross_amount": 144000.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(1B)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80CCD(2)",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80D",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80E",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80G",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        },
+        {
+          "section": "80TTA",
+          "gross_amount": 0.0,
+          "qualifying_amount": 0.0,
+          "deductible_amount": 0.0
+        }
+      ]
+    },
+    {
+      "table_name": "form16_employer_reported_tax_computation",
+      "rows": [
+        {
+          "is_employer_computation_only": true,
+          "note": "Employer-reported Sec 192 tax computation only; independent ITR computation may differ when other income/deductions apply.",
+          "opting_out_115bac": "NO",
+          "total_taxable_income": 1925000.0,
+          "tax_on_total_income": 185000.0,
+          "rebate_us_87a": 0.0,
+          "surcharge": 0.0,
+          "health_and_education_cess": 7400.0,
+          "tax_payable": 192400.0,
+          "relief_us_89": 0.0,
+          "net_tax_payable": 192400.0
+        }
+      ]
+    }
+  ],
+  "transactions": [],
+  "source_evidence": [
+    {
+      "field_key": "part_a.total_tax_deducted",
+      "raw_label": "Total TDS Deducted",
+      "raw_source_text": null,
+      "normalized_value": null,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": null,
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "MISSING_IN_SOURCE"
+    },
+    {
+      "field_key": "part_b.salary_us_17_1",
+      "raw_label": "Salary u/s 17(1)",
+      "raw_source_text": "Salary under section 17(1)\n2,000,000",
+      "normalized_value": 2000000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.perquisites_us_17_2",
+      "raw_label": "Perquisites u/s 17(2)",
+      "raw_source_text": "(b) Perquisites under section 17(2) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": 5,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.profits_in_lieu_us_17_3",
+      "raw_label": "Profits in lieu u/s 17(3)",
+      "raw_source_text": "(c) Profits in lieu of salary under section 17(3) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.gross_salary",
+      "raw_label": "Total gross salary",
+      "raw_source_text": "Total gross salary\n2,000,000",
+      "normalized_value": 2000000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.basic_pay",
+      "raw_label": "Basic pay",
+      "raw_source_text": null,
+      "normalized_value": null,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": null,
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "MISSING_IN_SOURCE"
+    },
+    {
+      "field_key": "part_b.dearness_allowance",
+      "raw_label": "Dearness allowance",
+      "raw_source_text": null,
+      "normalized_value": null,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": null,
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "MISSING_IN_SOURCE"
+    },
+    {
+      "field_key": "part_b.hra_received",
+      "raw_label": "HRA received",
+      "raw_source_text": null,
+      "normalized_value": null,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": null,
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "MISSING_IN_SOURCE"
+    },
+    {
+      "field_key": "part_b.other_allowances",
+      "raw_label": "Other taxable allowances",
+      "raw_source_text": null,
+      "normalized_value": null,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": null,
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "MISSING_IN_SOURCE"
+    },
+    {
+      "field_key": "part_b.lta_us_10_5",
+      "raw_label": "Travel concession 10(5)",
+      "raw_source_text": "(a) Travel concession / assistance - 10(5) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        211.22,
+        348.52,
+        215.72,
+        360.53
+      ],
+      "table_row": 10,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.hra_us_10_13a",
+      "raw_label": "HRA exemption 10(13A)",
+      "raw_source_text": "(e) House rent allowance exemption - 10(13A) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        221.22,
+        428.52,
+        225.72,
+        440.53
+      ],
+      "table_row": 14,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.special_allowances_10_14",
+      "raw_label": "Special allowances 10(14)",
+      "raw_source_text": "(f) Other special allowances - 10(14) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        192.97,
+        448.52,
+        197.47,
+        460.53
+      ],
+      "table_row": 15,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.total_exempt_allowances",
+      "raw_label": "Total exemption u/s 10",
+      "raw_source_text": "(i) Total exemption under section 10 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        207.49,
+        508.52,
+        211.99,
+        520.53
+      ],
+      "table_row": 18,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.standard_deduction_us_16ia",
+      "raw_label": "Standard Deduction u/s 16(ia)",
+      "raw_source_text": "(a) Standard deduction - 16(ia) 75,000",
+      "normalized_value": 75000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        529.25,
+        568.52,
+        554.0,
+        580.53
+      ],
+      "table_row": 21,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.entertainment_allowance_us_16ii",
+      "raw_label": "Entertainment allowance 16(ii)",
+      "raw_source_text": "(b) Entertainment allowance - 16(ii) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        588.52,
+        554.0,
+        600.53
+      ],
+      "table_row": 22,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.professional_tax_us_16iii",
+      "raw_label": "Professional Tax u/s 16(iii)",
+      "raw_source_text": "(c) Tax on employment - 16(iii) 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        608.52,
+        554.0,
+        620.53
+      ],
+      "table_row": 23,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.total_deductions_us_16",
+      "raw_label": "Total section 16 deductions",
+      "raw_source_text": "5 Total section 16 deductions 75,000",
+      "normalized_value": 75000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        529.25,
+        628.52,
+        554.0,
+        640.53
+      ],
+      "table_row": 24,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.income_chargeable_under_salaries",
+      "raw_label": "Income chargeable under Salaries",
+      "raw_source_text": "6 Income chargeable under Salaries 1,925,000",
+      "normalized_value": 1925000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        648.52,
+        554.0,
+        660.53
+      ],
+      "table_row": 25,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.income_from_house_property",
+      "raw_label": "House property income reported",
+      "raw_source_text": "(a) House property income / admissible loss reported 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        549.5,
+        128.52,
+        554.0,
+        140.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.income_from_other_sources",
+      "raw_label": "Other sources offered to employer",
+      "raw_source_text": "(b) Other sources offered to employer for TDS 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        549.5,
+        148.52,
+        554.0,
+        160.53
+      ],
+      "table_row": 4,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.gross_total_income",
+      "raw_label": "Gross total income (employer calculation)",
+      "raw_source_text": "9 Gross total income (employer calculation) 1,925,000",
+      "normalized_value": 1925000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        518.0,
+        188.52,
+        554.0,
+        200.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80C.gross",
+      "raw_label": "Chapter VI-A 80C Gross",
+      "raw_source_text": "(a) 80C - provident fund and eligible investments 144,000 0",
+      "normalized_value": 144000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        420.75,
+        258.52,
+        450.0,
+        270.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80C.deductible",
+      "raw_label": "Chapter VI-A 80C Deductible",
+      "raw_source_text": "(a) 80C - provident fund and eligible investments 144,000 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        258.52,
+        98.0,
+        270.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80C.qualifying",
+      "raw_label": "Chapter VI-A 80C Qualifying",
+      "raw_source_text": "(a) 80C - provident fund and eligible investments 144,000 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        258.52,
+        98.0,
+        270.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCC.gross",
+      "raw_label": "Chapter VI-A 80CCC Gross",
+      "raw_source_text": "(b) 80CCC - pension funds 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": 4,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCC.deductible",
+      "raw_label": "Chapter VI-A 80CCC Deductible",
+      "raw_source_text": "(b) 80CCC - pension funds 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": 4,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCC.qualifying",
+      "raw_label": "Chapter VI-A 80CCC Qualifying",
+      "raw_source_text": "(b) 80CCC - pension funds 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": 4,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1).gross",
+      "raw_label": "Chapter VI-A 80CCD(1) Gross",
+      "raw_source_text": "(c) 80CCD(1) - employee pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": 5,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1).deductible",
+      "raw_label": "Chapter VI-A 80CCD(1) Deductible",
+      "raw_source_text": "(c) 80CCD(1) - employee pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": 5,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1).qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1) Qualifying",
+      "raw_source_text": "(c) 80CCD(1) - employee pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": 5,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1)+80C.gross",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Gross",
+      "raw_source_text": "(d) Combined 80C / 80CCC / 80CCD(1) 144,000 0",
+      "normalized_value": 144000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        420.75,
+        318.52,
+        450.0,
+        330.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1)+80C.deductible",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Deductible",
+      "raw_source_text": "(d) Combined 80C / 80CCC / 80CCD(1) 144,000 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        133.25,
+        318.52,
+        137.75,
+        330.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1)+80C.qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Qualifying",
+      "raw_source_text": "(d) Combined 80C / 80CCC / 80CCD(1) 144,000 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        133.25,
+        318.52,
+        137.75,
+        330.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1B).gross",
+      "raw_label": "Chapter VI-A 80CCD(1B) Gross",
+      "raw_source_text": "(e) 80CCD(1B) - additional NPS 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": 7,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1B).deductible",
+      "raw_label": "Chapter VI-A 80CCD(1B) Deductible",
+      "raw_source_text": "(e) 80CCD(1B) - additional NPS 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": 7,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(1B).qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1B) Qualifying",
+      "raw_source_text": "(e) 80CCD(1B) - additional NPS 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": 7,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(2).gross",
+      "raw_label": "Chapter VI-A 80CCD(2) Gross",
+      "raw_source_text": "(f) 80CCD(2) - employer pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": 8,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(2).deductible",
+      "raw_label": "Chapter VI-A 80CCD(2) Deductible",
+      "raw_source_text": "(f) 80CCD(2) - employer pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": 8,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80CCD(2).qualifying",
+      "raw_label": "Chapter VI-A 80CCD(2) Qualifying",
+      "raw_source_text": "(f) 80CCD(2) - employer pension contribution 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": 8,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80D.gross",
+      "raw_label": "Chapter VI-A 80D Gross",
+      "raw_source_text": "(g) 80D - health insurance 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": 9,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80D.deductible",
+      "raw_label": "Chapter VI-A 80D Deductible",
+      "raw_source_text": "(g) 80D - health insurance 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": 9,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80D.qualifying",
+      "raw_label": "Chapter VI-A 80D Qualifying",
+      "raw_source_text": "(g) 80D - health insurance 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": 9,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80E.gross",
+      "raw_label": "Chapter VI-A 80E Gross",
+      "raw_source_text": "(h) 80E - education loan interest 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": 10,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80E.deductible",
+      "raw_label": "Chapter VI-A 80E Deductible",
+      "raw_source_text": "(h) 80E - education loan interest 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": 10,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80E.qualifying",
+      "raw_label": "Chapter VI-A 80E Qualifying",
+      "raw_source_text": "(h) 80E - education loan interest 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": 10,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80G.gross",
+      "raw_label": "Chapter VI-A 80G Gross",
+      "raw_source_text": "(k) 80G - donations 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": 2,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80G.deductible",
+      "raw_label": "Chapter VI-A 80G Deductible",
+      "raw_source_text": "(k) 80G - donations 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": 2,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80G.qualifying",
+      "raw_label": "Chapter VI-A 80G Qualifying",
+      "raw_source_text": "(k) 80G - donations 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": 2,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80TTA.gross",
+      "raw_label": "Chapter VI-A 80TTA Gross",
+      "raw_source_text": "(l) 80TTA - savings interest 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80TTA.deductible",
+      "raw_label": "Chapter VI-A 80TTA Deductible",
+      "raw_source_text": "(l) 80TTA - savings interest 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.chapter_via.80TTA.qualifying",
+      "raw_label": "Chapter VI-A 80TTA Qualifying",
+      "raw_source_text": "(l) 80TTA - savings interest 0 0 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.total_chapter_via",
+      "raw_label": "Aggregate deductible Chapter VI-A amount",
+      "raw_source_text": "11 Aggregate deductible Chapter VI-A amount 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": 2,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "part_b.total_taxable_income",
+      "raw_label": "Total taxable income",
+      "raw_source_text": "12 Total taxable income (9-11) 1,925,000",
+      "normalized_value": 1925000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        518.0,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": 3,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.tax_on_total_income",
+      "raw_label": "Tax on total income",
+      "raw_source_text": "13 Tax on total income 185,000",
+      "normalized_value": 185000.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": 4,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.rebate_us_87a",
+      "raw_label": "Rebate under section 87A",
+      "raw_source_text": "14 Rebate under section 87A 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": 5,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.surcharge",
+      "raw_label": "Surcharge",
+      "raw_source_text": "15 Surcharge 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        308.52,
+        554.0,
+        320.53
+      ],
+      "table_row": 6,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.health_and_education_cess",
+      "raw_label": "Health and education cess @ 4%",
+      "raw_source_text": "16 Health and education cess @ 4% 7,400",
+      "normalized_value": 7400.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        533.75,
+        328.52,
+        554.0,
+        340.53
+      ],
+      "table_row": 7,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.tax_payable",
+      "raw_label": "Tax payable (employer)",
+      "raw_source_text": "17 Tax payable 192,400",
+      "normalized_value": 192400.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        348.52,
+        554.0,
+        360.53
+      ],
+      "table_row": 8,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.relief_us_89",
+      "raw_label": "Relief under section 89",
+      "raw_source_text": "18 Relief under section 89 0",
+      "normalized_value": 0.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        368.52,
+        554.0,
+        380.53
+      ],
+      "table_row": 9,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "employer_tax_computation.net_tax_payable",
+      "raw_label": "Net tax payable (employer)",
+      "raw_source_text": "19 Net tax payable 192,400",
+      "normalized_value": 192400.0,
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        388.52,
+        554.0,
+        400.53
+      ],
+      "table_row": 10,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Salary u/s 17(1)",
+      "raw_label": "Salary u/s 17(1)",
+      "raw_source_text": "2,000,000",
+      "normalized_value": "2,000,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Perquisites u/s 17(2)",
+      "raw_label": "Perquisites u/s 17(2)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Profits in lieu u/s 17(3)",
+      "raw_label": "Profits in lieu u/s 17(3)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Total gross salary",
+      "raw_label": "Total gross salary",
+      "raw_source_text": "2,000,000",
+      "normalized_value": "2,000,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Travel concession 10(5)",
+      "raw_label": "Travel concession 10(5)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        211.22,
+        348.52,
+        215.72,
+        360.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "HRA exemption 10(13A)",
+      "raw_label": "HRA exemption 10(13A)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        221.22,
+        428.52,
+        225.72,
+        440.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Special allowances 10(14)",
+      "raw_label": "Special allowances 10(14)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        192.97,
+        448.52,
+        197.47,
+        460.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Total exemption u/s 10",
+      "raw_label": "Total exemption u/s 10",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        207.49,
+        508.52,
+        211.99,
+        520.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Standard Deduction u/s 16(ia)",
+      "raw_label": "Standard Deduction u/s 16(ia)",
+      "raw_source_text": "75,000",
+      "normalized_value": "75,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        529.25,
+        568.52,
+        554.0,
+        580.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Entertainment allowance 16(ii)",
+      "raw_label": "Entertainment allowance 16(ii)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        588.52,
+        554.0,
+        600.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Professional Tax u/s 16(iii)",
+      "raw_label": "Professional Tax u/s 16(iii)",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        549.5,
+        608.52,
+        554.0,
+        620.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Total section 16 deductions",
+      "raw_label": "Total section 16 deductions",
+      "raw_source_text": "75,000",
+      "normalized_value": "75,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        529.25,
+        628.52,
+        554.0,
+        640.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Income chargeable under Salaries",
+      "raw_label": "Income chargeable under Salaries",
+      "raw_source_text": "1,925,000",
+      "normalized_value": "1,925,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        518.0,
+        648.52,
+        554.0,
+        660.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "House property income reported",
+      "raw_label": "House property income reported",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        549.5,
+        128.52,
+        554.0,
+        140.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Other sources offered to employer",
+      "raw_label": "Other sources offered to employer",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        549.5,
+        148.52,
+        554.0,
+        160.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Gross total income (employer calculation)",
+      "raw_label": "Gross total income (employer calculation)",
+      "raw_source_text": "1,925,000",
+      "normalized_value": "1,925,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        518.0,
+        188.52,
+        554.0,
+        200.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80C Gross",
+      "raw_label": "Chapter VI-A 80C Gross",
+      "raw_source_text": "144,000",
+      "normalized_value": "144,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        420.75,
+        258.52,
+        450.0,
+        270.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80C Deductible",
+      "raw_label": "Chapter VI-A 80C Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        258.52,
+        98.0,
+        270.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80C Qualifying",
+      "raw_label": "Chapter VI-A 80C Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        258.52,
+        98.0,
+        270.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCC Gross",
+      "raw_label": "Chapter VI-A 80CCC Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCC Deductible",
+      "raw_label": "Chapter VI-A 80CCC Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCC Qualifying",
+      "raw_label": "Chapter VI-A 80CCC Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        278.52,
+        98.0,
+        290.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1) Gross",
+      "raw_label": "Chapter VI-A 80CCD(1) Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1) Deductible",
+      "raw_label": "Chapter VI-A 80CCD(1) Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1) Qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1) Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        298.52,
+        98.0,
+        310.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1)+80C Gross",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Gross",
+      "raw_source_text": "144,000",
+      "normalized_value": "144,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        420.75,
+        318.52,
+        450.0,
+        330.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1)+80C Deductible",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        133.25,
+        318.52,
+        137.75,
+        330.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1)+80C Qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1)+80C Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        133.25,
+        318.52,
+        137.75,
+        330.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1B) Gross",
+      "raw_label": "Chapter VI-A 80CCD(1B) Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1B) Deductible",
+      "raw_label": "Chapter VI-A 80CCD(1B) Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(1B) Qualifying",
+      "raw_label": "Chapter VI-A 80CCD(1B) Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        338.52,
+        98.0,
+        350.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(2) Gross",
+      "raw_label": "Chapter VI-A 80CCD(2) Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(2) Deductible",
+      "raw_label": "Chapter VI-A 80CCD(2) Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80CCD(2) Qualifying",
+      "raw_label": "Chapter VI-A 80CCD(2) Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        358.52,
+        98.0,
+        370.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80D Gross",
+      "raw_label": "Chapter VI-A 80D Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80D Deductible",
+      "raw_label": "Chapter VI-A 80D Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80D Qualifying",
+      "raw_label": "Chapter VI-A 80D Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        378.52,
+        98.0,
+        390.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80E Gross",
+      "raw_label": "Chapter VI-A 80E Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80E Deductible",
+      "raw_label": "Chapter VI-A 80E Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80E Qualifying",
+      "raw_label": "Chapter VI-A 80E Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        93.5,
+        398.52,
+        98.0,
+        410.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80G Gross",
+      "raw_label": "Chapter VI-A 80G Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80G Deductible",
+      "raw_label": "Chapter VI-A 80G Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80G Qualifying",
+      "raw_label": "Chapter VI-A 80G Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        120.52,
+        96.0,
+        132.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80TTA Gross",
+      "raw_label": "Chapter VI-A 80TTA Gross",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80TTA Deductible",
+      "raw_label": "Chapter VI-A 80TTA Deductible",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Chapter VI-A 80TTA Qualifying",
+      "raw_label": "Chapter VI-A 80TTA Qualifying",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        91.5,
+        140.52,
+        96.0,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Aggregate deductible Chapter VI-A amount",
+      "raw_label": "Aggregate deductible Chapter VI-A amount",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Total taxable income",
+      "raw_label": "Total taxable income",
+      "raw_source_text": "1,925,000",
+      "normalized_value": "1,925,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        518.0,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Tax on total income",
+      "raw_label": "Tax on total income",
+      "raw_source_text": "185,000",
+      "normalized_value": "185,000",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Rebate under section 87A",
+      "raw_label": "Rebate under section 87A",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Surcharge",
+      "raw_label": "Surcharge",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        308.52,
+        554.0,
+        320.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Health and education cess @ 4%",
+      "raw_label": "Health and education cess @ 4%",
+      "raw_source_text": "7,400",
+      "normalized_value": "7,400",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        533.75,
+        328.52,
+        554.0,
+        340.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Tax payable (employer)",
+      "raw_label": "Tax payable (employer)",
+      "raw_source_text": "192,400",
+      "normalized_value": "192,400",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        348.52,
+        554.0,
+        360.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Relief under section 89",
+      "raw_label": "Relief under section 89",
+      "raw_source_text": "0",
+      "normalized_value": "0",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        549.5,
+        368.52,
+        554.0,
+        380.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "Net tax payable (employer)",
+      "raw_label": "Net tax payable (employer)",
+      "raw_source_text": "192,400",
+      "normalized_value": "192,400",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        524.75,
+        388.52,
+        554.0,
+        400.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "certificate_reference",
+      "raw_label": "certificate_reference",
+      "raw_source_text": "certificate_reference: TEST-SAL-2026-001",
+      "normalized_value": "certificate_reference: TEST-SAL-2026-001",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        158.0,
+        140.52,
+        236.99,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "financial_year",
+      "raw_label": "financial_year",
+      "raw_source_text": "financial_year: 2025-26",
+      "normalized_value": "financial_year: 2025-26",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        385.0,
+        140.52,
+        415.0,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "assessment_year",
+      "raw_label": "assessment_year",
+      "raw_source_text": "assessment_year: 2026-27",
+      "normalized_value": "assessment_year: 2026-27",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        385.0,
+        108.52,
+        415.0,
+        120.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "1",
+      "raw_label": "1",
+      "raw_source_text": "1: Gross salary [page 1]",
+      "normalized_value": "1: Gross salary [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        208.52,
+        135.74,
+        220.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "a_salary_under_section_17_1",
+      "raw_label": "a_salary_under_section_17_1",
+      "raw_source_text": "(a) | Salary under section 17(1) | 2,000,000 [page 1]",
+      "normalized_value": "(a) | Salary under section 17(1) | 2,000,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "b_perquisites_under_section_17_2",
+      "raw_label": "b_perquisites_under_section_17_2",
+      "raw_source_text": "(b) | Perquisites under section 17(2) | 0 [page 1]",
+      "normalized_value": "(b) | Perquisites under section 17(2) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "c_profits_in_lieu_of_salary_under_section_17_3",
+      "raw_label": "c_profits_in_lieu_of_salary_under_section_17_3",
+      "raw_source_text": "(c) | Profits in lieu of salary under section 17(3) | 0 [page 1]",
+      "normalized_value": "(c) | Profits in lieu of salary under section 17(3) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "d_total_gross_salary",
+      "raw_label": "d_total_gross_salary",
+      "raw_source_text": "(d) | Total gross salary | 2,000,000 [page 1]",
+      "normalized_value": "(d) | Total gross salary | 2,000,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "e_reported_salary_from_other_employer_s",
+      "raw_label": "e_reported_salary_from_other_employer_s",
+      "raw_source_text": "(e) | Reported salary from other employer(s) | 0 [page 1]",
+      "normalized_value": "(e) | Reported salary from other employer(s) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        308.52,
+        554.0,
+        320.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "2",
+      "raw_label": "2",
+      "raw_source_text": "2: Allowances exempt under section 10 [page 1]",
+      "normalized_value": "2: Allowances exempt under section 10 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        328.52,
+        223.98,
+        340.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "a_travel_concession_assistance_10_5",
+      "raw_label": "a_travel_concession_assistance_10_5",
+      "raw_source_text": "(a) | Travel concession / assistance - 10(5) | 0 [page 1]",
+      "normalized_value": "(a) | Travel concession / assistance - 10(5) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        348.52,
+        554.0,
+        360.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "b_death_cum_retirement_gratuity_10_10",
+      "raw_label": "b_death_cum_retirement_gratuity_10_10",
+      "raw_source_text": "(b) | Death-cum-retirement gratuity - 10(10) | 0 [page 1]",
+      "normalized_value": "(b) | Death-cum-retirement gratuity - 10(10) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        368.52,
+        554.0,
+        380.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "c_commuted_pension_10_10a",
+      "raw_label": "c_commuted_pension_10_10a",
+      "raw_source_text": "(c) | Commuted pension - 10(10A) | 0 [page 1]",
+      "normalized_value": "(c) | Commuted pension - 10(10A) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        388.52,
+        554.0,
+        400.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "d_leave_salary_encashment_10_10aa",
+      "raw_label": "d_leave_salary_encashment_10_10aa",
+      "raw_source_text": "(d) | Leave salary encashment - 10(10AA) | 0 [page 1]",
+      "normalized_value": "(d) | Leave salary encashment - 10(10AA) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        408.52,
+        554.0,
+        420.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "e_house_rent_allowance_exemption_10_13a",
+      "raw_label": "e_house_rent_allowance_exemption_10_13a",
+      "raw_source_text": "(e) | House rent allowance exemption - 10(13A) | 0 [page 1]",
+      "normalized_value": "(e) | House rent allowance exemption - 10(13A) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        428.52,
+        554.0,
+        440.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "f_other_special_allowances_10_14",
+      "raw_label": "f_other_special_allowances_10_14",
+      "raw_source_text": "(f) | Other special allowances - 10(14) | 0 [page 1]",
+      "normalized_value": "(f) | Other special allowances - 10(14) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        448.52,
+        554.0,
+        460.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "g",
+      "raw_label": "g",
+      "raw_source_text": "(g): Other section 10 exemption - clause / details [page 1]",
+      "normalized_value": "(g): Other section 10 exemption - clause / details [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        468.52,
+        251.23,
+        480.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "h_total_of_other_exemptions",
+      "raw_label": "h_total_of_other_exemptions",
+      "raw_source_text": "(h) | Total of other exemptions | 0 [page 1]",
+      "normalized_value": "(h) | Total of other exemptions | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        488.52,
+        554.0,
+        500.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "i_total_exemption_under_section_10",
+      "raw_label": "i_total_exemption_under_section_10",
+      "raw_source_text": "(i) | Total exemption under section 10 | 0 [page 1]",
+      "normalized_value": "(i) | Total exemption under section 10 | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        508.52,
+        554.0,
+        520.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "3_salary_received_from_current_employer_1_d_2_i",
+      "raw_label": "3_salary_received_from_current_employer_1_d_2_i",
+      "raw_source_text": "3 | Salary received from current employer [1(d)-2(i)] | 2,000,000 [page 1]",
+      "normalized_value": "3 | Salary received from current employer [1(d)-2(i)] | 2,000,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        528.52,
+        554.0,
+        540.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "4",
+      "raw_label": "4",
+      "raw_source_text": "4: Deductions under section 16 [page 1]",
+      "normalized_value": "4: Deductions under section 16 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        548.52,
+        193.74,
+        560.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "a_standard_deduction_16_ia",
+      "raw_label": "a_standard_deduction_16_ia",
+      "raw_source_text": "(a) | Standard deduction - 16(ia) | 75,000 [page 1]",
+      "normalized_value": "(a) | Standard deduction - 16(ia) | 75,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        568.52,
+        554.0,
+        580.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "b_entertainment_allowance_16_ii",
+      "raw_label": "b_entertainment_allowance_16_ii",
+      "raw_source_text": "(b) | Entertainment allowance - 16(ii) | 0 [page 1]",
+      "normalized_value": "(b) | Entertainment allowance - 16(ii) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        588.52,
+        554.0,
+        600.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "c_tax_on_employment_16_iii",
+      "raw_label": "c_tax_on_employment_16_iii",
+      "raw_source_text": "(c) | Tax on employment - 16(iii) | 0 [page 1]",
+      "normalized_value": "(c) | Tax on employment - 16(iii) | 0 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        608.52,
+        554.0,
+        620.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "5_total_section_16_deductions",
+      "raw_label": "5_total_section_16_deductions",
+      "raw_source_text": "5 | Total section 16 deductions | 75,000 [page 1]",
+      "normalized_value": "5 | Total section 16 deductions | 75,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        628.52,
+        554.0,
+        640.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "6_income_chargeable_under_salaries",
+      "raw_label": "6_income_chargeable_under_salaries",
+      "raw_source_text": "6 | Income chargeable under Salaries | 1,925,000 [page 1]",
+      "normalized_value": "6 | Income chargeable under Salaries | 1,925,000 [page 1]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 1,
+      "bounding_box": [
+        53.0,
+        648.52,
+        554.0,
+        660.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "7",
+      "raw_label": "7",
+      "raw_source_text": "7: Other income reported by employee for employer TDS [page 2]",
+      "normalized_value": "7: Other income reported by employee for employer TDS [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        108.52,
+        289.21,
+        120.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "a_house_property_income_admissible_loss_reported",
+      "raw_label": "a_house_property_income_admissible_loss_reported",
+      "raw_source_text": "(a) | House property income / admissible loss reported | 0 [page 2]",
+      "normalized_value": "(a) | House property income / admissible loss reported | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        128.52,
+        554.0,
+        140.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "b_other_sources_offered_to_employer_for_tds",
+      "raw_label": "b_other_sources_offered_to_employer_for_tds",
+      "raw_source_text": "(b) | Other sources offered to employer for TDS | 0 [page 2]",
+      "normalized_value": "(b) | Other sources offered to employer for TDS | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        148.52,
+        554.0,
+        160.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "8_total_other_income_reported_to_employer",
+      "raw_label": "8_total_other_income_reported_to_employer",
+      "raw_source_text": "8 | Total other income reported to employer | 0 [page 2]",
+      "normalized_value": "8 | Total other income reported to employer | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        168.52,
+        554.0,
+        180.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "9_gross_total_income_employer_calculation",
+      "raw_label": "9_gross_total_income_employer_calculation",
+      "raw_source_text": "9 | Gross total income (employer calculation) | 1,925,000 [page 2]",
+      "normalized_value": "9 | Gross total income (employer calculation) | 1,925,000 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        188.52,
+        554.0,
+        200.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "a_80c_provident_fund_and_eligible_investments_14",
+      "raw_label": "a_80c_provident_fund_and_eligible_investments_14",
+      "raw_source_text": "(a) | 80C - provident fund and eligible investments | 144,000 | 0 [page 2]",
+      "normalized_value": "(a) | 80C - provident fund and eligible investments | 144,000 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        258.52,
+        554.0,
+        270.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "b_80ccc_pension_funds_0",
+      "raw_label": "b_80ccc_pension_funds_0",
+      "raw_source_text": "(b) | 80CCC - pension funds | 0 | 0 [page 2]",
+      "normalized_value": "(b) | 80CCC - pension funds | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        278.52,
+        554.0,
+        290.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "c_80ccd_1_employee_pension_contribution_0",
+      "raw_label": "c_80ccd_1_employee_pension_contribution_0",
+      "raw_source_text": "(c) | 80CCD(1) - employee pension contribution | 0 | 0 [page 2]",
+      "normalized_value": "(c) | 80CCD(1) - employee pension contribution | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        298.52,
+        554.0,
+        310.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "d_combined_80c_80ccc_80ccd_1_144_000",
+      "raw_label": "d_combined_80c_80ccc_80ccd_1_144_000",
+      "raw_source_text": "(d) | Combined 80C / 80CCC / 80CCD(1) | 144,000 | 0 [page 2]",
+      "normalized_value": "(d) | Combined 80C / 80CCC / 80CCD(1) | 144,000 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        318.52,
+        554.0,
+        330.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "e_80ccd_1b_additional_nps_0",
+      "raw_label": "e_80ccd_1b_additional_nps_0",
+      "raw_source_text": "(e) | 80CCD(1B) - additional NPS | 0 | 0 [page 2]",
+      "normalized_value": "(e) | 80CCD(1B) - additional NPS | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        338.52,
+        554.0,
+        350.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "f_80ccd_2_employer_pension_contribution_0",
+      "raw_label": "f_80ccd_2_employer_pension_contribution_0",
+      "raw_source_text": "(f) | 80CCD(2) - employer pension contribution | 0 | 0 [page 2]",
+      "normalized_value": "(f) | 80CCD(2) - employer pension contribution | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        358.52,
+        554.0,
+        370.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "g_80d_health_insurance_0",
+      "raw_label": "g_80d_health_insurance_0",
+      "raw_source_text": "(g) | 80D - health insurance | 0 | 0 [page 2]",
+      "normalized_value": "(g) | 80D - health insurance | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        378.52,
+        554.0,
+        390.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "h_80e_education_loan_interest_0",
+      "raw_label": "h_80e_education_loan_interest_0",
+      "raw_source_text": "(h) | 80E - education loan interest | 0 | 0 [page 2]",
+      "normalized_value": "(h) | 80E - education loan interest | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        398.52,
+        554.0,
+        410.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "i_80cch_employee_test_agnipath_contribution_0",
+      "raw_label": "i_80cch_employee_test_agnipath_contribution_0",
+      "raw_source_text": "(i) | 80CCH - employee TEST Agnipath contribution | 0 | 0 [page 2]",
+      "normalized_value": "(i) | 80CCH - employee TEST Agnipath contribution | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        418.52,
+        554.0,
+        531.12
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "j_80cch_central_government_contribution_0",
+      "raw_label": "j_80cch_central_government_contribution_0",
+      "raw_source_text": "(j) | 80CCH - Central Government contribution | 0 | 0 [page 2]",
+      "normalized_value": "(j) | 80CCH - Central Government contribution | 0 | 0 [page 2]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 2,
+      "bounding_box": [
+        53.0,
+        438.52,
+        554.0,
+        450.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "amount",
+      "raw_label": "amount",
+      "raw_source_text": "amount: amount [page 3]",
+      "normalized_value": "amount: amount [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        416.61,
+        100.56,
+        533.39,
+        114.41
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "k_80g_donations_0_0",
+      "raw_label": "k_80g_donations_0_0",
+      "raw_source_text": "(k) | 80G - donations | 0 | 0 | 0 [page 3]",
+      "normalized_value": "(k) | 80G - donations | 0 | 0 | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        120.52,
+        554.0,
+        132.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "l_80tta_savings_interest_0_0",
+      "raw_label": "l_80tta_savings_interest_0_0",
+      "raw_source_text": "(l) | 80TTA - savings interest | 0 | 0 | 0 [page 3]",
+      "normalized_value": "(l) | 80TTA - savings interest | 0 | 0 | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        140.52,
+        554.0,
+        152.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "m",
+      "raw_label": "m",
+      "raw_source_text": "(m): Other Chapter VI-A provision / section [page 3]",
+      "normalized_value": "(m): Other Chapter VI-A provision / section [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        160.52,
+        228.23,
+        172.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "n_total_of_other_deductions_0_0",
+      "raw_label": "n_total_of_other_deductions_0_0",
+      "raw_source_text": "(n) | Total of other deductions | 0 | 0 | 0 [page 3]",
+      "normalized_value": "(n) | Total of other deductions | 0 | 0 | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        180.52,
+        554.0,
+        192.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "11_aggregate_deductible_chapter_vi_a_amount",
+      "raw_label": "11_aggregate_deductible_chapter_vi_a_amount",
+      "raw_source_text": "11 | Aggregate deductible Chapter VI-A amount | 0 [page 3]",
+      "normalized_value": "11 | Aggregate deductible Chapter VI-A amount | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        228.52,
+        554.0,
+        240.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "12_total_taxable_income_9_11",
+      "raw_label": "12_total_taxable_income_9_11",
+      "raw_source_text": "12 | Total taxable income (9-11) | 1,925,000 [page 3]",
+      "normalized_value": "12 | Total taxable income (9-11) | 1,925,000 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        248.52,
+        554.0,
+        260.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "13_tax_on_total_income",
+      "raw_label": "13_tax_on_total_income",
+      "raw_source_text": "13 | Tax on total income | 185,000 [page 3]",
+      "normalized_value": "13 | Tax on total income | 185,000 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        268.52,
+        554.0,
+        280.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "14_rebate_under_section_87a",
+      "raw_label": "14_rebate_under_section_87a",
+      "raw_source_text": "14 | Rebate under section 87A | 0 [page 3]",
+      "normalized_value": "14 | Rebate under section 87A | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        288.52,
+        554.0,
+        300.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "15_surcharge",
+      "raw_label": "15_surcharge",
+      "raw_source_text": "15 | Surcharge | 0 [page 3]",
+      "normalized_value": "15 | Surcharge | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        308.52,
+        554.0,
+        320.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "16_health_and_education_cess_4",
+      "raw_label": "16_health_and_education_cess_4",
+      "raw_source_text": "16 | Health and education cess @ 4% | 7,400 [page 3]",
+      "normalized_value": "16 | Health and education cess @ 4% | 7,400 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        328.52,
+        554.0,
+        340.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "17_tax_payable",
+      "raw_label": "17_tax_payable",
+      "raw_source_text": "17 | Tax payable | 192,400 [page 3]",
+      "normalized_value": "17 | Tax payable | 192,400 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        348.52,
+        554.0,
+        360.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "18_relief_under_section_89",
+      "raw_label": "18_relief_under_section_89",
+      "raw_source_text": "18 | Relief under section 89 | 0 [page 3]",
+      "normalized_value": "18 | Relief under section 89 | 0 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        368.52,
+        554.0,
+        380.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "19_net_tax_payable",
+      "raw_label": "19_net_tax_payable",
+      "raw_source_text": "19 | Net tax payable | 192,400 [page 3]",
+      "normalized_value": "19 | Net tax payable | 192,400 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        388.52,
+        554.0,
+        400.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "place",
+      "raw_label": "place",
+      "raw_source_text": "Place: Pune (test) [page 3]",
+      "normalized_value": "Place: Pune (test) [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        440.52,
+        231.74,
+        452.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "date",
+      "raw_label": "date",
+      "raw_source_text": "Date: 10/06/2026 [page 3]",
+      "normalized_value": "Date: 10/06/2026 [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        460.52,
+        234.0,
+        472.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "responsible_officer",
+      "raw_label": "responsible_officer",
+      "raw_source_text": "Responsible officer: Drawing and Disbursing Officer (fictional) [page 3]",
+      "normalized_value": "Responsible officer: Drawing and Disbursing Officer (fictional) [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        480.52,
+        347.96,
+        492.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    },
+    {
+      "field_key": "signature",
+      "raw_label": "signature",
+      "raw_source_text": "Signature: Not signed - synthetic specimen [page 3]",
+      "normalized_value": "Signature: Not signed - synthetic specimen [page 3]",
+      "document_id": "doc-ZZZGE0001A-form_16-1796658850783-2e9d",
+      "filename": "02_Form_16_Part_B.pdf",
+      "page_number": 3,
+      "bounding_box": [
+        53.0,
+        500.52,
+        308.49,
+        512.53
+      ],
+      "table_row": null,
+      "worksheet_cell": null,
+      "extraction_method": "PYMUPDF_PDFPLUMBER",
+      "parser_version": "2.0.0-phase2",
+      "processing_status": "COORDINATE_VERIFIED"
+    }
+  ],
+  "conflicts": [],
+  "ca_corrections": {},
+  "monetary_totals_paise": {
+    "part_a.total_tax_deducted": 0,
+    "part_a.total_tax_deposited": 0,
+    "part_b.salary_us_17_1": 200000000,
+    "part_b.perquisites_us_17_2": 0,
+    "part_b.profits_in_lieu_us_17_3": 0,
+    "part_b.gross_salary": 200000000,
+    "part_b.standard_deduction_us_16ia": 7500000,
+    "part_b.professional_tax_us_16iii": 0,
+    "part_b.income_chargeable_under_salaries": 192500000,
+    "part_b.total_chapter_via": 0,
+    "part_b.total_taxable_income": 192500000,
+    "part_b.net_tax_payable": 19240000
+  }
+}

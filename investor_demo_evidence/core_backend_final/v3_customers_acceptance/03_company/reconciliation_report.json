@@ -1,0 +1,4552 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-comp-22e04d",
+  "case_id": "case-cli-v3-comp-22e04d-202627-9a395f",
+  "assessment_year": "2026-27",
+  "reconciliation": {
+    "client_id": "cli-v3-comp-22e04d",
+    "case_id": "case-cli-v3-comp-22e04d-202627-9a395f",
+    "client_pan": "AAACA0003C",
+    "client_name": "Apex Technologies Demo Pvt Ltd",
+    "assessment_year": "2026-27",
+    "rows": [
+      {
+        "id": "row-tds-194j",
+        "category": "Professional Receipts",
+        "field_label": "TDS u/s 194J (Professional / Clinic Fees)",
+        "source_a_label": null,
+        "source_b_label": null,
+        "source_a_value": 865000.0,
+        "source_b_value": 865000.0,
+        "form_16_value": 865000.0,
+        "form_26as_value": 865000.0,
+        "ais_value": null,
+        "variance": 0.0,
+        "signed_difference": null,
+        "absolute_difference": null,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 143(1)(a)(iv) - Disallowance of TDS credit in excess of Form 26AS",
+        "explanation": "Section 194J TDS certificate matches TRACES Form 26AS & AIS.",
+        "simple_explanation": "TDS u/s 194J (Professional / Clinic Fees) matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "taxes_paid.tds_non_salary",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 865000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "tds_payment_information_deductor_reports_8_650_0",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              280.4,
+              555.0,
+              291.39
+            ],
+            "raw_text": "TDS payment information | Deductor reports | 8,650,000.00 | 8,650,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P01.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P02.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P03.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P04.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P05.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P06.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P07.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P08.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P09.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P10.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P11.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P12.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S01.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S02.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S03.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S04.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S05.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S06.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S07.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S08.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S09.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S10.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 70,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S11.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 80,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S12.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS02.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS02.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS03.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS03.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS04.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS04.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS05 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS05.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS05 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS05.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS06 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS06.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS06 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS06.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS07 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS07.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS07 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS07.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS08 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS08.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS08 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS08.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS09 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS09.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS09 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS09.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS10 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS10.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS10 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS10.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS11 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS11.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS11 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS11.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.23,
+              149.39
+            ],
+            "raw_text": "Reference: AX-TDS12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS12.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.23,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-TDS12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-TDS12.pdf"
+          },
+          {
+            "field_name": "vendor_tds_payable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              242.4,
+              555.0,
+              253.39
+            ],
+            "raw_text": "Vendor TDS payable: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_initial.pdf"
+          },
+          {
+            "field_name": "customer_tds_receivable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              353.4,
+              555.0,
+              364.39
+            ],
+            "raw_text": "Customer TDS receivable: 850,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_initial.pdf"
+          },
+          {
+            "field_name": "Quarter Q1 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Quarter Q2 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Quarter Q3 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Quarter Q4 TDS",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "235000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "235,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "Non-Salary TDS (194J)",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              569.4,
+              297.03,
+              580.39
+            ],
+            "raw_text": "865,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tds_credit_claimed",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              569.4,
+              285.91,
+              580.39
+            ],
+            "raw_text": "total_tds_credit_claimed: 865,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-04-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              269.4,
+              555.0,
+              280.39
+            ],
+            "raw_text": "2025-04-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-05-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              289.4,
+              555.0,
+              300.39
+            ],
+            "raw_text": "2025-05-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-06-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              309.4,
+              555.0,
+              320.39
+            ],
+            "raw_text": "2025-06-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-07-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              329.4,
+              555.0,
+              340.39
+            ],
+            "raw_text": "2025-07-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-08-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              349.4,
+              555.0,
+              360.39
+            ],
+            "raw_text": "2025-08-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-09-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              369.4,
+              555.0,
+              380.39
+            ],
+            "raw_text": "2025-09-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-10-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              389.4,
+              555.0,
+              400.39
+            ],
+            "raw_text": "2025-10-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-11-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              409.4,
+              555.0,
+              420.39
+            ],
+            "raw_text": "2025-11-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2025-12-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              429.4,
+              555.0,
+              440.39
+            ],
+            "raw_text": "2025-12-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2026-01-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              449.4,
+              555.0,
+              460.39
+            ],
+            "raw_text": "2026-01-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2026-02-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              469.4,
+              555.0,
+              480.39
+            ],
+            "raw_text": "2026-02-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2026-03-08",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              489.4,
+              555.0,
+              500.39
+            ],
+            "raw_text": "2026-03-08: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_2026-03-28",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              509.4,
+              555.0,
+              520.39
+            ],
+            "raw_text": "2026-03-28: Paid=Example Industrial Projects Ltd, TDS=194J",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tds_deducted",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              569.4,
+              297.03,
+              580.39
+            ],
+            "raw_text": "Total TDS deducted: 865,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "tds_payment_information_8_650_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              555.0,
+              149.39
+            ],
+            "raw_text": "TDS payment information | 8,650,000.00 | 8,650,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "settlement",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              278.4,
+              444.62,
+              289.39
+            ],
+            "raw_text": "Settlement: Unpaid at 31 March; customer withheld TDS at credit [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S13.pdf"
+          },
+          {
+            "field_name": "tds_withheld_separately",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              500.4,
+              292.58,
+              511.39
+            ],
+            "raw_text": "TDS withheld separately: 15,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S13.pdf"
+          },
+          {
+            "field_name": "vendor_tds_payable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              242.4,
+              555.0,
+              253.39
+            ],
+            "raw_text": "Vendor TDS payable: 50,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_corrected.pdf"
+          },
+          {
+            "field_name": "customer_tds_receivable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              353.4,
+              555.0,
+              364.39
+            ],
+            "raw_text": "Customer TDS receivable: 865,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_corrected.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "form_16_original": 865000.0,
+          "form_26as_original": 865000.0,
+          "ais_original": null
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-AAACA0003C-other_proof-1796661680732-f9e6",
+          "doc-AAACA0003C-ais-1796661680936-81b7",
+          "doc-AAACA0003C-other_proof-1796661681116-a5ac",
+          "doc-AAACA0003C-other_proof-1796661681250-db5e",
+          "doc-AAACA0003C-other_proof-1796661681415-9377",
+          "doc-AAACA0003C-other_proof-1796661681557-e788",
+          "doc-AAACA0003C-other_proof-1796661681714-f245",
+          "doc-AAACA0003C-other_proof-1796661681853-39a6",
+          "doc-AAACA0003C-other_proof-1796661681996-fec8",
+          "doc-AAACA0003C-other_proof-1796661682149-17bf",
+          "doc-AAACA0003C-other_proof-1796661682331-3531",
+          "doc-AAACA0003C-other_proof-1796661682471-f55e",
+          "doc-AAACA0003C-other_proof-1796661682663-1d4f",
+          "doc-AAACA0003C-other_proof-1796661682845-140a",
+          "doc-AAACA0003C-other_proof-1796661683020-ad30",
+          "doc-AAACA0003C-other_proof-1796661683189-e981",
+          "doc-AAACA0003C-other_proof-1796661683360-7867",
+          "doc-AAACA0003C-other_proof-1796661683549-21d2",
+          "doc-AAACA0003C-other_proof-1796661683772-f558",
+          "doc-AAACA0003C-other_proof-1796661683990-e2b1",
+          "doc-AAACA0003C-other_proof-1796661684209-c6da",
+          "doc-AAACA0003C-other_proof-1796661684381-3b54",
+          "doc-AAACA0003C-other_proof-1796661684569-94a7",
+          "doc-AAACA0003C-other_proof-1796661684769-4014",
+          "doc-AAACA0003C-other_proof-1796661684962-891d",
+          "doc-AAACA0003C-other_proof-1796661685168-2682",
+          "doc-AAACA0003C-other_proof-1796661685358-5dfd",
+          "doc-AAACA0003C-other_proof-1796661685550-fc7b",
+          "doc-AAACA0003C-other_proof-1796661685773-8f70",
+          "doc-AAACA0003C-other_proof-1796661686013-a40d",
+          "doc-AAACA0003C-other_proof-1796661686196-c74b",
+          "doc-AAACA0003C-other_proof-1796661686398-386a",
+          "doc-AAACA0003C-other_proof-1796661686619-ba49",
+          "doc-AAACA0003C-other_proof-1796661686811-5f95",
+          "doc-AAACA0003C-other_proof-1796661687175-e013",
+          "doc-AAACA0003C-other_proof-1796661687352-08e1",
+          "doc-AAACA0003C-other_proof-1796661687553-dbcd",
+          "doc-AAACA0003C-other_proof-1796661687755-a5ed",
+          "doc-AAACA0003C-other_proof-1796661687912-b7b5",
+          "doc-AAACA0003C-other_proof-1796661688073-f5d2",
+          "doc-AAACA0003C-other_proof-1796661688273-843a",
+          "doc-AAACA0003C-other_proof-1796661688430-39ae",
+          "doc-AAACA0003C-other_proof-1796661688617-0fca",
+          "doc-AAACA0003C-other_proof-1796661688789-aa7e",
+          "doc-AAACA0003C-other_proof-1796661688967-b01d",
+          "doc-AAACA0003C-other_proof-1796661689147-ac0f",
+          "doc-AAACA0003C-other_proof-1796661689341-3fbc",
+          "doc-AAACA0003C-other_proof-1796661689514-9982",
+          "doc-AAACA0003C-other_proof-1796661689720-5563",
+          "doc-AAACA0003C-other_proof-1796661689913-57af",
+          "doc-AAACA0003C-other_proof-1796661690096-36d8",
+          "doc-AAACA0003C-other_proof-1796661690297-1c05",
+          "doc-AAACA0003C-other_proof-1796661690461-c52b",
+          "doc-AAACA0003C-other_proof-1796661690657-f0bf",
+          "doc-AAACA0003C-other_proof-1796661690848-44e8",
+          "doc-AAACA0003C-other_proof-1796661690999-59dd",
+          "doc-AAACA0003C-other_proof-1796661691179-8b81",
+          "doc-AAACA0003C-other_proof-1796661691340-9e84",
+          "doc-AAACA0003C-other_proof-1796661691530-14ca",
+          "doc-AAACA0003C-other_proof-1796661691693-b234",
+          "doc-AAACA0003C-business_record-1796661691880-8895",
+          "doc-AAACA0003C-bank_statement-1796661692294-2f76",
+          "doc-AAACA0003C-other_proof-1796661692818-e0f1",
+          "doc-AAACA0003C-other_proof-1796661693052-ad95",
+          "doc-AAACA0003C-other_proof-1796661693291-fbb5",
+          "doc-AAACA0003C-other_proof-1796661693712-6e43",
+          "doc-AAACA0003C-form_26as-1796661693996-85e7",
+          "doc-AAACA0003C-business_record-1796661694304-459e",
+          "doc-AAACA0003C-business_record-1796661694492-5bbf",
+          "doc-AAACA0003C-other_proof-1796661694680-c3cf",
+          "doc-AAACA0003C-business_record-1796661694853-88b6",
+          "doc-AAACA0003C-tis-1796661695055-04e2",
+          "doc-AAACA0003C-other_proof-1796661695239-05c8",
+          "doc-AAACA0003C-business_record-1796661695452-0db3",
+          "doc-AAACA0003C-business_record-1796661695655-004f"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-shop-bank-credits",
+        "category": "Bank Credit Classification",
+        "field_label": "Bank credits vs sales",
+        "source_a_label": "Sales Register / P&L Turnover",
+        "source_b_label": "Total Bank Credits",
+        "source_a_value": 8650000.0,
+        "source_b_value": 9180000.0,
+        "form_16_value": 8650000.0,
+        "form_26as_value": 9180000.0,
+        "ais_value": null,
+        "variance": 530000.0,
+        "signed_difference": 530000.0,
+        "absolute_difference": 530000.0,
+        "match_status": "MISMATCH_VARIANCE",
+        "notice_risk": "MEDIUM",
+        "statutory_rule": "Bank Credits vs Business Turnover Segregation (Non-Revenue Financing Loan & Personal Interest)",
+        "explanation": "Total bank credits (\u20b99,180,000.00) exceed sales turnover (\u20b98,650,000.00) by \u20b9530,000.00. Classify \u20b90 loan and \u20b90 interest separately; NOT missing shop sales.",
+        "simple_explanation": "A variance of \u20b9530,000.00 was found in 'Bank credits vs sales'. Confirm the right figure so we can prevent a Section 143(1) notice.",
+        "suggested_clarification_prompt": "Please confirm the correct figure or upload a supporting statement for 'Bank credits vs sales' (variance \u20b9530,000.00).",
+        "suggested_field_path": "business_profession.gross_turnover",
+        "recommended_action": "CLASSIFY_TRANSACTION",
+        "is_resolved": false,
+        "resolved_value": 8650000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "Total credits",
+            "page_number": 3,
+            "bounding_box": [
+              257.0,
+              186.4,
+              303.7,
+              197.39
+            ],
+            "raw_text": "9,180,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "bank_statement_full_year.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              238.3,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "2,100,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q1.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              238.3,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "2,100,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q2.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "210,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              238.3,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "2,100,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q3.pdf"
+          },
+          {
+            "field_name": "Total TDS Deposited",
+            "page_number": 1,
+            "bounding_box": [
+              379.97,
+              367.4,
+              408.88,
+              378.39
+            ],
+            "raw_text": "235,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "Form 16A Gross Amount Credited",
+            "page_number": 1,
+            "bounding_box": [
+              238.3,
+              367.4,
+              273.88,
+              378.39
+            ],
+            "raw_text": "2,350,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form16a_Q4.pdf"
+          },
+          {
+            "field_name": "total_tds_credit_claimed",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              569.4,
+              285.91,
+              580.39
+            ],
+            "raw_text": "total_tds_credit_claimed: 865,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tax_deposited",
+            "page_number": 1,
+            "bounding_box": [
+              257.0,
+              569.4,
+              285.91,
+              580.39
+            ],
+            "raw_text": "total_tax_deposited: 865,000",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_amount_paid_credited",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              549.4,
+              303.7,
+              560.39
+            ],
+            "raw_text": "Total amount paid / credited: 8,650,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "total_tax_deposited",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              589.4,
+              297.03,
+              600.39
+            ],
+            "raw_text": "Total tax deposited: 865,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "form_26as_initial.pdf"
+          },
+          {
+            "field_name": "input_credit_fixture_assumption",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              462.4,
+              303.7,
+              473.39
+            ],
+            "raw_text": "Input credit (fixture assumption): 1,080,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr3b_monthly_workings.pdf"
+          },
+          {
+            "field_name": "settlement",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              278.4,
+              444.62,
+              289.39
+            ],
+            "raw_text": "Settlement: Unpaid at 31 March; customer withheld TDS at credit [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S13.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "sales": 8650000.0,
+          "bank_credits": 9180000.0,
+          "loan_principal": 0.0,
+          "savings_interest": 0.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-AAACA0003C-other_proof-1796661680732-f9e6",
+          "doc-AAACA0003C-ais-1796661680936-81b7",
+          "doc-AAACA0003C-other_proof-1796661681116-a5ac",
+          "doc-AAACA0003C-other_proof-1796661681250-db5e",
+          "doc-AAACA0003C-other_proof-1796661681415-9377",
+          "doc-AAACA0003C-other_proof-1796661681557-e788",
+          "doc-AAACA0003C-other_proof-1796661681714-f245",
+          "doc-AAACA0003C-other_proof-1796661681853-39a6",
+          "doc-AAACA0003C-other_proof-1796661681996-fec8",
+          "doc-AAACA0003C-other_proof-1796661682149-17bf",
+          "doc-AAACA0003C-other_proof-1796661682331-3531",
+          "doc-AAACA0003C-other_proof-1796661682471-f55e",
+          "doc-AAACA0003C-other_proof-1796661682663-1d4f",
+          "doc-AAACA0003C-other_proof-1796661682845-140a",
+          "doc-AAACA0003C-other_proof-1796661683020-ad30",
+          "doc-AAACA0003C-other_proof-1796661683189-e981",
+          "doc-AAACA0003C-other_proof-1796661683360-7867",
+          "doc-AAACA0003C-other_proof-1796661683549-21d2",
+          "doc-AAACA0003C-other_proof-1796661683772-f558",
+          "doc-AAACA0003C-other_proof-1796661683990-e2b1",
+          "doc-AAACA0003C-other_proof-1796661684209-c6da",
+          "doc-AAACA0003C-other_proof-1796661684381-3b54",
+          "doc-AAACA0003C-other_proof-1796661684569-94a7",
+          "doc-AAACA0003C-other_proof-1796661684769-4014",
+          "doc-AAACA0003C-other_proof-1796661684962-891d",
+          "doc-AAACA0003C-other_proof-1796661685168-2682",
+          "doc-AAACA0003C-other_proof-1796661685358-5dfd",
+          "doc-AAACA0003C-other_proof-1796661685550-fc7b",
+          "doc-AAACA0003C-other_proof-1796661685773-8f70",
+          "doc-AAACA0003C-other_proof-1796661686013-a40d",
+          "doc-AAACA0003C-other_proof-1796661686196-c74b",
+          "doc-AAACA0003C-other_proof-1796661686398-386a",
+          "doc-AAACA0003C-other_proof-1796661686619-ba49",
+          "doc-AAACA0003C-other_proof-1796661686811-5f95",
+          "doc-AAACA0003C-other_proof-1796661687175-e013",
+          "doc-AAACA0003C-other_proof-1796661687352-08e1",
+          "doc-AAACA0003C-other_proof-1796661687553-dbcd",
+          "doc-AAACA0003C-other_proof-1796661687755-a5ed",
+          "doc-AAACA0003C-other_proof-1796661687912-b7b5",
+          "doc-AAACA0003C-other_proof-1796661688073-f5d2",
+          "doc-AAACA0003C-other_proof-1796661688273-843a",
+          "doc-AAACA0003C-other_proof-1796661688430-39ae",
+          "doc-AAACA0003C-other_proof-1796661688617-0fca",
+          "doc-AAACA0003C-other_proof-1796661688789-aa7e",
+          "doc-AAACA0003C-other_proof-1796661688967-b01d",
+          "doc-AAACA0003C-other_proof-1796661689147-ac0f",
+          "doc-AAACA0003C-other_proof-1796661689341-3fbc",
+          "doc-AAACA0003C-other_proof-1796661689514-9982",
+          "doc-AAACA0003C-other_proof-1796661689720-5563",
+          "doc-AAACA0003C-other_proof-1796661689913-57af",
+          "doc-AAACA0003C-other_proof-1796661690096-36d8",
+          "doc-AAACA0003C-other_proof-1796661690297-1c05",
+          "doc-AAACA0003C-other_proof-1796661690461-c52b",
+          "doc-AAACA0003C-other_proof-1796661690657-f0bf",
+          "doc-AAACA0003C-other_proof-1796661690848-44e8",
+          "doc-AAACA0003C-other_proof-1796661690999-59dd",
+          "doc-AAACA0003C-other_proof-1796661691179-8b81",
+          "doc-AAACA0003C-other_proof-1796661691340-9e84",
+          "doc-AAACA0003C-other_proof-1796661691530-14ca",
+          "doc-AAACA0003C-other_proof-1796661691693-b234",
+          "doc-AAACA0003C-business_record-1796661691880-8895",
+          "doc-AAACA0003C-bank_statement-1796661692294-2f76",
+          "doc-AAACA0003C-other_proof-1796661692818-e0f1",
+          "doc-AAACA0003C-other_proof-1796661693052-ad95",
+          "doc-AAACA0003C-other_proof-1796661693291-fbb5",
+          "doc-AAACA0003C-other_proof-1796661693712-6e43",
+          "doc-AAACA0003C-form_26as-1796661693996-85e7",
+          "doc-AAACA0003C-business_record-1796661694304-459e",
+          "doc-AAACA0003C-business_record-1796661694492-5bbf",
+          "doc-AAACA0003C-other_proof-1796661694680-c3cf",
+          "doc-AAACA0003C-business_record-1796661694853-88b6",
+          "doc-AAACA0003C-tis-1796661695055-04e2",
+          "doc-AAACA0003C-other_proof-1796661695239-05c8",
+          "doc-AAACA0003C-business_record-1796661695452-0db3",
+          "doc-AAACA0003C-business_record-1796661695655-004f"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": "Loan Principal Excluded (\u20b90) + Interest (\u20b90)",
+        "discrepancy_category": "Non-income transaction",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-company-revenue",
+        "category": "Corporate Revenue & GST",
+        "field_label": "Revenue reconciliation",
+        "source_a_label": "Draft Company P&L (Revenue)",
+        "source_b_label": "GST Outward Supplies & Invoice Register",
+        "source_a_value": 8650000.0,
+        "source_b_value": 8650000.0,
+        "form_16_value": 8650000.0,
+        "form_26as_value": 8650000.0,
+        "ais_value": null,
+        "variance": 0.0,
+        "signed_difference": 0.0,
+        "absolute_difference": 0.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 145 Revenue Recognition & GSTR-1 / Book Sales Reconciliation",
+        "explanation": "Book revenue aligns cleanly with GST taxable supplies and invoice register.",
+        "simple_explanation": "Revenue reconciliation matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "business_profession.gross_turnover",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 8650000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST02.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST02 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST02.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST02.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST03.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST03 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST03.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST03.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST04.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST04 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST04.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST04.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST05 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST05.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST05 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST05.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST05.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST06 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST06.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST06 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST06.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST06.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST07 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST07.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST07 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST07.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST07.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST08 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST08.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST08 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST08.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST08.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST09 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST09.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST09 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST09.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST09.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST10 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST10.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST10 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST10.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST10.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST11 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST11.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST11 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST11.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST11.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              295.68,
+              149.39
+            ],
+            "raw_text": "Reference: AX-GST12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST12.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              295.68,
+              249.39
+            ],
+            "raw_text": "Bank reference: AX-GST12 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST12.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gst_payment_working_receipt",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GST payment working receipt: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-GST12.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P01.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P01.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P02.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P02.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P03.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P03.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P04.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P04.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P05.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P05.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P06.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P06.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P07.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P07.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P08.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P08.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P09.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P09.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P10.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P10.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P11.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P11.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P12.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 45,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-P12.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S01.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S01.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S02.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S02.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S03.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S03.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S04.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S04.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S05.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S05.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S06.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S06.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S07.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S07.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S08.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S08.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S09.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S09.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S10.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S10.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S11.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 63,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S11.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 72,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S12.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 72,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S12.pdf"
+          },
+          {
+            "field_name": "gst_payable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              222.4,
+              555.0,
+              233.39
+            ],
+            "raw_text": "GST payable: 54,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_initial.pdf"
+          },
+          {
+            "field_name": "total_output_gst",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              462.4,
+              303.7,
+              473.39
+            ],
+            "raw_text": "Total output GST: 1,557,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr1_outward_supplies.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gstr_1_outward_supplies_working_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GSTR-1 - outward supplies working specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr1_outward_supplies.pdf"
+          },
+          {
+            "field_name": "output_gst",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              442.4,
+              303.7,
+              453.39
+            ],
+            "raw_text": "Output GST: 1,557,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr3b_monthly_workings.pdf"
+          },
+          {
+            "field_name": "net_gst_liability",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              482.4,
+              297.03,
+              493.39
+            ],
+            "raw_text": "Net GST liability: 477,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr3b_monthly_workings.pdf"
+          },
+          {
+            "field_name": "closing_gst_payable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              522.4,
+              292.58,
+              533.39
+            ],
+            "raw_text": "Closing GST payable: 81,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr3b_monthly_workings.pdf"
+          },
+          {
+            "field_name": "03_company_fy_2025_26_ay_2026_27_gstr_3b_monthly_liability_and_itc_working_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "03_company | FY 2025-26 | AY 2026-27 | GSTR-3B - monthly liability and ITC working specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "gstr3b_monthly_workings.pdf"
+          },
+          {
+            "field_name": "revenue_from_operations",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              156.4,
+              555.0,
+              167.39
+            ],
+            "raw_text": "Revenue from operations: 8,500,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "profit_loss_initial.pdf"
+          },
+          {
+            "field_name": "cgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              440.4,
+              292.58,
+              451.39
+            ],
+            "raw_text": "CGST (9%): 13,500.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S13.pdf"
+          },
+          {
+            "field_name": "sgst_9",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              460.4,
+              292.58,
+              471.39
+            ],
+            "raw_text": "SGST (9%): 13,500.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "AX-S13.pdf"
+          },
+          {
+            "field_name": "gst_payable",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              222.4,
+              555.0,
+              233.39
+            ],
+            "raw_text": "GST payable: 81,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "balance_sheet_corrected.pdf"
+          },
+          {
+            "field_name": "revenue_from_operations",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              156.4,
+              555.0,
+              167.39
+            ],
+            "raw_text": "Revenue from operations: 8,650,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "profit_loss_corrected.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "book_revenue": 8650000.0,
+          "gst_taxable_supplies": 8650000.0,
+          "unposted_invoice": null
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-AAACA0003C-other_proof-1796661680732-f9e6",
+          "doc-AAACA0003C-ais-1796661680936-81b7",
+          "doc-AAACA0003C-other_proof-1796661681116-a5ac",
+          "doc-AAACA0003C-other_proof-1796661681250-db5e",
+          "doc-AAACA0003C-other_proof-1796661681415-9377",
+          "doc-AAACA0003C-other_proof-1796661681557-e788",
+          "doc-AAACA0003C-other_proof-1796661681714-f245",
+          "doc-AAACA0003C-other_proof-1796661681853-39a6",
+          "doc-AAACA0003C-other_proof-1796661681996-fec8",
+          "doc-AAACA0003C-other_proof-1796661682149-17bf",
+          "doc-AAACA0003C-other_proof-1796661682331-3531",
+          "doc-AAACA0003C-other_proof-1796661682471-f55e",
+          "doc-AAACA0003C-other_proof-1796661682663-1d4f",
+          "doc-AAACA0003C-other_proof-1796661682845-140a",
+          "doc-AAACA0003C-other_proof-1796661683020-ad30",
+          "doc-AAACA0003C-other_proof-1796661683189-e981",
+          "doc-AAACA0003C-other_proof-1796661683360-7867",
+          "doc-AAACA0003C-other_proof-1796661683549-21d2",
+          "doc-AAACA0003C-other_proof-1796661683772-f558",
+          "doc-AAACA0003C-other_proof-1796661683990-e2b1",
+          "doc-AAACA0003C-other_proof-1796661684209-c6da",
+          "doc-AAACA0003C-other_proof-1796661684381-3b54",
+          "doc-AAACA0003C-other_proof-1796661684569-94a7",
+          "doc-AAACA0003C-other_proof-1796661684769-4014",
+          "doc-AAACA0003C-other_proof-1796661684962-891d",
+          "doc-AAACA0003C-other_proof-1796661685168-2682",
+          "doc-AAACA0003C-other_proof-1796661685358-5dfd",
+          "doc-AAACA0003C-other_proof-1796661685550-fc7b",
+          "doc-AAACA0003C-other_proof-1796661685773-8f70",
+          "doc-AAACA0003C-other_proof-1796661686013-a40d",
+          "doc-AAACA0003C-other_proof-1796661686196-c74b",
+          "doc-AAACA0003C-other_proof-1796661686398-386a",
+          "doc-AAACA0003C-other_proof-1796661686619-ba49",
+          "doc-AAACA0003C-other_proof-1796661686811-5f95",
+          "doc-AAACA0003C-other_proof-1796661687175-e013",
+          "doc-AAACA0003C-other_proof-1796661687352-08e1",
+          "doc-AAACA0003C-other_proof-1796661687553-dbcd",
+          "doc-AAACA0003C-other_proof-1796661687755-a5ed",
+          "doc-AAACA0003C-other_proof-1796661687912-b7b5",
+          "doc-AAACA0003C-other_proof-1796661688073-f5d2",
+          "doc-AAACA0003C-other_proof-1796661688273-843a",
+          "doc-AAACA0003C-other_proof-1796661688430-39ae",
+          "doc-AAACA0003C-other_proof-1796661688617-0fca",
+          "doc-AAACA0003C-other_proof-1796661688789-aa7e",
+          "doc-AAACA0003C-other_proof-1796661688967-b01d",
+          "doc-AAACA0003C-other_proof-1796661689147-ac0f",
+          "doc-AAACA0003C-other_proof-1796661689341-3fbc",
+          "doc-AAACA0003C-other_proof-1796661689514-9982",
+          "doc-AAACA0003C-other_proof-1796661689720-5563",
+          "doc-AAACA0003C-other_proof-1796661689913-57af",
+          "doc-AAACA0003C-other_proof-1796661690096-36d8",
+          "doc-AAACA0003C-other_proof-1796661690297-1c05",
+          "doc-AAACA0003C-other_proof-1796661690461-c52b",
+          "doc-AAACA0003C-other_proof-1796661690657-f0bf",
+          "doc-AAACA0003C-other_proof-1796661690848-44e8",
+          "doc-AAACA0003C-other_proof-1796661690999-59dd",
+          "doc-AAACA0003C-other_proof-1796661691179-8b81",
+          "doc-AAACA0003C-other_proof-1796661691340-9e84",
+          "doc-AAACA0003C-other_proof-1796661691530-14ca",
+          "doc-AAACA0003C-other_proof-1796661691693-b234",
+          "doc-AAACA0003C-business_record-1796661691880-8895",
+          "doc-AAACA0003C-bank_statement-1796661692294-2f76",
+          "doc-AAACA0003C-other_proof-1796661692818-e0f1",
+          "doc-AAACA0003C-other_proof-1796661693052-ad95",
+          "doc-AAACA0003C-other_proof-1796661693291-fbb5",
+          "doc-AAACA0003C-other_proof-1796661693712-6e43",
+          "doc-AAACA0003C-form_26as-1796661693996-85e7",
+          "doc-AAACA0003C-business_record-1796661694304-459e",
+          "doc-AAACA0003C-business_record-1796661694492-5bbf",
+          "doc-AAACA0003C-other_proof-1796661694680-c3cf",
+          "doc-AAACA0003C-business_record-1796661694853-88b6",
+          "doc-AAACA0003C-tis-1796661695055-04e2",
+          "doc-AAACA0003C-other_proof-1796661695239-05c8",
+          "doc-AAACA0003C-business_record-1796661695452-0db3",
+          "doc-AAACA0003C-business_record-1796661695655-004f"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      }
+    ],
+    "total_items": 3,
+    "total_discrepancies": 1,
+    "high_risk_count": 0,
+    "all_reconciled": false,
+    "reconciled_at": "2026-12-07T16:42:18.431290+00:00",
+    "ca_reviewer_name": "CA V3 Partner (CA_PARTNER)",
+    "data_source": "BACKEND_EXTRACTED_DOCS",
+    "source_documents": [
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661680732-f9e6",
+        "filename": "01_client_intake.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-ais-1796661680936-81b7",
+        "filename": "ais.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "AIS",
+        "document_subtype": "AIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681116-a5ac",
+        "filename": "AX-GST02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681250-db5e",
+        "filename": "AX-GST03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681415-9377",
+        "filename": "AX-GST04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681557-e788",
+        "filename": "AX-GST05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681714-f245",
+        "filename": "AX-GST06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681853-39a6",
+        "filename": "AX-GST07.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661681996-fec8",
+        "filename": "AX-GST08.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661682149-17bf",
+        "filename": "AX-GST09.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661682331-3531",
+        "filename": "AX-GST10.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661682471-f55e",
+        "filename": "AX-GST11.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661682663-1d4f",
+        "filename": "AX-GST12.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "GST_PAYMENT_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661682845-140a",
+        "filename": "AX-P01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683020-ad30",
+        "filename": "AX-P02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683189-e981",
+        "filename": "AX-P03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683360-7867",
+        "filename": "AX-P04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683549-21d2",
+        "filename": "AX-P05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683772-f558",
+        "filename": "AX-P06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661683990-e2b1",
+        "filename": "AX-P07.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661684209-c6da",
+        "filename": "AX-P08.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661684381-3b54",
+        "filename": "AX-P09.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661684569-94a7",
+        "filename": "AX-P10.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661684769-4014",
+        "filename": "AX-P11.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661684962-891d",
+        "filename": "AX-P12.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PURCHASE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661685168-2682",
+        "filename": "AX-S01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661685358-5dfd",
+        "filename": "AX-S02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661685550-fc7b",
+        "filename": "AX-S03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661685773-8f70",
+        "filename": "AX-S04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661686013-a40d",
+        "filename": "AX-S05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661686196-c74b",
+        "filename": "AX-S06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661686398-386a",
+        "filename": "AX-S07.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661686619-ba49",
+        "filename": "AX-S08.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661686811-5f95",
+        "filename": "AX-S09.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661687175-e013",
+        "filename": "AX-S10.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661687352-08e1",
+        "filename": "AX-S11.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661687553-dbcd",
+        "filename": "AX-S12.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661687755-a5ed",
+        "filename": "AX-TDS02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661687912-b7b5",
+        "filename": "AX-TDS03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688073-f5d2",
+        "filename": "AX-TDS04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688273-843a",
+        "filename": "AX-TDS05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688430-39ae",
+        "filename": "AX-TDS06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688617-0fca",
+        "filename": "AX-TDS07.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688789-aa7e",
+        "filename": "AX-TDS08.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661688967-b01d",
+        "filename": "AX-TDS09.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661689147-ac0f",
+        "filename": "AX-TDS10.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661689341-3fbc",
+        "filename": "AX-TDS11.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661689514-9982",
+        "filename": "AX-TDS12.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "VENDOR_TDS_REMITTANCE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661689720-5563",
+        "filename": "AX-W01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661689913-57af",
+        "filename": "AX-W02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690096-36d8",
+        "filename": "AX-W03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690297-1c05",
+        "filename": "AX-W04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690461-c52b",
+        "filename": "AX-W05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690657-f0bf",
+        "filename": "AX-W06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690848-44e8",
+        "filename": "AX-W07.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661690999-59dd",
+        "filename": "AX-W08.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661691179-8b81",
+        "filename": "AX-W09.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661691340-9e84",
+        "filename": "AX-W10.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661691530-14ca",
+        "filename": "AX-W11.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661691693-b234",
+        "filename": "AX-W12.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661691880-8895",
+        "filename": "balance_sheet_initial.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "BALANCE_SHEET",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-bank_statement-1796661692294-2f76",
+        "filename": "bank_statement_full_year.pdf",
+        "category": "BANK_STATEMENT",
+        "raw_category": "BANK_STATEMENT",
+        "document_subtype": "BANK_STATEMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661692818-e0f1",
+        "filename": "form16a_Q1.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661693052-ad95",
+        "filename": "form16a_Q2.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661693291-fbb5",
+        "filename": "form16a_Q3.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661693712-6e43",
+        "filename": "form16a_Q4.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FORM_16A",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-form_26as-1796661693996-85e7",
+        "filename": "form_26as_initial.pdf",
+        "category": "FORM_26AS",
+        "raw_category": "FORM_26AS",
+        "document_subtype": "FORM_26AS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661694304-459e",
+        "filename": "gstr1_outward_supplies.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "GSTR_1_OUTWARD",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661694492-5bbf",
+        "filename": "gstr3b_monthly_workings.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "GSTR_3B_SUMMARY",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661694680-c3cf",
+        "filename": "opening_capital_record.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "OPENING_CAPITAL_RECORD",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661694853-88b6",
+        "filename": "profit_loss_initial.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "PROFIT_LOSS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-tis-1796661695055-04e2",
+        "filename": "tis.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "TIS",
+        "document_subtype": "TIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-other_proof-1796661695239-05c8",
+        "filename": "AX-S13.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "PROFESSIONAL_FEE_INVOICE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661695452-0db3",
+        "filename": "balance_sheet_corrected.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "BALANCE_SHEET",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-AAACA0003C-business_record-1796661695655-004f",
+        "filename": "profit_loss_corrected.pdf",
+        "category": "BUSINESS_RECORD",
+        "raw_category": "BUSINESS_RECORD",
+        "document_subtype": "PROFIT_LOSS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      }
+    ],
+    "validation_summary": {
+      "total_docs": 75,
+      "parsed_docs": 75,
+      "core_parsed_docs": 75,
+      "verified_docs": 75,
+      "pending_review_docs": 0,
+      "applied_corrections_count": 0,
+      "unverified_correction_fields": 0,
+      "has_validated_data": true,
+      "duplicate_count": 0
+    }
+  }
+}

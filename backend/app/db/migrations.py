@@ -433,6 +433,78 @@ def _migration_010_fix_sqlite_taxpayer_pan_index(engine: Engine) -> None:
                 print(f"[Migration] Note updating taxpayer_profiles index: {exc}")
 
 
+def _migration_011_phase1_local_storage_and_versions(engine: Engine) -> None:
+    """Adds customer/case storage folder links, document versioning columns, and local artifact tables."""
+    _add_missing_columns(
+        engine,
+        "taxpayer_profiles",
+        [
+            ("storage_folder_slug", "VARCHAR(192)"),
+            ("storage_folder_path", "VARCHAR(512)"),
+        ],
+    )
+    _add_missing_columns(
+        engine,
+        "tax_cases",
+        [
+            ("storage_case_path", "VARCHAR(512)"),
+        ],
+    )
+    _add_missing_columns(
+        engine,
+        "uploaded_documents",
+        [
+            ("original_filename", "VARCHAR(256)"),
+            ("version_number", "INTEGER DEFAULT 1"),
+            ("parent_document_id", "VARCHAR(64)"),
+            ("is_latest_version", "BOOLEAN DEFAULT 1"),
+            ("is_duplicate", "BOOLEAN DEFAULT 0"),
+            ("duplicate_of_doc_id", "VARCHAR(64)"),
+            ("extracted_json_path", "VARCHAR(512)"),
+        ],
+    )
+    with engine.begin() as conn:
+        for stmt in (
+            "UPDATE uploaded_documents SET original_filename = filename WHERE original_filename IS NULL",
+            "UPDATE uploaded_documents SET version_number = 1 WHERE version_number IS NULL",
+            "UPDATE uploaded_documents SET is_latest_version = 1 WHERE is_latest_version IS NULL",
+            "UPDATE uploaded_documents SET is_duplicate = 0 WHERE is_duplicate IS NULL",
+        ):
+            try:
+                conn.execute(text(stmt))
+            except Exception as exc:
+                print(f"[Migration] Note backfilling uploaded_documents version columns: {exc}")
+
+
+def _migration_012_phase3_artifact_versions(engine: Engine) -> None:
+    """Adds version tracking, review lock, and canonical snapshot columns on generated_artifacts."""
+    _add_missing_columns(
+        engine,
+        "generated_artifacts",
+        [
+            ("version_number", "INTEGER DEFAULT 1"),
+            ("is_latest", "BOOLEAN DEFAULT 1"),
+            ("is_reviewed_snapshot", "BOOLEAN DEFAULT 0"),
+            ("review_locked", "BOOLEAN DEFAULT 0"),
+            ("supersedes_artifact_id", "VARCHAR(64)"),
+            ("canonical_snapshot_version", "INTEGER"),
+            ("canonical_snapshot_hash", "VARCHAR(64)"),
+        ],
+    )
+    with engine.begin() as conn:
+        for stmt in (
+            "UPDATE generated_artifacts SET version_number = 1 WHERE version_number IS NULL",
+            "UPDATE generated_artifacts SET is_latest = 1 WHERE is_latest IS NULL",
+            "UPDATE generated_artifacts SET is_reviewed_snapshot = 0 WHERE is_reviewed_snapshot IS NULL",
+            "UPDATE generated_artifacts SET review_locked = 0 WHERE review_locked IS NULL",
+            "CREATE INDEX IF NOT EXISTS ix_gen_art_firm_client_case ON generated_artifacts (firm_id, client_id, case_id, artifact_type, is_latest)",
+        ):
+            try:
+                conn.execute(text(stmt))
+            except Exception as exc:
+                print(f"[Migration] Note updating generated_artifacts columns: {exc}")
+
+
 MIGRATIONS = [
     ("001_part1_baseline_schema", "Part I schema columns and document provenance backfill", _migration_001_part1_columns),
     ("002_phase1_multi_firm_tenancy", "Multi-firm tenancy, users, tax_cases, case_assignments & invites", _migration_002_phase1_multi_firm_tenancy),
@@ -444,6 +516,8 @@ MIGRATIONS = [
     ("008_normalize_legacy_verified_lifecycle", "Normalize legacy VERIFIED filing lifecycle statuses to VERIFIED_ON_TIME", _migration_008_normalize_legacy_verified_lifecycle),
     ("009_investor_demo_flags", "Synthetic demo isolation flags cleanly separated from real taxpayer workflows", _migration_009_investor_demo_flags),
     ("010_fix_sqlite_taxpayer_pan_index", "Replace legacy global PAN unique index with firm-scoped unique index (firm_id, pan)", _migration_010_fix_sqlite_taxpayer_pan_index),
+    ("011_phase1_local_storage_and_versions", "Phase 01 local storage folder links, document versions, extraction jobs, and artifacts", _migration_011_phase1_local_storage_and_versions),
+    ("012_phase3_artifact_versions", "Phase 03 generated artifact version history, review lock & snapshot provenance", _migration_012_phase3_artifact_versions),
 ]
 
 

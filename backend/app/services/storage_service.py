@@ -42,17 +42,20 @@ from ..db.models import (
     DBClientInvitation,
     DBClientProfile,
     DBDPDPConsent,
+    DBDocumentVersion,
+    DBExtractionJob,
     DBFilingAcknowledgement,
     DBFilingApproval,
     DBFilingLifecycleEvent,
     DBFirm,
+    DBGeneratedArtifact,
     DBReconciliationItem,
     DBTaxCase,
     DBTaxComputation,
     DBUploadedDocument,
     DBUser,
 )
-from ..db.session import Base, get_database_url
+from ..db.session import Base, get_database_url, get_local_data_root
 
 
 DEFAULT_INTERNAL_RETENTION_YEARS = 6
@@ -92,17 +95,26 @@ def _backend_root() -> Path:
     return Path(__file__).resolve().parent.parent.parent
 
 
+def get_data_root() -> Path:
+    """Returns configured CA_BHARAT_DATA_ROOT directory and guarantees core subdirectories exist."""
+    root = get_local_data_root()
+    for sub in ("database", "firms", "backups"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+    return root.resolve()
+
+
 def get_storage_root() -> Path:
     """
-    Returns configured private vault root directory (outside static frontend build paths).
-    Honors STORAGE_ROOT -> CA_BHARAT_STORAGE_DIR -> backend/data/private_vault.
+    Returns configured private customer/document storage root.
+    Honors explicit STORAGE_ROOT / CA_BHARAT_STORAGE_DIR overrides (used by tests & custom mounts),
+    otherwise uses <CA_BHARAT_DATA_ROOT>/firms.
     """
     raw = os.getenv("STORAGE_ROOT") or os.getenv("CA_BHARAT_STORAGE_DIR")
     if raw:
         candidate = Path(raw).expanduser()
         root = candidate if candidate.is_absolute() else (_backend_root() / candidate)
     else:
-        root = _backend_root() / "data" / "private_vault"
+        root = get_data_root() / "firms"
     root.mkdir(parents=True, exist_ok=True)
     return root.resolve()
 
@@ -111,6 +123,8 @@ def get_allowed_read_roots() -> List[Path]:
     app_dir = _backend_root() / "app"
     roots = [
         get_storage_root(),
+        (get_data_root() / "firms").resolve(),
+        (_backend_root() / "data" / "private_vault").resolve(),
         (app_dir / "storage" / "uploads").resolve(),
         (_backend_root() / "data" / "acknowledgements").resolve(),
     ]
@@ -535,8 +549,136 @@ def _atomic_write_bytes(dest_path: Path, payload: bytes) -> None:
         raise
 
 
+def sanitize_customer_name(name: Optional[str]) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", (name or "").strip()).strip("_")
+    return cleaned[:64] or "Taxpayer"
+
+
+def format_ay_folder(assessment_year: Optional[str]) -> str:
+    ay_key = normalize_assessment_year_key(assessment_year)
+    if ay_key:
+        return f"AY_{ay_key.replace('-', '_')}"
+    return "AY_UNSCOPED"
+
+
+_PAN_SHAPE_RE = re.compile(r"[A-Z]{5}[0-9]{4}[A-Z]", re.IGNORECASE)
+_AADHAAR_SHAPE_RE = re.compile(r"\b\d{12}\b")
+
+
+def build_customer_folder_slug(client_id: str, customer_name: Optional[str] = None) -> str:
+    """
+    Builds a unique directory slug `<customer_id>_<sanitized_customer_name>`.
+    Never allows PAN or Aadhaar strings to appear inside directory names.
+    """
+    cid_safe = _sanitize_segment(client_id, f"cust-{uuid.uuid4().hex[:8]}")
+    if _PAN_SHAPE_RE.search(cid_safe) or _AADHAAR_SHAPE_RE.search(cid_safe):
+        # Deterministically replace PAN/Aadhaar-bearing IDs with opaque hash token while staying unique
+        opaque = hashlib.sha256(cid_safe.encode("utf-8")).hexdigest()[:12]
+        cid_safe = f"cust-{opaque}"
+    name_safe = sanitize_customer_name(customer_name) if customer_name else ""
+    if name_safe and not (_PAN_SHAPE_RE.search(name_safe) or _AADHAAR_SHAPE_RE.search(name_safe)):
+        slug = f"{cid_safe}_{name_safe}"
+    else:
+        slug = cid_safe
+    return slug[:160]
+
+
+CUSTOMER_STAGE_FOLDERS: Tuple[str, ...] = (
+    "01_original_documents",
+    "02_extracted_json",
+    "03_extracted_excel",
+    "04_validation",
+    "05_reconciliation",
+    "06_tax_computation",
+    "07_itr_preparation",
+    "08_financial_insights",
+)
+
+BUCKET_STAGE_MAP: Dict[str, str] = {
+    "documents": "01_original_documents",
+    "01_original_documents": "01_original_documents",
+    "extracted_json": "02_extracted_json",
+    "02_extracted_json": "02_extracted_json",
+    "extracted_excel": "03_extracted_excel",
+    "03_extracted_excel": "03_extracted_excel",
+    "validation": "04_validation",
+    "04_validation": "04_validation",
+    "reconciliation": "05_reconciliation",
+    "05_reconciliation": "05_reconciliation",
+    "tax_computation": "06_tax_computation",
+    "06_tax_computation": "06_tax_computation",
+    "itr_preparation": "07_itr_preparation",
+    "07_itr_preparation": "07_itr_preparation",
+    "acknowledgements": "07_itr_preparation",
+    "financial_insights": "08_financial_insights",
+    "08_financial_insights": "08_financial_insights",
+}
+
+
 class PrivateStorageService:
     """Tenant-partitioned atomic binary storage with SHA-256 verification and optional Fernet encryption."""
+
+    @classmethod
+    def resolve_stage_folder(cls, bucket: str) -> str:
+        key = (bucket or "documents").strip().lower()
+        return BUCKET_STAGE_MAP.get(key, _sanitize_segment(bucket, "01_original_documents"))
+
+    @classmethod
+    def ensure_customer_case_directories(
+        cls,
+        *,
+        firm_id: str,
+        client_id: str,
+        customer_name: Optional[str] = None,
+        assessment_year: Optional[str] = None,
+        existing_folder_slug: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        root = get_storage_root()
+        firm_seg = _sanitize_segment(firm_id, "firm")
+        folder_slug = (
+            _sanitize_segment(existing_folder_slug, "")
+            if existing_folder_slug
+            else ""
+        ) or build_customer_folder_slug(client_id, customer_name)
+
+        ay_folder = format_ay_folder(assessment_year)
+        customer_dir = (root / firm_seg / folder_slug).resolve()
+        case_dir = (customer_dir / ay_folder).resolve()
+        if not customer_dir.is_relative_to(root) or not case_dir.is_relative_to(root):
+            raise StorageIntegrityError(400, "Rejected unsafe customer directory outside local storage root.")
+
+        stage_paths: Dict[str, str] = {}
+        for stage in CUSTOMER_STAGE_FOLDERS:
+            s_dir = (case_dir / stage).resolve()
+            s_dir.mkdir(parents=True, exist_ok=True)
+            stage_paths[stage] = str(s_dir)
+
+        return {
+            "folder_slug": folder_slug,
+            "customer_folder_path": str(customer_dir),
+            "case_folder_path": str(case_dir),
+            "ay_folder": ay_folder,
+            "stage_paths": stage_paths,
+        }
+
+    @classmethod
+    def _lookup_customer_folder_slug(
+        cls,
+        firm_seg: str,
+        client_id: str,
+        customer_name: Optional[str] = None,
+        db: Optional[Session] = None,
+        explicit_slug: Optional[str] = None,
+    ) -> str:
+        if explicit_slug:
+            return _sanitize_segment(explicit_slug, build_customer_folder_slug(client_id, customer_name))
+        if db is not None and client_id:
+            cli = db.query(DBClientProfile).filter(DBClientProfile.id == client_id).first()
+            if cli and getattr(cli, "storage_folder_slug", None):
+                return cli.storage_folder_slug
+            if cli and cli.name:
+                return build_customer_folder_slug(cli.id, cli.name)
+        return build_customer_folder_slug(client_id, customer_name)
 
     @classmethod
     def resolve_confined_dest(
@@ -546,14 +688,29 @@ class PrivateStorageService:
         case_id: Optional[str],
         bucket: str,
         prefixed_filename: str,
+        *,
+        assessment_year: Optional[str] = None,
+        customer_name: Optional[str] = None,
+        customer_folder_slug: Optional[str] = None,
+        db: Optional[Session] = None,
     ) -> Path:
         root = get_storage_root()
+        firm_seg = _sanitize_segment(firm_id, "firm")
+        slug = cls._lookup_customer_folder_slug(
+            firm_seg,
+            client_id,
+            customer_name=customer_name,
+            db=db,
+            explicit_slug=customer_folder_slug,
+        )
+        ay_dir = format_ay_folder(assessment_year) if assessment_year else _sanitize_segment(case_id, "AY_UNSCOPED")
+        stage_dir = cls.resolve_stage_folder(bucket)
         target = (
             root
-            / _sanitize_segment(firm_id, "firm")
-            / _sanitize_segment(client_id, "client")
-            / _sanitize_segment(case_id, "unscoped")
-            / _sanitize_segment(bucket, "documents")
+            / firm_seg
+            / slug
+            / ay_dir
+            / stage_dir
             / prefixed_filename
         ).resolve()
         if not target.is_relative_to(root):
@@ -574,6 +731,9 @@ class PrivateStorageService:
         document_category: Optional[str] = None,
         firm_policy: Optional[Dict[str, Any]] = None,
         retention_years: Optional[int] = None,
+        customer_name: Optional[str] = None,
+        customer_folder_slug: Optional[str] = None,
+        db: Optional[Session] = None,
     ) -> Dict[str, Any]:
         if not data:
             raise StorageIntegrityError(400, "Cannot store an empty file.")
@@ -587,6 +747,10 @@ class PrivateStorageService:
             case_id=case_id,
             bucket=bucket,
             prefixed_filename=prefixed,
+            assessment_year=assessment_year,
+            customer_name=customer_name,
+            customer_folder_slug=customer_folder_slug,
+            db=db,
         )
 
         fernet = _get_fernet()
@@ -612,6 +776,47 @@ class PrivateStorageService:
             "retention_until": ret_until,
             "retention_years": ret_years,
             "retention_policy_source": ret_source,
+            "sanitized_filename": clean_name,
+        }
+
+    @classmethod
+    def save_stage_artifact(
+        cls,
+        *,
+        data: bytes,
+        firm_id: str,
+        client_id: str,
+        case_id: Optional[str],
+        stage_folder: str,
+        filename: str,
+        assessment_year: Optional[str] = None,
+        customer_name: Optional[str] = None,
+        customer_folder_slug: Optional[str] = None,
+        db: Optional[Session] = None,
+    ) -> Dict[str, Any]:
+        """Atomically writes deterministic JSON/Excel/Report outputs into customer AY stage folder."""
+        if not data:
+            raise StorageIntegrityError(400, "Cannot write empty stage artifact.")
+        sha256_plain = hashlib.sha256(data).hexdigest()
+        clean_name = sanitize_filename(filename)
+        dest_path = cls.resolve_confined_dest(
+            firm_id=firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            bucket=stage_folder,
+            prefixed_filename=clean_name,
+            assessment_year=assessment_year,
+            customer_name=customer_name,
+            customer_folder_slug=customer_folder_slug,
+            db=db,
+        )
+        _atomic_write_bytes(dest_path, data)
+        return {
+            "storage_path": str(dest_path),
+            "sha256": sha256_plain,
+            "size_bytes": len(data),
+            "stage_folder": cls.resolve_stage_folder(stage_folder),
+            "filename": clean_name,
         }
 
     @classmethod
@@ -773,6 +978,9 @@ class BackupRecoveryService:
         ("case_assignments", DBCaseAssignment, "firm_id"),
         ("client_invitations", DBClientInvitation, "firm_id"),
         ("uploaded_documents", DBUploadedDocument, "firm_id"),
+        ("document_versions", DBDocumentVersion, "firm_id"),
+        ("extraction_jobs", DBExtractionJob, "firm_id"),
+        ("generated_artifacts", DBGeneratedArtifact, "firm_id"),
         ("reconciliation_items", DBReconciliationItem, "firm_id"),
         ("tax_computations", DBTaxComputation, "firm_id"),
         ("dpdp_consents", DBDPDPConsent, "firm_id"),

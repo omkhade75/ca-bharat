@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardList,
+  Copy,
   Download,
   Edit3,
   FileCheck2,
@@ -29,7 +30,8 @@ import {
 } from 'lucide-react'
 import { useApp } from '../../../context/AppContext'
 import apiClient from '../../../services/apiClient'
-import { formatINR } from '../../../utils/formatters'
+import { formatINR, formatRawPortalCopyValue } from '../../../utils/formatters'
+import { triggerBlobDownload } from '../../../utils/downloadHelper'
 import Modal from '../../common/Modal'
 import WorkbenchSourceViewer from './WorkbenchSourceViewer'
 import WorkbenchOfficialFormPanel from './WorkbenchOfficialFormPanel'
@@ -135,12 +137,15 @@ function normalizeFormCode(itrFormLabel) {
 }
 
 export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = null }) {
-  const { activeClientDocs = [] } = useApp() || {}
+  const { activeClientDocs = [], refreshClientArtifacts } = useApp() || {}
   const [workbench, setWorkbench] = useState(null)
   const [showSourcePanel, setShowSourcePanel] = useState(true)
   const [showOfficialPanel, setShowOfficialPanel] = useState(true)
   const [completeFormMode, setCompleteFormMode] = useState(false)
   const [selectedEvidenceField, setSelectedEvidenceField] = useState(null)
+  const [copiedFieldPath, setCopiedFieldPath] = useState(null)
+  const [officialItr1Summary, setOfficialItr1Summary] = useState(null)
+  const [preparingOfficialItr1, setPreparingOfficialItr1] = useState(false)
   const [prepPdfDownloading, setPrepPdfDownloading] = useState(false)
   const [worksheetPdfDownloading, setWorksheetPdfDownloading] = useState(false)
   const [showPrintModal, setShowPrintModal] = useState(false)
@@ -481,18 +486,52 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
     setPrepPdfDownloading(true)
     setError(null)
     try {
-      const res = await apiClient.downloadPreparationPdf(workbench.case_id, selectedFormOverride)
-      const url = URL.createObjectURL(res.blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = res.filename || `CA_ITR_Preparation_Report_${workbench.client_pan}.pdf`
-      link.click()
-      URL.revokeObjectURL(url)
+      const formCode = normalizeFormCode(selectedFormOverride || workbench.selected_itr_form)
+      if (formCode === 'ITR-1' && workbench.client_id) {
+        const res = await apiClient.downloadItr1PreparedPdf(workbench.client_id, workbench.case_id)
+        triggerBlobDownload(res.blob, res.filename || 'ITR_1_Prepared.pdf')
+        refreshClientArtifacts?.(workbench.client_id, workbench.case_id)
+      } else {
+        const res = await apiClient.downloadPreparationPdf(workbench.case_id, selectedFormOverride)
+        triggerBlobDownload(res.blob, res.filename || `CA_ITR_Preparation_Report_${workbench.client_pan}.pdf`)
+      }
     } catch (err) {
       setError(err?.message || 'Failed to generate Final CA ITR Preparation PDF Report.')
     } finally {
       setPrepPdfDownloading(false)
     }
+  }
+
+  const handlePrepareOfficialItr1Package = async () => {
+    if (!workbench?.client_id) return
+    setPreparingOfficialItr1(true)
+    setError(null)
+    setBannerMessage(null)
+    try {
+      const res = await apiClient.prepareOfficialItr1(workbench.client_id, {
+        caseId: workbench.case_id,
+        assessmentYear: workbench.assessment_year,
+      })
+      setOfficialItr1Summary(res)
+      refreshClientArtifacts?.(workbench.client_id, workbench.case_id)
+      setBannerMessage(
+        `Prepared Official ITR-1 outputs in 07_itr_preparation/ (${res?.summary?.populated_fields ?? 0}/${res?.summary?.total_inventory_entries ?? 542} inventory nodes).`
+      )
+    } catch (err) {
+      setError(err?.message || 'Unable to generate Official ITR-1 Preparation outputs.')
+    } finally {
+      setPreparingOfficialItr1(false)
+    }
+  }
+
+  const handleCopyFieldValue = (e, fld) => {
+    e.stopPropagation()
+    const raw = formatRawPortalCopyValue(fld)
+    if (raw && navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(raw).catch(() => {})
+    }
+    setCopiedFieldPath(fld.field_path)
+    setTimeout(() => setCopiedFieldPath((prev) => (prev === fld.field_path ? null : prev)), 1400)
   }
 
   const handleDownloadFilingWorksheetPdf = async () => {
@@ -1476,6 +1515,16 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                             <div className="flex flex-wrap items-center gap-1.5">
                               <button
                                 type="button"
+                                onClick={(e) => handleCopyFieldValue(e, field)}
+                                data-testid={`copy-field-${field.field_path}`}
+                                title="Copy unformatted value for portal entry"
+                                className="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Copy className="w-3 h-3" />
+                                <span>{copiedFieldPath === field.field_path ? 'Copied' : 'Copy'}</span>
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => handleQuickVerify(field)}
                                 disabled={verifyingPath === field.field_path}
                                 data-testid={`verify-field-${field.field_path}`}
@@ -1710,17 +1759,99 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   Validates canonical snapshot v{workbench.snapshot_version} against the exact official CBDT Draft-04 schema, mandatory enumerations, and cross-schedule arithmetic.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleValidateOfficialSchema}
-                disabled={validatingSchema}
-                data-testid="validate-official-schema-btn"
-                className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{validatingSchema ? 'Validating Schema...' : 'Validate Official CBDT Schema'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {currentFormCode === 'ITR-1' && (
+                  <button
+                    type="button"
+                    onClick={handlePrepareOfficialItr1Package}
+                    disabled={preparingOfficialItr1}
+                    data-testid="prepare-official-itr1-btn"
+                    className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <FileCheck2 className="w-3.5 h-3.5" />
+                    <span>{preparingOfficialItr1 ? 'Preparing ITR-1...' : 'Prepare Official ITR-1 Files'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleValidateOfficialSchema}
+                  disabled={validatingSchema}
+                  data-testid="validate-official-schema-btn"
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{validatingSchema ? 'Validating Schema...' : 'Validate Official CBDT Schema'}</span>
+                </button>
+              </div>
             </div>
+
+            {officialItr1Summary && (
+              <div
+                data-testid="official-itr1-prep-summary"
+                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">
+                    Official AY {officialItr1Summary.assessment_year} ITR-1 Preparation Generated (542-Node Schema Inventory)
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
+                      officialItr1Summary.official_export_allowed
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-amber-50 text-amber-900 border-amber-300'
+                    }`}
+                  >
+                    {officialItr1Summary.official_export_allowed ? 'EXPORT READY' : 'REVIEW / BLOCKERS ACTIVE'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="studio-dl-itr1-pdf"
+                    onClick={async () => {
+                      const res = await apiClient.downloadItr1PreparedPdf(workbench.client_id, workbench.case_id)
+                      triggerBlobDownload(res.blob, res.filename)
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#2563EB] text-white font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" /> Filled ITR-1 PDF
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="studio-dl-itr1-json"
+                    onClick={async () => {
+                      const res = await apiClient.downloadItr1PreparationJson(workbench.client_id, workbench.case_id)
+                      triggerBlobDownload(res.blob, res.filename)
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileCode2 className="w-3 h-3" /> ITR-1 Prep JSON
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="studio-dl-itr1-xlsx"
+                    onClick={async () => {
+                      const res = await apiClient.downloadItr1WorksheetExcel(workbench.client_id, workbench.case_id)
+                      triggerBlobDownload(res.blob, res.filename)
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileSpreadsheet className="w-3 h-3 text-emerald-700" /> ITR-1 Worksheet (.xlsx)
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="studio-dl-itr1-val"
+                    onClick={async () => {
+                      const res = await apiClient.downloadItr1ValidationReport(workbench.client_id, workbench.case_id)
+                      triggerBlobDownload(res.blob, res.filename)
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <ShieldCheck className="w-3 h-3 text-blue-700" /> ITR-1 Validation Report
+                  </button>
+                </div>
+              </div>
+            )}
 
             {(effectiveGovernance?.package_checksum || activeValidationReport) && (
               <div className="space-y-2">

@@ -1,0 +1,62 @@
+{
+  "ocr_backend": {
+    "available": true,
+    "active_engine": "WINDOWS_MEDIA_OCR",
+    "tesseract_installed": false,
+    "tesseract_path": null,
+    "windows_ocr_available": true,
+    "windows_ocr_languages": [
+      "en-GB",
+      "en-US"
+    ]
+  },
+  "layouts_tested": 4,
+  "layouts_matched_100pct": 4,
+  "accuracy_pct": 100.0,
+  "details": [
+    {
+      "layout": "Corporate Form 16 Part B (Indian 12,34,567.00 commas)",
+      "expected": {
+        "gross_salary": 1234567.0,
+        "standard_deduction": 75000.0
+      },
+      "extracted": {
+        "gross_salary": 1234567.0,
+        "standard_deduction": 75000.0
+      },
+      "matched": true
+    },
+    {
+      "layout": "AES-256 Password-Protected PDF Unlock",
+      "expected": {
+        "gross_salary": 1850000.0
+      },
+      "extracted": {
+        "gross_salary": 1850000.0
+      },
+      "matched": true
+    },
+    {
+      "layout": "Image-Only Scanned & 90-deg Rotated PDFs (Windows Media OCR)",
+      "expected": {
+        "ocr_engine": "WINDOWS_MEDIA_OCR",
+        "status": "PARSED"
+      },
+      "extracted": {
+        "scan_status": "PARSED",
+        "rot_status": "PARSED"
+      },
+      "matched": true
+    },
+    {
+      "layout": "Multi-page Repeated Header Form 26AS (192 + 194A)",
+      "expected": {
+        "total_tds": 114700.0
+      },
+      "extracted": {
+        "total_tds": 114700.0
+      },
+      "matched": true
+    }
+  ]
+}

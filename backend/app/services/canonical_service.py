@@ -337,18 +337,32 @@ class CanonicalTaxCaseService:
         non_rev = derived.get("classified_non_revenue_items") or {}
         fin_val_report = derived.get("financial_validation") or {}
 
+        legal_t_upper = str((client.legal_type if client else "") or "INDIVIDUAL").upper()
+        occ_u = str(occ or "").upper()
+        income_srcs_upper = {str(x).upper() for x in (disc.get("incomeSources") or [])}
+        has_biz_profile = bool(
+            biz_fin.get("gross_revenue")
+            or biz_doc.get("gross_turnover")
+            or gst_doc.get("taxable_turnover")
+            or inc.income_pgbp > 0
+            or occ_u in ("SHOPKEEPER_RETAIL", "BUSINESS_OWNER", "FREELANCER_PROFESSIONAL", "PROFESSIONAL", "COMPANY")
+            or legal_t_upper in ("COMPANY", "PARTNERSHIP", "LLP")
+            or "BUSINESS" in income_srcs_upper
+            or "FREELANCE" in income_srcs_upper
+        )
+
         gross_turnover = _to_float(
             biz_fin.get("gross_revenue")
             or biz_doc.get("gross_turnover")
             or gst_doc.get("taxable_turnover")
-            or bank_doc.get("total_credits")
+            or (bank_doc.get("total_credits") if has_biz_profile else 0.0)
             or inc.gross_professional_receipts
             or bp_info.get("grossTurnoverOrReceipts")
         )
-        digital_receipts = _to_float(biz_doc.get("digital_upi_receipts") or bank_doc.get("upi_digital_credits"))
+        digital_receipts = _to_float(biz_doc.get("digital_upi_receipts") or (bank_doc.get("upi_digital_credits") if has_biz_profile else 0.0))
         cash_receipts = _to_float(biz_doc.get("cash_receipts") or (max(0.0, gross_turnover - digital_receipts) if (biz_doc and biz_doc.get("digital_upi_receipts")) else 0.0))
 
-        accounting_basis = "PRESUMPTIVE_44AD"
+        accounting_basis = "PRESUMPTIVE_44AD" if has_biz_profile else "NOT_APPLICABLE"
         if client and client.legal_type == "COMPANY":
             accounting_basis = "CORPORATE_MERCANTILE"
         elif biz_fin.get("has_actual_books") or "actual" in str(disc.get("accounting_basis") or "").lower():
@@ -371,24 +385,65 @@ class CanonicalTaxCaseService:
         tcs_val = sum(_to_float(i.get("tax_collected")) for i in (f26as.get("tcs_part_vi") or []))
 
         tds_entries: List[Dict[str, Any]] = []
+        seen_tds_keys: set = set()
         for s_row in (f26as.get("tds_salary_part_a") or []):
             tan = str(s_row.get("deductor_tan") or "").upper().strip()
             if tan and tan != "UNKNOWN_TAN":
-                tds_entries.append({
-                    "tds_type": "SALARY",
-                    "tan": tan,
-                    "employer_name": str(s_row.get("deductor_name") or part_a.get("employer_name") or "Employer")[:125],
-                    "gross_salary": _to_float(s_row.get("total_amount_credited") or sal_17_1),
-                    "tds_deducted": _to_float(s_row.get("total_tax_deposited") or tds_sal),
-                })
-        if not tds_entries and part_a.get("employer_tan") and str(part_a.get("employer_tan")).upper() != "UNKNOWN_TAN" and tds_sal > 0:
+                key = ("SALARY", tan)
+                if key not in seen_tds_keys:
+                    seen_tds_keys.add(key)
+                    tds_entries.append({
+                        "tds_type": "SALARY",
+                        "section": "192",
+                        "tan": tan,
+                        "employer_name": str(s_row.get("deductor_name") or part_a.get("employer_name") or "Employer")[:125],
+                        "gross_salary": _to_float(s_row.get("total_amount_credited") or sal_17_1),
+                        "tds_deducted": tds_sal if tds_sal > 0 else _to_float(s_row.get("total_tax_deposited")),
+                    })
+        if not any(e["tds_type"] == "SALARY" for e in tds_entries) and part_a.get("employer_tan") and str(part_a.get("employer_tan")).upper() != "UNKNOWN_TAN" and tds_sal > 0:
             tds_entries.append({
                 "tds_type": "SALARY",
+                "section": "192",
                 "tan": str(part_a.get("employer_tan")).upper().strip(),
                 "employer_name": str(part_a.get("employer_name") or "Employer")[:125],
                 "gross_salary": sal_17_1,
                 "tds_deducted": tds_sal,
             })
+        for ns_row in (f26as.get("tds_non_salary_part_b") or []):
+            tan = str(ns_row.get("deductor_tan") or "").upper().strip()
+            sec = str(ns_row.get("section") or "194A").upper().strip()
+            if tan and tan != "UNKNOWN_TAN":
+                key = ("NON_SALARY", tan, sec)
+                if key not in seen_tds_keys:
+                    seen_tds_keys.add(key)
+                    dep_v = _to_float(ns_row.get("total_tax_deposited") or ns_row.get("tax_deposited"))
+                    tds_entries.append({
+                        "tds_type": "NON_SALARY",
+                        "section": sec,
+                        "tan": tan,
+                        "employer_name": str(ns_row.get("deductor_name") or "Deductor")[:125],
+                        "amount_paid": _to_float(ns_row.get("total_amount_credited") or ns_row.get("amount_paid_credited")),
+                        "tds_deducted": dep_v,
+                        "tds_claimed": dep_v,
+                    })
+        for cert16a in (bundle.get("f16a_data") or []):
+            tan = str(cert16a.get("deductor_tan") or "").upper().strip()
+            sec = str(cert16a.get("section") or "194A").upper().strip()
+            if tan and tan != "UNKNOWN_TAN":
+                key = ("NON_SALARY", tan, sec)
+                if key not in seen_tds_keys:
+                    seen_tds_keys.add(key)
+                    dep_v = _to_float(cert16a.get("tax_deposited") or cert16a.get("tax_deducted"))
+                    tds_entries.append({
+                        "tds_type": "NON_SALARY",
+                        "section": sec,
+                        "tan": tan,
+                        "employer_name": str(cert16a.get("deductor_name") or "Deductor")[:125],
+                        "amount_paid": _to_float(cert16a.get("amount_paid_credited")),
+                        "tds_deducted": dep_v,
+                        "tds_claimed": dep_v,
+                        "certificate_no": cert16a.get("certificate_no"),
+                    })
 
         f16_cit = _pick_citation(src_docs, cits, ("FORM_16",), ("salary", "17(1)", "gross", "tds"))
         f26as_cit = _pick_citation(src_docs, cits, ("FORM_26AS",), ("tds", "tax_credit", "26as"))
@@ -476,10 +531,11 @@ class CanonicalTaxCaseService:
             ("capital_gains", "capital_gains.ltcg_112", "Long-Term Capital Gains (u/s 112)", "currency", _to_float(cg_doc.get("ltcg_112")), cg_cit, "AUTO_POPULATED"),
             # Other Sources & Separated Non-Revenue Bank Items
             ("other_sources", "other_sources.savings_interest", "Savings Bank Interest", "currency", inc.savings_interest, ais_cit, "REQUIRES_REVIEW" if sav_mismatch else ("AUTO_POPULATED" if has_docs else "MISSING")),
-            ("other_sources", "other_sources.fd_interest", "Fixed Deposit / Other Interest", "currency", _to_float(bank_doc.get("fd_interest_credited")), ais_cit, "AUTO_POPULATED"),
+            ("other_sources", "other_sources.fd_interest", "Fixed Deposit / Other Interest", "currency", _to_float(getattr(inc, "fd_interest", 0.0) or bank_doc.get("fd_interest_credited")), ais_cit, "AUTO_POPULATED"),
             ("other_sources", "other_sources.dividend_income", "Dividend Income", "currency", inc.dividend_income, ais_cit, "AUTO_POPULATED"),
             ("other_sources", "other_sources.loan_receipt_excluded", "Financing Loan Receipt (Excluded from Income)", "currency", non_rev.get("loan_receipt_excluded_from_income"), biz_cit, "AUTO_POPULATED" if non_rev.get("loan_receipt_excluded_from_income") is not None else "NOT_APPLICABLE"),
             ("other_sources", "other_sources.family_transfer_separate", "Family Support Transfer (Separated u/s 56(2)(x) Review)", "currency", non_rev.get("family_transfer_separate"), biz_cit, "REQUIRES_REVIEW" if non_rev.get("family_transfer_separate") is not None else "NOT_APPLICABLE"),
+            ("other_sources", "other_sources.fd_principal_excluded", "Fixed Deposit Principal Transfer (Non-Income)", "currency", non_rev.get("fd_principal_transfer_non_income"), ais_cit, "AUTO_POPULATED" if non_rev.get("fd_principal_transfer_non_income") is not None else "NOT_APPLICABLE"),
             # Deductions VI-A
             ("deductions", "deductions.sec_80c", "Section 80C Investments", "currency", ded.sec_80c, inv_cit, "AUTO_POPULATED" if (f16 or inv_cit[0]) else "AUTO_POPULATED"),
             ("deductions", "deductions.sec_80ccd_1b_nps", "Section 80CCD(1B) NPS", "currency", ded.sec_80ccd_1b_nps, inv_cit, "AUTO_POPULATED"),
@@ -708,7 +764,7 @@ class CanonicalTaxCaseService:
             .filter(DBClientProfile.id == canonical_case.client_id, DBClientProfile.firm_id == canonical_case.firm_id)
             .first()
         )
-        if pgbp_entry and pgbp_entry.corrected_value_json is None and acc_basis not in ("ACTUAL_BOOKS", "CORPORATE_MERCANTILE", "PROFESSIONAL_RECEIPTS_PENDING_CA"):
+        if pgbp_entry and pgbp_entry.corrected_value_json is None and acc_basis not in ("NOT_APPLICABLE", "ACTUAL_BOOKS", "CORPORATE_MERCANTILE", "PROFESSIONAL_RECEIPTS_PENDING_CA"):
             if dig_rc > 0 or cash_rc > 0:
                 net_pgbp = round(dig_rc * 0.06 + cash_rc * 0.08, 2)
                 pgbp_entry.effective_value_json = _json_dumps(net_pgbp)
@@ -956,6 +1012,7 @@ class CanonicalTaxCaseService:
                 **(prev_canon_payload.get("classified_non_revenue_items") or {}),
                 "loan_receipt_excluded_from_income": val("other_sources.loan_receipt_excluded", None),
                 "family_transfer_separate": val("other_sources.family_transfer_separate", None),
+                "fd_principal_transfer_non_income": val("other_sources.fd_principal_excluded", None),
             },
             "financial_validation": prev_canon_payload.get("financial_validation") or {},
             "source_documents": prev_canon_payload.get("source_documents") or [],

@@ -1,0 +1,2 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+04_student,follow_up,RD-I04,2026-02-12,sale,Rohan Deshmukh,Example Research and Design Pvt Ltd,Technical consultancy deliverable,1,80000,80000,0,0,80000,8000,72000,Paid by bank

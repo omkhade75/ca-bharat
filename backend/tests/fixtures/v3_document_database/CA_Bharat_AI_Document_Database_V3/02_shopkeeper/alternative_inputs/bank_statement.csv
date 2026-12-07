@@ -1,0 +1,63 @@
+case,date,reference,narration,credit,debit,category,balance
+02_shopkeeper,2025-04-03,HP-P01,Stock purchase,0,245794,purchase,254206
+02_shopkeeper,2025-04-05,HP-R01,Residential rent received,15000,0,rent,269206
+02_shopkeeper,2025-04-08,HP-S01,Sales invoice settlement,413000,0,business_sales,682206
+02_shopkeeper,2025-04-26,HP-W01,Staff wages,0,50000,wages,632206
+02_shopkeeper,2025-05-03,HP-P02,Stock purchase,0,245794,purchase,386412
+02_shopkeeper,2025-05-05,HP-R02,Residential rent received,15000,0,rent,401412
+02_shopkeeper,2025-05-08,HP-S02,Sales invoice settlement,413000,0,business_sales,814412
+02_shopkeeper,2025-05-20,HP-GST02,Prior month GST payment,0,25506,gst_payment,788906
+02_shopkeeper,2025-05-26,HP-W02,Staff wages,0,50000,wages,738906
+02_shopkeeper,2025-06-03,HP-P03,Stock purchase,0,245794,purchase,493112
+02_shopkeeper,2025-06-05,HP-R03,Residential rent received,15000,0,rent,508112
+02_shopkeeper,2025-06-08,HP-S03,Sales invoice settlement,413000,0,business_sales,921112
+02_shopkeeper,2025-06-20,HP-GST03,Prior month GST payment,0,25506,gst_payment,895606
+02_shopkeeper,2025-06-26,HP-W03,Staff wages,0,50000,wages,845606
+02_shopkeeper,2025-07-03,HP-P04,Stock purchase,0,245794,purchase,599812
+02_shopkeeper,2025-07-05,HP-R04,Residential rent received,15000,0,rent,614812
+02_shopkeeper,2025-07-08,HP-S04,Sales invoice settlement,413000,0,business_sales,1027812
+02_shopkeeper,2025-07-20,HP-GST04,Prior month GST payment,0,25506,gst_payment,1002306
+02_shopkeeper,2025-07-26,HP-W04,Staff wages,0,50000,wages,952306
+02_shopkeeper,2025-08-03,HP-P05,Stock purchase,0,245794,purchase,706512
+02_shopkeeper,2025-08-05,HP-R05,Residential rent received,15000,0,rent,721512
+02_shopkeeper,2025-08-08,HP-S05,Sales invoice settlement,413000,0,business_sales,1134512
+02_shopkeeper,2025-08-20,HP-GST05,Prior month GST payment,0,25506,gst_payment,1109006
+02_shopkeeper,2025-08-26,HP-W05,Staff wages,0,50000,wages,1059006
+02_shopkeeper,2025-09-03,HP-P06,Stock purchase,0,245794,purchase,813212
+02_shopkeeper,2025-09-05,HP-R06,Residential rent received,15000,0,rent,828212
+02_shopkeeper,2025-09-08,HP-S06,Sales invoice settlement,413000,0,business_sales,1241212
+02_shopkeeper,2025-09-10,HP-LOAN,Loan credit,50000,0,loan_principal,1291212
+02_shopkeeper,2025-09-20,HP-GST06,Prior month GST payment,0,25506,gst_payment,1265706
+02_shopkeeper,2025-09-26,HP-W06,Staff wages,0,50000,wages,1215706
+02_shopkeeper,2025-10-03,HP-P07,Stock purchase,0,245794,purchase,969912
+02_shopkeeper,2025-10-05,HP-R07,Residential rent received,15000,0,rent,984912
+02_shopkeeper,2025-10-08,HP-S07,Sales invoice settlement,413000,0,business_sales,1397912
+02_shopkeeper,2025-10-20,HP-GST07,Prior month GST payment,0,25506,gst_payment,1372406
+02_shopkeeper,2025-10-26,HP-W07,Staff wages,0,50000,wages,1322406
+02_shopkeeper,2025-11-03,HP-P08,Stock purchase,0,245794,purchase,1076612
+02_shopkeeper,2025-11-05,HP-R08,Residential rent received,15000,0,rent,1091612
+02_shopkeeper,2025-11-08,HP-S08,Sales invoice settlement,413000,0,business_sales,1504612
+02_shopkeeper,2025-11-20,HP-GST08,Prior month GST payment,0,25506,gst_payment,1479106
+02_shopkeeper,2025-11-26,HP-W08,Staff wages,0,50000,wages,1429106
+02_shopkeeper,2025-12-03,HP-P09,Stock purchase,0,245794,purchase,1183312
+02_shopkeeper,2025-12-05,HP-R09,Residential rent received,15000,0,rent,1198312
+02_shopkeeper,2025-12-08,HP-S09,Sales invoice settlement,413000,0,business_sales,1611312
+02_shopkeeper,2025-12-20,HP-GST09,Prior month GST payment,0,25506,gst_payment,1585806
+02_shopkeeper,2025-12-26,HP-W09,Staff wages,0,50000,wages,1535806
+02_shopkeeper,2026-01-03,HP-P10,Stock purchase,0,245794,purchase,1290012
+02_shopkeeper,2026-01-05,HP-R10,Residential rent received,15000,0,rent,1305012
+02_shopkeeper,2026-01-08,HP-S10,Sales invoice settlement,413000,0,business_sales,1718012
+02_shopkeeper,2026-01-20,HP-GST10,Prior month GST payment,0,25506,gst_payment,1692506
+02_shopkeeper,2026-01-26,HP-W10,Staff wages,0,50000,wages,1642506
+02_shopkeeper,2026-02-03,HP-P11,Stock purchase,0,245794,purchase,1396712
+02_shopkeeper,2026-02-05,HP-R11,Residential rent received,15000,0,rent,1411712
+02_shopkeeper,2026-02-08,HP-S11,Sales invoice settlement,413000,0,business_sales,1824712
+02_shopkeeper,2026-02-18,HP-MUN,Municipal tax paid,0,12000,municipal_tax,1812712
+02_shopkeeper,2026-02-20,HP-GST11,Prior month GST payment,0,25506,gst_payment,1787206
+02_shopkeeper,2026-02-26,HP-W11,Staff wages,0,50000,wages,1737206
+02_shopkeeper,2026-03-03,HP-P12,Stock purchase,0,246266,purchase,1490940
+02_shopkeeper,2026-03-05,HP-R12,Residential rent received,15000,0,rent,1505940
+02_shopkeeper,2026-03-08,HP-S12,Sales invoice settlement,413000,0,business_sales,1918940
+02_shopkeeper,2026-03-20,HP-GST12,Prior month GST payment,0,25506,gst_payment,1893434
+02_shopkeeper,2026-03-26,HP-W12,Staff wages,0,50000,wages,1843434
+02_shopkeeper,2026-03-31,INT-FY25,Savings interest,18000,0,interest,1861434

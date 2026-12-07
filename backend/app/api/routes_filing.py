@@ -7,6 +7,7 @@ and downloadable JSON filing payloads with statutory demo disclaimers.
 
 from datetime import datetime, timezone
 import json
+import os
 from typing import Optional, Dict, Any
 from fastapi import APIRouter, HTTPException, Depends, File, Query, Response, UploadFile
 from pydantic import BaseModel
@@ -238,7 +239,9 @@ def download_filing_package_json(
 ):
     """Serves the structured ITR filing JSON (official CBDT payload when validated/available) with canonical headers."""
     client = resolve_authorized_client(db=db, actor=actor, client_id=client_id, case_id=case_id, require_ca_role=False)
-    if getattr(client, "is_synthetic_demo", False):
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
+    if getattr(client, "is_synthetic_demo", False) or str(getattr(client, "pan", "") or "").upper().startswith("ZZZ"):
         raise HTTPException(
             status_code=403,
             detail="Synthetic demo profiles are blocked from live government CBDT JSON download. Use Excel Workpaper or CA Preparation PDF.",
@@ -490,3 +493,257 @@ def record_case_verification_status(
         )
     except LifecycleTransitionError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+
+# ==============================================================================
+# PHASE 05 — OFFICIAL ITR-1 FIELD INVENTORY, PREPARATION & FILLED FORM ENDPOINTS
+# ==============================================================================
+
+
+class PrepareITR1Request(BaseModel):
+    case_id: Optional[str] = None
+    assessment_year: Optional[str] = "2026-27"
+
+
+@router.get("/itr1-inventory")
+def get_official_itr1_field_inventory(
+    assessment_year: str = Query("2026-27"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+):
+    """Returns the complete official CBDT ITR-1 Draft-04 schema field inventory (resolved $ref & array items)."""
+    from ..registry.itr_schedule_registry import build_complete_itr1_field_inventory
+
+    try:
+        return build_complete_itr1_field_inventory(assessment_year)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/client/{client_id}/prepare-itr1")
+def prepare_client_itr1_outputs(
+    client_id: str,
+    req: Optional[PrepareITR1Request] = None,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Generates & locally stores ITR_1_Prepared.pdf, ITR_1_Preparation.json,
+    ITR_1_Filing_Worksheet.xlsx, ITR_1_Validation_Report.json, and ITR_1_CA_Preparation_Report.md
+    inside customer `07_itr_preparation/`, returning full status, null taxonomy, and export blockers.
+    """
+    from ..services.itr_preparation_service import ITR1PreparationService
+
+    case_id = req.case_id if req else None
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=True,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
+
+    try:
+        return ITR1PreparationService.generate_and_persist_itr1_preparation(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            case_id=case_id,
+            assessment_year=(req.assessment_year if req and req.assessment_year else None),
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+def _serve_prepared_itr1_artifact(
+    *,
+    client_id: str,
+    case_id: Optional[str],
+    artifact_type: str,
+    media_type: str,
+    default_filename: str,
+    actor: ActorContext,
+    db: Session,
+) -> Response:
+    from ..services.itr_preparation_service import ITR1PreparationService
+
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=False,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
+
+    resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
+        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id
+    )
+    eff_case_id = resolved_tc.id if resolved_tc else case_id
+    repo = TaxpayerRepository(db)
+    art = repo.get_latest_generated_artifact(
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        artifact_type=artifact_type,
+        case_id=eff_case_id,
+    )
+    if not art or not os.path.exists(art.storage_path):
+        ITR1PreparationService.generate_and_persist_itr1_preparation(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            case_id=eff_case_id,
+            actor_id=actor.actor_id,
+            actor_name=actor.actor_name,
+            actor_role=actor.role,
+        )
+        art = repo.get_latest_generated_artifact(
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            artifact_type=artifact_type,
+            case_id=eff_case_id,
+        )
+    if not art or not os.path.exists(art.storage_path):
+        raise HTTPException(status_code=404, detail=f"Prepared ITR-1 artifact '{default_filename}' not available.")
+
+    with open(art.storage_path, "rb") as fh:
+        content = fh.read()
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{art.filename or default_filename}"',
+            "X-File-SHA256": art.sha256 or "",
+            "X-Snapshot-Version": str(art.canonical_snapshot_version or 1),
+        },
+    )
+
+
+@router.get("/client/{client_id}/itr1-prepared-pdf")
+def download_itr1_prepared_pdf(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_1_Prepared.pdf."""
+    return _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="ITR1_PREPARED_PDF",
+        media_type="application/pdf",
+        default_filename="ITR_1_Prepared.pdf",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/client/{client_id}/itr1-preparation-json")
+def download_itr1_preparation_json(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_1_Preparation.json."""
+    return _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="ITR1_PREPARATION_JSON",
+        media_type="application/json",
+        default_filename="ITR_1_Preparation.json",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/client/{client_id}/itr1-worksheet")
+def download_itr1_filing_worksheet(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_1_Filing_Worksheet.xlsx."""
+    return _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="ITR1_FILING_WORKSHEET_EXCEL",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        default_filename="ITR_1_Filing_Worksheet.xlsx",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/client/{client_id}/itr1-validation-report")
+def download_itr1_validation_report(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_1_Validation_Report.json."""
+    return _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="ITR1_VALIDATION_REPORT_JSON",
+        media_type="application/json",
+        default_filename="ITR_1_Validation_Report.json",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/document-coverage")
+def get_document_coverage_registry(actor: ActorContext = Depends(require_authenticated_actor)):
+    """Returns the authoritative 20-category document support & limitation matrix."""
+    from ..registry.document_coverage_registry import get_document_coverage_matrix
+    return get_document_coverage_matrix()
+
+
+@router.get("/itr-support-matrix")
+def get_official_itr_support_matrix(actor: ActorContext = Depends(require_authenticated_actor)):
+    """Returns the authoritative ITR-1..ITR-7 support, schedule & utility matrix."""
+    from ..registry.itr_support_matrix import get_itr_support_matrix
+    return get_itr_support_matrix()
+
+
+@router.post("/statutory-resources/verify-local")
+def verify_local_statutory_resources(
+    assessment_year: str = Query("2026-27"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+):
+    """
+    Offline SHA-256 verification of locally installed CBDT JSON schemas & rules PDFs.
+    Performs zero outbound network calls and transmits zero taxpayer data.
+    """
+    schemas = [s.model_dump() for s in OfficialSchemaRegistry.list_schemas(assessment_year=assessment_year)]
+    return {
+        "verification_mode": "LOCAL_OFFLINE_SHA256_ONLY",
+        "external_network_transmission": False,
+        "assessment_year": assessment_year,
+        "total_schemas": len(schemas),
+        "verified_schemas": sum(1 for s in schemas if s.get("checksum_verified")),
+        "schemas": schemas,
+    }
+
+
+@router.get("/client/{client_id}/finalization-gate")
+def get_client_finalization_gate(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Evaluates all mandatory Phase 08 Section 11 Finalization Gate prerequisites."""
+    from ..services.finalization_gate import evaluate_finalization_gate
+    client = resolve_authorized_client(db=db, actor=actor, client_id=client_id, case_id=case_id, require_ca_role=False)
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
+    return evaluate_finalization_gate(db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id)

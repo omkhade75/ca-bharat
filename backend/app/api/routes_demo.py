@@ -27,9 +27,12 @@ from ..db.models import (
     DBClientInvitation,
     DBClientProfile,
     DBDPDPConsent,
+    DBDocumentVersion,
+    DBExtractionJob,
     DBFilingAcknowledgement,
     DBFilingApproval,
     DBFilingLifecycleEvent,
+    DBGeneratedArtifact,
     DBReconciliationItem,
     DBTaxCase,
     DBTaxComputation,
@@ -318,15 +321,25 @@ def reset_investor_demo_clients(
             .filter(DBTaxCase.firm_id == actor.firm_id, DBTaxCase.client_id.in_(demo_client_ids))
             .all()
         ]
-        # Clean stored vault files for demo docs safely
+        # Clean stored vault files for demo docs safely (remove dependent child rows first for FK integrity)
         docs = (
             db.query(DBUploadedDocument)
             .filter(DBUploadedDocument.firm_id == actor.firm_id, DBUploadedDocument.client_id.in_(demo_client_ids))
             .all()
         )
+        demo_doc_ids = [d.id for d in docs]
+        if demo_doc_ids:
+            db.query(DBExtractionJob).filter(DBExtractionJob.document_id.in_(demo_doc_ids)).delete(synchronize_session=False)
+            db.query(DBDocumentVersion).filter(DBDocumentVersion.document_id.in_(demo_doc_ids)).delete(synchronize_session=False)
+            db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.source_document_id.in_(demo_doc_ids)).delete(synchronize_session=False)
+        db.query(DBExtractionJob).filter(DBExtractionJob.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
+        db.query(DBDocumentVersion).filter(DBDocumentVersion.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
+        db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.client_id.in_(demo_client_ids)).delete(synchronize_session=False)
         for d in docs:
             if d.storage_path:
                 secure_delete_file(d.storage_path)
+            if getattr(d, "extracted_json_path", None):
+                secure_delete_file(d.extracted_json_path)
             db.delete(d)
         db.flush()
 

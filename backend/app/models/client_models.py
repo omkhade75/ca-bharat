@@ -30,6 +30,7 @@ class IndividualOccupationEnum(str, Enum):
     TRADER_INVESTOR = "TRADER_INVESTOR"
     STUDENT = "STUDENT"
     PENSIONER = "PENSIONER"
+    FARMER = "FARMER"
     OTHER = "OTHER"
 
 # 3. Residential Status (Section 6)
@@ -77,7 +78,7 @@ class DPDPConsentRecord(BaseModel):
     valid_until: str = "2027-03-31"
 
 class ClientProfile(BaseModel):
-    id: str
+    id: Optional[str] = None
     pan: str
     name: str
     legal_type: LegalTaxpayerTypeEnum = LegalTaxpayerTypeEnum.INDIVIDUAL

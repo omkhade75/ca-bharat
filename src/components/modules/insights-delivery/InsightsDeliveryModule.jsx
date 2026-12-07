@@ -33,6 +33,7 @@ import { useApp } from '../../../context/AppContext'
 import { useTheme } from '../../../context/ThemeContext'
 import { formatINR, formatDate, maskPAN } from '../../../utils/formatters'
 import Modal from '../../common/Modal'
+import { triggerBlobDownload } from '../../../utils/downloadHelper'
 import {
   deriveClientFinancialSnapshot,
   generateYoYData,
@@ -65,6 +66,8 @@ export default function InsightsDeliveryModule() {
   const [selectedCommsTemplate, setSelectedCommsTemplate] = useState('MISSING_DOCS')
   const [backendInsights, setBackendInsights] = useState(null)
   const [loadingInsights, setLoadingInsights] = useState(false)
+  const [downloadingInsightsPdf, setDownloadingInsightsPdf] = useState(false)
+  const [insightsDownloadError, setInsightsDownloadError] = useState(null)
 
   const activeCaseIdForApi = activeTaxCase?.caseId || activeTaxCase?.id || null
 
@@ -109,6 +112,37 @@ export default function InsightsDeliveryModule() {
     navigator.clipboard.writeText(text)
     setCopiedCommsId(key)
     setTimeout(() => setCopiedCommsId(null), 2000)
+  }
+
+  const handleDownloadRealInsightsPdf = async () => {
+    if (!activeClient?.id) return
+    setInsightsDownloadError(null)
+    if (!authSession?.access_token) {
+      setInsightsDownloadError('Sign in to generate and download the local Annual Financial Insights PDF.')
+      return
+    }
+    setDownloadingInsightsPdf(true)
+    try {
+      const res = await apiClient.downloadInsightsPdf(activeClient.id, activeCaseIdForApi)
+      triggerBlobDownload(res.blob, res.filename || `Annual_Financial_Insights_${activeClient.id}.pdf`)
+      recordReportGenerated?.(activeTaxCase?.id || activeTaxCase?.caseId)
+      setIsReportModalOpen(false)
+    } catch (err) {
+      setInsightsDownloadError(err?.message || 'Unable to download Annual Financial Insights PDF.')
+    } finally {
+      setDownloadingInsightsPdf(false)
+    }
+  }
+
+  const handleDownloadRealInsightsJson = async () => {
+    if (!activeClient?.id || !authSession?.access_token) return
+    setInsightsDownloadError(null)
+    try {
+      const res = await apiClient.downloadInsightsJson(activeClient.id, activeCaseIdForApi)
+      triggerBlobDownload(res.blob, res.filename || `Annual_Financial_Insights_${activeClient.id}.json`)
+    } catch (err) {
+      setInsightsDownloadError(err?.message || 'Unable to download Annual Financial Insights JSON.')
+    }
   }
 
   const ltcgUtilizedVal = backendInsights?.capital_gains_harvesting?.ltcg_112a_realized ?? (snapshot?.ltcgUtilized || 0)
@@ -180,9 +214,11 @@ export default function InsightsDeliveryModule() {
             </span>
           )}
           <button
+            type="button"
+            data-testid="insights-open-report-btn"
             onClick={() => {
               if (snapshot.isIncomplete) {
-                alert(`Cannot generate Financial Eye-Opener: Tax documents for ${activeClient?.name} are incomplete. Missing: ${snapshot.missingDocs?.join(', ') || 'Required documents'}.`)
+                setInsightsDownloadError(`Documents for ${activeClient?.name} are incomplete. Missing: ${snapshot.missingDocs?.join(', ') || 'Required documents'}.`)
                 return
               }
               setIsReportModalOpen(true)
@@ -193,15 +229,20 @@ export default function InsightsDeliveryModule() {
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                 : 'bg-blue-600 hover:bg-blue-500 text-white cursor-pointer active:scale-98'
             }`}
-            title={snapshot.isIncomplete ? `Intake incomplete for ${activeClient?.name}` : 'Download 2-Page Eye-Opener PDF'}
+            title={snapshot.isIncomplete ? `Intake incomplete for ${activeClient?.name}` : 'Preview & Download Annual Financial Insights'}
           >
             <Download className="w-4 h-4" />
-            <span>Download 2-Page Eye-Opener PDF</span>
+            <span>Annual Insights Report</span>
           </button>
         </div>
       </div>
 
       {/* Subtle Prototype Advisory Note */}
+      {insightsDownloadError && (
+        <div role="alert" className="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs">
+          {insightsDownloadError}
+        </div>
+      )}
       <div className="cb-card px-4 py-2.5 flex items-center gap-2.5 text-[11px] text-[var(--cb-text-secondary)]">
         <AlertCircle className="w-3.5 h-3.5 text-[var(--cb-text-muted)] shrink-0" />
         <p className="leading-relaxed">
@@ -1258,27 +1299,32 @@ export default function InsightsDeliveryModule() {
               Powered by CA Bharat AI • Certified by CA Rajesh Sharma (Demo Partner • FCA #DEMO049281)
             </span>
             <div className="flex items-center gap-2">
+              {authSession?.access_token && (
+                <button
+                  type="button"
+                  data-testid="insights-download-json-btn"
+                  onClick={handleDownloadRealInsightsJson}
+                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                >
+                  Download JSON
+                </button>
+              )}
               <button
-                onClick={() => {
-                  recordReportGenerated(activeTaxCase?.id)
-                  window.print()
-                }}
-                className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                type="button"
+                data-testid="insights-download-pdf-btn"
+                disabled={downloadingInsightsPdf}
+                onClick={handleDownloadRealInsightsPdf}
+                className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-bold cursor-pointer"
               >
-                Print / Save PDF (Simulated)
-              </button>
-              <button
-                onClick={() => {
-                  recordReportGenerated(activeTaxCase?.id)
-                  alert(`2-Page Visual Financial Eye-Opener PDF downloaded for ${activeClient?.name}. Case state updated to Report Generated.`)
-                  setIsReportModalOpen(false)
-                }}
-                className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer"
-              >
-                Download PDF
+                {downloadingInsightsPdf ? 'Generating PDF...' : 'Download PDF'}
               </button>
             </div>
           </div>
+          {insightsDownloadError && (
+            <div role="alert" className="text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-xs">
+              {insightsDownloadError}
+            </div>
+          )}
         </div>
       </Modal>
 

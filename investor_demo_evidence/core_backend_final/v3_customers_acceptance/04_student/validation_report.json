@@ -1,0 +1,156 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-stu-d4ae15",
+  "case_id": "case-cli-v3-stu-d4ae15-202627-108137",
+  "assessment_year": "2026-27",
+  "validation_status": "READY",
+  "validation_gate": {
+    "total_docs": 21,
+    "parsed_docs": 21,
+    "core_parsed_docs": 21,
+    "verified_docs": 21,
+    "pending_review_docs": 0,
+    "applied_corrections_count": 0,
+    "unverified_correction_fields": 0,
+    "has_validated_data": true,
+    "duplicate_count": 0,
+    "unresolved_discrepancies_count": 0,
+    "unresolved_row_ids": [],
+    "is_ready_for_sign_off": true
+  },
+  "financial_validation": {
+    "findings": [
+      {
+        "id": "VAL-IDENTITY-CHECK",
+        "finding_code": "TAXPAYER_IDENTITY_AND_PERIOD",
+        "title": "Taxpayer Identity & Period Verification",
+        "status": "MISSING_INFORMATION",
+        "category": "Identity",
+        "explanation": "Missing mandatory fields: Taxpayer Name, Taxpayer Identifier (PAN), Date of Birth.",
+        "recommended_action": "Complete taxpayer identity profile before ITR sign-off."
+      },
+      {
+        "id": "VAL-F16A-NONSAL-0",
+        "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+        "title": "Form 16A Payment & Challan Verification (form16a_Q1.pdf)",
+        "status": "PASSED",
+        "category": "Non-Salary TDS",
+        "expected_value": 8000.0,
+        "actual_value": 8000.0,
+        "difference": 0.0,
+        "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-F16A-NONSAL-1",
+        "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+        "title": "Form 16A Payment & Challan Verification (form16a_Q2.pdf)",
+        "status": "PASSED",
+        "category": "Non-Salary TDS",
+        "expected_value": 8000.0,
+        "actual_value": 8000.0,
+        "difference": 0.0,
+        "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-F16A-NONSAL-2",
+        "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+        "title": "Form 16A Payment & Challan Verification (form16a_Q3.pdf)",
+        "status": "PASSED",
+        "category": "Non-Salary TDS",
+        "expected_value": 8000.0,
+        "actual_value": 8000.0,
+        "difference": 0.0,
+        "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-F16A-NONSAL-3",
+        "finding_code": "FORM16A_PAYMENT_AND_CHALLAN_PARITY",
+        "title": "Form 16A Payment & Challan Verification (form16a_Q4.pdf)",
+        "status": "PASSED",
+        "category": "Non-Salary TDS",
+        "expected_value": 8000.0,
+        "actual_value": 8000.0,
+        "difference": 0.0,
+        "explanation": "Form 16A u/s 194J amount paid \u20b980,000.00, TDS deducted \u20b98,000.00 equals deposited CIN challan \u20b98,000.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-BANK-ARITHMETIC",
+        "finding_code": "BANK_STATEMENT_ARITHMETIC_AND_RUNNING_BALANCE",
+        "title": "Bank Statement Balance Check (10 Transactions)",
+        "status": "PASSED",
+        "category": "Bank Statement",
+        "expected_value": 328000.0,
+        "actual_value": 328000.0,
+        "difference": 0.0,
+        "explanation": "Opening \u20b960,000.00 + Credits \u20b9316,000.00 - Debits \u20b948,000.00 = Closing \u20b9328,000.00; all 10 running balances reconciled.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-DUP-TXNS",
+        "finding_code": "DUPLICATE_TRANSACTION_CHECK",
+        "title": "Duplicate Financial Transactions Scan",
+        "status": "PASSED",
+        "category": "Duplicate Prevention",
+        "explanation": "Zero duplicate transactions detected across 10 bank entries and statutory certificates.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-BANK-PERSONAL-EXP",
+        "finding_code": "PERSONAL_EXPENDITURE_NON_DEDUCTIBLE",
+        "title": "Personal & Household Debits (Non-Deductible by Default)",
+        "status": "PASSED",
+        "category": "Expense Classification",
+        "actual_value": 48000.0,
+        "explanation": "Personal bank debits totaling \u20b948,000.00 (household/card/rent settlements) flagged non-deductible; never auto-claimed without statutory deduction proof.",
+        "recommended_action": "Maintain exclusion from deductions unless CA proves eligible claim under Old Regime."
+      },
+      {
+        "id": "VAL-BANK-UNCLASSIFIED-CR",
+        "finding_code": "UNCLASSIFIED_BANK_CREDITS",
+        "title": "Unclassified Bank Credits Requiring CA Review",
+        "status": "REQUIRES_CLASSIFICATION",
+        "category": "Bank Classification",
+        "explanation": "Unclassified bank credits: 2025-05-12 Professional fee net of TDS (\u20b972,000.00); 2025-08-12 Professional fee net of TDS (\u20b972,000.00); 2025-11-12 Professional fee net of TDS (\u20b972,000.00); 2026-02-12 Professional fee net of TDS (\u20b972,000.00).",
+        "recommended_action": "Classify each credit as income, internal transfer, refund, loan, or gift."
+      },
+      {
+        "id": "VAL-INTEREST-CERT",
+        "finding_code": "BANK_INTEREST_CERTIFICATE_PARITY",
+        "title": "Bank Interest Certificate vs Bank Statement & FD Advice",
+        "status": "PASSED",
+        "category": "Other Sources",
+        "expected_value": 0.0,
+        "actual_value": 8000.0,
+        "explanation": "Interest certificate matches underlying records: FD interest \u20b90.00 (TDS \u20b90.00), Savings interest \u20b90.00.",
+        "recommended_action": "No action required."
+      },
+      {
+        "id": "VAL-AIS-TIS-PARITY",
+        "finding_code": "AIS_VS_TIS_TOTAL_PARITY",
+        "title": "AIS Gross vs TIS Processed Income Parity",
+        "status": "PASSED",
+        "category": "AIS / TIS",
+        "expected_value": 8000.0,
+        "actual_value": 8000.0,
+        "difference": 0.0,
+        "explanation": "AIS reported total (\u20b98,000.00) equals TIS processed total (\u20b98,000.00) without SFT-005/TDS-194A double counting.",
+        "recommended_action": "No action required."
+      }
+    ],
+    "counts": {
+      "PASSED": 9,
+      "MISSING_INFORMATION": 1,
+      "MISMATCH": 0,
+      "POSSIBLE_DUPLICATE": 0,
+      "REQUIRES_CLASSIFICATION": 1,
+      "REQUIRES_CA_REVIEW": 0,
+      "BLOCKING_ISSUE": 0
+    },
+    "has_blocking": false,
+    "has_issues": true
+  }
+}

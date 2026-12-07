@@ -4,11 +4,14 @@ Structures extracted data, 3-way reconciliation, and computation across 7 profes
 Matches ICAI Guidance Notes & CA Practice Standards.
 """
 
+from datetime import date, datetime
 import os
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
+
+from .financial_persistence_service import parse_excel_date, quantize_money, safe_excel_text
 
 class CAWorkpaperExcelGenerator:
     """Generates an ICAI-standard multi-sheet Excel audit file ready for CA review and ITR filing."""
@@ -57,7 +60,7 @@ class CAWorkpaperExcelGenerator:
         ais_data: Optional[Dict[str, Any]] = None,
         reconciliation: Optional[Dict[str, Any]] = None,
         tax_comp: Optional[Dict[str, Any]] = None,
-        output_path: str = "CA_Tax_Audit_Workpaper.xlsx",
+        output_path: Any = "CA_Tax_Audit_Workpaper.xlsx",
         audit_events: Optional[list] = None,
         canon_payload: Optional[Dict[str, Any]] = None,
         documents: Optional[list] = None,
@@ -65,7 +68,8 @@ class CAWorkpaperExcelGenerator:
         validation_findings: Optional[list] = None,
         workbench_view: Optional[Dict[str, Any]] = None,
         ca_corrections: Optional[list] = None,
-    ) -> str:
+        document_bundle: Optional[Dict[str, Any]] = None,
+    ) -> Any:
         wb = Workbook()
         wb.remove(wb.active)
 
@@ -85,16 +89,22 @@ class CAWorkpaperExcelGenerator:
 
         cls._build_taxpayer_profile_sheet(wb, client, tax_comp=tax_comp)
         cls._build_form16_sheet(wb, f16_data, tax_comp=tax_comp)
-        cls._build_form26as_sheet(wb, f26as_data)
-        cls._build_ais_sheet(wb, ais_data)
+        cls._build_salary_slips_and_bins_sheets(wb, f16_data=f16_data, bundle=document_bundle)
+        cls._build_non_salary_tds_sheet(wb, bundle=document_bundle)
+        cls._build_form26as_sheet(wb, f26as_data, bundle=document_bundle)
+        cls._build_ais_sheet(wb, ais_data, bundle=document_bundle)
+        cls._build_bank_and_interest_and_gpf_sheets(wb, bundle=document_bundle)
         cls._build_reconciliation_sheet(wb, reconciliation)
         cls._build_tax_computation_sheet(wb, client, tax_comp)
         cls._build_insights_sheet(wb, client, tax_comp=tax_comp, reconciliation=reconciliation)
         cls._build_audit_trail_sheet(wb, client, tax_comp=tax_comp, audit_events=audit_events)
 
         wb.active = 0
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-        wb.save(output_path)
+        if isinstance(output_path, (str, os.PathLike)):
+            os.makedirs(os.path.dirname(os.path.abspath(str(output_path))), exist_ok=True)
+            wb.save(output_path)
+        else:
+            wb.save(output_path)
         return output_path
 
     @classmethod
@@ -264,118 +274,527 @@ class CAWorkpaperExcelGenerator:
         cls._auto_fit_columns(ws)
 
     @classmethod
-    def _build_form26as_sheet(cls, wb: Workbook, f26as: Optional[Dict[str, Any]]):
+    def _set_cell(cls, ws, row: int, col: int, val: Any, *, kind: str = "text", bold: bool = False) -> Any:
+        cell = ws.cell(row=row, column=col)
+        cell.border = cls.THIN_BORDER
+        cell.font = cls.BOLD_FONT if bold else cls.REGULAR_FONT
+        if val is None:
+            cell.value = None
+            return cell
+        if kind == "date":
+            dt = parse_excel_date(val)
+            if dt is not None:
+                cell.value = dt
+                cell.number_format = "yyyy-mm-dd"
+                cell.alignment = Alignment(horizontal="center")
+                return cell
+        if kind == "currency":
+            num = quantize_money(val)
+            cell.value = num
+            if num is not None:
+                cell.number_format = "#,##0.00"
+                cell.alignment = Alignment(horizontal="right")
+            return cell
+        if kind == "int" and isinstance(val, (int, float)):
+            cell.value = int(val)
+            cell.alignment = Alignment(horizontal="right")
+            return cell
+        cell.value = safe_excel_text(val)
+        return cell
+
+    @classmethod
+    def _build_form26as_sheet(cls, wb: Workbook, f26as: Optional[Dict[str, Any]], bundle: Optional[Dict[str, Any]] = None):
         ws = wb.create_sheet(title="Form_26AS_Tax_Credits")
         ws.views.sheetView[0].showGridLines = True
 
-        ws.merge_cells("A1:G1")
-        ws["A1"] = "FORM 26AS (TRACES) — ANNUAL TAX STATEMENT OF PREPAID TAXES & CREDITS"
+        ws.merge_cells("A1:I1")
+        ws["A1"] = "FORM 26AS (TRACES) — STATEMENT VERSIONS & TRANSACTION CREDITS (INITIAL vs CORRECTED NEVER SUMMED)"
         ws["A1"].font = cls.HEADER_FONT
         ws["A1"].fill = cls.HEADER_FILL
         ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
         ws.row_dimensions[1].height = 24
 
-        headers = ["Part", "Deductor Name", "TAN", "Section", "Total Credit Amount (₹)", "Total Tax Deducted (₹)", "Total Deposited (₹)"]
+        headers = ["Part / Version", "Deductor Name", "TAN", "Section", "Total Credit Amount (₹)", "Total Tax Deducted (₹)", "Total Deposited (₹)", "Booking Status", "As On / Note"]
         for col_idx, h in enumerate(headers, 1):
             cell = ws.cell(row=3, column=col_idx, value=h)
             cell.font = cls.HEADER_FONT
             cell.fill = cls.SECTION_FILL
             cell.border = cls.THIN_BORDER
-            cell.alignment = Alignment(horizontal="center" if col_idx > 4 else "left")
+            cell.alignment = Alignment(horizontal="right" if col_idx in (5, 6, 7) else "left")
+
+        statements: List[tuple] = []
+        if f26as:
+            statements.append((str(f26as.get("statement_version") or "INITIAL"), f26as))
+        followup = (bundle or {}).get("f26as_followup") or {}
+        fu_norm = followup.get("normalized") or followup.get("effective") or {}
+        if fu_norm:
+            statements.append((str(fu_norm.get("statement_version") or "CORRECTED"), fu_norm))
 
         row_num = 4
-        sal_items = (f26as or {}).get("tds_salary_part_a", []) or []
-        non_sal_items = (f26as or {}).get("tds_non_salary_part_b", []) or []
-        if not sal_items and not non_sal_items:
-            ws.cell(row=row_num, column=1, value="-").font = cls.ITALIC_FONT
-            ws.cell(row=row_num, column=2, value="No Form 26AS TDS entries extracted for this case.").font = cls.ITALIC_FONT
-            for c in range(1, 8):
-                ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
+        if not statements or not any((st.get("tds_salary_part_a") or st.get("tds_non_salary_part_b") or st.get("transactions")) for _, st in statements):
+            cls._set_cell(ws, row_num, 1, None)
+            cls._set_cell(ws, row_num, 2, "No Form 26AS TDS entries extracted for this case.")
+            cls._set_cell(ws, row_num, 8, "PENDING")
             cls._auto_fit_columns(ws)
             return
 
-        for item in sal_items:
-            ws.cell(row=row_num, column=1, value="Part I (Salary)").font = cls.REGULAR_FONT
-            ws.cell(row=row_num, column=2, value=item.get("deductor_name", "")).font = cls.BOLD_FONT
-            ws.cell(row=row_num, column=3, value=item.get("deductor_tan", "")).font = cls.ITALIC_FONT
-            ws.cell(row=row_num, column=4, value=f"Sec {item.get('section', '')}").font = cls.REGULAR_FONT
-            
-            c1 = ws.cell(row=row_num, column=5, value=float(item.get("total_amount_credited", 0.0)))
-            c1.number_format = "#,##0.00"
-            c2 = ws.cell(row=row_num, column=6, value=float(item.get("total_tax_deducted", 0.0)))
-            c2.number_format = "#,##0.00"
-            c3 = ws.cell(row=row_num, column=7, value=float(item.get("total_tax_deposited", 0.0)))
-            c3.number_format = "#,##0.00"
+        for ver_lbl, st_dict in statements:
+            as_on = st_dict.get("statement_as_on")
+            for item in (st_dict.get("tds_salary_part_a") or []):
+                cls._set_cell(ws, row_num, 1, f"Part I (Salary) [{ver_lbl}]")
+                cls._set_cell(ws, row_num, 2, item.get("deductor_name"), bold=True)
+                cls._set_cell(ws, row_num, 3, item.get("deductor_tan"))
+                cls._set_cell(ws, row_num, 4, f"Sec {item.get('section', '')}")
+                cls._set_cell(ws, row_num, 5, item.get("total_amount_credited"), kind="currency")
+                cls._set_cell(ws, row_num, 6, item.get("total_tax_deducted"), kind="currency")
+                cls._set_cell(ws, row_num, 7, item.get("total_tax_deposited"), kind="currency")
+                cls._set_cell(ws, row_num, 8, item.get("booking_status"))
+                cls._set_cell(ws, row_num, 9, as_on, kind="date")
+                row_num += 1
 
-            for c in range(1, 8):
-                ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
+            for item in (st_dict.get("tds_non_salary_part_b") or []):
+                cls._set_cell(ws, row_num, 1, f"Part II (Non-Salary) [{ver_lbl}]")
+                cls._set_cell(ws, row_num, 2, item.get("deductor_name"), bold=True)
+                cls._set_cell(ws, row_num, 3, item.get("deductor_tan"))
+                cls._set_cell(ws, row_num, 4, f"Sec {item.get('section', '')}")
+                cls._set_cell(ws, row_num, 5, item.get("total_amount_credited"), kind="currency")
+                cls._set_cell(ws, row_num, 6, item.get("total_tax_deducted"), kind="currency")
+                cls._set_cell(ws, row_num, 7, item.get("total_tax_deposited"), kind="currency")
+                cls._set_cell(ws, row_num, 8, item.get("booking_status"))
+                cls._set_cell(ws, row_num, 9, as_on, kind="date")
+                row_num += 1
+
+        # Transaction-level lines across Initial & Corrected versions (kept separate)
+        tx_rows_all = []
+        for ver_lbl, st_dict in statements:
+            for tr in (st_dict.get("transactions") or []):
+                tx_rows_all.append((ver_lbl, tr))
+        if tx_rows_all:
             row_num += 1
-
-        # Add Non-Salary items (Part II)
-        for item in non_sal_items:
-            ws.cell(row=row_num, column=1, value="Part II (Non-Salary)").font = cls.REGULAR_FONT
-            ws.cell(row=row_num, column=2, value=item.get("deductor_name", "")).font = cls.BOLD_FONT
-            ws.cell(row=row_num, column=3, value=item.get("deductor_tan", "")).font = cls.ITALIC_FONT
-            ws.cell(row=row_num, column=4, value=f"Sec {item.get('section', '')}").font = cls.REGULAR_FONT
-            
-            c1 = ws.cell(row=row_num, column=5, value=float(item.get("total_amount_credited", 0.0)))
-            c1.number_format = "#,##0.00"
-            c2 = ws.cell(row=row_num, column=6, value=float(item.get("total_tax_deducted", 0.0)))
-            c2.number_format = "#,##0.00"
-            c3 = ws.cell(row=row_num, column=7, value=float(item.get("total_tax_deposited", 0.0)))
-            c3.number_format = "#,##0.00"
-
-            for c in range(1, 8):
-                ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
+            cls._set_cell(ws, row_num, 1, "FORM 26AS PER-TRANSACTION DETAILS", bold=True)
             row_num += 1
+            tx_hdrs = ["Statement Version", "Deductor / TAN", "Section", "Transaction Date", "Amount Paid (₹)", "Tax Deducted (₹)", "TDS Deposited (₹)", "Booking Status", "Booking Date"]
+            for col_idx, h in enumerate(tx_hdrs, 1):
+                c = ws.cell(row=row_num, column=col_idx, value=h)
+                c.font = cls.HEADER_FONT
+                c.fill = cls.SECTION_FILL
+                c.border = cls.THIN_BORDER
+            row_num += 1
+            for ver_lbl, tr in tx_rows_all:
+                cls._set_cell(ws, row_num, 1, ver_lbl)
+                cls._set_cell(ws, row_num, 2, f"{tr.get('deductor_name') or ''} ({tr.get('deductor_tan') or ''})")
+                cls._set_cell(ws, row_num, 3, f"Sec {tr.get('section', '')}")
+                cls._set_cell(ws, row_num, 4, tr.get("transaction_date"), kind="date")
+                cls._set_cell(ws, row_num, 5, tr.get("amount_paid_credited"), kind="currency")
+                cls._set_cell(ws, row_num, 6, tr.get("tax_deducted"), kind="currency")
+                cls._set_cell(ws, row_num, 7, tr.get("tds_deposited"), kind="currency")
+                cls._set_cell(ws, row_num, 8, tr.get("booking_status"))
+                cls._set_cell(ws, row_num, 9, tr.get("booking_date"), kind="date")
+                row_num += 1
 
         cls._auto_fit_columns(ws)
 
     @classmethod
-    def _build_ais_sheet(cls, wb: Workbook, ais: Optional[Dict[str, Any]]):
+    def _build_ais_sheet(cls, wb: Workbook, ais: Optional[Dict[str, Any]], bundle: Optional[Dict[str, Any]] = None):
         ws = wb.create_sheet(title="AIS_TIS_Financials")
         ws.views.sheetView[0].showGridLines = True
 
-        ws.merge_cells("A1:F1")
+        ws.merge_cells("A1:H1")
         ws["A1"] = "ANNUAL INFORMATION STATEMENT (AIS) & TAXPAYER INFORMATION SUMMARY (TIS)"
         ws["A1"].font = cls.HEADER_FONT
         ws["A1"].fill = cls.HEADER_FILL
         ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
         ws.row_dimensions[1].height = 24
 
-        headers = ["Code", "Category", "Description", "Reporting Entity", "Reported Amount (₹)", "TDS Withheld (₹)"]
+        headers = ["Code", "Category", "Description", "Reporting Entity", "Reported Amount (₹)", "TDS Withheld (₹)", "Evidence Source", "Overlap / Feedback Status"]
         for col_idx, h in enumerate(headers, 1):
             cell = ws.cell(row=3, column=col_idx, value=h)
             cell.font = cls.HEADER_FONT
             cell.fill = cls.SECTION_FILL
             cell.border = cls.THIN_BORDER
 
-        items = (ais or {}).get("items", []) or []
-        if not items:
-            ws.cell(row=row_num if False else 4, column=1, value="-").font = cls.ITALIC_FONT
-            ws.cell(row=4, column=2, value="No AIS/TIS financial line items extracted for this case.").font = cls.ITALIC_FONT
-            for c in range(1, 7):
-                ws.cell(row=4, column=c).border = cls.THIN_BORDER
+        ais_rows: List[Dict[str, Any]] = []
+        if ais:
+            for e in (ais.get("tds_tcs_entries") or []):
+                ais_rows.append({
+                    "info_code": e.get("info_code"),
+                    "category": e.get("category") or "TDS/TCS",
+                    "description": e.get("description") or e.get("information_description") or e.get("info_code"),
+                    "source_reporting_entity": e.get("reporting_source") or e.get("source_reporting_entity"),
+                    "taxable_amount": e.get("reported_value") if e.get("reported_value") is not None else e.get("taxable_amount"),
+                    "tax_deducted": e.get("tds_deposited") if e.get("tds_deposited") is not None else e.get("tax_deducted"),
+                    "source_type": "AIS (Part B1 TDS/TCS)",
+                    "status": e.get("feedback_status") or "No feedback",
+                })
+            for e in (ais.get("sft_entries") or []):
+                ov = e.get("overlaps_with")
+                ais_rows.append({
+                    "info_code": e.get("info_code"),
+                    "category": e.get("category") or "SFT",
+                    "description": e.get("description") or e.get("information_description") or e.get("info_code"),
+                    "source_reporting_entity": e.get("reporting_source") or e.get("source_reporting_entity"),
+                    "taxable_amount": e.get("reported_value") if e.get("reported_value") is not None else e.get("taxable_amount"),
+                    "tax_deducted": None,
+                    "source_type": "AIS (Part B2 SFT)",
+                    "status": f"OVERLAPS WITH {ov} (NOT ADDED TWICE)" if ov else (e.get("feedback_status") or "No feedback"),
+                })
+            if not ais_rows:
+                for it in (ais.get("items") or []):
+                    ais_rows.append({**it, "source_type": "AIS", "status": it.get("feedback_status") or "No feedback"})
+
+        tis = (bundle or {}).get("tis_data") or {}
+        for ts in (tis.get("tis_source_wise_summary") or []):
+            ais_rows.append({
+                "info_code": ts.get("info_code"),
+                "category": ts.get("information_category"),
+                "description": f"TIS Summary — {ts.get('information_category')}",
+                "source_reporting_entity": ts.get("reporting_source"),
+                "taxable_amount": ts.get("processed_value") if ts.get("processed_value") is not None else ts.get("reported_value"),
+                "tax_deducted": None,
+                "source_type": "TIS (Separate Summary)",
+                "status": ts.get("feedback_status") or "No feedback",
+            })
+
+        if not ais_rows:
+            cls._set_cell(ws, 4, 1, None)
+            cls._set_cell(ws, 4, 2, "No AIS/TIS financial line items extracted for this case.")
+            cls._set_cell(ws, 4, 8, "PENDING")
             cls._auto_fit_columns(ws)
             return
 
         row_num = 4
-        for it in items:
-            ws.cell(row=row_num, column=1, value=it.get("info_code", "")).font = cls.BOLD_FONT
-            ws.cell(row=row_num, column=2, value=it.get("category", "")).font = cls.REGULAR_FONT
-            ws.cell(row=row_num, column=3, value=it.get("description", "")).font = cls.REGULAR_FONT
-            ws.cell(row=row_num, column=4, value=it.get("source_reporting_entity", "")).font = cls.ITALIC_FONT
-            
-            c1 = ws.cell(row=row_num, column=5, value=float(it.get("taxable_amount", 0.0)))
-            c1.number_format = "#,##0.00"
-            c2 = ws.cell(row=row_num, column=6, value=float(it.get("tax_deducted", 0.0)))
-            c2.number_format = "#,##0.00"
-
-            for c in range(1, 7):
-                ws.cell(row=row_num, column=c).border = cls.THIN_BORDER
+        for it in ais_rows:
+            cls._set_cell(ws, row_num, 1, it.get("info_code"), bold=True)
+            cls._set_cell(ws, row_num, 2, it.get("category"))
+            cls._set_cell(ws, row_num, 3, it.get("description"))
+            cls._set_cell(ws, row_num, 4, it.get("source_reporting_entity"))
+            cls._set_cell(ws, row_num, 5, it.get("taxable_amount"), kind="currency")
+            cls._set_cell(ws, row_num, 6, it.get("tax_deducted"), kind="currency")
+            cls._set_cell(ws, row_num, 7, it.get("source_type") or "AIS")
+            cls._set_cell(ws, row_num, 8, it.get("status") or "No feedback")
             row_num += 1
 
         cls._auto_fit_columns(ws)
+
+    @classmethod
+    def _build_salary_slips_and_bins_sheets(
+        cls,
+        wb: Workbook,
+        *,
+        f16_data: Optional[Dict[str, Any]] = None,
+        bundle: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        by_sub = (bundle or {}).get("parsed_by_subtype") or {}
+        part_a = (f16_data or {}).get("part_a") or {}
+
+        # 1. Salary TDS & BIN Schedule
+        ws_tds = wb.create_sheet(title="Salary_TDS_BINs")
+        ws_tds.views.sheetView[0].showGridLines = True
+        ws_tds.merge_cells("A1:G1")
+        ws_tds["A1"] = "SALARY TDS (FORM 16 PART A) & FORM 24G / BIN BOOK-ADJUSTMENT SCHEDULE"
+        ws_tds["A1"].font = cls.HEADER_FONT
+        ws_tds["A1"].fill = cls.HEADER_FILL
+        ws_tds.row_dimensions[1].height = 24
+
+        q_hdrs = ["Quarter", "Receipt Number", "Amount Paid / Credited (₹)", "Tax Deducted (₹)", "Tax Deposited (₹)", "Employer TAN", "Certificate Reference"]
+        for c_i, h in enumerate(q_hdrs, 1):
+            cell = ws_tds.cell(row=3, column=c_i, value=h)
+            cell.font = cls.HEADER_FONT
+            cell.fill = cls.SECTION_FILL
+            cell.border = cls.THIN_BORDER
+        r = 4
+        qtrs = part_a.get("quarters") or []
+        if not qtrs:
+            cls._set_cell(ws_tds, r, 1, None)
+            cls._set_cell(ws_tds, r, 2, "No Form 16 Part A quarterly salary TDS rows extracted.")
+            cls._set_cell(ws_tds, r, 6, "PENDING")
+            r += 1
+        else:
+            for q in qtrs:
+                cls._set_cell(ws_tds, r, 1, q.get("quarter"), bold=True)
+                cls._set_cell(ws_tds, r, 2, q.get("receipt_number"))
+                cls._set_cell(ws_tds, r, 3, q.get("amount_paid_credited"), kind="currency")
+                cls._set_cell(ws_tds, r, 4, q.get("tax_deducted"), kind="currency")
+                cls._set_cell(ws_tds, r, 5, q.get("tax_deposited"), kind="currency")
+                cls._set_cell(ws_tds, r, 6, part_a.get("employer_tan"))
+                cls._set_cell(ws_tds, r, 7, part_a.get("certificate_no"))
+                r += 1
+
+        bins = part_a.get("bin_records") or []
+        if bins:
+            r += 1
+            cls._set_cell(ws_tds, r, 1, "FORM 24G / BIN BOOK-ADJUSTMENT DEPOSIT RECORDS", bold=True)
+            r += 1
+            b_hdrs = ["Sl #", "Form 24G Receipt #", "DDO Serial", "Voucher Date", "Tax Deposited (₹)", "Matching Status", "Source Page"]
+            for c_i, h in enumerate(b_hdrs, 1):
+                cell = ws_tds.cell(row=r, column=c_i, value=h)
+                cell.font = cls.HEADER_FONT
+                cell.fill = cls.SECTION_FILL
+                cell.border = cls.THIN_BORDER
+            r += 1
+            for b in bins:
+                cls._set_cell(ws_tds, r, 1, b.get("sl_no"), kind="int")
+                cls._set_cell(ws_tds, r, 2, b.get("form_24g_receipt"))
+                cls._set_cell(ws_tds, r, 3, b.get("ddo_serial"))
+                cls._set_cell(ws_tds, r, 4, b.get("transfer_voucher_date"), kind="date")
+                cls._set_cell(ws_tds, r, 5, b.get("tax_deposited"), kind="currency")
+                cls._set_cell(ws_tds, r, 6, b.get("matching_status"))
+                cls._set_cell(ws_tds, r, 7, b.get("page_number"), kind="int")
+                r += 1
+        cls._auto_fit_columns(ws_tds)
+
+        # 2. Monthly Salary Slips Schedule
+        ws_slp = wb.create_sheet(title="Salary_Slips_Schedule")
+        ws_slp.views.sheetView[0].showGridLines = True
+        ws_slp.merge_cells("A1:L1")
+        ws_slp["A1"] = "MONTHLY SALARY PAYSLIPS & COMPONENT BREAKUP"
+        ws_slp["A1"].font = cls.HEADER_FONT
+        ws_slp["A1"].fill = cls.HEADER_FILL
+        ws_slp.row_dimensions[1].height = 24
+
+        slp_hdrs = ["Pay Month", "Pay Date", "Basic Pay (₹)", "DA (₹)", "HRA (₹)", "Other Allow (₹)", "Gross Salary (₹)", "GPF (₹)", "Prof Tax (₹)", "Income Tax TDS (₹)", "Net Credited (₹)", "Source File"]
+        for c_i, h in enumerate(slp_hdrs, 1):
+            cell = ws_slp.cell(row=3, column=c_i, value=h)
+            cell.font = cls.HEADER_FONT
+            cell.fill = cls.SECTION_FILL
+            cell.border = cls.THIN_BORDER
+
+        slip_entries = by_sub.get("SALARY_SLIP") or []
+        r = 4
+        if not slip_entries:
+            cls._set_cell(ws_slp, r, 1, None)
+            cls._set_cell(ws_slp, r, 2, None)
+            cls._set_cell(ws_slp, r, 12, "No monthly salary slips uploaded / PENDING")
+            cls._auto_fit_columns(ws_slp)
+            return
+
+        start_r = r
+        for ent in slip_entries:
+            eff = ent.get("effective") or {}
+            earn = eff.get("earnings") or {}
+            ded = eff.get("deductions") or {}
+            cls._set_cell(ws_slp, r, 1, eff.get("pay_month"), bold=True)
+            cls._set_cell(ws_slp, r, 2, eff.get("pay_date"), kind="date")
+            cls._set_cell(ws_slp, r, 3, earn.get("basic_pay"), kind="currency")
+            cls._set_cell(ws_slp, r, 4, earn.get("dearness_allowance"), kind="currency")
+            cls._set_cell(ws_slp, r, 5, earn.get("hra"), kind="currency")
+            cls._set_cell(ws_slp, r, 6, earn.get("other_taxable_allowance"), kind="currency")
+            cls._set_cell(ws_slp, r, 7, eff.get("gross_salary") if eff.get("gross_salary") is not None else earn.get("gross_earnings"), kind="currency")
+            cls._set_cell(ws_slp, r, 8, eff.get("gpf_subscription") if eff.get("gpf_subscription") is not None else ded.get("gpf_subscription"), kind="currency")
+            cls._set_cell(ws_slp, r, 9, eff.get("professional_tax") if eff.get("professional_tax") is not None else ded.get("professional_tax"), kind="currency")
+            cls._set_cell(ws_slp, r, 10, eff.get("tds_deducted") if eff.get("tds_deducted") is not None else ded.get("income_tax_tds"), kind="currency")
+            cls._set_cell(ws_slp, r, 11, eff.get("net_pay_credited"), kind="currency")
+            cls._set_cell(ws_slp, r, 12, ent.get("filename"))
+            r += 1
+        end_r = r - 1
+        cls._set_cell(ws_slp, r, 1, "TOTAL PAYSLIPS", bold=True)
+        cls._set_cell(ws_slp, r, 2, None)
+        for col_i in range(3, 12):
+            cl = get_column_letter(col_i)
+            tot_c = ws_slp.cell(row=r, column=col_i, value=f"=SUM({cl}{start_r}:{cl}{end_r})")
+            tot_c.font = cls.BOLD_FONT
+            tot_c.number_format = "#,##0.00"
+            tot_c.border = cls.DOUBLE_BOTTOM_BORDER
+        cls._set_cell(ws_slp, r, 12, f"{len(slip_entries)} slips", bold=True)
+        cls._auto_fit_columns(ws_slp)
+
+    @classmethod
+    def _build_non_salary_tds_sheet(cls, wb: Workbook, *, bundle: Optional[Dict[str, Any]] = None) -> None:
+        ws = wb.create_sheet(title="Non_Salary_TDS_16A")
+        ws.views.sheetView[0].showGridLines = True
+        ws.merge_cells("A1:J1")
+        ws["A1"] = "NON-SALARY TDS SCHEDULE (FORM 16A CERTIFICATES — STRICTLY ISOLATED FROM SALARY TDS)"
+        ws["A1"].font = cls.HEADER_FONT
+        ws["A1"].fill = cls.HEADER_FILL
+        ws.row_dimensions[1].height = 24
+
+        hdrs = ["Certificate Ref", "Deductor Name", "Deductor TAN", "Section", "Quarter / Receipt", "Payment Date", "Gross Amount Paid (₹)", "Tax Deducted (₹)", "Tax Deposited (₹)", "Classification / CIN"]
+        for c_i, h in enumerate(hdrs, 1):
+            c = ws.cell(row=3, column=c_i, value=h)
+            c.font = cls.HEADER_FONT
+            c.fill = cls.SECTION_FILL
+            c.border = cls.THIN_BORDER
+
+        certs = (bundle or {}).get("f16a_data") or []
+        r = 4
+        if not certs:
+            cls._set_cell(ws, r, 1, None)
+            cls._set_cell(ws, r, 2, "No Form 16A non-salary TDS certificates uploaded / NOT_APPLICABLE")
+            cls._auto_fit_columns(ws)
+            return
+
+        for f16a in certs:
+            q_list = f16a.get("quarters") or [{}]
+            cin_list = f16a.get("cin_challans") or [{}]
+            tx_list = f16a.get("payment_transactions") or [{}]
+            cls._set_cell(ws, r, 1, f16a.get("certificate_reference"), bold=True)
+            cls._set_cell(ws, r, 2, f16a.get("deductor_name"))
+            cls._set_cell(ws, r, 3, f16a.get("deductor_tan"))
+            cls._set_cell(ws, r, 4, f16a.get("section"))
+            cls._set_cell(ws, r, 5, f"{q_list[0].get('quarter') or ''} {q_list[0].get('receipt_number') or ''}".strip())
+            cls._set_cell(ws, r, 6, tx_list[0].get("payment_date"), kind="date")
+            cls._set_cell(ws, r, 7, f16a.get("amount_paid_credited"), kind="currency")
+            cls._set_cell(ws, r, 8, f16a.get("tax_deducted"), kind="currency")
+            cls._set_cell(ws, r, 9, f16a.get("tax_deposited"), kind="currency")
+            cin_lbl = cin_list[0].get("challan_serial") or ""
+            cls._set_cell(ws, r, 10, f"NON_SALARY {cin_lbl}".strip())
+            r += 1
+        cls._auto_fit_columns(ws)
+
+    @classmethod
+    def _build_bank_and_interest_and_gpf_sheets(cls, wb: Workbook, *, bundle: Optional[Dict[str, Any]] = None) -> None:
+        by_sub = (bundle or {}).get("parsed_by_subtype") or {}
+        bank_entries = by_sub.get("BANK_STATEMENT") or by_sub.get("BANK_TRANSACTIONS") or []
+        bank_eff = (bank_entries[-1].get("effective") if bank_entries else None) or (bundle or {}).get("bank_data") or {}
+
+        # 1. Bank Transactions
+        ws_b = wb.create_sheet(title="Bank_Transactions")
+        ws_b.views.sheetView[0].showGridLines = True
+        ws_b.merge_cells("A1:H1")
+        ws_b["A1"] = "EXTRACTED BANK STATEMENT LEDGER & BALANCE RECONCILIATION"
+        ws_b["A1"].font = cls.HEADER_FONT
+        ws_b["A1"].fill = cls.HEADER_FILL
+        ws_b.row_dimensions[1].height = 24
+
+        summary_items = [
+            ("Account Holder", bank_eff.get("account_holder"), "text"),
+            ("Opening Balance (₹)", bank_eff.get("opening_balance"), "currency"),
+            ("Closing Balance (₹)", bank_eff.get("closing_balance"), "currency"),
+            ("Total Credits (₹)", bank_eff.get("total_credits"), "currency"),
+            ("Total Debits (₹)", bank_eff.get("total_debits"), "currency"),
+            ("Running Balance Reconciled", bank_eff.get("running_balance_reconciled"), "text"),
+        ]
+        r = 3
+        for lbl, val, kind in summary_items:
+            cls._set_cell(ws_b, r, 1, lbl, bold=True)
+            cls._set_cell(ws_b, r, 2, ("YES" if val is True else ("NO" if val is False else val)), kind=kind)
+            r += 1
+
+        r += 1
+        b_hdrs = ["Row #", "Date", "Narration", "Reference", "Debit (₹)", "Credit (₹)", "Running Balance (₹)", "Status"]
+        for c_i, h in enumerate(b_hdrs, 1):
+            c = ws_b.cell(row=r, column=c_i, value=h)
+            c.font = cls.HEADER_FONT
+            c.fill = cls.SECTION_FILL
+            c.border = cls.THIN_BORDER
+        r += 1
+        txns = bank_eff.get("transactions") or []
+        if not txns:
+            cls._set_cell(ws_b, r, 1, None)
+            cls._set_cell(ws_b, r, 3, "No bank transaction table extracted for this case / PENDING")
+            cls._set_cell(ws_b, r, 8, "PENDING")
+        else:
+            rec_st = "RECONCILED" if bank_eff.get("running_balance_reconciled") else "EXTRACTED"
+            for tr in txns:
+                cls._set_cell(ws_b, r, 1, tr.get("row_number"), kind="int")
+                cls._set_cell(ws_b, r, 2, tr.get("date"), kind="date")
+                cls._set_cell(ws_b, r, 3, tr.get("narration"))
+                cls._set_cell(ws_b, r, 4, tr.get("reference"))
+                cls._set_cell(ws_b, r, 5, tr.get("debit"), kind="currency")
+                cls._set_cell(ws_b, r, 6, tr.get("credit"), kind="currency")
+                cls._set_cell(ws_b, r, 7, tr.get("balance"), kind="currency")
+                cls._set_cell(ws_b, r, 8, rec_st)
+                r += 1
+        cls._auto_fit_columns(ws_b)
+
+        # 2. Interest Income & FD Non-Income Principal Schedule
+        ws_int = wb.create_sheet(title="Interest_Income")
+        ws_int.views.sheetView[0].showGridLines = True
+        ws_int.merge_cells("A1:G1")
+        ws_int["A1"] = "BANK INTEREST CERTIFICATE, FIXED DEPOSIT ADVICE & INTEREST INCOME"
+        ws_int["A1"].font = cls.HEADER_FONT
+        ws_int["A1"].fill = cls.HEADER_FILL
+        ws_int.row_dimensions[1].height = 24
+
+        int_hdrs = ["Stream / Reference", "Date / Period", "Rate / Note", "Gross Interest (₹)", "TDS Withheld (₹)", "Net Credited (₹)", "Tax Classification"]
+        for c_i, h in enumerate(int_hdrs, 1):
+            c = ws_int.cell(row=3, column=c_i, value=h)
+            c.font = cls.HEADER_FONT
+            c.fill = cls.SECTION_FILL
+            c.border = cls.THIN_BORDER
+
+        ic_entries = by_sub.get("BANK_INTEREST_CERTIFICATE") or by_sub.get("INTEREST_CERTIFICATE") or []
+        fd_entries = by_sub.get("FIXED_DEPOSIT_ADVICE") or []
+        r = 4
+        if not ic_entries and not fd_entries:
+            cls._set_cell(ws_int, r, 1, "No Bank Interest Certificate or FD Advice uploaded / PENDING")
+            cls._set_cell(ws_int, r, 7, "PENDING")
+        else:
+            for ic in ic_entries:
+                eff = ic.get("effective") or {}
+                for td in (eff.get("term_deposit_interest") or []):
+                    cls._set_cell(ws_int, r, 1, f"FD Interest ({td.get('deposit_reference') or ''})", bold=True)
+                    cls._set_cell(ws_int, r, 2, eff.get("period"))
+                    cls._set_cell(ws_int, r, 3, f"Principal {td.get('principal') or ''} @ {td.get('annual_rate') or ''}")
+                    cls._set_cell(ws_int, r, 4, td.get("gross_interest"), kind="currency")
+                    cls._set_cell(ws_int, r, 5, td.get("tds"), kind="currency")
+                    cls._set_cell(ws_int, r, 6, td.get("net_paid"), kind="currency")
+                    cls._set_cell(ws_int, r, 7, "TAXABLE_INCOME_OS")
+                    r += 1
+                for sc in (eff.get("savings_interest_credits") or []):
+                    cls._set_cell(ws_int, r, 1, "Savings Bank Interest Credit")
+                    cls._set_cell(ws_int, r, 2, sc.get("credit_date"), kind="date")
+                    cls._set_cell(ws_int, r, 3, "Quarterly savings interest")
+                    cls._set_cell(ws_int, r, 4, sc.get("amount"), kind="currency")
+                    cls._set_cell(ws_int, r, 5, 0.0, kind="currency")
+                    cls._set_cell(ws_int, r, 6, sc.get("amount"), kind="currency")
+                    cls._set_cell(ws_int, r, 7, "TAXABLE_INCOME_OS")
+                    r += 1
+            for fd in fd_entries:
+                eff = fd.get("effective") or {}
+                cls._set_cell(ws_int, r, 1, f"FD Principal ({eff.get('deposit_reference') or ''})", bold=True)
+                cls._set_cell(ws_int, r, 2, eff.get("deposit_date"), kind="date")
+                cls._set_cell(ws_int, r, 3, eff.get("interest_rate"))
+                cls._set_cell(ws_int, r, 4, eff.get("principal_amount"), kind="currency")
+                cls._set_cell(ws_int, r, 5, None, kind="currency")
+                cls._set_cell(ws_int, r, 6, None, kind="currency")
+                cls._set_cell(ws_int, r, 7, "NON_INCOME_PRINCIPAL_EXCLUDED")
+                r += 1
+        cls._auto_fit_columns(ws_int)
+
+        # 3. GPF Contribution Schedule
+        ws_gpf = wb.create_sheet(title="Deductions_GPF_Schedule")
+        ws_gpf.views.sheetView[0].showGridLines = True
+        ws_gpf.merge_cells("A1:E1")
+        ws_gpf["A1"] = "GPF CONTRIBUTION STATEMENT & CHAPTER VI-A ELIGIBILITY SCHEDULE"
+        ws_gpf["A1"].font = cls.HEADER_FONT
+        ws_gpf["A1"].fill = cls.HEADER_FILL
+        ws_gpf.row_dimensions[1].height = 24
+
+        g_hdrs = ["GPF Account Ref", "Pay Month", "Monthly Subscription (₹)", "Section", "New Regime (115BAC) Note"]
+        for c_i, h in enumerate(g_hdrs, 1):
+            c = ws_gpf.cell(row=3, column=c_i, value=h)
+            c.font = cls.HEADER_FONT
+            c.fill = cls.SECTION_FILL
+            c.border = cls.THIN_BORDER
+        gpf_entries = by_sub.get("GPF_STATEMENT") or []
+        r = 4
+        if not gpf_entries:
+            cls._set_cell(ws_gpf, r, 1, None)
+            cls._set_cell(ws_gpf, r, 2, "No GPF Statement uploaded / NOT_APPLICABLE")
+        else:
+            for ge in gpf_entries:
+                eff = ge.get("effective") or {}
+                ref = eff.get("gpf_reference")
+                start_g = r
+                for mc in (eff.get("monthly_contributions") or []):
+                    cls._set_cell(ws_gpf, r, 1, ref)
+                    cls._set_cell(ws_gpf, r, 2, mc.get("pay_month"))
+                    cls._set_cell(ws_gpf, r, 3, mc.get("subscription"), kind="currency")
+                    cls._set_cell(ws_gpf, r, 4, "Sec 80C (Gross)")
+                    cls._set_cell(ws_gpf, r, 5, "0.00 deductible under Sec 115BAC New Regime")
+                    r += 1
+                if r > start_g:
+                    cls._set_cell(ws_gpf, r, 1, "TOTAL GPF", bold=True)
+                    cls._set_cell(ws_gpf, r, 2, f"{r - start_g} months", bold=True)
+                    tot_cell = ws_gpf.cell(row=r, column=3, value=f"=SUM(C{start_g}:C{r - 1})")
+                    tot_cell.font = cls.BOLD_FONT
+                    tot_cell.number_format = "#,##0.00"
+                    tot_cell.border = cls.DOUBLE_BOTTOM_BORDER
+                    cls._set_cell(ws_gpf, r, 4, "Sec 80C")
+                    cls._set_cell(ws_gpf, r, 5, "Reported total verified")
+                    r += 1
+        cls._auto_fit_columns(ws_gpf)
 
     @classmethod
     def _build_reconciliation_sheet(cls, wb: Workbook, recon: Optional[Dict[str, Any]]):

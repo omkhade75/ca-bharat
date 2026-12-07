@@ -45,6 +45,12 @@ backend/app/storage/uploads/*
 !backend/app/storage/uploads/.gitkeep
 backend/data/private_vault/
 backend/data/acknowledgements/
+backend/local_data/
+local_data/
+CA_Bharat_Local_Data/
+backend/.env
+.env.local
 CA_Bharat_3_Users_Demo_Data.zip
+CORE_BACKEND_ACCEPTANCE_EVIDENCE.zip
 
 

@@ -5,8 +5,9 @@ Handles AY 2025-26 & AY 2024-25, Section 115BAC, Surcharge, Rebate 87A, Section 
 Zero-LLM Mathematical Engine
 """
 
+from decimal import Decimal, ROUND_HALF_UP
 import math
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 from ..config import settings
 from ..registry.statutory_versions import (
     UnsupportedStatutoryPeriodError,
@@ -26,21 +27,86 @@ class TaxCalculator:
     """Deterministic statutory direct tax calculation engine."""
 
     @staticmethod
-    def calculate_basic_tax_slabs(income: float, slabs: list) -> float:
-        """Calculates slab-based tax for a given taxable income."""
+    def _round_sec_288b(amount: float) -> float:
+        """Section 288B rounding to the nearest multiple of ₹10 (half-up magnitude)."""
+        dec = Decimal(str(amount))
+        sign = -1 if dec < 0 else 1
+        rounded_abs = (abs(dec) / Decimal("10")).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * Decimal("10")
+        out = float(rounded_abs * sign)
+        return 0.0 if out == 0 else out
+
+    @staticmethod
+    def calculate_basic_tax_slabs_with_trace(income: float, slabs: list) -> tuple[float, List[Dict[str, Any]]]:
+        """Calculates slab-based tax and emits deterministic slab-by-slab trace."""
         if income <= 0:
-            return 0.0
+            return 0.0, []
         tax = 0.0
+        trace: List[Dict[str, Any]] = []
         for slab in slabs:
             s_min = slab["min"]
             s_max = slab["max"]
             rate = slab["rate"]
             if income > s_min:
-                taxable_in_slab = min(income, s_max) - s_min
-                tax += taxable_in_slab * rate
+                upper = min(income, s_max)
+                taxable_in_slab = round(upper - s_min, 2)
+                slab_tax = round(taxable_in_slab * rate, 2)
+                tax += slab_tax
+                trace.append(
+                    {
+                        "slab_min": s_min,
+                        "slab_max": None if s_max == float("inf") else s_max,
+                        "rate": rate,
+                        "taxable_amount": taxable_in_slab,
+                        "tax_amount": slab_tax,
+                    }
+                )
             else:
                 break
-        return round(tax, 2)
+        return round(tax, 2), trace
+
+    @staticmethod
+    def _calculate_surcharge_with_marginal_relief(
+        taxable_income: float,
+        tax_after_rebate: float,
+        slabs: list,
+        surcharge_slabs: list,
+        special_cg_tax: float = 0.0,
+        slab_tax_income: Optional[float] = None,
+    ) -> float:
+        """
+        Computes surcharge at 50L / 1Cr / 2Cr / 5Cr thresholds with statutory Marginal Relief:
+        Tax + Surcharge at income (T + delta) cannot exceed (Tax + Surcharge at T) + delta.
+        """
+        if taxable_income <= 5000000.0 or tax_after_rebate <= 0:
+            return 0.0
+        active_slab = None
+        prev_rate = 0.0
+        for s_slab in surcharge_slabs:
+            if taxable_income > s_slab["min"]:
+                if active_slab is not None:
+                    prev_rate = active_slab["rate"]
+                active_slab = s_slab
+        if not active_slab:
+            return 0.0
+        raw_surcharge = round(tax_after_rebate * active_slab["rate"], 2)
+        threshold = float(active_slab["min"])
+        if slab_tax_income is None:
+            tax_at_t, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(threshold, slabs)
+        else:
+            adj = max(0.0, slab_tax_income - (taxable_income - threshold))
+            t_slab, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(adj, slabs)
+            tax_at_t = round(t_slab + special_cg_tax, 2)
+        total_at_t = round(tax_at_t * (1.0 + prev_rate), 2)
+        max_allowed_tax_plus_sur = total_at_t + (taxable_income - threshold)
+        if tax_after_rebate + raw_surcharge > max_allowed_tax_plus_sur:
+            return round(max(0.0, max_allowed_tax_plus_sur - tax_after_rebate), 2)
+        return raw_surcharge
+
+    @staticmethod
+    def calculate_basic_tax_slabs(income: float, slabs: list) -> float:
+        """Calculates slab-based tax for a given taxable income."""
+        tax, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(income, slabs)
+        return tax
 
     @classmethod
     def compute_new_regime(
@@ -89,7 +155,9 @@ class TaxCalculator:
 
         # Compute basic slab tax using AY-versioned slabs
         slabs = law.new_regime_slabs
-        slab_tax = cls.calculate_basic_tax_slabs(slab_taxable_income if special_cg_total > 0 else taxable_income, slabs)
+        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(
+            slab_taxable_income if special_cg_total > 0 else taxable_income, slabs
+        )
         basic_tax = round(slab_tax + special_rate_cg_tax, 2)
 
         # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded)
@@ -104,26 +172,36 @@ class TaxCalculator:
 
         tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
 
-        # Surcharge (Capped at 25% under New Regime)
-        surcharge = 0.0
-        if taxable_income > 5000000.0:
-            for s_slab in settings.SURCHARGE_SLABS_NEW_REGIME:
-                if taxable_income > s_slab["min"]:
-                    surcharge = tax_after_rebate * s_slab["rate"]
+        # Surcharge with Marginal Relief (Capped at 25% under New Regime)
+        surcharge = cls._calculate_surcharge_with_marginal_relief(
+            taxable_income=taxable_income,
+            tax_after_rebate=tax_after_rebate,
+            slabs=slabs,
+            surcharge_slabs=settings.SURCHARGE_SLABS_NEW_REGIME,
+            special_cg_tax=special_rate_cg_tax,
+            slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
+        )
 
         # Health & Education Cess @ 4% on (Tax + Surcharge)
-        cess = round((tax_after_rebate + surcharge) * settings.HEALTH_AND_EDUCATION_CESS_RATE, 2)
-        total_liability = round(tax_after_rebate + surcharge + cess)
+        cess = round((tax_after_rebate + surcharge) * law.cess_rate, 2)
+        tax_before_rounding = round(tax_after_rebate + surcharge + cess, 2)
+        total_liability = round(tax_before_rounding)
+        rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
 
         # Net Tax / Refund (Round to nearest 10 as per Section 288B)
-        total_prepaid = prepaid_tax + advance_tax
+        total_prepaid = round(prepaid_tax + advance_tax, 2)
         net_balance = total_liability - total_prepaid
-        net_rounded = round(net_balance / 10.0) * 10
+        net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
         refund_amount = abs(net_rounded) if is_refund else 0.0
         tax_due = net_rounded if not is_refund else 0.0
         eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
+        interest_note = (
+            f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
+            f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
+            "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+        )
 
         return TaxComputationResult(
             regime=TaxRegimeEnum.NEW_REGIME_115BAC,
@@ -146,6 +224,13 @@ class TaxCalculator:
             is_refund=is_refund,
             refund_amount=float(refund_amount),
             tax_due_amount=float(tax_due),
+            tax_before_rounding=float(tax_before_rounding),
+            rounded_base_tax_liability=float(rounded_base_liability),
+            base_tax_payable_before_interest_fees=float(tax_due),
+            statutory_version_id=law.statutory_version_id,
+            slab_trace=slab_trace,
+            interest_fee_status="UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+            unresolved_adjustments_note=interest_note,
         )
 
     @classmethod
@@ -158,7 +243,7 @@ class TaxCalculator:
         assessment_year: str = "2025-26",
     ) -> TaxComputationResult:
         """Computes tax under Old Tax Regime with Chapter VI-A deductions."""
-        assert_statutory_period_supported(assessment_year)
+        law = assert_statutory_period_supported(assessment_year)
         gross_income = (
             income.income_salaries
             + income.income_house_property
@@ -168,7 +253,7 @@ class TaxCalculator:
         )
 
         # Standard deduction (₹50,000 for salaried in Old Regime)
-        std_ded = min(income.income_salaries, settings.STANDARD_DEDUCTION_OLD_REGIME) if income.income_salaries > 0 else 0.0
+        std_ded = min(income.income_salaries, law.old_regime_standard_deduction) if income.income_salaries > 0 else 0.0
 
         # Chapter VI-A allowable limits
         c_80c = min(deductions.sec_80c, settings.MAX_80C_LIMIT)
@@ -183,34 +268,42 @@ class TaxCalculator:
         taxable_income = round(taxable_income / 10.0) * 10
 
         # Slabs
-        slabs = settings.OLD_REGIME_SLABS
-        basic_tax = cls.calculate_basic_tax_slabs(taxable_income, slabs)
+        slabs = law.old_regime_slabs
+        basic_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(taxable_income, slabs)
 
         # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500)
         rebate_87a = 0.0
-        if taxable_income <= settings.REBATE_87A_OLD_REGIME_THRESHOLD:
-            rebate_87a = min(basic_tax, settings.REBATE_87A_OLD_REGIME_MAX)
+        if taxable_income <= law.rebate_87a_old_threshold:
+            rebate_87a = min(basic_tax, law.rebate_87a_old_max)
 
         tax_after_rebate = max(0.0, basic_tax - rebate_87a)
 
-        # Surcharge (Up to 37% in Old Regime for >5 Cr)
-        surcharge = 0.0
-        if taxable_income > 5000000.0:
-            for s_slab in settings.SURCHARGE_SLABS_OLD_REGIME:
-                if taxable_income > s_slab["min"]:
-                    surcharge = tax_after_rebate * s_slab["rate"]
+        # Surcharge with Marginal Relief (Up to 37% in Old Regime for >5 Cr)
+        surcharge = cls._calculate_surcharge_with_marginal_relief(
+            taxable_income=taxable_income,
+            tax_after_rebate=tax_after_rebate,
+            slabs=slabs,
+            surcharge_slabs=settings.SURCHARGE_SLABS_OLD_REGIME,
+        )
 
-        cess = round((tax_after_rebate + surcharge) * settings.HEALTH_AND_EDUCATION_CESS_RATE, 2)
-        total_liability = round(tax_after_rebate + surcharge + cess)
+        cess = round((tax_after_rebate + surcharge) * law.cess_rate, 2)
+        tax_before_rounding = round(tax_after_rebate + surcharge + cess, 2)
+        total_liability = round(tax_before_rounding)
+        rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
 
-        total_prepaid = prepaid_tax + advance_tax
+        total_prepaid = round(prepaid_tax + advance_tax, 2)
         net_balance = total_liability - total_prepaid
-        net_rounded = round(net_balance / 10.0) * 10
+        net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
         refund_amount = abs(net_rounded) if is_refund else 0.0
         tax_due = net_rounded if not is_refund else 0.0
         eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
+        interest_note = (
+            f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
+            f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
+            "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+        )
 
         return TaxComputationResult(
             regime=TaxRegimeEnum.OLD_REGIME,
@@ -233,6 +326,13 @@ class TaxCalculator:
             is_refund=is_refund,
             refund_amount=float(refund_amount),
             tax_due_amount=float(tax_due),
+            tax_before_rounding=float(tax_before_rounding),
+            rounded_base_tax_liability=float(rounded_base_liability),
+            base_tax_payable_before_interest_fees=float(tax_due),
+            statutory_version_id=law.statutory_version_id,
+            slab_trace=slab_trace,
+            interest_fee_status="UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+            unresolved_adjustments_note=interest_note,
         )
 
     @classmethod
@@ -312,18 +412,26 @@ class TaxCalculator:
                 "gross_total_income": new_res.gross_total_income,
             },
             "new_regime_steps": {
+                "statutory_version_id": new_res.statutory_version_id,
                 "standard_deduction": new_res.total_deductions,
                 "taxable_income": new_res.total_taxable_income,
                 "slab_tax": new_res.basic_tax,
+                "slab_trace": new_res.slab_trace,
                 "rebate_87a": new_res.rebate_87a,
                 "tax_after_rebate": new_res.tax_after_rebate,
                 "surcharge": new_res.surcharge,
                 "cess_4pct": new_res.health_and_education_cess,
+                "tax_before_rounding": new_res.tax_before_rounding,
+                "rounded_base_tax_liability": new_res.rounded_base_tax_liability,
                 "total_liability": new_res.total_tax_liability,
                 "total_prepaid_tax": new_res.total_prepaid_tax,
                 "net_tax_payable_or_refund": new_res.net_tax_payable_or_refund,
+                "base_tax_payable_before_interest_fees": new_res.base_tax_payable_before_interest_fees,
+                "interest_fee_status": new_res.interest_fee_status,
+                "unresolved_adjustments_note": new_res.unresolved_adjustments_note,
             },
             "old_regime_steps": {
+                "statutory_version_id": old_res.statutory_version_id,
                 "standard_deduction": min(income.income_salaries, 50000.0) if income.income_salaries > 0 else 0.0,
                 "professional_tax": deductions.professional_tax,
                 "chapter_via_deductions": max(
@@ -335,13 +443,19 @@ class TaxCalculator:
                 "total_deductions": old_res.total_deductions,
                 "taxable_income": old_res.total_taxable_income,
                 "slab_tax": old_res.basic_tax,
+                "slab_trace": old_res.slab_trace,
                 "rebate_87a": old_res.rebate_87a,
                 "tax_after_rebate": old_res.tax_after_rebate,
                 "surcharge": old_res.surcharge,
                 "cess_4pct": old_res.health_and_education_cess,
+                "tax_before_rounding": old_res.tax_before_rounding,
+                "rounded_base_tax_liability": old_res.rounded_base_tax_liability,
                 "total_liability": old_res.total_tax_liability,
                 "total_prepaid_tax": old_res.total_prepaid_tax,
                 "net_tax_payable_or_refund": old_res.net_tax_payable_or_refund,
+                "base_tax_payable_before_interest_fees": old_res.base_tax_payable_before_interest_fees,
+                "interest_fee_status": old_res.interest_fee_status,
+                "unresolved_adjustments_note": old_res.unresolved_adjustments_note,
             },
         }
 

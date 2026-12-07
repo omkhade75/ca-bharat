@@ -1,0 +1,1373 @@
+{
+  "schema_version": "3.0.0",
+  "client_id": "cli-v3-farm-33444f",
+  "case_id": "case-cli-v3-farm-33444f-202627-d4cf84",
+  "assessment_year": "2026-27",
+  "reconciliation": {
+    "client_id": "cli-v3-farm-33444f",
+    "case_id": "case-cli-v3-farm-33444f-202627-d4cf84",
+    "client_pan": "TESTP0005E",
+    "client_name": "Suresh Jadhav",
+    "assessment_year": "2026-27",
+    "rows": [
+      {
+        "id": "row-shop-interest",
+        "category": "Income from Other Sources",
+        "field_label": "Interest income (Declared vs AIS / Bank Certificate)",
+        "source_a_label": "Taxpayer Declaration",
+        "source_b_label": "AIS / Savings Interest Certificate",
+        "source_a_value": 36000.0,
+        "source_b_value": 36000.0,
+        "form_16_value": 36000.0,
+        "form_26as_value": 36000.0,
+        "ais_value": 36000.0,
+        "variance": 0.0,
+        "signed_difference": 0.0,
+        "absolute_difference": 0.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 56(2) Interest Reconciliation (Declared vs SFT AIS & Certificate)",
+        "explanation": "Declared savings interest matches bank/AIS records.",
+        "simple_explanation": "Interest income (Declared vs AIS / Bank Certificate) matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 36000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "occupation",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              178.4,
+              382.82,
+              189.39
+            ],
+            "raw_text": "Occupation: Farmer and savings-account holder [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "income_sources",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              298.4,
+              493.54,
+              309.39
+            ],
+            "raw_text": "Income sources: Own cultivated land agricultural income; savings interest; crop loan [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              414.42,
+              280.4,
+              450.0,
+              291.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "savings_interest_example_cooperative_bank_36_000",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              280.4,
+              555.0,
+              291.39
+            ],
+            "raw_text": "Savings interest | Example Cooperative Bank | 36,000.00 | 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "savings_interest",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              258.4,
+              292.58,
+              269.39
+            ],
+            "raw_text": "Savings interest: 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "farm_declaration_initial.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              379.42,
+              138.4,
+              415.0,
+              149.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "savings_interest_36_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              555.0,
+              149.39
+            ],
+            "raw_text": "Savings interest | 36,000.00 | 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "declared": 36000.0,
+          "ais_or_bank": 36000.0,
+          "interest_certificate": null
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0005E-other_proof-1796661739695-62db",
+          "doc-TESTP0005E-ais-1796661739914-918f",
+          "doc-TESTP0005E-other_proof-1796661740090-5d53",
+          "doc-TESTP0005E-bank_statement-1796661740302-01d2",
+          "doc-TESTP0005E-other_proof-1796661740543-4dca",
+          "doc-TESTP0005E-other_proof-1796661740754-afcb",
+          "doc-TESTP0005E-other_proof-1796661740942-ac4f",
+          "doc-TESTP0005E-other_proof-1796661741144-03f9",
+          "doc-TESTP0005E-other_proof-1796661741323-51cd",
+          "doc-TESTP0005E-other_proof-1796661741542-fb29",
+          "doc-TESTP0005E-other_proof-1796661741745-dd0c",
+          "doc-TESTP0005E-other_proof-1796661741935-cc85",
+          "doc-TESTP0005E-other_proof-1796661742139-1cf4",
+          "doc-TESTP0005E-other_proof-1796661742310-9b4e",
+          "doc-TESTP0005E-other_proof-1796661742498-c16a",
+          "doc-TESTP0005E-other_proof-1796661742704-3154",
+          "doc-TESTP0005E-form_26as-1796661742884-b76e",
+          "doc-TESTP0005E-other_proof-1796661743067-f062",
+          "doc-TESTP0005E-tis-1796661743269-318e",
+          "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+          "doc-TESTP0005E-other_proof-1796661743606-d549"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": "doc-TESTP0005E-other_proof-1796661740090-5d53",
+        "followup_doc_name": "bank_interest_certificate.pdf",
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-farmer-crop-sales",
+        "category": "Agricultural Income u/s 10(1)",
+        "field_label": "Gross crop sales (Declaration vs Mandi Receipts)",
+        "source_a_label": "Farmer Declaration",
+        "source_b_label": "Mandi Sale Receipts (6 receipts)",
+        "source_a_value": 500000.0,
+        "source_b_value": 600000.0,
+        "form_16_value": 500000.0,
+        "form_26as_value": 600000.0,
+        "ais_value": 384000.0,
+        "variance": 100000.0,
+        "signed_difference": 100000.0,
+        "absolute_difference": 100000.0,
+        "match_status": "MISMATCH_VARIANCE",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 10(1) Exempt Agricultural Income & Cultivation Cost Separation",
+        "explanation": "Verified 6 mandi sale receipts totalling \u20b9600,000.00 gross (\u20b9594,000.00 net of mandi charges) less cultivation expenses \u20b9210,000.00 = net agricultural income \u20b9384,000.00.",
+        "simple_explanation": "A variance of \u20b9100,000.00 was found in 'Gross crop sales (Declaration vs Mandi Receipts)'. Confirm the right figure so we can prevent a Section 143(1) notice.",
+        "suggested_clarification_prompt": "Please confirm the correct figure or upload a supporting statement for 'Gross crop sales (Declaration vs Mandi Receipts)' (variance \u20b9100,000.00).",
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 600000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "income_sources",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              298.4,
+              493.54,
+              309.39
+            ],
+            "raw_text": "Income sources: Own cultivated land agricultural income; savings interest; crop loan [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              352.6,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Soybean / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S01.pdf"
+          },
+          {
+            "field_name": "soybean_20_5_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Soybean | 20 | 5,000.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S01.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              352.6,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Soybean / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S02.pdf"
+          },
+          {
+            "field_name": "soybean_20_5_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Soybean | 20 | 5,000.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S02.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              352.6,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Soybean / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S03.pdf"
+          },
+          {
+            "field_name": "soybean_20_5_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Soybean | 20 | 5,000.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S03.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              344.14,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Wheat / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S04.pdf"
+          },
+          {
+            "field_name": "wheat_40_2_500_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Wheat | 40 | 2,500.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S04.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              344.14,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Wheat / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S05.pdf"
+          },
+          {
+            "field_name": "wheat_40_2_500_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Wheat | 40 | 2,500.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S05.pdf"
+          },
+          {
+            "field_name": "crop_gross_sales_declared",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.03,
+              169.39
+            ],
+            "raw_text": "Crop gross sales declared: 500,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "farm_declaration_initial.pdf"
+          },
+          {
+            "field_name": "crop_year",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              264.4,
+              286.35,
+              275.39
+            ],
+            "raw_text": "Crop year: 2025-26 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "land_and_crop_record_specimen.pdf"
+          },
+          {
+            "field_name": "crop_season",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              312.14,
+              295.39
+            ],
+            "raw_text": "Crop season: Kharif and Rabi [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "land_and_crop_record_specimen.pdf"
+          },
+          {
+            "field_name": "05_farmer_fy_2025_26_ay_2026_27_crop_loan_disbursement_confirmation",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "05_farmer | FY 2025-26 | AY 2026-27 | Crop loan disbursement confirmation: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-LOAN.pdf"
+          },
+          {
+            "field_name": "produce_and_grade",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              344.14,
+              295.39
+            ],
+            "raw_text": "Produce and grade: Wheat / grade A (fixture) [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S06.pdf"
+          },
+          {
+            "field_name": "wheat_40_2_500_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              355.4,
+              555.0,
+              366.39
+            ],
+            "raw_text": "Wheat | 40 | 2,500.00 | 100,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-S06.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "declared_crop": 500000.0,
+          "mandi_gross": 600000.0,
+          "mandi_net": 594000.0,
+          "cultivation_expense": 210000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0005E-other_proof-1796661739695-62db",
+          "doc-TESTP0005E-ais-1796661739914-918f",
+          "doc-TESTP0005E-other_proof-1796661740090-5d53",
+          "doc-TESTP0005E-bank_statement-1796661740302-01d2",
+          "doc-TESTP0005E-other_proof-1796661740543-4dca",
+          "doc-TESTP0005E-other_proof-1796661740754-afcb",
+          "doc-TESTP0005E-other_proof-1796661740942-ac4f",
+          "doc-TESTP0005E-other_proof-1796661741144-03f9",
+          "doc-TESTP0005E-other_proof-1796661741323-51cd",
+          "doc-TESTP0005E-other_proof-1796661741542-fb29",
+          "doc-TESTP0005E-other_proof-1796661741745-dd0c",
+          "doc-TESTP0005E-other_proof-1796661741935-cc85",
+          "doc-TESTP0005E-other_proof-1796661742139-1cf4",
+          "doc-TESTP0005E-other_proof-1796661742310-9b4e",
+          "doc-TESTP0005E-other_proof-1796661742498-c16a",
+          "doc-TESTP0005E-other_proof-1796661742704-3154",
+          "doc-TESTP0005E-form_26as-1796661742884-b76e",
+          "doc-TESTP0005E-other_proof-1796661743067-f062",
+          "doc-TESTP0005E-tis-1796661743269-318e",
+          "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+          "doc-TESTP0005E-other_proof-1796661743606-d549"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Requires manual classification",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-farmer-bank-classification",
+        "category": "Agricultural vs Loan & Non-Agri Separation",
+        "field_label": "Farmer bank credits (Crop vs Loan vs Savings Interest)",
+        "source_a_label": "Net Crop Sale Receipts",
+        "source_b_label": "Annual Bank Credits",
+        "source_a_value": 594000.0,
+        "source_b_value": 710000.0,
+        "form_16_value": 594000.0,
+        "form_26as_value": 710000.0,
+        "ais_value": 80000.0,
+        "variance": 116000.0,
+        "signed_difference": 116000.0,
+        "absolute_difference": 116000.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "Section 10(1) / Capital Receipt Exclusion (Crop Loan Liability Excluded; Savings Interest u/s 56)",
+        "explanation": "Bank credits \u20b9710,000.00 decompose into net crop proceeds \u20b9594,000.00, seasonal crop loan \u20b980,000.00 (non-income liability), and taxable savings interest \u20b936,000.00.",
+        "simple_explanation": "Farmer bank credits (Crop vs Loan vs Savings Interest) matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "CLASSIFY_TRANSACTION",
+        "is_resolved": true,
+        "resolved_value": 594000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "occupation",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              178.4,
+              382.82,
+              189.39
+            ],
+            "raw_text": "Occupation: Farmer and savings-account holder [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "income_sources",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              298.4,
+              493.54,
+              309.39
+            ],
+            "raw_text": "Income sources: Own cultivated land agricultural income; savings interest; crop loan [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "01_client_intake.pdf"
+          },
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              414.42,
+              280.4,
+              450.0,
+              291.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "savings_interest_example_cooperative_bank_36_000",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              280.4,
+              555.0,
+              291.39
+            ],
+            "raw_text": "Savings interest | Example Cooperative Bank | 36,000.00 | 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "crop_gross_sales_declared",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              158.4,
+              297.03,
+              169.39
+            ],
+            "raw_text": "Crop gross sales declared: 500,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "farm_declaration_initial.pdf"
+          },
+          {
+            "field_name": "loan_principal_classification",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              320.59,
+              249.39
+            ],
+            "raw_text": "Loan principal classification: Pending evidence [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "farm_declaration_initial.pdf"
+          },
+          {
+            "field_name": "savings_interest",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              258.4,
+              292.58,
+              269.39
+            ],
+            "raw_text": "Savings interest: 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "farm_declaration_initial.pdf"
+          },
+          {
+            "field_name": "crop_year",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              264.4,
+              286.35,
+              275.39
+            ],
+            "raw_text": "Crop year: 2025-26 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "land_and_crop_record_specimen.pdf"
+          },
+          {
+            "field_name": "crop_season",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              284.4,
+              312.14,
+              295.39
+            ],
+            "raw_text": "Crop season: Kharif and Rabi [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "land_and_crop_record_specimen.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              379.42,
+              138.4,
+              415.0,
+              149.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "savings_interest_36_000_00",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              555.0,
+              149.39
+            ],
+            "raw_text": "Savings interest | 36,000.00 | 36,000.00 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              138.4,
+              304.11,
+              149.39
+            ],
+            "raw_text": "Reference: FARM-LOAN [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-LOAN.pdf"
+          },
+          {
+            "field_name": "bank_reference",
+            "page_number": 1,
+            "bounding_box": [
+              52.0,
+              238.4,
+              304.11,
+              249.39
+            ],
+            "raw_text": "Bank reference: FARM-LOAN [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-LOAN.pdf"
+          },
+          {
+            "field_name": "05_farmer_fy_2025_26_ay_2026_27_crop_loan_disbursement_confirmation",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "05_farmer | FY 2025-26 | AY 2026-27 | Crop loan disbursement confirmation: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "FARM-LOAN.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "crop_net": 594000.0,
+          "bank_credits": 710000.0,
+          "crop_loan": 80000.0,
+          "savings_interest": 36000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0005E-other_proof-1796661739695-62db",
+          "doc-TESTP0005E-ais-1796661739914-918f",
+          "doc-TESTP0005E-other_proof-1796661740090-5d53",
+          "doc-TESTP0005E-bank_statement-1796661740302-01d2",
+          "doc-TESTP0005E-other_proof-1796661740543-4dca",
+          "doc-TESTP0005E-other_proof-1796661740754-afcb",
+          "doc-TESTP0005E-other_proof-1796661740942-ac4f",
+          "doc-TESTP0005E-other_proof-1796661741144-03f9",
+          "doc-TESTP0005E-other_proof-1796661741323-51cd",
+          "doc-TESTP0005E-other_proof-1796661741542-fb29",
+          "doc-TESTP0005E-other_proof-1796661741745-dd0c",
+          "doc-TESTP0005E-other_proof-1796661741935-cc85",
+          "doc-TESTP0005E-other_proof-1796661742139-1cf4",
+          "doc-TESTP0005E-other_proof-1796661742310-9b4e",
+          "doc-TESTP0005E-other_proof-1796661742498-c16a",
+          "doc-TESTP0005E-other_proof-1796661742704-3154",
+          "doc-TESTP0005E-form_26as-1796661742884-b76e",
+          "doc-TESTP0005E-other_proof-1796661743067-f062",
+          "doc-TESTP0005E-tis-1796661743269-318e",
+          "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+          "doc-TESTP0005E-other_proof-1796661743606-d549"
+        ],
+        "followup_evidence_value": 80000.0,
+        "followup_doc_id": "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+        "followup_doc_name": "FARM-LOAN.pdf",
+        "classification_label": "Crop Loan Excluded (\u20b980,000) + Non-Agri Savings Interest (\u20b936,000)",
+        "discrepancy_category": "Non-income transaction",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      },
+      {
+        "id": "row-ais-vs-tis",
+        "category": "AIS / TIS Cross-Check",
+        "field_label": "AIS Gross vs TIS Processed Income Total",
+        "source_a_label": "AIS Total Reported",
+        "source_b_label": "TIS Processed Total",
+        "source_a_value": 36000.0,
+        "source_b_value": 36000.0,
+        "form_16_value": null,
+        "form_26as_value": 36000.0,
+        "ais_value": 36000.0,
+        "variance": 0.0,
+        "signed_difference": 0.0,
+        "absolute_difference": 0.0,
+        "match_status": "MATCHED",
+        "notice_risk": "LOW",
+        "statutory_rule": "AIS-TIS Derived Processing Parity (Without SFT/TDS Double Counting)",
+        "explanation": "AIS reported income total (\u20b936,000.00) matches TIS processed summary (\u20b936,000.00).",
+        "simple_explanation": "AIS Gross vs TIS Processed Income Total matches across available government and client records. No client clarification is needed.",
+        "suggested_clarification_prompt": null,
+        "suggested_field_path": "other_sources.savings_interest",
+        "recommended_action": "NO_ACTION",
+        "is_resolved": true,
+        "resolved_value": 36000.0,
+        "ca_notes": null,
+        "source_citations": [
+          {
+            "field_name": "AIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              414.42,
+              280.4,
+              450.0,
+              291.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "document_subtype",
+            "page_number": 1,
+            "bounding_box": [
+              304.15,
+              810.29,
+              317.05,
+              821.28
+            ],
+            "raw_text": "document_subtype: AIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "source_type",
+            "page_number": 1,
+            "bounding_box": [
+              304.15,
+              810.29,
+              317.05,
+              821.28
+            ],
+            "raw_text": "source_type: AIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "05_farmer_fy_2025_26_ay_2026_27_annual_information_statement_ais_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "05_farmer | FY 2025-26 | AY 2026-27 | Annual Information Statement (AIS) specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "ais.pdf"
+          },
+          {
+            "field_name": "TIS Savings Bank Interest (INT-SAV)",
+            "page_number": 1,
+            "bounding_box": [
+              379.42,
+              138.4,
+              415.0,
+              149.39
+            ],
+            "raw_text": "36,000.00",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "document_subtype",
+            "page_number": 1,
+            "bounding_box": [
+              310.35,
+              810.29,
+              322.8,
+              821.28
+            ],
+            "raw_text": "document_subtype: TIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "source_type",
+            "page_number": 1,
+            "bounding_box": [
+              310.35,
+              810.29,
+              322.8,
+              821.28
+            ],
+            "raw_text": "source_type: TIS",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          },
+          {
+            "field_name": "05_farmer_fy_2025_26_ay_2026_27_taxpayer_information_summary_tis_specimen",
+            "page_number": 1,
+            "bounding_box": [
+              40.0,
+              810.29,
+              555.28,
+              821.28
+            ],
+            "raw_text": "05_farmer | FY 2025-26 | AY 2026-27 | Taxpayer Information Summary (TIS) specimen: Page 1 [page 1]",
+            "evidence_score": 1.0,
+            "evidence_status": "COORDINATE_VERIFIED",
+            "document_name": "tis.pdf"
+          }
+        ],
+        "original_extracted_values": {
+          "ais_total": 36000.0,
+          "tis_total": 36000.0
+        },
+        "ca_corrections_applied": [],
+        "source_doc_ids": [
+          "doc-TESTP0005E-other_proof-1796661739695-62db",
+          "doc-TESTP0005E-ais-1796661739914-918f",
+          "doc-TESTP0005E-other_proof-1796661740090-5d53",
+          "doc-TESTP0005E-bank_statement-1796661740302-01d2",
+          "doc-TESTP0005E-other_proof-1796661740543-4dca",
+          "doc-TESTP0005E-other_proof-1796661740754-afcb",
+          "doc-TESTP0005E-other_proof-1796661740942-ac4f",
+          "doc-TESTP0005E-other_proof-1796661741144-03f9",
+          "doc-TESTP0005E-other_proof-1796661741323-51cd",
+          "doc-TESTP0005E-other_proof-1796661741542-fb29",
+          "doc-TESTP0005E-other_proof-1796661741745-dd0c",
+          "doc-TESTP0005E-other_proof-1796661741935-cc85",
+          "doc-TESTP0005E-other_proof-1796661742139-1cf4",
+          "doc-TESTP0005E-other_proof-1796661742310-9b4e",
+          "doc-TESTP0005E-other_proof-1796661742498-c16a",
+          "doc-TESTP0005E-other_proof-1796661742704-3154",
+          "doc-TESTP0005E-form_26as-1796661742884-b76e",
+          "doc-TESTP0005E-other_proof-1796661743067-f062",
+          "doc-TESTP0005E-tis-1796661743269-318e",
+          "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+          "doc-TESTP0005E-other_proof-1796661743606-d549"
+        ],
+        "followup_evidence_value": null,
+        "followup_doc_id": null,
+        "followup_doc_name": null,
+        "classification_label": null,
+        "discrepancy_category": "Matched / Verified",
+        "resolved_by": null,
+        "resolved_at": null,
+        "resolution_action": null
+      }
+    ],
+    "total_items": 4,
+    "total_discrepancies": 1,
+    "high_risk_count": 0,
+    "all_reconciled": true,
+    "reconciled_at": "2026-12-07T16:42:31.111335+00:00",
+    "ca_reviewer_name": "CA V3 Partner (CA_PARTNER)",
+    "data_source": "BACKEND_EXTRACTED_DOCS",
+    "source_documents": [
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661739695-62db",
+        "filename": "01_client_intake.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "SUPPORTING_DOCUMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-ais-1796661739914-918f",
+        "filename": "ais.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "AIS",
+        "document_subtype": "AIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661740090-5d53",
+        "filename": "bank_interest_certificate.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "BANK_INTEREST_CERTIFICATE",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.75,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-bank_statement-1796661740302-01d2",
+        "filename": "bank_statement_full_year.pdf",
+        "category": "BANK_STATEMENT",
+        "raw_category": "BANK_STATEMENT",
+        "document_subtype": "BANK_STATEMENT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {},
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661740543-4dca",
+        "filename": "FARM-E01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661740754-afcb",
+        "filename": "FARM-E02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661740942-ac4f",
+        "filename": "FARM-E03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661741144-03f9",
+        "filename": "FARM-E04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661741323-51cd",
+        "filename": "FARM-E05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661741542-fb29",
+        "filename": "FARM-E06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_EXPENSE_BILL",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661741745-dd0c",
+        "filename": "FARM-S01.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661741935-cc85",
+        "filename": "FARM-S02.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661742139-1cf4",
+        "filename": "FARM-S03.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661742310-9b4e",
+        "filename": "FARM-S04.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661742498-c16a",
+        "filename": "FARM-S05.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661742704-3154",
+        "filename": "farm_declaration_initial.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "FARM_DECLARATION",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-form_26as-1796661742884-b76e",
+        "filename": "form_26as_initial.pdf",
+        "category": "FORM_26AS",
+        "raw_category": "FORM_26AS",
+        "document_subtype": "FORM_26AS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661743067-f062",
+        "filename": "land_and_crop_record_specimen.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_LAND_RECORD",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-tis-1796661743269-318e",
+        "filename": "tis.pdf",
+        "category": "AIS_TIS",
+        "raw_category": "TIS",
+        "document_subtype": "TIS",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 0.5,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661743421-a0f4",
+        "filename": "FARM-LOAN.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "LOAN_CONFIRMATION",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      },
+      {
+        "id": "doc-TESTP0005E-other_proof-1796661743606-d549",
+        "filename": "FARM-S06.pdf",
+        "category": "OTHER_PROOF",
+        "raw_category": "OTHER_PROOF",
+        "document_subtype": "AGRICULTURAL_SALE_RECEIPT",
+        "processing_status": "PARSED",
+        "ca_review_status": "VERIFIED",
+        "extraction_engine": "DETERMINISTIC_PDF",
+        "evidence_score": 1.0,
+        "corrections_count": 0,
+        "has_extracted_data": true,
+        "is_duplicate_ledger": false,
+        "warnings": [],
+        "identity_metadata": {
+          "taxpayer_name": "Suresh Jadhav",
+          "financial_year": "2025-26",
+          "assessment_year": "2026-27"
+        },
+        "has_negative_disallowed": false
+      }
+    ],
+    "validation_summary": {
+      "total_docs": 21,
+      "parsed_docs": 21,
+      "core_parsed_docs": 21,
+      "verified_docs": 21,
+      "pending_review_docs": 0,
+      "applied_corrections_count": 0,
+      "unverified_correction_fields": 0,
+      "has_validated_data": true,
+      "duplicate_count": 0
+    }
+  }
+}

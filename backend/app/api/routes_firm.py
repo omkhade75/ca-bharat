@@ -588,8 +588,17 @@ def get_firm_operations_queue(
         )
 
     case_query = db.query(DBTaxCase).filter(DBTaxCase.firm_id == actor.firm_id)
-    if demo_mode is not None:
-        case_query = case_query.filter(DBTaxCase.is_synthetic_demo == bool(demo_mode))
+    if demo_mode is True:
+        case_query = case_query.filter(
+            DBTaxCase.is_synthetic_demo == True,
+            DBTaxCase.synthetic_case_key.isnot(None),
+        )
+    elif demo_mode is False:
+        case_query = case_query.filter(
+            (DBTaxCase.is_synthetic_demo == False)
+            | (DBTaxCase.is_synthetic_demo.is_(None))
+            | (DBTaxCase.synthetic_case_key.is_(None))
+        )
     if actor.role == "CA_STAFF":
         if not actor.allowed_case_ids and not actor.assigned_client_ids:
             return {"firm_id": actor.firm_id, "summary": {"total_cases": 0}, "items": []}
@@ -614,8 +623,17 @@ def get_firm_operations_queue(
             for al in TaxpayerRepository(db).get_all_audit_logs(limit=8, firm_id=actor.firm_id)
         ]
         cust_q = db.query(DBClientProfile).filter(DBClientProfile.firm_id == actor.firm_id)
-        if demo_mode is not None:
-            cust_q = cust_q.filter(DBClientProfile.is_synthetic_demo == bool(demo_mode))
+        if demo_mode is True:
+            cust_q = cust_q.filter(
+                DBClientProfile.is_synthetic_demo == True,
+                DBClientProfile.synthetic_case_key.isnot(None),
+            )
+        elif demo_mode is False:
+            cust_q = cust_q.filter(
+                (DBClientProfile.is_synthetic_demo == False)
+                | (DBClientProfile.is_synthetic_demo.is_(None))
+                | (DBClientProfile.synthetic_case_key.is_(None))
+            )
         if actor.role == "CA_STAFF" and actor.assigned_client_ids:
             cust_q = cust_q.filter(DBClientProfile.id.in_(actor.assigned_client_ids))
         return {
@@ -645,8 +663,17 @@ def get_firm_operations_queue(
         }
 
     client_q = db.query(DBClientProfile).filter(DBClientProfile.firm_id == actor.firm_id)
-    if demo_mode is not None:
-        client_q = client_q.filter(DBClientProfile.is_synthetic_demo == bool(demo_mode))
+    if demo_mode is True:
+        client_q = client_q.filter(
+            DBClientProfile.is_synthetic_demo == True,
+            DBClientProfile.synthetic_case_key.isnot(None),
+        )
+    elif demo_mode is False:
+        client_q = client_q.filter(
+            (DBClientProfile.is_synthetic_demo == False)
+            | (DBClientProfile.is_synthetic_demo.is_(None))
+            | (DBClientProfile.synthetic_case_key.is_(None))
+        )
     client_map = {
         c.id: c
         for c in client_q.all()

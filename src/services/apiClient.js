@@ -11,11 +11,20 @@ const getApiBaseUrl = () => {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
     return import.meta.env.VITE_API_URL
   }
-  if (
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ) {
-    return 'http://localhost:8000'
+  if (typeof window !== 'undefined') {
+    if (window.location.hostname === 'localhost') {
+      return 'http://localhost:8000'
+    }
+    if (window.location.hostname === '127.0.0.1') {
+      return 'http://127.0.0.1:8000'
+    }
+  }
+  const localOnly =
+    typeof import.meta !== 'undefined'
+      ? import.meta.env?.VITE_LOCAL_ONLY !== 'false'
+      : true
+  if (localOnly) {
+    return 'http://127.0.0.1:8000'
   }
   return 'https://ca-bharat-backend.onrender.com'
 }
@@ -425,6 +434,9 @@ class ApiClient {
     category,
     checklistItemIds = [],
     notes = '',
+    rejectDuplicates = false,
+    manualDocumentType = null,
+    documentPassword = null,
   }) {
     const formData = new FormData()
     formData.append('file', file)
@@ -435,10 +447,23 @@ class ApiClient {
     formData.append('category', category)
     formData.append('checklist_item_ids', JSON.stringify(checklistItemIds))
     formData.append('notes', notes)
+    if (rejectDuplicates) formData.append('reject_duplicates', 'true')
+    if (manualDocumentType) formData.append('manual_document_type', manualDocumentType)
+    if (documentPassword) formData.append('document_password', documentPassword)
 
     return this._request('/api/documents/upload', {
       method: 'POST',
       body: formData,
+    })
+  }
+
+  async overrideDocumentClassification(docId, { documentType, documentPassword = null }) {
+    return this._request(`/api/documents/${encodeURIComponent(docId)}/classification`, {
+      method: 'PATCH',
+      body: {
+        document_type: documentType,
+        ...(documentPassword ? { document_password: documentPassword } : {}),
+      },
     })
   }
 
@@ -1351,17 +1376,141 @@ class ApiClient {
   }
 
   async downloadExcelWorkpaperBundle(pan, caseId = null) {
-    const response = await this._fetchRaw(`/api/export/workpaper/${encodeURIComponent(pan)}`, {
+    return this._downloadBlob(`/api/export/workpaper/${encodeURIComponent(pan)}`, {
       method: 'GET',
       query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `CA_Audit_Workpaper_${pan}.xlsx`,
     })
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 03–06: Persistent Stage Artifacts, ITR-1 Outputs & Insights Downloads
+  // ---------------------------------------------------------------------------
+  async _downloadBlob(path, { method = 'GET', query = null, body = null, fallbackFilename = 'download.bin' } = {}) {
+    const response = await this._fetchRaw(path, { method, query, body })
     const blob = await response.blob()
     const disp = response.headers.get('Content-Disposition') || ''
     const match = disp.match(/filename="?([^"]+)"?/i)
     return {
       blob,
-      filename: match ? match[1] : `CA_Audit_Workpaper_${pan}.xlsx`,
+      filename: match ? match[1] : fallbackFilename,
+      sha256: response.headers.get('X-File-SHA256') || response.headers.get('X-Artifact-SHA256') || null,
+      version: response.headers.get('X-Artifact-Version') || null,
+      artifactId: response.headers.get('X-Artifact-ID') || null,
     }
+  }
+
+  async downloadDocumentExtractedJson(docId) {
+    return this._downloadBlob(`/api/documents/${encodeURIComponent(docId)}/extracted-json`, {
+      fallbackFilename: `${docId}.extracted.json`,
+    })
+  }
+
+  async downloadDocumentExtractedExcel(docId) {
+    return this._downloadBlob(`/api/documents/${encodeURIComponent(docId)}/extracted-excel`, {
+      fallbackFilename: `${docId}.extracted.xlsx`,
+    })
+  }
+
+  async downloadConsolidatedCustomerJson(clientId, caseId = null) {
+    return this._downloadBlob(`/api/export/consolidated-json/${encodeURIComponent(clientId)}`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `consolidated_${clientId}.json`,
+    })
+  }
+
+  async listClientArtifacts(clientId, caseId = null, artifactType = null) {
+    const query = {}
+    if (caseId) query.case_id = caseId
+    if (artifactType) query.artifact_type = artifactType
+    return this._request(`/api/export/artifacts/client/${encodeURIComponent(clientId)}`, {
+      query: Object.keys(query).length ? query : null,
+    })
+  }
+
+  async downloadArtifactById(artifactId, fallbackFilename = 'artifact.bin') {
+    return this._downloadBlob(`/api/export/artifacts/${encodeURIComponent(artifactId)}/download`, {
+      fallbackFilename,
+    })
+  }
+
+  async downloadValidationReport(clientId, caseId = null) {
+    return this._downloadBlob(`/api/export/validation-report/${encodeURIComponent(clientId)}`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `validation_${clientId}.json`,
+    })
+  }
+
+  async downloadReconciliationReport(clientId, caseId = null) {
+    return this._downloadBlob(`/api/export/reconciliation-report/${encodeURIComponent(clientId)}`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `reconciliation_${clientId}.json`,
+    })
+  }
+
+  async downloadTaxComputationReport(clientId, caseId = null) {
+    return this._downloadBlob(`/api/export/tax-computation-report/${encodeURIComponent(clientId)}`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `tax_computation_${clientId}.json`,
+    })
+  }
+
+  async getItr1Inventory(assessmentYear = '2026-27') {
+    return this._request('/api/filing/itr1-inventory', {
+      query: { assessment_year: assessmentYear },
+    })
+  }
+
+  async prepareOfficialItr1(clientId, { caseId = null, assessmentYear = null } = {}) {
+    return this._request(`/api/filing/client/${encodeURIComponent(clientId)}/prepare-itr1`, {
+      method: 'POST',
+      body: {
+        ...(caseId ? { case_id: caseId } : {}),
+        ...(assessmentYear ? { assessment_year: assessmentYear } : {}),
+      },
+    })
+  }
+
+  async downloadItr1PreparedPdf(clientId, caseId = null) {
+    return this._downloadBlob(`/api/filing/client/${encodeURIComponent(clientId)}/itr1-prepared-pdf`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: 'ITR_1_Prepared.pdf',
+    })
+  }
+
+  async downloadItr1PreparationJson(clientId, caseId = null) {
+    return this._downloadBlob(`/api/filing/client/${encodeURIComponent(clientId)}/itr1-preparation-json`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: 'ITR_1_Preparation.json',
+    })
+  }
+
+  async downloadItr1WorksheetExcel(clientId, caseId = null) {
+    return this._downloadBlob(`/api/filing/client/${encodeURIComponent(clientId)}/itr1-worksheet`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: 'ITR_1_Filing_Worksheet.xlsx',
+    })
+  }
+
+  async downloadItr1ValidationReport(clientId, caseId = null) {
+    return this._downloadBlob(`/api/filing/client/${encodeURIComponent(clientId)}/itr1-validation-report`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: 'ITR_1_Validation_Report.json',
+    })
+  }
+
+  async downloadInsightsPdf(clientId, caseId = null) {
+    return this._downloadBlob(`/api/insights/client/${encodeURIComponent(clientId)}/report-pdf`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `Annual_Financial_Insights_${clientId}.pdf`,
+    })
+  }
+
+  async downloadInsightsJson(clientId, caseId = null) {
+    return this._downloadBlob(`/api/insights/client/${encodeURIComponent(clientId)}/report-json`, {
+      query: caseId ? { case_id: caseId } : null,
+      fallbackFilename: `Annual_Financial_Insights_${clientId}.json`,
+    })
   }
 }
 

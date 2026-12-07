@@ -1,0 +1,26 @@
+case,date,reference,narration,credit,debit,category,balance
+01_salary,2025-04-25,SAL-01,Salary net of payroll TDS,116875,0,salary,216875
+01_salary,2025-04-28,SAL-HH01,Personal living expenses,0,30000,personal_expense,186875
+01_salary,2025-05-25,SAL-02,Salary net of payroll TDS,116875,0,salary,303750
+01_salary,2025-05-28,SAL-HH02,Personal living expenses,0,30000,personal_expense,273750
+01_salary,2025-06-25,SAL-03,Salary net of payroll TDS,116875,0,salary,390625
+01_salary,2025-06-28,SAL-HH03,Personal living expenses,0,30000,personal_expense,360625
+01_salary,2025-07-25,SAL-04,Salary net of payroll TDS,116875,0,salary,477500
+01_salary,2025-07-28,SAL-HH04,Personal living expenses,0,30000,personal_expense,447500
+01_salary,2025-08-25,SAL-05,Salary net of payroll TDS,116875,0,salary,564375
+01_salary,2025-08-28,SAL-HH05,Personal living expenses,0,30000,personal_expense,534375
+01_salary,2025-09-25,SAL-06,Salary net of payroll TDS,116875,0,salary,651250
+01_salary,2025-09-28,SAL-HH06,Personal living expenses,0,30000,personal_expense,621250
+01_salary,2025-10-25,SAL-07,Salary net of payroll TDS,116875,0,salary,738125
+01_salary,2025-10-28,SAL-HH07,Personal living expenses,0,30000,personal_expense,708125
+01_salary,2025-11-25,SAL-08,Salary net of payroll TDS,116875,0,salary,825000
+01_salary,2025-11-28,SAL-HH08,Personal living expenses,0,30000,personal_expense,795000
+01_salary,2025-12-25,SAL-09,Salary net of payroll TDS,116875,0,salary,911875
+01_salary,2025-12-28,SAL-HH09,Personal living expenses,0,30000,personal_expense,881875
+01_salary,2026-01-25,SAL-10,Salary net of payroll TDS,116875,0,salary,998750
+01_salary,2026-01-28,SAL-HH10,Personal living expenses,0,30000,personal_expense,968750
+01_salary,2026-02-25,SAL-11,Salary net of payroll TDS,116875,0,salary,1085625
+01_salary,2026-02-28,SAL-HH11,Personal living expenses,0,30000,personal_expense,1055625
+01_salary,2026-03-25,SAL-12,Salary net of payroll TDS,116875,0,salary,1172500
+01_salary,2026-03-28,SAL-HH12,Personal living expenses,0,30000,personal_expense,1142500
+01_salary,2026-03-31,INT-FY25,Savings interest,12000,0,interest,1154500

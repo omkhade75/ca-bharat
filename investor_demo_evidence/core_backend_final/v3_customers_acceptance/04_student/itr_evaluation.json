@@ -1,0 +1,40 @@
+{
+  "rules_version": "AY2026-27.V2",
+  "statutory_authority": "Rule 12 of Income-tax Rules, 1962 read with Section 139(1) of the Income-tax Act, 1961 and CBDT AY 2024-25 to AY 2026-27 Return Filing Instructions.",
+  "taxpayer_entity": "Individual (Business / Professional)",
+  "residential_status": "RESIDENT",
+  "recommended_form": "ITR-3",
+  "form_code": "ITR-3",
+  "selection_rationale": "Individual with business or professional income requiring Schedule PGBP and financial accounts.",
+  "satisfied_conditions": [
+    "Assessee is an Individual assessed under Section 2(31)(i).",
+    "Has income from business, profession, or partnership firm requiring Schedule PGBP, BS, and PL."
+  ],
+  "ineligible_forms": [
+    {
+      "form": "ITR-1",
+      "status": "Ineligible",
+      "reason": "Has income from Business or Profession (PGBP); ITR-1 strictly prohibits business income."
+    },
+    {
+      "form": "ITR-2",
+      "status": "Ineligible",
+      "reason": "ITR-2 is strictly prohibited for any individual with business or professional income."
+    },
+    {
+      "form": "ITR-4",
+      "status": "Ineligible",
+      "reason": "Taxpayer maintains regular books of accounts / does not elect presumptive taxation u/s 44AD/44ADA/44AE."
+    }
+  ],
+  "ca_review_flags": [
+    "Statutory Check: Confirm taxpayer held no Directorship in any company during FY 2025-26.",
+    "Statutory Check: Confirm taxpayer held no unlisted equity shares at any time during FY 2025-26.",
+    "Schedule FA Check: Confirm taxpayer has no foreign bank accounts, financial interests, or foreign immovable property.",
+    "Check applicability of Section 44AB tax audit and Form 3CD requirement."
+  ],
+  "is_ca_confirmed": false,
+  "confirmed_by": null,
+  "confirmed_at": null,
+  "confirmation_notes": null
+}

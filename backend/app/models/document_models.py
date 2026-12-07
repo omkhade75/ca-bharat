@@ -30,9 +30,20 @@ class ChecklistStatusEnum(str, Enum):
 
 class DocumentProcessingStatusEnum(str, Enum):
     UPLOADED = "UPLOADED"
+    DUPLICATE_DETECTED = "DUPLICATE_DETECTED"
+    AWAITING_CLASSIFICATION = "AWAITING_CLASSIFICATION"
+    PASSWORD_REQUIRED = "PASSWORD_REQUIRED"
+    QUEUED = "QUEUED"
+    PROCESSING = "PROCESSING"
     PARSING = "PARSING"
     PARSED = "PARSED"
+    PARTIALLY_EXTRACTED = "PARTIALLY_EXTRACTED"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+    REUPLOAD_REQUIRED = "REUPLOAD_REQUIRED"
     PARSING_FAILED = "PARSING_FAILED"
+    UNSUPPORTED = "UNSUPPORTED"
+    CA_REVIEWED = "CA_REVIEWED"
+    SUPERSEDED = "SUPERSEDED"
 
 class CAReviewStatusEnum(str, Enum):
     PENDING_REVIEW = "PENDING_REVIEW"
@@ -182,15 +193,22 @@ class DocumentRecord(BaseModel):
     case_id: Optional[str] = None
     assessment_year: str
     filename: str
+    original_filename: Optional[str] = None
     category: str  # DocumentCategoryEnum or legacy
     page_count: int = 1
     processing_status: str = DocumentProcessingStatusEnum.PARSED.value
     ca_review_status: str = CAReviewStatusEnum.PENDING_REVIEW.value
+    version_number: int = 1
+    parent_document_id: Optional[str] = None
+    is_latest_version: bool = True
+    is_duplicate: bool = False
+    duplicate_of_doc_id: Optional[str] = None
     checklist_item_ids: List[str] = Field(default_factory=list)
     file_size_bytes: int = 0
     file_hash_sha256: Optional[str] = None
     file_type: str = "application/pdf"
     storage_path: Optional[str] = None
+    extracted_json_path: Optional[str] = None
     review_notes: Optional[str] = None
     waive_reason: Optional[str] = None
     citations_count: int = 0
@@ -201,6 +219,14 @@ class DocumentRecord(BaseModel):
     extraction_supported: bool = True
     evidence_score: Optional[float] = None
     evidence_methodology: Optional[str] = None
+    duplicate_level: Optional[str] = None
+    duplicate_label: Optional[str] = None
+    duplicate_matches: Optional[List[Dict[str, Any]]] = None
+    revision_diff: Optional[List[Dict[str, Any]]] = None
+    supersedes_doc_id: Optional[str] = None
+    validation_warnings: Optional[List[str]] = None
+    pan_mismatch: bool = False
+    ay_mismatch: bool = False
     uploaded_at: str
 
 class FieldCorrectionRequest(BaseModel):

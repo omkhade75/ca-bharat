@@ -1,0 +1,28 @@
+{
+  "pdf_count": 222,
+  "pdf_pages": 228,
+  "case_counts": {
+    "01_salary": 33,
+    "02_shopkeeper": 72,
+    "03_company": 75,
+    "04_student": 21,
+    "05_farmer": 21
+  },
+  "transaction_count": 169,
+  "invoice_count": 63,
+  "checks": [
+    "01_salary: bank opening + credits - debits = closing (1154500)",
+    "Salary slips 12 x 125000 = 1500000; withholding 12 x 8125 = 97500; corrected 26AS = 97500.",
+    "02_shopkeeper: bank opening + credits - debits = closing (1861434)",
+    "Shop GST: invoice base 4200000; GST 756000; purchases 2500000; ITC 450000; wages 600000; profit 1100000.",
+    "03_company: bank opening + credits - debits = closing (2654000)",
+    "Company: corrected balance sheet assets = equity + liabilities = 3681000; missing invoice 150000 + GST 27000 - TDS 15000 = receivable 162000.",
+    "04_student: bank opening + credits - debits = closing (328000)",
+    "Freelancer: 4 x 80000 = 320000 gross; net bank receipts 288000 + TDS 32000 = gross; 48000 expenses; 20000 gift separate.",
+    "05_farmer: bank opening + credits - debits = closing (1300000)",
+    "Farmer: 6 x 100000 gross = 600000; 6000 market charges; 210000 cultivation expenses; net agricultural income 384000; loan 80000 not revenue."
+  ],
+  "pdf_parse_errors": [],
+  "sqlite_integrity": "ok",
+  "scope": "Internal fixture accounting and PDF readability; not full statutory or CA Bharat AI parser certification."
+}

@@ -1,0 +1,18 @@
+{
+  "assessment_year": "2026-27",
+  "itr_form": null,
+  "total_schema_fields": 542,
+  "status_breakdown": {
+    "CALCULATED": 26,
+    "CA_REVIEWED": 62,
+    "MANUAL_INPUT_REQUIRED": 10,
+    "MISSING_REQUIRED": 60,
+    "NOT_APPLICABLE": 142,
+    "EXTRACTED": 1,
+    "CONFIRMED_ZERO": 51,
+    "UNSUPPORTED": 190
+  },
+  "official_export_allowed": false,
+  "schema_checksum_verified": true,
+  "notified_pdf_blocker": "e-Filing Gazette Notification 45/2026 PDF URL returns HTTP 403 Access Denied on programmatic fetch; transparent ITR_1_Prepared.pdf generated locally with complete 28-section field mapping."
+}

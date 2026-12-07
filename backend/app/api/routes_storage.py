@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from ..db.models import DBFilingAcknowledgement, DBTaxCase, DBUploadedDocument
 from ..db.repository import TaxpayerRepository
 from ..db.session import get_db
+from ..parsers.local_ocr import get_ocr_status
 from ..services.storage_service import (
     DEFAULT_INTERNAL_RETENTION_YEARS,
     STATUTORY_RETENTION_REFERENCE,
@@ -122,6 +123,7 @@ def get_storage_health(
         "raw_http_key_headers_rejected": True,
         "temp_file_disposal_note": TEMP_FILE_DISPOSAL_NOTE,
         "strict_production_security": is_strict_production_security(),
+        "ocr_status": get_ocr_status(),
         "default_retention_years": policy["default_years"],
         "internal_retention_policy": policy,
         "statutory_reference_note": STATUTORY_RETENTION_REFERENCE,

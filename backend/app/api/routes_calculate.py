@@ -8,12 +8,13 @@ strict Bearer auth, CA RBAC, and client/case ownership checks.
 from datetime import datetime, timezone
 import hashlib
 import json
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
+from ..db.models import DBClientProfile, DBTaxCase
 from ..db.repository import TaxpayerRepository
 from ..models.tax_models import (
     RegimeComparisonResult,
@@ -42,12 +43,12 @@ class CalculateTaxRequest(BaseModel):
     deductions: Optional[DeductionsDetail] = None
     prepaid_tax: float = 0.0
     advance_tax: float = 0.0
-    assessment_year: str = "2025-26"
+    assessment_year: str = "2026-27"
 
 
 class ClientTaxCalculateRequest(BaseModel):
     case_id: Optional[str] = None
-    assessment_year: str = "2025-26"
+    assessment_year: str = "2026-27"
 
 
 class CASignOffRequest(BaseModel):
@@ -67,6 +68,28 @@ class CAReturnForCorrectionRequest(BaseModel):
 class CARejectComputationRequest(BaseModel):
     case_id: Optional[str] = None
     reason: str
+
+
+def _resolve_case_assessment_year(
+    db: Session,
+    actor: ActorContext,
+    client: Any,
+    case_id: Optional[str],
+    explicit_ay: Optional[str] = None,
+) -> str:
+    if explicit_ay and explicit_ay.strip():
+        return explicit_ay.replace("AY ", "").strip()
+    if case_id:
+        tc = db.query(DBTaxCase).filter(DBTaxCase.id == case_id, DBTaxCase.firm_id == actor.firm_id).first()
+        if tc and getattr(tc, "assessment_year", None):
+            return str(tc.assessment_year).replace("AY ", "").strip()
+    from ..services.canonical_service import CanonicalTaxCaseService
+    tc_res = CanonicalTaxCaseService.resolve_tax_case(db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id)
+    if tc_res and getattr(tc_res, "assessment_year", None):
+        return str(tc_res.assessment_year).replace("AY ", "").strip()
+    if getattr(client, "assessment_year", None):
+        return str(client.assessment_year).replace("AY ", "").strip()
+    return case_manager.get_client_assessment_year(client.pan, case_id).replace("AY ", "").strip()
 
 
 def _compute_and_persist_from_validated_db(
@@ -154,7 +177,20 @@ def _compute_and_persist_from_validated_db(
     result.balance_sheet_financials = derived.get("balance_sheet_financials") or {}
     result.house_property_details = derived.get("house_property_details") or {}
     result.classified_non_revenue_items = derived.get("classified_non_revenue_items") or {}
+    result.agricultural_financials = derived.get("agricultural_financials") or {}
     result.financial_validation = derived.get("financial_validation") or {}
+    agri_fin = result.agricultural_financials
+    if (
+        not is_corp
+        and agri_fin
+        and float(agri_fin.get("gross_agricultural_receipts") or 0.0) > 0
+        and not result.tax_liability_note
+    ):
+        result.tax_liability_note = (
+            f"Net agricultural income ₹{float(agri_fin.get('net_agricultural_income') or 0):,.2f} is separated under Section 10(1) "
+            f"({agri_fin.get('sec_10_1_exemption_status')}); partial integration applicable={bool(agri_fin.get('partial_integration_applicable'))}; "
+            f"{agri_fin.get('filing_obligation_note') or ''}"
+        )
 
     # Preserve existing CA sign-off metadata if DB already has approved record and validation hasn't regressed
     existing_comp = (
@@ -174,7 +210,15 @@ def _compute_and_persist_from_validated_db(
             result.ca_return_reason = existing_comp.ca_return_reason
             result.ca_approver = existing_comp.ca_approver
             result.ca_notes = existing_comp.ca_notes
-        elif existing_comp.is_ca_approved and derived["validation_status"] == "READY":
+        elif (
+            existing_comp.is_ca_approved
+            and existing_comp.ca_review_status == "CA_APPROVED"
+            and derived["validation_status"] not in ("NO_DOCUMENTS", "UNRESOLVED_DISCREPANCIES", "BLOCKED")
+            and abs(float(existing_comp.gross_total_income or 0.0) - float(derived["income"].gross_total_income or 0.0)) < 1.0
+            and abs(float(existing_comp.tds_credits or 0.0) - float(taxes_paid_summary["total_taxes_paid"] or 0.0)) < 1.0
+            and abs(float(existing_comp.new_regime_tax or 0.0) - float(result.new_regime.total_tax_liability if result.new_regime else 0.0)) < 1.0
+            and abs(float(existing_comp.old_regime_tax or 0.0) - float(result.old_regime.total_tax_liability if result.old_regime else 0.0)) < 1.0
+        ):
             result.ca_sign_off_status = "CA_APPROVED"
             result.ca_approver = existing_comp.ca_approver or "Approved Chartered Accountant"
             result.verification_hash = existing_comp.ca_sign_off_hash
@@ -270,6 +314,44 @@ def _compute_and_persist_from_validated_db(
         )
 
     case_manager.tax_computations[client_pan.upper()] = result
+    try:
+        from ..services.financial_persistence_service import (
+            persist_validation_stage_artifact,
+            persist_tax_computation_stage_artifact,
+            persist_consolidated_json_and_excel,
+        )
+
+        actor_label_art = f"{actor.actor_name} ({actor.role})"
+        persist_validation_stage_artifact(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            assessment_year=assessment_year,
+            financial_validation=result.financial_validation,
+            validation_gate=result.validation_gate,
+            validation_status=result.validation_status,
+            actor_label=actor_label_art,
+        )
+        persist_tax_computation_stage_artifact(
+            db=db,
+            firm_id=actor.firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            assessment_year=assessment_year,
+            computation_payload=result.model_dump(),
+            actor_label=actor_label_art,
+        )
+        if (result.validation_gate or {}).get("has_validated_data"):
+            persist_consolidated_json_and_excel(
+                db=db,
+                firm_id=actor.firm_id,
+                client_id=client_id,
+                case_id=case_id,
+                actor_label=actor_label_art,
+            )
+    except Exception:
+        pass
     details = (
         f"Computed tax comparison from validated DB docs (status={derived['validation_status']}). "
         f"Recommended: {result.recommended_regime.value}, Tax savings: ₹{result.tax_savings:,.2f}."
@@ -316,8 +398,9 @@ def calculate_client_tax(
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
 
-    ay = (req.assessment_year if req and req.assessment_year else None) or case_manager.get_client_assessment_year(client.pan, case_id)
-    ay_clean = ay.replace("AY ", "")
+    ay_clean = _resolve_case_assessment_year(
+        db, actor, client, case_id, explicit_ay=(req.assessment_year if req and req.assessment_year else None)
+    )
     occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
     return _compute_and_persist_from_validated_db(
         db=db,
@@ -349,7 +432,7 @@ def get_client_tax_calculation(
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
 
-    ay = case_manager.get_client_assessment_year(client.pan, case_id).replace("AY ", "")
+    ay = _resolve_case_assessment_year(db, actor, client, case_id)
     occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
     return _compute_and_persist_from_validated_db(
         db=db,
@@ -382,7 +465,7 @@ def sign_off_client_case(
     if not client:
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
 
-    ay = case_manager.get_client_assessment_year(client.pan, req.case_id).replace("AY ", "")
+    ay = _resolve_case_assessment_year(db, actor, client, req.case_id)
     occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
     calc = _compute_and_persist_from_validated_db(
         db=db,
@@ -414,33 +497,11 @@ def sign_off_client_case(
     verification_hash = hashlib.sha256(digest_seed.encode("utf-8")).hexdigest()[:24]
     approver_label = f"{actor.actor_name} ({actor.role})"
 
-    repo = TaxpayerRepository(db)
-    repo.approve_tax_computation(
-        pan=client.pan,
-        ca_approver=approver_label,
-        sign_off_hash=verification_hash,
-        ca_notes=req.verification_notes,
-        recommended_regime=req.chosen_regime.value,
-        client_id=client.id,
-        firm_id=actor.firm_id,
-        case_id=req.case_id,
-    )
     from ..services.canonical_service import CanonicalTaxCaseService
 
     resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
         db=db, firm_id=actor.firm_id, client_id=client.id, case_id=req.case_id
     )
-    if resolved_tc and resolved_tc.id != req.case_id:
-        repo.approve_tax_computation(
-            pan=client.pan,
-            ca_approver=approver_label,
-            sign_off_hash=verification_hash,
-            ca_notes=req.verification_notes,
-            recommended_regime=req.chosen_regime.value,
-            client_id=client.id,
-            firm_id=actor.firm_id,
-            case_id=resolved_tc.id,
-        )
     if resolved_tc:
         CanonicalTaxCaseService.ensure_and_sync_canonical_case(
             db=db,
@@ -453,6 +514,29 @@ def sign_off_client_case(
             force_refresh_sources=True,
         )
 
+    repo = TaxpayerRepository(db)
+    repo.approve_tax_computation(
+        pan=client.pan,
+        ca_approver=approver_label,
+        sign_off_hash=verification_hash,
+        ca_notes=req.verification_notes,
+        recommended_regime=req.chosen_regime.value,
+        client_id=client.id,
+        firm_id=actor.firm_id,
+        case_id=req.case_id,
+    )
+    if resolved_tc and resolved_tc.id != req.case_id:
+        repo.approve_tax_computation(
+            pan=client.pan,
+            ca_approver=approver_label,
+            sign_off_hash=verification_hash,
+            ca_notes=req.verification_notes,
+            recommended_regime=req.chosen_regime.value,
+            client_id=client.id,
+            firm_id=actor.firm_id,
+            case_id=resolved_tc.id,
+        )
+
     calc.ca_sign_off_status = "CA_APPROVED"
     calc.ca_approver = approver_label
     calc.ca_approval_timestamp = ts
@@ -460,6 +544,21 @@ def sign_off_client_case(
     calc.ca_notes = req.verification_notes
     case_manager.tax_computations[client.pan.upper()] = calc
     client.workflow_status = "CA_APPROVED"
+    db_client_row = (
+        db.query(DBClientProfile)
+        .filter(DBClientProfile.firm_id == actor.firm_id, DBClientProfile.id == client.id)
+        .first()
+    )
+    if db_client_row:
+        db_client_row.status = "CA_APPROVED"
+    if resolved_tc:
+        resolved_tc.workflow_status = "CA_APPROVED"
+        resolved_tc.updated_at = datetime.now(timezone.utc)
+    if req.case_id:
+        for tc_row in db.query(DBTaxCase).filter(DBTaxCase.firm_id == actor.firm_id, DBTaxCase.id == req.case_id).all():
+            tc_row.workflow_status = "CA_APPROVED"
+            tc_row.updated_at = datetime.now(timezone.utc)
+    db.commit()
 
     details = f"CA statutory sign-off approved under {req.chosen_regime.value}. Hash: {verification_hash}. Notes: {req.verification_notes}"
     repo.add_audit_log(
@@ -695,7 +794,7 @@ def get_tax_calculation(
         client_pan=client.pan,
         client_name=client.name,
         case_id=None,
-        assessment_year="2025-26",
+        assessment_year="2026-27",
         occupation_profile=occ,
     )
 

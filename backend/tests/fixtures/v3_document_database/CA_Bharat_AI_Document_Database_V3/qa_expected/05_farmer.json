@@ -1,0 +1,14 @@
+{
+  "agricultural_gross": 600000,
+  "market_charges": 6000,
+  "cultivation_expenses": 210000,
+  "net_agricultural_income": 384000,
+  "interest": 36000,
+  "crop_loan": 80000,
+  "itr_candidate": "ITR-2 if filing required",
+  "taxable_agricultural_income": null,
+  "bank_opening": 800000,
+  "bank_credits": 710000,
+  "bank_debits": 210000,
+  "bank_closing": 1300000
+}

@@ -645,3 +645,179 @@ class ITRScheduleRegistry:
                 return None
 
         return None
+
+
+class OfficialFieldInventoryItem(BaseModel):
+    field_order: int
+    section_order: int
+    section_id: str
+    field_id: str
+    official_label: str
+    json_schema_path: str
+    data_type: str
+    required: bool
+    is_container: bool = False
+    is_array_item: bool = False
+    allowed_enum: Optional[List[Any]] = None
+    pattern: Optional[str] = None
+    minimum: Optional[Any] = None
+    maximum: Optional[Any] = None
+    official_schema_version: str
+    official_pdf_page_ref: str = "UNAVAILABLE_GAZETTE_PDF_HTTP_403_BLOCKED"
+    validation_rule_refs: List[str] = []
+    applicability_rule: str = "ALWAYS_CHECK"
+
+
+def _resolve_schema_node(root_doc: Dict[str, Any], node: Any) -> Dict[str, Any]:
+    seen = set()
+    cur = node
+    while isinstance(cur, dict) and "$ref" in cur:
+        ref = cur["$ref"]
+        if ref in seen or not isinstance(ref, str) or not ref.startswith("#/"):
+            break
+        seen.add(ref)
+        target: Any = root_doc
+        for part in ref[2:].split("/"):
+            p_dec = part.replace("~1", "/").replace("~0", "~")
+            if isinstance(target, dict) and p_dec in target:
+                target = target[p_dec]
+            else:
+                target = {}
+                break
+        if isinstance(target, dict):
+            merged = dict(target)
+            for k, v in cur.items():
+                if k != "$ref":
+                    merged[k] = v
+            cur = merged
+        else:
+            break
+    if isinstance(cur, dict) and isinstance(cur.get("allOf"), list):
+        merged_all: Dict[str, Any] = {k: v for k, v in cur.items() if k != "allOf"}
+        for sub in cur["allOf"]:
+            rs = _resolve_schema_node(root_doc, sub)
+            if isinstance(rs, dict):
+                for sk, sv in rs.items():
+                    if sk not in merged_all or merged_all[sk] is None:
+                        merged_all[sk] = sv
+        cur = merged_all
+    return cur if isinstance(cur, dict) else {}
+
+
+def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dict[str, Any]:
+    """
+    Constructs the complete official ITR-1 field inventory strictly from the verified
+    official CBDT Draft-04 JSON schema (resolving every $ref and repeating array),
+    explicitly preserving schema order, requirements, constraints, and PDF layout status.
+    """
+    norm_ay = normalize_assessment_year(assessment_year)
+    meta, schema_doc = OfficialSchemaRegistry.load_schema_document("ITR-1", norm_ay)
+    if not meta.supported_for_validation or not schema_doc:
+        raise ValueError(f"Official verified CBDT schema for ITR-1 AY {norm_ay} is not available.")
+
+    itr_root = _resolve_schema_node(schema_doc, (schema_doc.get("properties") or {}).get("ITR") or {})
+    itr1_node = _resolve_schema_node(schema_doc, (itr_root.get("properties") or {}).get("ITR1") or {})
+    top_req = set(itr1_node.get("required") or [])
+    top_props = itr1_node.get("properties") or {}
+
+    items: List[OfficialFieldInventoryItem] = []
+    sections_meta: List[Dict[str, Any]] = []
+    field_seq = 0
+
+    def _walk(node: Dict[str, Any], sec_id: str, sec_ord: int, path: str, cond_rule: str, is_arr: bool) -> None:
+        nonlocal field_seq
+        node = _resolve_schema_node(schema_doc, node)
+        props = node.get("properties")
+        arr_items = node.get("items")
+        if props:
+            req_set = set(node.get("required") or [])
+            for prop_key, raw_prop in props.items():
+                vr = _resolve_schema_node(schema_doc, raw_prop)
+                f_path = f"{path}.{prop_key}"
+                has_children = bool(vr.get("properties") or vr.get("items"))
+                vt = vr.get("type")
+                if not vt:
+                    vt = "object" if vr.get("properties") else ("array" if vr.get("items") else ("enum" if vr.get("enum") else "string"))
+                elif isinstance(vt, list):
+                    vt = "/".join(str(x) for x in vt)
+
+                desc = str(vr.get("description") or "").strip()
+                label = f"{prop_key} — {desc[:120]}" if desc else prop_key
+                field_seq += 1
+                items.append(
+                    OfficialFieldInventoryItem(
+                        field_order=field_seq,
+                        section_order=sec_ord,
+                        section_id=sec_id,
+                        field_id=prop_key,
+                        official_label=label,
+                        json_schema_path=f_path,
+                        data_type=str(vt),
+                        required=(prop_key in req_set),
+                        is_container=has_children,
+                        is_array_item=is_arr,
+                        allowed_enum=vr.get("enum"),
+                        pattern=vr.get("pattern"),
+                        minimum=vr.get("minimum"),
+                        maximum=vr.get("maximum"),
+                        official_schema_version=meta.official_schema_version,
+                        validation_rule_refs=[f"Schema:{meta.official_schema_version}", "CBDT_Validation_Rules_V1.0"]
+                        if (prop_key in req_set or vr.get("enum") or vr.get("pattern"))
+                        else [f"Schema:{meta.official_schema_version}"],
+                        applicability_rule=cond_rule if (prop_key not in req_set) else "MANDATORY_IN_SECTION",
+                    )
+                )
+                if has_children:
+                    _walk(vr, sec_id, sec_ord, f_path, cond_rule, is_arr)
+        elif arr_items:
+            ir = _resolve_schema_node(schema_doc, arr_items)
+            _walk(ir, sec_id, sec_ord, f"{path}[]", f"{cond_rule} (repeating array item)", True)
+
+    for sec_idx, (sec_key, sec_raw) in enumerate(top_props.items(), start=1):
+        sec_node = _resolve_schema_node(schema_doc, sec_raw)
+        is_req_sec = sec_key in top_req
+        cond = "MANDATORY_SECTION" if is_req_sec else f"CONDITIONAL_OR_OPTIONAL ({sec_key})"
+        start_cnt = len(items)
+        field_seq += 1
+        items.append(
+            OfficialFieldInventoryItem(
+                field_order=field_seq,
+                section_order=sec_idx,
+                section_id=sec_key,
+                field_id=sec_key,
+                official_label=f"{sec_key} (Official Top-Level Section)",
+                json_schema_path=f"$.ITR.ITR1.{sec_key}",
+                data_type=str(sec_node.get("type") or "object"),
+                required=is_req_sec,
+                is_container=True,
+                is_array_item=False,
+                official_schema_version=meta.official_schema_version,
+                validation_rule_refs=[f"Schema:{meta.official_schema_version}"],
+                applicability_rule=cond,
+            )
+        )
+        _walk(sec_node, sec_key, sec_idx, f"$.ITR.ITR1.{sec_key}", cond, False)
+        sections_meta.append(
+            {
+                "section_order": sec_idx,
+                "section_id": sec_key,
+                "required_section": is_req_sec,
+                "total_nodes": len(items) - start_cnt,
+            }
+        )
+
+    return {
+        "itr_form": "ITR-1",
+        "assessment_year": norm_ay,
+        "official_schema_version": meta.official_schema_version,
+        "official_schema_sha256": meta.actual_sha256,
+        "validation_rules_sha256": meta.validation_rules_sha256,
+        "schema_change_doc_sha256": meta.schema_change_doc_sha256,
+        "notified_form_pdf_status": meta.notified_form_pdf_status,
+        "notified_form_pdf_blocker": meta.notified_form_pdf_blocker,
+        "total_sections": len(sections_meta),
+        "total_inventory_entries": len(items),
+        "leaf_fields_count": sum(1 for it in items if not it.is_container),
+        "sections": sections_meta,
+        "fields": [it.model_dump() for it in items],
+    }

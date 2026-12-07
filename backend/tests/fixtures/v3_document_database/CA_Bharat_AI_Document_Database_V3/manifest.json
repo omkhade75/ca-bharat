@@ -1,0 +1,2307 @@
+{
+  "version": "V3",
+  "synthetic": true,
+  "financial_year": "2025-26",
+  "assessment_year": "2026-27",
+  "cases": [
+    {
+      "name": "Rahul Sharma",
+      "taxpayer_ref": "TEST-01",
+      "pan": null,
+      "aadhaar": null,
+      "bank_account": "TEST-ACCOUNT-01",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27",
+      "occupation": "Salaried employee",
+      "itr_candidate": "ITR-1 candidate",
+      "synthetic": true,
+      "entity_type": "Resident individual",
+      "income_sources": "Salary; savings interest",
+      "regime": "New regime; employer payroll basis",
+      "residence": "Resident ordinarily resident"
+    },
+    {
+      "name": "Amit Patil",
+      "taxpayer_ref": "TEST-02",
+      "pan": null,
+      "aadhaar": null,
+      "bank_account": "TEST-ACCOUNT-02",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27",
+      "occupation": "Hardware retailer / proprietor",
+      "itr_candidate": "ITR-3 candidate",
+      "synthetic": true,
+      "entity_type": "Resident individual proprietor",
+      "income_sources": "Business actual profit; residential letting; savings interest",
+      "regime": "New regime candidate; no presumptive election assumed"
+    },
+    {
+      "name": "Apex Technologies Demo Pvt Ltd",
+      "taxpayer_ref": "TEST-03",
+      "pan": null,
+      "aadhaar": null,
+      "bank_account": "TEST-ACCOUNT-03",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27",
+      "occupation": "Domestic engineering consultancy company",
+      "itr_candidate": "ITR-6 preparation preview",
+      "synthetic": true,
+      "entity_type": "Domestic private limited company",
+      "income_sources": "Engineering consultancy fees; corporate accounts",
+      "regime": "Corporate regime election not evidenced; statutory tax unsupported"
+    },
+    {
+      "name": "Rohan Deshmukh",
+      "taxpayer_ref": "TEST-04",
+      "pan": null,
+      "aadhaar": null,
+      "bank_account": "TEST-ACCOUNT-04",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27",
+      "occupation": "Student and freelance technical consultant",
+      "itr_candidate": "ITR-3 candidate",
+      "synthetic": true,
+      "entity_type": "Resident individual",
+      "income_sources": "Professional fees; savings interest; documented parental gift",
+      "regime": "New regime candidate; no presumptive election assumed"
+    },
+    {
+      "name": "Suresh Jadhav",
+      "taxpayer_ref": "TEST-05",
+      "pan": null,
+      "aadhaar": null,
+      "bank_account": "TEST-ACCOUNT-05",
+      "financial_year": "2025-26",
+      "assessment_year": "2026-27",
+      "occupation": "Farmer and savings-account holder",
+      "itr_candidate": "ITR-2 candidate if return required",
+      "synthetic": true,
+      "entity_type": "Resident individual",
+      "income_sources": "Own cultivated land agricultural income; savings interest; crop loan",
+      "regime": "CA to determine filing requirement and treatment"
+    }
+  ],
+  "documents": [
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/01_client_intake.pdf",
+      "document_type": "Client intake and consent specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "dcf65e561e1912b053f82129e29906843617d10648d8d1272c3a84b8e1837d1c"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_01.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "614e6b78abb7d032d627862c28d961e447c945c1988a3d5bb7eba81daf6ca066"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_02.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8796a7d08b67ccc450e8b6289fe9566bc07f7bc9f3c740e95e8562a3f4eb95c4"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_03.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d3db33af43d55a1d60ec3e571cdfa6e089706bdc648cdf90494cade504c07046"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_04.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0f3427f3228296e8d69e0eef4fb9dcf87cabe0ba2a69f19a4431b100becf9663"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_05.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "2f128e82861b81e432e8f457dc204999a2ad8572a613d0ab5b4ad1e1f231ced6"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_06.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5050b0ad182fe52da3b4e599c23d021ce92db7821717ea8a4e608e6f72027abb"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_07.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b4cbea0f6a1f2971becbbe9e0f2acf9972b11b818b80ca30af8531870e79b3dc"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_08.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1d780b1f593d700be11bcbbcb9f1e5b6f94d1b23e440da8015d79d33ed68c3c9"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_09.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ece52dc37ee8b49a99f14b52e08816a67198441d38655ac366d8c97f527de92e"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_10.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "bd74f1cc54569d7fdef24fc002d7ea9204bccdd88bbab1c8524d7eabbe5f5795"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_11.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1334581fd424036c2f32c6a52317925c598373b1219d739f0f11690d951f201c"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/payslip_12.pdf",
+      "document_type": "Monthly salary slip",
+      "reference": "SAL-12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8c9b287b722ea35c2a89e8b3aa3312aaa9b5c4b4b5f3394e590ef43c59f8ba17"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/form16_part_a.pdf",
+      "document_type": "Form 16 - Part A specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "008a941e18e40b8d1a3f1dad739ff9f59c227af4c3aa9f8928d5bf14a511eddb"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/form16_part_b.pdf",
+      "document_type": "Form 16 - Part B (Annexure I) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0c44325d78dbc45accd20e57048c393c9921872202abdfb593afcfc0f907c67a"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/form_26as_initial.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8708b8feb315f332cd4383560f8b137ab5fdbd2a20c04899663749282e7f6ec3"
+    },
+    {
+      "case": "01_salary",
+      "stage": "follow_up",
+      "path": "01_salary/follow_up/form_26as_corrected.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8a44ed0bc7da4fdf48c6a535a56cc9232095a4a164ce981c450b6287b31890a9"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/ais.pdf",
+      "document_type": "Annual Information Statement (AIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5783e1bc31b42edc670a8a1292fdccd26ccf29cbf39997e6e788da024bcb60bf"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/tis.pdf",
+      "document_type": "Taxpayer Information Summary (TIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "42cdafcb7bcba6eab82f5fdc89a6aeac1841a4fd0de6c9e3ef228d03e2584086"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/bank_interest_certificate.pdf",
+      "document_type": "Annual interest certificate",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "db73636dc4695c25cdca18120e8d179d9cfc9028bcc5cc686fc5749c8b2073f3"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH01.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c5a85177b7f118c60b1c54bd305b14f15727bb692581ce10b8adc71e7b06a525"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH02.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4b14398b4a143a70452c7b6bcf08c12794dcee2e6131f9d7b90f786f18c4d32d"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH03.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "889312284f8bdcd1735ed6e95af093a8f2b888570a5b16636213cd2b84c395f4"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH04.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4d3b2770aa55d045a31c64490bc4766a231affac71ab47bb3ce64c75dcf58dca"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH05.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1c5f59aa9dd6ff8980b8e24b20eee5392bb6980fca147132b83a471d117a4460"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH06.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "44b9858b70bcbcff5b1981477d37a1fa259e731acae97cab20e753e0c8db2891"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH07.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d90cf36c5b0f59fc3f466f3a0827c73f6d699acc3992f81acb36da692f8d6fc2"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH08.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5cfb9cefecb8dd1ed6ac2f07971bf623eb83cf274c716b31dc19f0bf1998819b"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH09.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "62ddbeb86152902a393025290d2403df6fc90a7e6d09d5dfa1b4771c9f7beee7"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH10.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b4bc48a357b409464ad88d60ace84cb025abf7db8033187a4fad6b53969d758f"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH11.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5aed3fdb973496900b7cd21bea9832949c6a79a8a25a4a710612a9a2394e86c2"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/SAL-HH12.pdf",
+      "document_type": "Household expenditure receipt specimen",
+      "reference": "SAL-HH12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "bbb25237610dc671a4cb5f39bd47d1c64fd9ff9487db17d8cf88cc714360887d"
+    },
+    {
+      "case": "01_salary",
+      "stage": "upload_first",
+      "path": "01_salary/upload_first/bank_statement_full_year.pdf",
+      "document_type": "Account statement",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b3f05f6a1dc690500903d68190a220832b2bda4ff5e12a99a74c5110e6e05fb2"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/01_client_intake.pdf",
+      "document_type": "Client intake and consent specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "6dec22dd12a02020840ebc694c4abb08708df785bb737cbe1d8a35da93fab003"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S01.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "f0d389fe515d7a0ff3fcca42ab71dcef5ec869041cb8e6dfe7df280647335bbe"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P01.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "78724d7fa8dc0e49d4664d002bc4ddf0df5cbabf573580759900af17ac386e4d"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W01.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "50d1f1badbb0bc30e66d2f20ecb8732b940165e51a794c0f350893dd93da28e0"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R01.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "15767db8bcaf0af8f60850f0a406af2af0f6e979e70fd7a10d6164d95712fd59"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S02.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b4fc12e5408126ad6633e7bcc4e3961d1854bd41960c78f591a240612362f784"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P02.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e7ab625a885e349bc98dd8bc8b8ff90114ce6b7f4d096b978d75e05ee65a1457"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W02.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4f2e28a527900c83635970bd785fa953ee88f9fb7a5f6104bee50080b9174c88"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R02.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e0f9dea99f03f3c70184bf830eae1679bb47f85555e896b2f581c6b0c0f8f925"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST02.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "71192acf91407e35d4c1754c011695c841b2e607c4e03653da36e2651daa5d80"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S03.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e5d20a4f731826d1c29921c05d201420555ac7fc60afbae77d1a01710044b05a"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P03.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7796089780e79359517aaebcd36e6692e17193d81f652e656a785dcf5f5674bc"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W03.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "548dfbc7c172d06aeee0965d04ee6c6c13ecf4aeee1c4b7e59ffa8773f897b7b"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R03.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7a4ab071e1e5e0273c16abd9a7c263d3a573d53b9783e0e172841f862ad089ab"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST03.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "f7deada1d5f3bfc2ffc9a924ff946da65bfc13a2330d0750ecdda3c6912511c6"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S04.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "80c23da0807ee7f853b4f732f7ac968f4e9b2f61d26e8c07d9e717cf700f2265"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P04.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c9f4a02f79a75a29c008a3917b9157cd7f3be94c5af9996d6d3aa13a19d0a38f"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W04.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c8a2b48b7bb609b61bdb657c7ad7d7b3ac7113969a370279a3c58ed71ddfdb7a"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R04.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3e848773ce89a079401a8626b44609c3c2c86e39c22683ab4bd1a6c16c75ce9a"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST04.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "dcb8c326d8cf88872c05585248db439e45a878d7c85e77385b7175328ae6688b"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S05.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b692ef2205ff2f676a9d50b54f6956867124de6fb330715c294ec71521e72b2d"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P05.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "2325c72599d421da3c4a55b5b38fb72d6ed4ebe53b01fc160bc1b7bba883c8a8"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W05.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a5e9f780cc958a119918c6856cd4684f5bdb4ea61ccd4367f310f3a08bab967f"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R05.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "2cb7da72f4e071c267783799ed016379af59659d615db7096b6b1a483df7017e"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST05.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c31cc72aca3feb0dc584443cb53722fe4495da8b3ce9eb6060d1c4f2dbb8cb81"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S06.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0d434f0e658cf9c09372b5d122dfadb4a8c75571f0208e0faa4dc4c4f8cb47a7"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P06.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ebe293e02f912104cef192233155ef527a4d4bd0059b10c2a0e5819b3de208a3"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W06.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "645f9aa21a85a6ae6fea4a9a5dfde66ae2a4f929369969dfcda12ae2aef3177e"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R06.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8801b27176984b77a4506575aa7c8e59b879a93116a689d4804ef678b3a66179"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST06.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9a7a26772dbdefc9390e8ceadafdec4e5da00cd9dabe77c8d2af28fa428b3237"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S07.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3b76e36ac4af0db0c3c67b23085ed3467ea36ee3c6ab192099ddf0c59215acb5"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P07.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "bc464b49983815f3dcc7f56177a28e2d32df80d46143c92aad391e63e5188039"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W07.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5300357acbf2b9bf5397d3a3dd3d1b1418198048ee346163e968644179543949"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R07.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "747793cedd0400afb8d754715aae3d044a2eb8642ffef3d5f4890f4b2d57e86d"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST07.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d21d90cb9473205d29816cd822da22d37f12b642a167c9ba45d36c030c3197c8"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S08.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "12cab69fa2094b32989890ecce4af235941f2eca3385a21dbc4c965348ffb620"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P08.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b447cac2d1dabb34e22459db44d0364b6d0174499f4c746b3c0339985b49dc34"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W08.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "dd1eb71621f52e4ff9498cdbc6457d7e4d840fe026923c3a61e843b384d1c3f9"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R08.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3e5ffc04789b8f3eebc8c4d636a3468174b4ffba5879c0f6a262a3fc29d5f775"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST08.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d6ae962014449da6b11bb04e37a9f0bac2fe1728bcb2eec524cfc949cdae58f2"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S09.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "650f4c917ad0a02a0fe3c1e864405d52fd0939e58c9a12f639d39231fc18d361"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P09.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e4c679f1e6f4359fcaabd94b84f1feb2e0746cef1ad3f3a0be9947a89bad5d2a"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W09.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "545f328485cfa9cc18f14a5f5352d6acdc9ddd3bd89ffb0e1c9d06680b48b81c"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R09.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e6cf2845618b015ab6a4be93f9108b08718725cc02868d59cba9e02704035848"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST09.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e4dca260025b9fa5efa9d7dc809c1c3970b9f3ff07e624c2daeaf5996de99426"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S10.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1cbb4d37554d2437eafbfe62228b37b1926ab674483adc6a601570c3528a8a2f"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P10.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "371504fa55bd87acb448f7bf49fa48eb39781e3ebf103fa557d579ff7dda32e5"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W10.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "845a2ecc1c5087fbfb60840c7f556b995b14b644e1da3823ce3b68065d8cc6b4"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R10.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a608445157d694b8b13d7033870cc47a4678efcfb1bd6c9b64ea1657e791431f"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST10.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "21b07886ee68f48f32ff97b768255d4a6db1053b95a818726ee1c942e10798a7"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S11.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "54ca11a55546e6558613aa25d97d77366ea282eef74262c402dad0f2dc589b75"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P11.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e004a080beb698ed1927d73debd0536a1d9a12cf34dba2af9c92117216c914d8"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W11.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1a9ca772bb8b18d7dfcf00e0238c53f12124e1016698cdf1ded23be77c38bf43"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R11.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9bfe197e038e65429089731755966d3faabad887f370b4af05b13057a50a8244"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST11.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ac1ed876b375199223cf3972779469e3240c96f169f71bf76a1bf66c84fefd20"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-S12.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-S12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "2d5bc87bbacda1c9a97a61bda40a988021fe0df39a8c141cff0954636aaf02cd"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-P12.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "HP-P12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "754845dcd2e64c436448ee1359d0f95997fdba6a7b5db2ba8efa8ca0ebff9a60"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-W12.pdf",
+      "document_type": "Wage payment voucher",
+      "reference": "HP-W12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a0ff4dd38295b31befc00df8667ef09939b1782d077de929cda095beb1a9f2d1"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-R12.pdf",
+      "document_type": "Residential rent receipt",
+      "reference": "HP-R12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "45cfe255446c2b7173291781ab535581b7a63532180eb272ec6903376509a3ed"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/HP-GST12.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "HP-GST12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "49dd0ae8a9af0db1dbd5cce891682dfec22ca957d97af5fa1b62ad742279ab37"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/residential_leave_and_licence_agreement.pdf",
+      "document_type": "Residential leave and licence agreement - draft specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "fe7a8ca5ae483c68700cc6b9fecc930ac9be820cdfc5634edc8024a496020951"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "follow_up",
+      "path": "02_shopkeeper/follow_up/HP-MUN.pdf",
+      "document_type": "Municipal property tax payment receipt specimen",
+      "reference": "HP-MUN",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a1d854020d62e66b2b5fae2780b2837923d62b9fa44914d20c32851131ae808e"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "follow_up",
+      "path": "02_shopkeeper/follow_up/HP-LOAN.pdf",
+      "document_type": "Loan disbursement confirmation",
+      "reference": "HP-LOAN",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3c4fd3f88b75643ead289ea33faf3fe84805a96bd057c615c277cdfe726e2500"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/income_declaration_initial.pdf",
+      "document_type": "Client income declaration - initial",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "80c6e826c01c7976242bc2b786d54a28f989d99a57bd4fdf189ae1fb7a12c93c"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "follow_up",
+      "path": "02_shopkeeper/follow_up/bank_interest_certificate.pdf",
+      "document_type": "Annual interest certificate",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "877ea5358b9f95e4e696bca12ee600f47597b2d48951cf78e4d89d2366c36bf9"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/form_26as_initial.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "67b9788cc0cdb81b9722cbaace8e327d4cfd3142e05c67610c86c9e32a41937d"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/ais.pdf",
+      "document_type": "Annual Information Statement (AIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4ac9b9ed878066374013431b891dd45d324c60fc1f3a57f87608c638eaf64afd"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/tis.pdf",
+      "document_type": "Taxpayer Information Summary (TIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7da699d6c15b4eb9800882b778d31ab5599de437da8485c4056a1cd2e59f33dc"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/gstr1_outward_supplies.pdf",
+      "document_type": "GSTR-1 - outward supplies working specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "aa31559cc3275a0afa96012f2b91b867cb4054c3e9e6d9df82c36483d313f949"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/gstr3b_monthly_workings.pdf",
+      "document_type": "GSTR-3B - monthly liability and ITC working specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "dbc56b3fbd118d0e54cf99ce6fcc0f2507bd4b61ff7daff55f674e05668c8e66"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/profit_loss.pdf",
+      "document_type": "Trading and profit and loss account",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9a11fc5802e6a69183c56d92df6449b47bc9927c866587124dbfb520e6583db4"
+    },
+    {
+      "case": "02_shopkeeper",
+      "stage": "upload_first",
+      "path": "02_shopkeeper/upload_first/bank_statement_full_year.pdf",
+      "document_type": "Account statement",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d1d4fc4e087e006d03498007cf54ff8c4aae8e7bdcdf880f9d037e52e039c844"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/01_client_intake.pdf",
+      "document_type": "Client intake and consent specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "f70743d604ba90fc4be48c0edd680715f5301e6c4cc50229c54790a3ab79aec1"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S01.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "03220895ca0dfbb77e32cc30e9ff9c9d885d57538031e7dcf0884f743aacdc06"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P01.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c92e5e8b1202543243676616f58ec556a70fd427c9b7c73e1a06efc750165465"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W01.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "6a35da52021e3eebd714dd46d1b9ca9abdd4f5d93c0d6167361825301a22ac60"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S02.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9631e7b489d59024a9e0f0d3d7bf0fb1fa5e341e77333b6c1ca63d07081fcb6d"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P02.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9ba7ce516dd362ff6cc9e2b9705ef3fabfa0802289b7fad01bdccab55d844c55"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W02.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "eaac765a7c35cbcd33ed9a31d2665d9ab447c23591de4daa93e0521103b97586"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST02.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5f133d1b7582afe0c975d785afc964022bab84ffc0bef74293bcdbf096996a20"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS02.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c367273a00870ea11839f1fbd6b6ef44b8b6b73cdde54b89e0315a50c6567dff"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S03.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "83db8b3d98ef3dd76b85d3872eab7f8bf50f6ef3cee35c1b50760d2ebe1af3d5"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P03.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3a96fa999f62048a6ba445abe73fff9bf7599a898e9757033cd4b378426d2535"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W03.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "eb52a39e6c579d16661ba34e85963587c409e237a8d1670a6d9a132ffff0a8cf"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST03.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "90129c7c352e0c83318cabe08f2726a5a9cc393bffaeabb5b9b15f492fb3e44f"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS03.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5069a9a38dc1b987aee3ef868c2cc013ee42c28240203dee683cc39d394c4421"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S04.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ec6f7054e03e8c68db35fdb848668962736e3c04dd1b1fc17c333e81cc8fb548"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P04.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "17eb3d913716331b98906257130e6798fd412e7580c5ebf43a13bcb2c103102c"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W04.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a5b714c58362ec8f9d75eaeeefafa41802db8b6b9ac2a6e60b7ede8821b9629d"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST04.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "48a0e66a5585b394d8cf75dfbe02a2059719b9fc315ce07309e9c0ca8f7657f4"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS04.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "14e3fd50eb55e14b09ce50f9ec271a34f05238ac6d63e4f674f3f7c3bdd0ae47"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S05.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "76b2a59cc8c5762456dd3406569265488beb0b5a3bf9c26d9eb176fcc481f9be"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P05.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "38111eca204ace2efbe4a2c6f758dff4e4e66c7f85fcb7d290fec0b0bfde9428"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W05.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "f986709dff62166bdd2176fccf410d1085422d67a03fdc4c5a4f4065b8c5e3d3"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST05.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "72a4b8aa0948f6b4e42aa98e5615cc3e74a18fdea9a25e5e677c89652732dca3"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS05.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d6d3c5e1f1cb45a7f7988e7ef0dbb905e79d8e475dfafdd1d536ddc08a2ef61d"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S06.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ded9e3833944710c20d131163794b70de876130e6b135cf19189f1cfad8d747d"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P06.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3c7b7289b723801fb6e702fd70cd0f1c627cc05de7bca29a91801a23504b2907"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W06.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9e3308fef192d24ff6803a545a02ebaf8fdb48d4f3ec11485a896a9ace1ffe9e"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST06.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3e1288eae6b82bf5f27eff4cb4bb2725dd17ec0ec06fcd03132bb5cdf4897212"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS06.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1ed0203a4d6a5c9d978fc67c4ddf34d16d832c39a5d0b67df4dd57fe8d9662f6"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S07.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "cdd0ef599b9116399307d25b2a9f4b4aebc4a9bcb8781751fbb6ec68fb668811"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P07.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "acfde30795a5a21b93af29e8e7f4c9ce5ee362c960c43e3ade3792e0b26797a1"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W07.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "06307c73292382632a4402f9124c3aeb25945ef865a20148e13478797b21bf19"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST07.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "6948bb8a2fc17be58cce9ff49108cb46449113b98e2e0ffae388b1fbba1fc78e"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS07.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS07",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0c4f63ec4796fe85e2b67bd402a5883894caa44abaf2a70023a8028589abc468"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S08.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "19739fa44c966ae8f93383fa1425d04028acac9aa5da7ca75250999fa5c5683e"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P08.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d32e623a22f31928c7f88d1fee3cda2c8d370bd29778446cc835c8ae26e69116"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W08.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5949f4a9a1cea2810371ece38261a925c14538534a61d86216c9a7c938ed12a7"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST08.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "abe5c5ce97fdc6e32d98d44d0e67cafc5566ded2ce6582a4ff659898dcf88351"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS08.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS08",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7ed5e8bd7e408fe6d276954ef36d6268f2662492d04401c754b6a68b41b259fd"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S09.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "6eb4a51bc097871c246cad536c27077f7451d81bdc51f4d084cf335d0e81984b"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P09.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4dbddb9db6a0054717e32a7b0f4c9aab1b91b22a986a9965b43bfad61a37aa5c"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W09.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5f996473e18181613fd57937aa34b416359587afdd267b47a8fb4844f54c7094"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST09.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3f3a2b89321d766c8c84ff88a834ea2d1936096b7431ab18affa56c9deabd60f"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS09.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS09",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0f83e332ace1a26f65d343992a02c3236ea7444e2cbcddc8c69497758d76a014"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S10.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e578c8a6cac09f8e275187b4b67859fec621954ce8a74061e106f430389d2012"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P10.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "93e8e75eccbca7bfca8c984eef5540323b1f5ec9b7d6b66da93cf93951255eca"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W10.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "73fd6b2462568dcc67ebb2fe0e7fd5159bf8873d27cb41c551f1158c8dcc95dd"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST10.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "ff39e3a4aad4a0b0938752f8f36de495a60a796bd3038a52773445ea5aafbbe3"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS10.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS10",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a086e9d6e20893789cee894d34f0ce72d9418f889c7de91f22d08b3aff589239"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S11.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "629fb633fe40b753710612372713b811c33e6c294af7482c748da9d62cec73f4"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P11.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "3b1d73b4200b199d279df79bc6587f6444f2a83f4ec3fdf68be4efa7c73eead3"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W11.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "47f3d2cfaaf54a0705d64a34943ff804826724d766848bf7b3ee28a50c23d4c5"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST11.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7ba278aba02907b7c5525e5f9be6134f576897f56285309a3e251cb50f6df491"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS11.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS11",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "687cf7c82448d0b3c38b945bb1237ef310a47dd52616de84d75eb3cc80bb8188"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-S12.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "515566e683993716f01de890c4f8cd96ac8d46f69f1bcacdfda05e702d6ad879"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-P12.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-P12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e0f3107e90e24db05b1ef48a63cc1eaeca0d362cd543f1ce5f19f2577cab01b9"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-W12.pdf",
+      "document_type": "Payroll disbursement voucher",
+      "reference": "AX-W12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4cb7b4ad847fe9a8b565b6f445a6943e75654817c99a153ebe5318c205167c98"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-GST12.pdf",
+      "document_type": "GST payment working receipt",
+      "reference": "AX-GST12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "893226f63851dee588aa9b94bec4b17371ecf2695b22aff385f9760436c674b9"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/AX-TDS12.pdf",
+      "document_type": "Vendor withholding remittance working",
+      "reference": "AX-TDS12",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "16663f8e4fe4d5f4bc9806e2f99076ee2823ee8096a65d25f45adb278314e376"
+    },
+    {
+      "case": "03_company",
+      "stage": "follow_up",
+      "path": "03_company/follow_up/AX-S13.pdf",
+      "document_type": "Tax invoice specimen",
+      "reference": "AX-S13",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7776703d2dfd96a9680044b173c8bc1c725a5e5fbbd2e4966f78dd37688f5d8f"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/gstr1_outward_supplies.pdf",
+      "document_type": "GSTR-1 - outward supplies working specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8383f5934e6ac2d19906f84fcda99b5b6abde6bd073c561187b647e91ba47f89"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/gstr3b_monthly_workings.pdf",
+      "document_type": "GSTR-3B - monthly liability and ITC working specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "15a55e2333bf91ee1ee4f2bde45598e8fe45c190721dfe2bfe67cf328e7a6b3b"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/form16a_Q1.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "771ab4915a2d91daeee26fe5f7bd16d65d961b93282ed4502c369b68a5f0befa"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/form16a_Q2.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "434ef242a6582311ba164919872e4b6fcef676f2294467ac55d831b323afca35"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/form16a_Q3.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "820f013eb1debe6d1e5672523a403c51a2bddeb7dfccd41cf1720967baaadf1a"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/form16a_Q4.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5a884661c7734c6364b260e0b2677a16b94fb6478ecbfdbf02ce98db2471793a"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/form_26as_initial.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0db454c0bdd5c45e3f0c2c02600271ba075e8a8adac04e0c6c8bf0776a4e1d78"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/ais.pdf",
+      "document_type": "Annual Information Statement (AIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "cfe10f7df4ddb60ad076f627b7d14bb4968980e6ae41c217f5265558450ed4cc"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/tis.pdf",
+      "document_type": "Taxpayer Information Summary (TIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "18c489cc2ee4b334f2e4960048ee534ba274675b5e201dcfa6e328345113c195"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/bank_statement_full_year.pdf",
+      "document_type": "Account statement",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0bb6ca0f9cea79ecf31a014af82cf394711cf0bfdbbffc86081c5c7625eb09ae"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/profit_loss_initial.pdf",
+      "document_type": "Statement of profit and loss - initial",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d7b64817ff7872d3d4ba401c5217b5932c3a6092f42006e890461a0b8c823c94"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/balance_sheet_initial.pdf",
+      "document_type": "Balance sheet - initial pre-tax working",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8b9e40f724c198247a625d89c23326c28f93d0dd4266a4c65531d9e6067a38e7"
+    },
+    {
+      "case": "03_company",
+      "stage": "follow_up",
+      "path": "03_company/follow_up/profit_loss_corrected.pdf",
+      "document_type": "Statement of profit and loss - corrected",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "e8249c43009353c038cef1db307184d1c0a26978d46912579abf46e2df37617d"
+    },
+    {
+      "case": "03_company",
+      "stage": "follow_up",
+      "path": "03_company/follow_up/balance_sheet_corrected.pdf",
+      "document_type": "Balance sheet - corrected pre-tax working",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d944eb281b5390b6467c4751a15ce47594211ba105a0ef223e4f9bc493b40b4f"
+    },
+    {
+      "case": "03_company",
+      "stage": "upload_first",
+      "path": "03_company/upload_first/opening_capital_record.pdf",
+      "document_type": "Opening capital and bank reconciliation",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "2fc4896fc3b0f52fd1d72157eb7018e41b90d9063b5306ad0cefb987640ae73b"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/01_client_intake.pdf",
+      "document_type": "Client intake and consent specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1644d4b077190211e7329bac7cd99b5617ebadc1f42b211aa6fbc72ad246c62f"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-I01.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-I01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1be918b935077b2c8b0e359782acbd5be63bf8e2a4ba94a18c7f85c337ab2d91"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/form16a_Q1.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "de033626cb0d48b44e2b753688d0ae1377a216fa6122755e08292e82aca28d7f"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-E01.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-E01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "df36e0b6c7380fcaf8c3d050a8525c14b37947962554af5eb01e6a686deba14d"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-I02.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-I02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4f6ab40ab7b82372cf891e9a54034280b695824081f7ff556b7527ffa4dd1e89"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/form16a_Q2.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "bd66b9a1b137f2ff6786b947f373a3f8c6d97e603b9d83f6fc08713d5bbb4a87"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-E02.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-E02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "da3530560a6f5ecf61439d3ef5dd8f4743f383803fac5faf5badd1066abcd8e7"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-I03.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-I03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "fc7911d7b5225756d65d53e221b977072ff39ede75f0ae182153849c258e8250"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/form16a_Q3.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "caf06b2f367e657d17e4f1a0555bb6628a0769496b496d842e17febe63770a4b"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-E03.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-E03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "487b126134f7070053d473b562d9414e5241693ec2fa307e520aff6dae4592f6"
+    },
+    {
+      "case": "04_student",
+      "stage": "follow_up",
+      "path": "04_student/follow_up/RD-I04.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-I04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "74a282dbd18e99da8f234474265f261c9a4f85d7f5a2b50a5071bd896f312d96"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/form16a_Q4.pdf",
+      "document_type": "Form 16A - non-salary TDS certificate specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c52ce61bbff185537d10be8b53000b22061f8e8168a9f9c37e34deaca36e1d7e"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/RD-E04.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "RD-E04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "a0ce330c0caedea96430f4aa0aa255d664db194a5da426a7ff80273567695941"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/professional_engagement_letter.pdf",
+      "document_type": "Professional engagement letter - unsigned draft",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5c9e787d7e1f3a26ad6dc7b4dbcb1b163ae236eb85389f355ec7c578c6f6a53a"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/client_declaration_initial.pdf",
+      "document_type": "Client professional income declaration - initial",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "6afb39893bd7cfa9bb22c84f1b5c4f5cf5286dd94344053f362c4122b7a2f3f6"
+    },
+    {
+      "case": "04_student",
+      "stage": "follow_up",
+      "path": "04_student/follow_up/RD-GIFT.pdf",
+      "document_type": "Parent-to-child transfer confirmation",
+      "reference": "RD-GIFT",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "796ac5f7caa8f611ebd358f60046f38597e21a33c1c8cbe6ffb72d9785dbcfea"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/bank_interest_certificate.pdf",
+      "document_type": "Annual interest certificate",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "78555b161c6babc67658601a4f746583d0fcf57a6578a66e32fc5b6152b4a258"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/form_26as_initial.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "06255db588a2330748a7b75de8baeed9531c50b9d279de8e6e7f02da3f794922"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/ais.pdf",
+      "document_type": "Annual Information Statement (AIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c3ce6125fd998c06988e1ee9f6f23d8706be3634cee3ae4199284b97e4233af7"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/tis.pdf",
+      "document_type": "Taxpayer Information Summary (TIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9233e32cc482c892e418c91db20f3546b27990036a52db471c421bf65c049bb0"
+    },
+    {
+      "case": "04_student",
+      "stage": "upload_first",
+      "path": "04_student/upload_first/bank_statement_full_year.pdf",
+      "document_type": "Account statement",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c64d364d2e761270a625823a157435f302e0fa0ed37df34da5d34b87f43bf56a"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/01_client_intake.pdf",
+      "document_type": "Client intake and consent specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4dee692d69c1c50d42f95b8d1bfb2cbc65632e123881c4a525201187d1b01794"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/land_and_crop_record_specimen.pdf",
+      "document_type": "Land and cultivation record - 7/12-inspired specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d82f6aca0ed42883bff1e179714a8fd0c1fbb42e02b85736b4bb2bf369e35278"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-S01.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "b7e229f57f898772996e4474371657def766414b619af9d72265f447648df1ba"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-S02.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "4627604cadf613e76a052691353a790133437d8e19653c5631e25a8c68239609"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-S03.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "f72f5aa5e6a24db7dc78509f38a29a84c5c08525f4424d30eb9e3ffc553c0d88"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-S04.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "98941bbba6448008bc46df9a570b4d511e6d17d46271a900af807f1a92129372"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-S05.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "aaeb6ccb240cc33dc9b03c1efd3225140e9208e349ffac708537795c3e6c662d"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "follow_up",
+      "path": "05_farmer/follow_up/FARM-S06.pdf",
+      "document_type": "Agricultural produce sale and weighment receipt specimen",
+      "reference": "FARM-S06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "7d4126af578572335124ca177a917ce484ece134e2576f672183e2befeb6db12"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E01.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E01",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "bcba7e83b5dd98b99fee2b127040dc2f36dd85014428698ec0e193080ad81203"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E02.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E02",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d1c27b7396bbd50953a74f9c1b756179f053bf64fabd4b9bb2a466c70b3406b7"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E03.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E03",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "c11f81eb757744c4008ba42ceef07b68ea8efc6d3219ab07b21f9935b44e9774"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E04.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E04",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "1ecdded10ac52c3be1227e919dff61c17069298d1a1e4f4db885b5f30842dc25"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E05.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E05",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "58d83658d60625d0dae28c0bde68757b51ad8d631d6f934168d3c472ec21a6de"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/FARM-E06.pdf",
+      "document_type": "Commercial invoice / bill specimen",
+      "reference": "FARM-E06",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "8718b6118e954d5300bb615d11b7f52727df8c5eec9038196ef63c611c5400d8"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "follow_up",
+      "path": "05_farmer/follow_up/FARM-LOAN.pdf",
+      "document_type": "Crop loan disbursement confirmation",
+      "reference": "FARM-LOAN",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "5bec544f662d58f4136ae00192cb7d03beb54c01eca1c8b194e8818247d9d437"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/bank_interest_certificate.pdf",
+      "document_type": "Annual interest certificate",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "971c5153e96c9beed6a747f619811dd4d22d1b8f636e91a76dfb42947a047cb7"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/form_26as_initial.pdf",
+      "document_type": "Form 26AS - annual tax statement specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "cba95675595ae30201a5fb714cc4c74a0338ae45f8bbbe752433cbac9eb220c5"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/ais.pdf",
+      "document_type": "Annual Information Statement (AIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "d86a5954f3f8071fa4ef05e35a64f253786b96e742bba20f57e551f0bc61eb45"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/tis.pdf",
+      "document_type": "Taxpayer Information Summary (TIS) specimen",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "71b1fcfb8a637241980d494e573a77e6a9e9a1337675d6281f02700e12318f2a"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/farm_declaration_initial.pdf",
+      "document_type": "Agricultural income declaration - initial",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "9c7fe2d61792421da35cbf6744e77063cac94995cb0a04fb6957ec6f18984b79"
+    },
+    {
+      "case": "05_farmer",
+      "stage": "upload_first",
+      "path": "05_farmer/upload_first/bank_statement_full_year.pdf",
+      "document_type": "Account statement",
+      "reference": "",
+      "synthetic": true,
+      "upload": true,
+      "sha256": "0d5f3246f02c16f8390d2428a7bdab1441973b4ca8bc1d0cb66d59a5a13603b6"
+    }
+  ],
+  "notes": "Only upload PDF documents in the correct case/stage. Separate QA truth and database must never seed extraction. Alternative CSV inputs are substitutes."
+}

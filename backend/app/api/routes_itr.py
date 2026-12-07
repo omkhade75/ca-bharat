@@ -47,7 +47,22 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
     if not db_recon_rows:
         db_recon_rows = repo.get_reconciliation_items_by_pan(client.pan, case_id=case_id, firm_id=getattr(client, "firm_id", None))
 
-    ay = case_manager.get_client_assessment_year(client.pan, case_id).replace("AY ", "")
+    from ..db.models import DBTaxCase
+    from ..services.canonical_service import CanonicalTaxCaseService
+    resolved_ay = None
+    if case_id:
+        tc_hit = db.query(DBTaxCase).filter(DBTaxCase.id == case_id).first()
+        if tc_hit and getattr(tc_hit, "assessment_year", None):
+            resolved_ay = str(tc_hit.assessment_year)
+    if not resolved_ay:
+        tc_def = CanonicalTaxCaseService.resolve_tax_case(
+            db=db, firm_id=getattr(client, "firm_id", "firm-sharma-01"), client_id=client.id, case_id=case_id
+        )
+        if tc_def and getattr(tc_def, "assessment_year", None):
+            resolved_ay = str(tc_def.assessment_year)
+    if not resolved_ay and getattr(client, "assessment_year", None):
+        resolved_ay = str(client.assessment_year)
+    ay = (resolved_ay or case_manager.get_client_assessment_year(client.pan, case_id)).replace("AY ", "").strip()
     occ = client.occupation_profile.value if getattr(client, "occupation_profile", None) else None
 
     derived = derive_validated_tax_inputs_from_db(
@@ -90,20 +105,38 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
     goods_list = bp_info.get("goodsCarriages") or []
     goods_count = int(bp_info.get("goodsCarriagesCount") or len(goods_list) or 0)
     has_cg_intake = cg_info.get("hasIncome") == "YES"
+    has_actual_books = bool((derived.get("business_financials") or {}).get("has_actual_books"))
     inferred_presumptive = bp_info.get("presumptiveElection")
     if inc.is_presumptive_44ada and (not inferred_presumptive or inferred_presumptive == "NONE"):
         inferred_presumptive = "44ADA"
     elif (not inferred_presumptive or inferred_presumptive == "NONE") and (
-        occ_val == "SHOPKEEPER_RETAIL" or (biz_doc and bp_turnover <= 30000000.0)
+        biz_doc.get("presumptive_income_44ad") is not None
+        or (occ_val == "SHOPKEEPER_RETAIL" and not has_actual_books)
     ):
         inferred_presumptive = "44AD"
+
+    agri_fin = derived.get("agricultural_financials") or {}
+    agri_net_inc = float(
+        agri_fin.get("net_agricultural_income")
+        or disclosures.get("agriculturalIncomeAmount")
+        or intake.get("otherSources", {}).get("agriculturalIncome")
+        or 0.0
+    )
 
     incomes_dict = {
         "salary": inc.income_salaries,
         "house_property": inc.income_house_property,
         "house_property_count": effective_hp_count,
         "business_profession": inc.income_pgbp,
-        "has_business_profession": inc.income_pgbp > 0 or inc.is_presumptive_44ada or has_business_intake or bool(biz_doc) or bool(gst_doc) or occ_val == "SHOPKEEPER_RETAIL" or inferred_presumptive in ("44AD", "44ADA", "44AE"),
+        "has_business_profession": (
+            inc.income_pgbp > 0
+            or inc.is_presumptive_44ada
+            or has_business_intake
+            or bool(biz_doc)
+            or bool(gst_doc)
+            or (occ_val == "SHOPKEEPER_RETAIL")
+            or inferred_presumptive in ("44AD", "44ADA", "44AE")
+        ) and occ_val != "FARMER",
         "presumptive_election": inferred_presumptive,
         "turnover": bp_turnover,
         "digital_receipts": dig_rc,
@@ -120,11 +153,7 @@ def _build_evaluation_inputs(db: Session, client, case_id: Optional[str] = None)
         "other_sources": inc.total_other_sources,
         "savings_interest": inc.savings_interest,
         "dividend_income": inc.dividend_income,
-        "agricultural_income": float(
-            disclosures.get("agriculturalIncomeAmount")
-            or intake.get("otherSources", {}).get("agriculturalIncome")
-            or 0.0
-        ),
+        "agricultural_income": agri_net_inc,
     }
 
     has_unlisted = (

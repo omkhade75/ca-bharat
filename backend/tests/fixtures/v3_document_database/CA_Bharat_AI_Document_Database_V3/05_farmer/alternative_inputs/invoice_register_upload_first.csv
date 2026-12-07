@@ -1,0 +1,7 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+05_farmer,upload_first,FARM-E01,2025-06-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Seed and planting material,1,45000,45000,0,0,45000,0,45000,Paid by bank
+05_farmer,upload_first,FARM-E02,2025-07-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Fertilizer and nutrients,1,35000,35000,0,0,35000,0,35000,Paid by bank
+05_farmer,upload_first,FARM-E03,2025-08-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Field labour,1,40000,40000,0,0,40000,0,40000,Paid by bank
+05_farmer,upload_first,FARM-E04,2025-11-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Seed and planting material,1,25000,25000,0,0,25000,0,25000,Paid by bank
+05_farmer,upload_first,FARM-E05,2026-01-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Irrigation and field labour,1,35000,35000,0,0,35000,0,35000,Paid by bank
+05_farmer,upload_first,FARM-E06,2026-03-10,purchase,Example local farm input and service supplier,Suresh Jadhav,Harvest and transport service,1,30000,30000,0,0,30000,0,30000,Paid by bank

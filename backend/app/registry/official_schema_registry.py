@@ -58,6 +58,18 @@ class OfficialSchemaMetadata(BaseModel):
     checksum_verified: bool = False
     supported_for_validation: bool = False
     status_note: str = ""
+    validation_rules_local_path: Optional[str] = None
+    validation_rules_sha256: Optional[str] = None
+    validation_rules_bytes: Optional[int] = None
+    validation_rules_checksum_verified: bool = False
+    schema_change_doc_local_path: Optional[str] = None
+    schema_change_doc_sha256: Optional[str] = None
+    schema_change_doc_bytes: Optional[int] = None
+    schema_change_doc_checksum_verified: bool = False
+    notified_form_pdf_url: Optional[str] = None
+    notified_form_pdf_status: str = "NOT_STORED"
+    notified_form_pdf_blocker: Optional[str] = None
+    resource_download_date: Optional[str] = None
 
 
 _REGISTRY_SPECS: List[Dict[str, Any]] = [
@@ -215,6 +227,21 @@ _REGISTRY_SPECS: List[Dict[str, Any]] = [
         "expected_sha256": "6a0ef9f64065431879dcc724869d8455a640bcf11279d1818eb19f11448ce763",
         "expected_bytes": 148921,
         "relative_path": "ay_2026_27/ITR-1_2026_Main_V1.1.json",
+        "validation_rules_relative_path": "ay_2026_27/CBDT_e-Filing_ITR_1_Validation_Rules_AY_2026-27.pdf",
+        "validation_rules_expected_sha256": "fd0e447af6c0a6ed43c29697722c4d469f42d5e7a0bad54e21bd4600803a100a",
+        "validation_rules_expected_bytes": 555796,
+        "schema_change_relative_path": "ay_2026_27/ITR_1_Schema_change_document_AY2026-27_V1.1.pdf",
+        "schema_change_expected_sha256": "86fd1bcf287877b5a4c8ff091cc57ddcfd51d21fc41260eacec4ca070811b393",
+        "schema_change_expected_bytes": 226726,
+        "notified_form_pdf_url": "https://incometaxindia.gov.in/Pages/downloads/income-tax-return.aspx",
+        "notified_form_pdf_status": "BLOCKED_HTTP_403_ACCESS_DENIED",
+        "notified_form_pdf_blocker": (
+            "Gazette-notified blank Form ITR-1 (SAHAJ) AY 2026-27 (CBDT Notification No. 45/2026, G.S.R. 226(E) "
+            "dated 2026-03-30, and Corrigendum Notification No. 57/2026, G.S.R. 262(E) dated 2026-04-11) on "
+            "www.incometaxindia.gov.in returned HTTP 403 Access Denied (errors.edgesuite.net). Official JSON schema V1.1, "
+            "Validation Rules V1.0 PDF, and Schema Change Document V1.1 PDF are stored locally with verified SHA-256 digests."
+        ),
+        "resource_download_date": "2026-12-07",
     },
     {
         "schema_id": "CBDT-ITR2-AY2026-27-V1.2",
@@ -287,6 +314,22 @@ def _evaluate_entry(spec: Dict[str, Any]) -> OfficialSchemaMetadata:
             checksum_verified = bool(spec.get("expected_sha256")) and (actual_sha == spec["expected_sha256"])
 
     supported = schema_file_present and checksum_verified
+
+    def _verify_companion(rel_key: str, sha_key: str) -> Tuple[Optional[str], Optional[str], Optional[int], bool]:
+        c_rel = spec.get(rel_key)
+        if not c_rel:
+            return None, None, None, False
+        c_path = _SCHEMAS_BASE_DIR / c_rel
+        if not c_path.is_file():
+            return str(c_path), None, None, False
+        c_bytes = c_path.read_bytes()
+        c_sha = hashlib.sha256(c_bytes).hexdigest()
+        c_ok = bool(spec.get(sha_key)) and (c_sha == spec[sha_key])
+        return str(c_path), c_sha, len(c_bytes), c_ok
+
+    vr_path, vr_sha, vr_len, vr_ok = _verify_companion("validation_rules_relative_path", "validation_rules_expected_sha256")
+    sc_path, sc_sha, sc_len, sc_ok = _verify_companion("schema_change_relative_path", "schema_change_expected_sha256")
+
     if supported:
         note = (
             f"Official CBDT Draft-04 schema {spec['official_schema_version']} verified against "
@@ -319,6 +362,18 @@ def _evaluate_entry(spec: Dict[str, Any]) -> OfficialSchemaMetadata:
         checksum_verified=checksum_verified,
         supported_for_validation=supported,
         status_note=note,
+        validation_rules_local_path=vr_path,
+        validation_rules_sha256=vr_sha,
+        validation_rules_bytes=vr_len,
+        validation_rules_checksum_verified=vr_ok,
+        schema_change_doc_local_path=sc_path,
+        schema_change_doc_sha256=sc_sha,
+        schema_change_doc_bytes=sc_len,
+        schema_change_doc_checksum_verified=sc_ok,
+        notified_form_pdf_url=spec.get("notified_form_pdf_url"),
+        notified_form_pdf_status=spec.get("notified_form_pdf_status", "NOT_STORED"),
+        notified_form_pdf_blocker=spec.get("notified_form_pdf_blocker"),
+        resource_download_date=spec.get("resource_download_date"),
     )
 
 

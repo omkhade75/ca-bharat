@@ -1,0 +1,25 @@
+case,stage,reference,date,direction,supplier,buyer,description,quantity,unit_rate,taxable,cgst,sgst,total,tds,net,settlement
+03_company,upload_first,AX-S01,2025-04-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P01,2025-04-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S02,2025-05-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P02,2025-05-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S03,2025-06-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P03,2025-06-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S04,2025-07-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P04,2025-07-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S05,2025-08-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P05,2025-08-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S06,2025-09-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P06,2025-09-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S07,2025-10-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P07,2025-10-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S08,2025-11-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P08,2025-11-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S09,2025-12-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P09,2025-12-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S10,2026-01-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P10,2026-01-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S11,2026-02-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,700000,700000,63000,63000,826000,70000,756000,Paid by bank
+03_company,upload_first,AX-P11,2026-02-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank
+03_company,upload_first,AX-S12,2026-03-08,sale,Apex Technologies Demo Pvt Ltd,Example Industrial Projects Ltd,Engineering consultancy milestone,1,800000,800000,72000,72000,944000,80000,864000,Paid by bank
+03_company,upload_first,AX-P12,2026-03-12,purchase,Example Design Partners Pvt Ltd,Apex Technologies Demo Pvt Ltd,Engineering design subcontract,1,500000,500000,45000,45000,590000,50000,540000,Paid by bank

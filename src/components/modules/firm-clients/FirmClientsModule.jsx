@@ -260,6 +260,7 @@ export default function FirmClientsModule() {
     gstin: '',
     accountingBasis: 'PRESUMPTIVE_44AD',
     dpdpConsentAccepted: true,
+    isSyntheticDemo: false,
   })
 
   // Real-time PAN format & duplicate PAN validation
@@ -360,6 +361,7 @@ export default function FirmClientsModule() {
         gstin: '',
         accountingBasis: 'PRESUMPTIVE_44AD',
         dpdpConsentAccepted: true,
+        isSyntheticDemo: false,
       })
       setSelectedClientForView(newlyCreated)
       // Prompt CA to proceed directly into Step 2 Tax Discovery
@@ -1829,6 +1831,20 @@ export default function FirmClientsModule() {
             />
             <label htmlFor="dpdp-consent-check" className="text-[11px] text-slate-700 leading-snug cursor-pointer">
               <strong>Customer Data Processing Consent & Empty Financial Guarantee:</strong> Record explicit DPDP Act 2023 processing authorization. Newly created cases always start with empty financial values (₹0 / None) until documents are extracted and verified.
+            </label>
+          </div>
+
+          <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200 flex items-start gap-2.5">
+            <input
+              id="synthetic-demo-check"
+              data-testid="onboard-synthetic-checkbox"
+              type="checkbox"
+              checked={Boolean(formData.isSyntheticDemo)}
+              onChange={(e) => setFormData({ ...formData, isSyntheticDemo: e.target.checked })}
+              className="mt-0.5 accent-amber-600"
+            />
+            <label htmlFor="synthetic-demo-check" className="text-[11px] text-amber-950 leading-snug cursor-pointer">
+              <strong>Synthetic Test / Demo Taxpayer Profile:</strong> Flag this profile as synthetic test data (stamps all ITR PDFs as <span className="font-mono">DEMO DATA — NOT FOR FILING</span> and blocks live government portal JSON export).
             </label>
           </div>
 

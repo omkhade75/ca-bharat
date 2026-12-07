@@ -118,6 +118,8 @@ class DBClientProfile(Base):
     status = Column(String(32), default="Onboarding")
     is_synthetic_demo = Column(Boolean, default=False, nullable=False)
     synthetic_case_key = Column(String(64), nullable=True, index=True)
+    storage_folder_slug = Column(String(192), nullable=True)
+    storage_folder_path = Column(String(512), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -147,6 +149,7 @@ class DBTaxCase(Base):
     synthetic_case_key = Column(String(64), nullable=True, index=True)
     assigned_partner_id = Column(String(64), nullable=True)
     assigned_staff_id = Column(String(64), nullable=True)
+    storage_case_path = Column(String(512), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -201,16 +204,23 @@ class DBUploadedDocument(Base):
     case_id = Column(String(64), nullable=True, index=True)
     assessment_year = Column(String(16), default="AY 2025-26")
     filename = Column(String(256), nullable=False)
+    original_filename = Column(String(256), nullable=True)
     category = Column(String(64), nullable=False)
     checklist_item_ids_json = Column(Text, nullable=True)
     page_count = Column(Integer, default=1)
     status = Column(String(32), default="PARSED")
     processing_status = Column(String(32), default="PARSED")
     ca_review_status = Column(String(32), default="PENDING_REVIEW")
-    file_hash_sha256 = Column(String(64), nullable=True)
+    version_number = Column(Integer, default=1, nullable=False)
+    parent_document_id = Column(String(64), nullable=True, index=True)
+    is_latest_version = Column(Boolean, default=True, nullable=False)
+    is_duplicate = Column(Boolean, default=False, nullable=False)
+    duplicate_of_doc_id = Column(String(64), nullable=True, index=True)
+    file_hash_sha256 = Column(String(64), nullable=True, index=True)
     file_size_bytes = Column(Integer, default=0)
     file_type = Column(String(64), default="application/pdf")
     storage_path = Column(String(512), nullable=True)
+    extracted_json_path = Column(String(512), nullable=True)
     storage_encrypted = Column(Boolean, default=False)
     retention_until = Column(DateTime, nullable=True)
     legal_hold = Column(Boolean, default=False)
@@ -556,3 +566,71 @@ class DBFilingAcknowledgement(Base):
     recorded_by = Column(String(128), nullable=False)
     recorded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+
+# ==============================================================================
+# PHASE 01 — DOCUMENT VERSIONS, EXTRACTION JOBS & GENERATED ARTIFACTS
+# ==============================================================================
+
+class DBDocumentVersion(Base):
+    __tablename__ = "document_versions"
+
+    id = Column(String(64), primary_key=True, index=True)
+    firm_id = Column(String(64), ForeignKey("firms.id"), index=True, nullable=False)
+    client_id = Column(String(64), ForeignKey("taxpayer_profiles.id"), index=True, nullable=False)
+    case_id = Column(String(64), ForeignKey("tax_cases.id"), index=True, nullable=True)
+    document_id = Column(String(64), ForeignKey("uploaded_documents.id", ondelete="CASCADE"), index=True, nullable=False)
+    parent_document_id = Column(String(64), nullable=True, index=True)
+    version_number = Column(Integer, nullable=False, default=1)
+    category = Column(String(64), nullable=False)
+    original_filename = Column(String(256), nullable=False)
+    sanitized_filename = Column(String(256), nullable=False)
+    file_hash_sha256 = Column(String(64), index=True, nullable=False)
+    file_size_bytes = Column(Integer, nullable=False, default=0)
+    storage_path = Column(String(512), nullable=False)
+    is_latest = Column(Boolean, nullable=False, default=True)
+    uploaded_by = Column(String(128), nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class DBExtractionJob(Base):
+    __tablename__ = "extraction_jobs"
+
+    id = Column(String(64), primary_key=True, index=True)
+    firm_id = Column(String(64), ForeignKey("firms.id"), index=True, nullable=False)
+    client_id = Column(String(64), ForeignKey("taxpayer_profiles.id"), index=True, nullable=True)
+    case_id = Column(String(64), ForeignKey("tax_cases.id"), index=True, nullable=True)
+    document_id = Column(String(64), ForeignKey("uploaded_documents.id", ondelete="CASCADE"), index=True, nullable=False)
+    extraction_engine = Column(String(64), nullable=False, default="DETERMINISTIC_PDF")
+    status = Column(String(32), nullable=False, default="COMPLETED")
+    evidence_score = Column(Float, nullable=True)
+    page_count = Column(Integer, nullable=False, default=1)
+    extracted_json_path = Column(String(512), nullable=True)
+    error_detail = Column(Text, nullable=True)
+    started_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    completed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class DBGeneratedArtifact(Base):
+    __tablename__ = "generated_artifacts"
+
+    id = Column(String(64), primary_key=True, index=True)
+    firm_id = Column(String(64), ForeignKey("firms.id"), index=True, nullable=False)
+    client_id = Column(String(64), ForeignKey("taxpayer_profiles.id"), index=True, nullable=False)
+    case_id = Column(String(64), ForeignKey("tax_cases.id"), index=True, nullable=True)
+    source_document_id = Column(String(64), nullable=True, index=True)
+    artifact_type = Column(String(64), nullable=False, index=True)
+    stage_folder = Column(String(64), nullable=False)
+    filename = Column(String(256), nullable=False)
+    storage_path = Column(String(512), nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    version_number = Column(Integer, nullable=False, default=1)
+    is_latest = Column(Boolean, nullable=False, default=True)
+    is_reviewed_snapshot = Column(Boolean, nullable=False, default=False)
+    review_locked = Column(Boolean, nullable=False, default=False)
+    supersedes_artifact_id = Column(String(64), nullable=True)
+    canonical_snapshot_version = Column(Integer, nullable=True)
+    canonical_snapshot_hash = Column(String(64), nullable=True)
+    created_by = Column(String(128), nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)

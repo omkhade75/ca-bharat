@@ -1,0 +1,237 @@
+{
+  "03_company": {
+    "itr_form": "ITR-6",
+    "qa_itr": "ITR-6",
+    "is_corporate_preview": true,
+    "individual_slabs_blocked": true,
+    "qa_corporate_tax": null,
+    "tds_credit": 865000.0,
+    "qa_customer_tds": 865000,
+    "business_financials": {
+      "gross_revenue": 8650000.0,
+      "gross_professional_receipts": 8650000.0,
+      "base_revenue": 8650000.0,
+      "revenue_adjustment": 0.0,
+      "total_expenses": 7100000.0,
+      "has_actual_books": true,
+      "book_profit": 1550000.0,
+      "expense_breakdown": {
+        "Subcontract expense": 6000000.0,
+        "Employee benefit expense": 1100000.0
+      },
+      "gst_taxable_supplies": null,
+      "unposted_invoice_total": null,
+      "illustrative_44ada_profit": 4325000.0,
+      "is_44ada_elected_and_confirmed": false
+    },
+    "balance_sheet_financials": {
+      "fixed_assets": null,
+      "receivables": 162000.0,
+      "bank_balance": 2654000.0,
+      "total_assets": 3681000.0,
+      "share_capital": 2000000.0,
+      "borrowings": null,
+      "payables": 131000.0,
+      "current_year_pbt": 1550000.0,
+      "total_liabilities_and_equity": 3681000.0,
+      "balance_sheet_difference": 0.0
+    },
+    "bs_extracted": {
+      "sundry_debtors": 162000.0,
+      "_layer2_verification": {
+        "layer1_engine": "PYTHON_LAYOUT_PARSER",
+        "layer2_engine": "PYTHON_DETERMINISTIC_CROSS_VERIFIER",
+        "verified_fields": 1,
+        "flagged_fields": 0,
+        "hallucination_blocked": 0,
+        "hallucination_flags": [],
+        "math_checks": [],
+        "field_status": {
+          "sundry_debtors": "VERIFIED_IN_SOURCE"
+        }
+      },
+      "file_name": "balance_sheet_corrected.pdf",
+      "extraction_supported": true,
+      "document_subtype": "BALANCE_SHEET",
+      "classification": {
+        "document_type": "FINANCIAL_STATEMENT",
+        "category": "BUSINESS_RECORD",
+        "subtype": "BALANCE_SHEET",
+        "confidence": 0.92,
+        "signals": [
+          "Detected Financial Statement (P&L / Balance Sheet / Trial Balance)"
+        ],
+        "classification_source": "AUTO_CONTENT",
+        "uncertain": false,
+        "alternative_candidates": []
+      },
+      "identity_metadata": {
+        "taxpayer_name": "Apex Technologies Demo Pvt Ltd",
+        "financial_year": "2025-26",
+        "assessment_year": "2026-27"
+      },
+      "normalized_financials": {
+        "document_subtype": "BALANCE_SHEET",
+        "extraction_method": "PYMUPDF_PDFPLUMBER_COORDINATES",
+        "is_corrected_statement": false,
+        "is_overlapping_summary": false,
+        "fixed_assets": null,
+        "receivables": 162000.0,
+        "tds_receivable": 865000.0,
+        "bank_balance": 2654000.0,
+        "total_assets": 3681000.0,
+        "share_capital": 2000000.0,
+        "borrowings": null,
+        "payables": 131000.0,
+        "gst_payable": 81000.0,
+        "vendor_tds_payable": 50000.0,
+        "current_year_pbt": 1550000.0,
+        "total_liabilities_and_equity": 3681000.0,
+        "balance_sheet_difference": 0.0
+      },
+      "line_items": [
+        {
+          "label": "Opening paid-up capital (fixture)",
+          "amount": 2000000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Current year pre-tax profit",
+          "amount": 1550000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "GST payable",
+          "amount": 81000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Vendor TDS payable",
+          "amount": 50000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Total equity and liabilities",
+          "amount": 3681000.0,
+          "is_subtotal": true,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Bank balance",
+          "amount": 2654000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Customer TDS receivable",
+          "amount": 865000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Trade receivables",
+          "amount": 162000.0,
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "Total assets",
+          "amount": 3681000.0,
+          "is_subtotal": true,
+          "location": "page 1",
+          "page_number": 1
+        },
+        {
+          "label": "03_company | FY 2025-26 | AY 2026-27 | Balance sheet - corrected pre-tax working",
+          "text_value": "Page 1",
+          "is_subtotal": false,
+          "location": "page 1",
+          "page_number": 1
+        }
+      ],
+      "ledger_fingerprint": "4a8b61cc424e0632f61fd6f4d4046b219540c3b0df3fa44392c07bbcfe485ad4",
+      "warnings": [],
+      "is_corrected_statement": false,
+      "is_overlapping_summary": false,
+      "receivables": 162000.0,
+      "tds_receivable": 865000.0,
+      "bank_balance": 2654000.0,
+      "total_assets": 3681000.0,
+      "share_capital": 2000000.0,
+      "payables": 131000.0,
+      "gst_payable": 81000.0,
+      "vendor_tds_payable": 50000.0,
+      "current_year_pbt": 1550000.0,
+      "total_liabilities_and_equity": 3681000.0,
+      "balance_sheet_difference": 0.0,
+      "detected_classification": "FINANCIAL_STATEMENT"
+    },
+    "qa_total_assets": 3681000,
+    "docs_verified": 75
+  },
+  "05_farmer": {
+    "itr_form": "ITR-2",
+    "qa_itr": "ITR-2 if filing required",
+    "extracted_agri_gross": 600000.0,
+    "qa_agri_gross": 600000,
+    "extracted_net_agri": 384000.0,
+    "qa_net_agri": 384000,
+    "taxable_non_agri_gti": 36000.0,
+    "qa_interest": 36000,
+    "crop_loan_excluded": 80000.0,
+    "qa_crop_loan": 80000,
+    "docs_verified": 21
+  },
+  "02_shopkeeper": {
+    "itr_form": "ITR-3",
+    "qa_itr": "ITR-3",
+    "tax_gti": 1235600.0,
+    "business_financials": {
+      "gross_revenue": 4200000.0,
+      "gross_professional_receipts": 0.0,
+      "base_revenue": 4200000.0,
+      "revenue_adjustment": 0.0,
+      "total_expenses": 3100000.0,
+      "has_actual_books": true,
+      "book_profit": 1100000.0,
+      "expense_breakdown": {
+        "Purchases": 2500000.0,
+        "Wages": 600000.0
+      },
+      "gst_taxable_supplies": null,
+      "unposted_invoice_total": null,
+      "illustrative_44ada_profit": null,
+      "is_44ada_elected_and_confirmed": false
+    },
+    "house_property_details": {
+      "gross_rent": 180000.0,
+      "municipal_tax_paid": 12000.0,
+      "net_annual_value_before_std_ded": 168000.0,
+      "standard_deduction_30pct": 50400.0,
+      "net_hp_income": 117600.0
+    },
+    "docs_verified": 72,
+    "validation_status": null
+  },
+  "04_student": {
+    "itr_form": "ITR-3",
+    "qa_itr": "ITR-3",
+    "extracted_gti": 280000.0,
+    "expected_pgbp_plus_interest": 280000,
+    "tds_credit": 32000.0,
+    "qa_tds": 32000,
+    "docs_verified": 21
+  }
+}

@@ -1,0 +1,15 @@
+case,date,reference,narration,credit,debit,category,balance
+05_farmer,2025-04-03,FARM-LOAN,Crop loan principal,80000,0,loan_principal,880000
+05_farmer,2025-06-10,FARM-E01,Cultivation cost - Seed and planting material,0,45000,agri_expense,835000
+05_farmer,2025-07-10,FARM-E02,Cultivation cost - Fertilizer and nutrients,0,35000,agri_expense,800000
+05_farmer,2025-08-10,FARM-E03,Cultivation cost - Field labour,0,40000,agri_expense,760000
+05_farmer,2025-09-10,FARM-S01,Net agricultural produce settlement,99000,0,agri_sale,859000
+05_farmer,2025-10-18,FARM-S02,Net agricultural produce settlement,99000,0,agri_sale,958000
+05_farmer,2025-11-10,FARM-E04,Cultivation cost - Seed and planting material,0,25000,agri_expense,933000
+05_farmer,2025-11-26,FARM-S03,Net agricultural produce settlement,99000,0,agri_sale,1032000
+05_farmer,2026-01-10,FARM-E05,Cultivation cost - Irrigation and field labour,0,35000,agri_expense,997000
+05_farmer,2026-03-10,FARM-E06,Cultivation cost - Harvest and transport service,0,30000,agri_expense,967000
+05_farmer,2026-03-10,FARM-S04,Net agricultural produce settlement,99000,0,agri_sale,1066000
+05_farmer,2026-03-18,FARM-S05,Net agricultural produce settlement,99000,0,agri_sale,1165000
+05_farmer,2026-03-26,FARM-S06,Net agricultural produce settlement,99000,0,agri_sale,1264000
+05_farmer,2026-03-31,INT-FY25,Savings interest,36000,0,interest,1300000

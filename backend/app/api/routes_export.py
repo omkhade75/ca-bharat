@@ -9,16 +9,19 @@ import os
 import json
 import tempfile
 from fastapi import APIRouter, HTTPException, Depends, Query
-from fastapi.responses import FileResponse, JSONResponse
-from starlette.background import BackgroundTask
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
 from ..db.session import get_db
 from ..db.repository import TaxpayerRepository
-from ..services.excel_generator import CAWorkpaperExcelGenerator
 from ..services.cbdt_json_generator import CBDTJsonGenerator
 from ..services.canonical_service import CanonicalTaxCaseService
+from ..services.financial_persistence_service import (
+    json_dumps_strict,
+    persist_consolidated_json_and_excel,
+)
 from ..services.official_schema_validator import OfficialCBDTPayloadBuilder, OfficialSchemaValidator
+from ..services.storage_service import PrivateStorageService, StorageIntegrityError, sanitize_filename
 from ..registry.statutory_versions import UnsupportedStatutoryPeriodError
 from ..services.case_manager import case_manager
 from ..services.document_validation import resolve_client_documents_for_engine
@@ -104,7 +107,7 @@ def export_excel_workpaper(
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
-    """Generates complete 7-sheet ICAI-standard Excel workpaper from canonical snapshot; restricted to CA Partner & Staff."""
+    """Generates and permanently persists multi-sheet CA Excel workpaper + consolidated JSON in customer stage folders."""
     client = resolve_authorized_client(
         db=db,
         actor=actor,
@@ -115,83 +118,349 @@ def export_excel_workpaper(
     if not client:
         raise HTTPException(status_code=404, detail=f"Client with PAN {pan.upper()} not found.")
 
-    f16_data, f26as_data, ais_data, recon, calc_dict, client_merged, ay, canon_payload, eff_case_id = _load_validated_export_bundle(
-        db, client, actor.firm_id, case_id=case_id
+    resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
+        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id
     )
-
-    doc_bundle = resolve_client_documents_for_engine(
-        db=db, client_id=client.id, client_pan=client.pan, case_id=eff_case_id
+    eff_case_id = resolved_tc.id if resolved_tc else case_id
+    res = persist_consolidated_json_and_excel(
+        db=db,
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        case_id=eff_case_id,
+        actor_label=f"{actor.actor_name} ({actor.role})",
     )
-    wb_view = CanonicalTaxCaseService.compile_workbench_view(
-        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=eff_case_id
-    )
-    wb_dict = wb_view.model_dump()
-    val_findings = (canon_payload.get("financial_validation") or {}).get("findings") or []
-    src_docs = doc_bundle.get("source_documents") or doc_bundle.get("validated_documents") or canon_payload.get("source_documents") or []
-    ext_items = doc_bundle.get("line_items") or []
-    ca_corr = [ev.model_dump() for ev in (wb_view.recent_field_audits or [])]
-
-    repo = TaxpayerRepository(db)
-    db_logs = repo.get_all_audit_logs(limit=25, firm_id=actor.firm_id)
-    relevant_logs = [
-        {
-            "id": l.id,
-            "timestamp": str(l.timestamp or ""),
-            "actor": l.actor,
-            "action": l.action,
-            "details": l.details,
-            "snapshot_ref": f"v{calc_dict.get('canonical_snapshot_version') or 1}",
-        }
-        for l in db_logs
-        if (l.case_id == eff_case_id) or (l.pan and l.pan.upper() == pan.upper())
-    ]
-
-    with tempfile.NamedTemporaryFile(
-        prefix=f"ca_wp_{actor.firm_id[:8]}_{pan.upper()}_AY{ay}_",
-        suffix=".xlsx",
-        delete=False,
-    ) as tmp_f:
-        file_path = tmp_f.name
-
-    CAWorkpaperExcelGenerator.generate_workpaper(
-        client=client_merged,
-        f16_data=f16_data,
-        f26as_data=f26as_data,
-        ais_data=ais_data,
-        reconciliation=recon.model_dump() if recon else None,
-        tax_comp=calc_dict,
-        output_path=file_path,
-        audit_events=relevant_logs,
-        canon_payload=canon_payload,
-        documents=src_docs,
-        extracted_line_items=ext_items,
-        validation_findings=val_findings,
-        workbench_view=wb_dict,
-        ca_corrections=ca_corr,
+    xl_art = res["excel_artifact"]
+    ay = res["assessment_year"]
+    xl_bytes = PrivateStorageService.read_private_file(
+        storage_path=xl_art.storage_path,
+        expected_sha256=xl_art.sha256,
+        is_encrypted=False,
     )
 
     TaxpayerRepository(db).add_audit_log(
         firm_id=actor.firm_id,
-        case_id=case_id,
+        case_id=eff_case_id,
         actor=f"{actor.actor_name} ({actor.role})",
         action="EXCEL_WORKPAPER_EXPORTED",
         client_name=client.name,
         pan=pan,
-        details=f"Exported 19-sheet CA + 7-sheet statutory Excel workpaper v{calc_dict.get('canonical_snapshot_version')} for {pan.upper()}.",
+        details=f"Persisted and exported consolidated Excel workpaper '{xl_art.filename}' v{xl_art.version_number} for {pan.upper()}.",
         category="Deliverable Generation",
     )
     case_manager.log_event(
         actor=f"{actor.actor_name} ({actor.role})",
         action="EXCEL_WORKPAPER_EXPORTED",
-        details=f"Exported 19-sheet CA + 7-sheet statutory Excel audit workpaper for {pan.upper()}.",
+        details=f"Exported consolidated CA Excel audit workpaper v{xl_art.version_number} for {pan.upper()}.",
         pan=pan,
     )
 
-    return FileResponse(
-        path=file_path,
-        filename=f"CA_Audit_Workpaper_{pan.upper()}_AY{ay}.xlsx",
+    return Response(
+        content=xl_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        background=BackgroundTask(_remove_temp_export_file, file_path),
+        headers={
+            "Content-Disposition": f'attachment; filename="CA_Audit_Workpaper_{pan.upper()}_AY{ay}.xlsx"',
+            "X-Content-Type-Options": "nosniff",
+            "X-Artifact-ID": xl_art.id,
+            "X-Artifact-Version": str(xl_art.version_number),
+            "X-Artifact-SHA256": xl_art.sha256,
+            "X-Review-Locked": "true" if xl_art.review_locked else "false",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+@router.get("/consolidated-json/{client_id}")
+def export_consolidated_customer_json(
+    client_id: str,
+    case_id: str | None = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Generates, validates, persists, and serves consolidated customer JSON (02_extracted_json/)."""
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=True,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
+    res = persist_consolidated_json_and_excel(
+        db=db,
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        case_id=case_id,
+        actor_label=f"{actor.actor_name} ({actor.role})",
+    )
+    json_art = res["json_artifact"]
+    raw_bytes = PrivateStorageService.read_private_file(
+        storage_path=json_art.storage_path,
+        expected_sha256=json_art.sha256,
+        is_encrypted=False,
+    )
+    clean_name = sanitize_filename(json_art.filename)
+    return Response(
+        content=raw_bytes,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-Artifact-ID": json_art.id,
+            "X-Artifact-Version": str(json_art.version_number),
+            "X-Artifact-SHA256": json_art.sha256,
+            "X-Review-Locked": "true" if json_art.review_locked else "false",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+def _serve_case_stage_json_artifact(
+    *,
+    db: Session,
+    actor: ActorContext,
+    client_id: str,
+    case_id: str | None,
+    artifact_type: str,
+    default_filename: str,
+    ensure_kind: str,
+):
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=True,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
+
+    resolved_tc = CanonicalTaxCaseService.resolve_tax_case(
+        db=db, firm_id=actor.firm_id, client_id=client.id, case_id=case_id
+    )
+    eff_case_id = resolved_tc.id if resolved_tc else case_id
+    repo = TaxpayerRepository(db)
+    art = repo.get_latest_generated_artifact(
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        artifact_type=artifact_type,
+        case_id=eff_case_id,
+    )
+    if not art or not art.storage_path or not os.path.exists(art.storage_path):
+        ay = (resolved_tc.assessment_year if resolved_tc else None) or getattr(client, "assessment_year", None) or "2026-27"
+        if ensure_kind in ("VALIDATION", "RECONCILIATION"):
+            from .routes_reconcile import _execute_reconciliation_for_client
+
+            _execute_reconciliation_for_client(
+                db=db,
+                actor=actor,
+                client_id=client.id,
+                client_pan=client.pan,
+                client_name=client.name,
+                case_id=eff_case_id,
+                assessment_year=str(ay).replace("AY ", "").strip(),
+            )
+        elif ensure_kind == "TAX_COMPUTATION":
+            from .routes_calculate import ClientTaxCalculateRequest, calculate_client_tax
+
+            calculate_client_tax(
+                client_id=client.id,
+                req=ClientTaxCalculateRequest(case_id=eff_case_id, assessment_year=str(ay).replace("AY ", "").strip()),
+                actor=actor,
+                db=db,
+            )
+        art = repo.get_latest_generated_artifact(
+            firm_id=actor.firm_id,
+            client_id=client.id,
+            artifact_type=artifact_type,
+            case_id=eff_case_id,
+        )
+    if not art or not art.storage_path or not os.path.exists(art.storage_path):
+        raise HTTPException(status_code=404, detail=f"Stage artifact '{default_filename}' is not generated yet.")
+
+    try:
+        raw_bytes = PrivateStorageService.read_private_file(
+            storage_path=art.storage_path,
+            expected_sha256=art.sha256,
+            is_encrypted=False,
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    clean_name = sanitize_filename(art.filename or default_filename)
+    return Response(
+        content=raw_bytes,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-Artifact-ID": art.id,
+            "X-Artifact-Version": str(art.version_number),
+            "X-Artifact-SHA256": art.sha256,
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+@router.get("/validation-report/{client_id}")
+def export_validation_report(
+    client_id: str,
+    case_id: str | None = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads the locally persisted financial validation report (04_validation/)."""
+    return _serve_case_stage_json_artifact(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="VALIDATION_REPORT_JSON",
+        default_filename=f"validation_{client_id}.json",
+        ensure_kind="VALIDATION",
+    )
+
+
+@router.get("/reconciliation-report/{client_id}")
+def export_reconciliation_report(
+    client_id: str,
+    case_id: str | None = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads the locally persisted 3-way reconciliation report (05_reconciliation/)."""
+    return _serve_case_stage_json_artifact(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="RECONCILIATION_MATRIX_JSON",
+        default_filename=f"reconciliation_{client_id}.json",
+        ensure_kind="RECONCILIATION",
+    )
+
+
+@router.get("/tax-computation-report/{client_id}")
+def export_tax_computation_report(
+    client_id: str,
+    case_id: str | None = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads the locally persisted deterministic tax computation report (06_tax_computation/)."""
+    return _serve_case_stage_json_artifact(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type="TAX_COMPUTATION_JSON",
+        default_filename=f"tax_computation_{client_id}.json",
+        ensure_kind="TAX_COMPUTATION",
+    )
+
+
+@router.get("/artifacts/client/{client_id}")
+def list_client_generated_artifacts(
+    client_id: str,
+    case_id: str | None = Query(None),
+    artifact_type: str | None = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Lists all persisted JSON & Excel generated artifacts recorded in SQLite for the authorized client."""
+    client = resolve_authorized_client(
+        db=db,
+        actor=actor,
+        client_id=client_id,
+        case_id=case_id,
+        require_ca_role=True,
+    )
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
+    arts = TaxpayerRepository(db).list_generated_artifacts(
+        firm_id=actor.firm_id,
+        client_id=client.id,
+        case_id=case_id,
+        artifact_type=artifact_type,
+    )
+    return [
+        {
+            "id": a.id,
+            "firm_id": a.firm_id,
+            "client_id": a.client_id,
+            "case_id": a.case_id,
+            "source_document_id": a.source_document_id,
+            "artifact_type": a.artifact_type,
+            "stage_folder": a.stage_folder,
+            "filename": a.filename,
+            "storage_path": a.storage_path,
+            "sha256": a.sha256,
+            "size_bytes": a.size_bytes,
+            "version_number": int(a.version_number or 1),
+            "is_latest": bool(a.is_latest),
+            "is_reviewed_snapshot": bool(a.is_reviewed_snapshot),
+            "review_locked": bool(a.review_locked),
+            "supersedes_artifact_id": a.supersedes_artifact_id,
+            "canonical_snapshot_version": a.canonical_snapshot_version,
+            "canonical_snapshot_hash": a.canonical_snapshot_hash,
+            "created_by": a.created_by,
+            "created_at": a.created_at.isoformat() if a.created_at else None,
+            "exists_on_disk": bool(a.storage_path and os.path.exists(a.storage_path)),
+        }
+        for a in arts
+    ]
+
+
+@router.get("/artifacts/{artifact_id}/download")
+def download_persisted_artifact(
+    artifact_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Downloads a persisted generated artifact by ID after strict RBAC & SHA-256 tamper verification."""
+    repo = TaxpayerRepository(db)
+    art = repo.get_generated_artifact_by_id(artifact_id)
+    if not art:
+        raise HTTPException(status_code=404, detail=f"Artifact '{artifact_id}' not found.")
+    assert_client_case_access(
+        actor,
+        target_client_id=art.client_id,
+        target_case_id=art.case_id,
+        require_ca_role=True,
+        target_firm_id=art.firm_id,
+    )
+    try:
+        raw_bytes = PrivateStorageService.read_private_file(
+            storage_path=art.storage_path,
+            expected_sha256=art.sha256,
+            is_encrypted=False,
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    clean_name = sanitize_filename(art.filename)
+    media = (
+        "application/json"
+        if clean_name.lower().endswith(".json")
+        else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    repo.add_audit_log(
+        firm_id=art.firm_id,
+        case_id=art.case_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="GENERATED_ARTIFACT_DOWNLOADED",
+        details=f"Downloaded artifact '{clean_name}' v{art.version_number} ({art.id}).",
+        category="Deliverable Generation",
+    )
+    return Response(
+        content=raw_bytes,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "X-Artifact-ID": art.id,
+            "X-Artifact-Version": str(art.version_number),
+            "X-Artifact-SHA256": art.sha256,
+            "Cache-Control": "no-store, private",
+        },
     )
 
 

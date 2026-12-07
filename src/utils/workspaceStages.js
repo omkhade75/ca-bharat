@@ -159,6 +159,8 @@ export function computeBackendStageSummary({
   activeClientDocs = [],
   backendReconciliation = null,
   backendTaxComparison = null,
+  backendInsights = null,
+  clientArtifacts = [],
   firmQueueItem = null,
 } = {}) {
   if (!activeClient) {
@@ -179,9 +181,17 @@ export function computeBackendStageSummary({
 
   const docs = Array.isArray(activeClientDocs) ? activeClientDocs : []
   const docCount = docs.length
+  const failedDocsCount = docs.filter((d) =>
+    ['PARSING_FAILED', 'FAILED'].includes(String(d.processingStatus || d.status || '').toUpperCase())
+  ).length
+  const manualReviewDocsCount = docs.filter(
+    (d) =>
+      Boolean(d.requiresManualReview) ||
+      ['OCR_REVIEW', 'UNSUPPORTED_OR_OCR_PENDING'].includes(String(d.processingStatus || '').toUpperCase())
+  ).length
   const extractedDocCount = docs.filter((d) =>
-    ['EXTRACTED', 'VERIFIED', 'OCR_REVIEW', 'PROCESSED', 'CA_CORRECTED'].includes(
-      String(d.status || d.processingStatus || d.extractionStatus || '').toUpperCase()
+    ['EXTRACTED', 'VERIFIED', 'OCR_REVIEW', 'PROCESSED', 'CA_CORRECTED', 'PARSED'].includes(
+      String(d.processingStatus || d.status || d.extractionStatus || '').toUpperCase()
     ) || Boolean(d.extractedData && Object.keys(d.extractedData).length > 0)
   ).length
 
@@ -194,7 +204,12 @@ export function computeBackendStageSummary({
 
   const valFindings = Array.isArray(backendTaxComparison?.financialValidation?.findings)
     ? backendTaxComparison.financialValidation.findings
+    : Array.isArray(backendReconciliation?.validationSummary?.findings)
+    ? backendReconciliation.validationSummary.findings
     : []
+  const validationBlockingCount = valFindings.filter(
+    (f) => String(f?.status || '').toUpperCase() === 'BLOCKING_ISSUE'
+  ).length
   const validationIssueCount = valFindings.filter(
     (f) => String(f?.status || '').toUpperCase() !== 'PASSED'
   ).length
@@ -220,37 +235,109 @@ export function computeBackendStageSummary({
     ['CA_APPROVED', 'READY_FOR_FILING', 'EXPORTED_FOR_OFFLINE_UTILITY', 'EXTERNALLY_SUBMITTED', 'VERIFIED_ON_TIME', 'VERIFIED_LATE'].includes(filingStatus) ||
     Boolean(activeTaxCase?.approval?.isApproved)
 
+  const artifactTypes = new Set((Array.isArray(clientArtifacts) ? clientArtifacts : []).map((a) => a.artifact_type))
+  const hasPreparedItr1Artifacts =
+    artifactTypes.has('ITR1_PREPARED_PDF') ||
+    artifactTypes.has('ITR1_PREPARATION_JSON') ||
+    artifactTypes.has('CONSOLIDATED_WORKPAPER_EXCEL')
   const hasWorkpapers =
     Boolean(firmQueueItem?.has_workpaper) ||
+    hasPreparedItr1Artifacts ||
     isApproved ||
     (extractedDocCount > 0 && hasTaxComputed)
 
   const docCompStatus = String(firmQueueItem?.document_completeness_status || '').toUpperCase()
+  const missingChecklistCount = Array.isArray(activeClient?.dynamicChecklist)
+    ? activeClient.dynamicChecklist.filter((i) => i.mandatory && i.status !== 'RECEIVED' && i.status !== 'WAIVED').length
+    : 0
   const docsCollectedDone = docCompStatus
     ? docCompStatus === 'ALL_REQUIRED_RECEIVED'
-    : docCount > 0
-  const docsCollectionAttention = docCompStatus === 'REPLACEMENT_OR_REVIEW_REQUIRED'
-  const extractionDone = docCount > 0 && extractedDocCount >= docCount
+    : docCount > 0 && missingChecklistCount === 0
+  const docsCollectionAttention =
+    docCompStatus === 'REPLACEMENT_OR_REVIEW_REQUIRED' ||
+    failedDocsCount > 0 ||
+    docs.some((d) => d.isDuplicate)
+
+  const extractionDone = docCount > 0 && extractedDocCount >= docCount && failedDocsCount === 0
   const validationDone = extractionDone && validationIssueCount === 0
   const reconDone = extractionDone && (hasReconData ? unresolvedReconCount === 0 : false)
   const computeDone = extractionDone && hasTaxComputed
   const workbenchReady = computeDone && unresolvedReconCount === 0
   const caReviewDone = isApproved
-  const workpapersDone = hasWorkpapers && extractedDocCount > 0
-  const insightsDone = computeDone && !backendTaxComparison?.isCorporatePreview
-    ? true
-    : Boolean(backendTaxComparison?.isCorporatePreview && extractionDone)
+  const caReviewBlocked =
+    filingStatus === 'REJECTED' ||
+    filingStatus === 'VALIDATION_FAILED' ||
+    failedDocsCount > 0 ||
+    validationBlockingCount > 0 ||
+    unresolvedReconCount > 0
+  const workpapersDone = hasWorkpapers && extractedDocCount > 0 && isApproved
+  const insightsDone =
+    backendInsights?.status === 'READY' ||
+    (computeDone && !backendTaxComparison?.isCorporatePreview) ||
+    Boolean(backendTaxComparison?.isCorporatePreview && extractionDone)
+
+  const stage3State = failedDocsCount > 0 && extractedDocCount === 0
+    ? 'BLOCKED'
+    : (failedDocsCount > 0 || manualReviewDocsCount > 0)
+    ? 'ATTENTION'
+    : extractionDone
+    ? 'DONE'
+    : extractedDocCount > 0
+    ? 'IN_PROGRESS'
+    : 'PENDING'
+
+  const stage4State = validationBlockingCount > 0
+    ? 'BLOCKED'
+    : validationDone
+    ? 'DONE'
+    : extractionDone || extractedDocCount > 0
+    ? 'ATTENTION'
+    : 'PENDING'
+
+  const stage5State = reconDone
+    ? 'DONE'
+    : unresolvedReconCount > 0
+    ? 'ATTENTION'
+    : hasReconData
+    ? 'IN_PROGRESS'
+    : 'PENDING'
+
+  const stage7State = hasPreparedItr1Artifacts && workbenchReady
+    ? 'DONE'
+    : workbenchReady
+    ? 'IN_PROGRESS'
+    : computeDone && unresolvedReconCount > 0
+    ? 'BLOCKED'
+    : computeDone
+    ? 'ATTENTION'
+    : 'PENDING'
+
+  const stage8State = caReviewDone
+    ? 'DONE'
+    : caReviewBlocked
+    ? 'BLOCKED'
+    : (reconDone && computeDone) || filingStatus === 'READY_FOR_CA_REVIEW'
+    ? 'IN_PROGRESS'
+    : 'PENDING'
+
+  const stage9State = filingStatus === 'REJECTED'
+    ? 'BLOCKED'
+    : workpapersDone
+    ? 'DONE'
+    : hasWorkpapers
+    ? 'IN_PROGRESS'
+    : 'PENDING'
 
   const statusList = [
     Boolean(activeClient.name && activeClient.pan) ? 'DONE' : 'PENDING',
     docsCollectedDone ? 'DONE' : docsCollectionAttention ? 'ATTENTION' : docCount > 0 ? 'IN_PROGRESS' : 'PENDING',
-    extractionDone ? 'DONE' : extractedDocCount > 0 ? 'IN_PROGRESS' : 'PENDING',
-    validationDone ? 'DONE' : extractionDone ? 'ATTENTION' : 'PENDING',
-    reconDone ? 'DONE' : unresolvedReconCount > 0 ? 'ATTENTION' : hasReconData ? 'IN_PROGRESS' : 'PENDING',
+    stage3State,
+    stage4State,
+    stage5State,
     computeDone ? 'DONE' : 'PENDING',
-    workbenchReady ? 'DONE' : computeDone ? 'IN_PROGRESS' : 'PENDING',
-    caReviewDone ? 'DONE' : filingStatus === 'READY_FOR_CA_REVIEW' ? 'IN_PROGRESS' : 'PENDING',
-    workpapersDone ? 'DONE' : 'PENDING',
+    stage7State,
+    stage8State,
+    stage9State,
     insightsDone ? 'DONE' : 'PENDING',
   ]
 
