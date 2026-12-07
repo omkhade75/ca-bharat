@@ -94,3 +94,16 @@ def test_audit_log_persistence(test_db):
     assert log.id.startswith("log-")
     logs = repo.get_all_audit_logs()
     assert any(l.action == "TEST_ACTION" for l in logs)
+
+
+def test_posix_ignores_windows_drive_data_root(monkeypatch):
+    from pathlib import Path
+    from app.db import session as db_session
+
+    monkeypatch.setenv("CA_BHARAT_DATA_ROOT", "D:/CA_Bharat_Local_Data")
+    monkeypatch.setattr(db_session.os, "name", "posix")
+    resolved = db_session.get_local_data_root()
+    assert isinstance(resolved, Path)
+    assert resolved == db_session._BACKEND_DIR / "local_data"
+    assert "CA_Bharat_Local_Data" not in str(resolved)
+

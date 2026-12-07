@@ -137,7 +137,7 @@ async def safe_unhandled_exception_handler(request: Request, exc: Exception):
         headers=_cors_headers_for_request(request),
     )
 
-@app.get("/", tags=["Health & Status"])
+@app.api_route("/", methods=["GET", "HEAD"], tags=["Health & Status"])
 def root_status():
     return {
         "status": "ONLINE",

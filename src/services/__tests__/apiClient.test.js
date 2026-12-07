@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiClient, ApiError, SESSION_STORAGE_KEY } from '../apiClient'
+import { apiClient, ApiError, SESSION_STORAGE_KEY, getApiBaseUrl } from '../apiClient'
 import { getClientDocumentBreakdown } from '../../utils/workflowHelper'
 
 describe('ApiClient Auth, Error Handling, and Step 06 Extraction Endpoints', () => {
@@ -164,5 +164,35 @@ describe('ApiClient Auth, Error Handling, and Step 06 Extraction Endpoints', () 
     ])
     expect(breakdown.isComplete).toBe(true)
     expect(breakdown.missingCategories.filter((c) => c.isMandatory)).toHaveLength(0)
+  })
+
+  it('routes hosted Render origins to the Render backend even when VITE_LOCAL_ONLY is unset', () => {
+    expect(
+      getApiBaseUrl({
+        location: { hostname: 'ca-bharat-ai.onrender.com', protocol: 'https:' },
+        env: {},
+      })
+    ).toBe('https://ca-bharat-backend.onrender.com')
+
+    expect(
+      getApiBaseUrl({
+        location: { hostname: 'localhost', protocol: 'http:' },
+        env: {},
+      })
+    ).toBe('http://localhost:8000')
+
+    expect(
+      getApiBaseUrl({
+        location: { hostname: '127.0.0.1', protocol: 'http:' },
+        env: {},
+      })
+    ).toBe('http://127.0.0.1:8000')
+
+    expect(
+      getApiBaseUrl({
+        location: { hostname: 'ca-bharat-ai.onrender.com', protocol: 'https:' },
+        env: { VITE_API_URL: 'https://custom-api.example.com' },
+      })
+    ).toBe('https://custom-api.example.com')
   })
 })

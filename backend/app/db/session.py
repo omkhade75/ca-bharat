@@ -24,6 +24,10 @@ def is_local_only_mode() -> bool:
 def get_local_data_root() -> Path:
     raw = (os.getenv("CA_BHARAT_DATA_ROOT") or getattr(settings, "CA_BHARAT_DATA_ROOT", "") or "").strip()
     if raw:
+        # Windows drive-letter paths (e.g. "D:/CA_Bharat_Local_Data") must not be treated as
+        # relative POSIX subdirectories when running on Linux/Render containers.
+        if os.name != "nt" and re.match(r"^[A-Za-z]:[/\\]", raw):
+            return _BACKEND_DIR / "local_data"
         candidate = Path(raw).expanduser()
         return candidate if candidate.is_absolute() else (_BACKEND_DIR / candidate)
     return _BACKEND_DIR / "local_data"

@@ -7,22 +7,27 @@
  * - Zero hardcoded credentials or frontend role overrides
  */
 
-const getApiBaseUrl = () => {
-  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL
+export const getApiBaseUrl = (options = {}) => {
+  const env = options.env ?? (typeof import.meta !== 'undefined' ? import.meta.env : undefined)
+  if (env?.VITE_API_URL) {
+    return env.VITE_API_URL
   }
-  if (typeof window !== 'undefined') {
-    if (window.location.hostname === 'localhost') {
-      return 'http://localhost:8000'
-    }
-    if (window.location.hostname === '127.0.0.1') {
-      return 'http://127.0.0.1:8000'
-    }
+  const loc = options.location ?? (typeof window !== 'undefined' ? window.location : undefined)
+  const hostname = loc?.hostname || ''
+  if (hostname === 'localhost') {
+    return 'http://localhost:8000'
   }
-  const localOnly =
-    typeof import.meta !== 'undefined'
-      ? import.meta.env?.VITE_LOCAL_ONLY !== 'false'
-      : true
+  if (hostname === '127.0.0.1') {
+    return 'http://127.0.0.1:8000'
+  }
+  if (
+    hostname.endsWith('.onrender.com') ||
+    loc?.protocol === 'https:' ||
+    env?.VITE_LOCAL_ONLY === 'false'
+  ) {
+    return 'https://ca-bharat-backend.onrender.com'
+  }
+  const localOnly = env?.VITE_LOCAL_ONLY !== 'false'
   if (localOnly) {
     return 'http://127.0.0.1:8000'
   }

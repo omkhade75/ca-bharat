@@ -4,6 +4,7 @@ Governed by Income-tax Act, 1961 and Finance Act, 2024 (AY 2025-26 & AY 2024-25)
 Zero-LLM Deterministic Rules Engine
 """
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings
 from typing import Dict, Any, List
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEFAULT_AY: str = "2025-26"
     DEFAULT_FY: str = "2024-25"
-    CA_BHARAT_DATA_ROOT: str = "D:/CA_Bharat_Local_Data"
+    CA_BHARAT_DATA_ROOT: str = "D:/CA_Bharat_Local_Data" if os.name == "nt" else "./local_data"
     DATABASE_URL: str = ""
     LOCAL_ONLY_MODE: bool = True
     DISABLE_EXTERNAL_AI: bool = True
