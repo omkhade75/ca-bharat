@@ -58,13 +58,24 @@
 - Updated `get_local_data_root()` in [`backend/app/db/session.py`](backend/app/db/session.py) and [`backend/app/config.py`](backend/app/config.py) so Linux containers ignore Windows `D:/...` drive-letter paths and resolve `./local_data` cleanly.
 - Added `HEAD /` support in [`backend/app/main.py`](backend/app/main.py) and explicit Render env defaults in [`render.yaml`](render.yaml).
 
+### E. Live Browser E2E Verification & Parser/UI Fixes (`sample_data/realistic_ca_client_ay2026_27/`)
+Added synthetic 6-document near-to-real schema client pack ([`generate_realistic_sample_pack.py`](backend/scripts/generate_realistic_sample_pack.py) -> `sample_data/realistic_ca_client_ay2026_27/`) for fictitious assessee **Prakash Narayan Kulkarni** (`ABCPK7842L`, DOB `1984-06-15`, AY `2026-27`, expected `ITR-1`) and verified the complete browser flow against live `http://127.0.0.1:5173`, fixing every bug surfaced:
+- [`doc_classifier.py`](backend/app/parsers/doc_classifier.py): Added `is_26as_marker` guard preventing Form 26AS Part D from misclassifying as `CHALLAN_280`; ordered `BANK_INTEREST_CERTIFICATE` before `FIXED_DEPOSIT_ADVICE`.
+- [`form16_parser.py`](backend/app/parsers/form16_parser.py): Updated `ay_m` whitespace tolerance, pipe-delimited (`|`) Part A `Q1..Q4`/`Total` regexes, and `u/s 80C` / `u/s 80D` Chapter VI-A patterns (`total_tax_deposited: 142000.0`, `80C: 150000.0`, `80D: 25000.0`).
+- [`bank_payroll_parser.py`](backend/app/parsers/bank_payroll_parser.py): Added plain-text fallback in `_parse_interest_certificate` (`savings_interest_total: 21400.0`, `fd_gross_interest: 82000.0`, `total_tds: 8200.0`).
+- [`real_world_parsers.py`](backend/app/parsers/real_world_parsers.py) & [`document_validation.py`](backend/app/services/document_validation.py): Populated `taxable_amount` in `parse_portal_ais_json()` and fell back across `taxable_amount` / `processed_amount` / `gross_amount` (`82,000 + 21,400 + 18,500 = 121,900`).
+- [`form26as_parser.py`](backend/app/parsers/form26as_parser.py): Fixed Section `3c` TRACES fallback so TAN digits (`MUMH19283B`) are not parsed as Gross Paid and Part A rows without inline `192` extract accurately; added Part D pipe-delimited Challan fallback (`PART_A: 142000.0`, `PART_B: 82000.0 / 8200.0`, `PART_D: 12000.0`, `TOT_TDS: 150200.0`, `ADV: 12000.0`).
+- [`documentMapper.js`](src/utils/documentMapper.js) & [`TaxReconciliationModule.jsx`](src/components/modules/tax-reconciliation/TaxReconciliationModule.jsx): Used `old_regime_steps.standard_deduction` (`₹50,000`) under Old Regime instead of `ded.standard_deduction`, and rendered `taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid` (`₹1,62,200`) across the regime table and chart.
+- **Verified Live Browser Flow (`http://127.0.0.1:5173`):** Client onboarding, search-by-name (`Prakash`), 6-document upload & CA verification, 3-way reconciliation (`6 Total / 1 Open`, Salary TDS `₹1,42,000` auto-matched, intentional `DIV-001` `₹18,500` flagged), Tax Computation (`GTI ₹18,16,900`, `Other Sources ₹1,21,900`, Old Std Ded `-₹50,000` + `80C ₹1,50,000` + `80D ₹25,000` + `80TTA ₹10,000`, New Regime recommended Tax `₹1,54,315`, Prepaid `₹1,62,200`, Refund `₹7,890`), ITR-1 Studio, CA Reports, and Financial Intelligence rendered with `0` console errors and `0` HTTP `>= 400` responses.
+
 ---
 
 ## 3. Verified Test & Build Evidence (Executed After Final Code Edits)
 
-- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 320.58s`** (`0` failed, `0` skipped), including the 5 real-world end-to-end tests in [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
+- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 322.92s (0:05:22)`** (`0` failed, `0` skipped), including [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
 - **Frontend Vitest (`npm test -- --run`):** **`15` test files passed, `51` tests passed** (`0` failed).
-- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `658ms`**.
+- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `747ms`**.
+- **Live Browser E2E Verification (`http://127.0.0.1:5173`):** Executed full workflow on `sample_data/realistic_ca_client_ay2026_27/` (`Prakash Narayan Kulkarni`, `ABCPK7842L`) with `0` console errors and `0` HTTP `>= 400` responses.
 
 ---
 

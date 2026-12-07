@@ -1,0 +1,50 @@
+{
+  "taxpayerInfo": {
+    "pan": "ABCPK7842L",
+    "name": "Prakash Narayan Kulkarni",
+    "assessmentYear": "2026-27",
+    "financialYear": "2025-26"
+  },
+  "tdsTcsDetails": [
+    {
+      "infoCode": "TDS-192",
+      "infoDescription": "Salary received under section 192",
+      "informationSource": "Sahyadri Engineering & Automation Pvt Ltd",
+      "tan": "MUMS28491D",
+      "reportedValue": 1695000.0,
+      "processedValue": 1695000.0,
+      "tdsDeducted": 142000.0,
+      "feedbackStatus": "No feedback"
+    },
+    {
+      "infoCode": "TDS-194A",
+      "infoDescription": "Interest other than interest on securities (Sec 194A)",
+      "informationSource": "HDFC Bank Ltd",
+      "tan": "MUMH19283B",
+      "reportedValue": 82000.0,
+      "processedValue": 82000.0,
+      "tdsDeducted": 8200.0,
+      "feedbackStatus": "No feedback"
+    }
+  ],
+  "sftDetails": [
+    {
+      "infoCode": "INT-SAV",
+      "infoDescription": "Interest from savings bank account (SFT-005)",
+      "informationSource": "HDFC Bank Ltd - Kothrud Branch",
+      "reportedValue": 21400.0,
+      "processedValue": 21400.0,
+      "tdsDeducted": 0.0,
+      "feedbackStatus": "No feedback"
+    },
+    {
+      "infoCode": "DIV-001",
+      "infoDescription": "Dividend declared/distributed by companies",
+      "informationSource": "CDSL / NSDL Listed Equities",
+      "reportedValue": 18500.0,
+      "processedValue": 18500.0,
+      "tdsDeducted": 0.0,
+      "feedbackStatus": "No feedback"
+    }
+  ]
+}

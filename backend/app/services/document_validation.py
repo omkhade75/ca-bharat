@@ -1068,12 +1068,17 @@ def derive_validated_tax_inputs_from_db(
         # Avoid double counting AIS SFT rows that explicitly overlap with TDS-194A / INT-TD
         if "sft" in code.lower() and (item.get("overlaps_with") or "deposit" in cat_low or "term" in cat_low):
             continue
+        ais_val = _to_float(
+            item.get("taxable_amount")
+            if item.get("taxable_amount") is not None
+            else (item.get("processed_amount") if item.get("processed_amount") is not None else item.get("gross_amount"))
+        )
         if code in ("TDS-194A", "INT-TD") or "term deposit" in cat_low or "fixed deposit" in cat_low or "194a" in cat_low:
-            ais_fd += _to_float(item.get("taxable_amount"))
+            ais_fd += ais_val
         elif code == "INT-SAV" or "saving" in cat_low or ("interest" in cat_low and not code.startswith("TDS-194")):
-            ais_sav += _to_float(item.get("taxable_amount"))
+            ais_sav += ais_val
         elif code == "DIV-001" or "dividend" in cat_low:
-            ais_div += _to_float(item.get("taxable_amount"))
+            ais_div += ais_val
     if ais_sav > 0 and not (decl_int > 0 and savings_interest == decl_int):
         savings_interest = ais_sav
     if ais_fd > 0 and fd_interest == 0.0:

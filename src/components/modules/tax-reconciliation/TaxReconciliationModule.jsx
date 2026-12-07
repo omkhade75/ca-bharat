@@ -1714,8 +1714,8 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     },
                     {
                       metric: 'TDS / Prepaid Tax',
-                      'Old Regime': Number(taxComparison.tdsPaid || 0),
-                      'New Regime (115BAC)': Number(taxComparison.tdsPaid || 0),
+                      'Old Regime': Number(taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid ?? 0),
+                      'New Regime (115BAC)': Number(taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid ?? 0),
                     },
                   ]}
                   margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
@@ -2039,8 +2039,8 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   </tr>
                   <tr>
                     <td className="py-2 font-sans text-slate-600">Total Prepaid Taxes (TDS / TCS / Advance Tax)</td>
-                    <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.tdsPaid)}</td>
-                    <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.tdsPaid)}</td>
+                    <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid)}</td>
+                    <td className="py-2 text-right text-emerald-700">{formatINR(taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid)}</td>
                   </tr>
                   <tr className="font-bold bg-[var(--cb-bg-subtle)] text-[var(--cb-text)] font-sans">
                     <td className="py-2.5">

@@ -506,9 +506,15 @@ export function mapBackendTaxComparisonToUi(comp) {
     oldRegime: {
       regime: 'Old Regime',
       grossTotalIncome: Number(oldR.gross_total_income || 0),
-      standardDeduction: Number(ded.standard_deduction ?? (inc.income_salaries > 0 ? 50000 : 0)),
+      standardDeduction: Number(
+        comp.calculation_breakdown?.old_regime_steps?.standard_deduction ??
+        (inc.income_salaries > 0 ? Math.min(Number(inc.income_salaries), 50000) : 0)
+      ),
       deductionsBreakdown: {
-        standardDeduction: Number(ded.standard_deduction ?? (inc.income_salaries > 0 ? 50000 : 0)),
+        standardDeduction: Number(
+          comp.calculation_breakdown?.old_regime_steps?.standard_deduction ??
+          (inc.income_salaries > 0 ? Math.min(Number(inc.income_salaries), 50000) : 0)
+        ),
         sec80C: Number(ded.sec_80c || 0),
         sec80D: Number(ded.sec_80d_health || 0),
         sec80CCD1B: Number(ded.sec_80ccd_1b_nps || 0),

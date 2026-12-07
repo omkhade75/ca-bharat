@@ -127,6 +127,7 @@ def parse_portal_ais_json(file_path: str, filename: str = "AIS.json") -> Dict[st
                     "source_name": src_name,
                     "tan": tan_m.group(1) if tan_m else None,
                     "gross_amount": float(reported or 0.0),
+                    "taxable_amount": float(processed if processed is not None else (reported or 0.0)),
                     "reported_amount": reported,
                     "processed_amount": processed,
                     "derived_amount": derived,

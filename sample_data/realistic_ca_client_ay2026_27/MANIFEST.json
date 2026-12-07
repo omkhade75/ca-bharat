@@ -1,0 +1,55 @@
+{
+  "customer": {
+    "name": "Prakash Narayan Kulkarni",
+    "pan": "ABCPK7842L",
+    "dob_or_doi": "1984-06-15",
+    "email": "prakash.kulkarni@example.in",
+    "mobile": "9820411290",
+    "legal_type": "INDIVIDUAL",
+    "occupation_profile": "SALARIED",
+    "assessment_year": "2026-27",
+    "expected_itr": "ITR-1"
+  },
+  "expected_financials": {
+    "salary_17_1": 1650000.0,
+    "perquisites_17_2": 45000.0,
+    "gross_salary": 1695000.0,
+    "savings_interest": 21400.0,
+    "fd_interest": 82000.0,
+    "dividend_income": 18500.0,
+    "tds_salary_192": 142000.0,
+    "tds_non_salary_194a": 8200.0,
+    "advance_tax": 12000.0,
+    "total_prepaid_tax": 162200.0,
+    "bank_opening_balance": 150000.0,
+    "bank_total_credits": 1407900.0,
+    "bank_total_debits": 492000.0,
+    "bank_closing_balance": 1065900.0
+  },
+  "files": [
+    {
+      "filename": "01_Form16_PartAB_TRACES_AY2026_27.pdf",
+      "category": "FORM_16"
+    },
+    {
+      "filename": "02_Form26AS_TRACES_AY2026_27.pdf",
+      "category": "FORM_26AS"
+    },
+    {
+      "filename": "03_Portal_AIS_AY2026_27.json",
+      "category": "AIS"
+    },
+    {
+      "filename": "04_HDFC_Bank_Statement_FY2025_26.pdf",
+      "category": "BANK_STATEMENT"
+    },
+    {
+      "filename": "05_Challan_ITNS280_AdvanceTax.pdf",
+      "category": "OTHER_PROOF"
+    },
+    {
+      "filename": "06_HDFC_Interest_Certificate_FY2025_26.pdf",
+      "category": "OTHER_PROOF"
+    }
+  ]
+}

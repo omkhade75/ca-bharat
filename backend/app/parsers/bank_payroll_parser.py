@@ -558,6 +558,32 @@ class BankAndPayrollExtractor:
 
         if result["savings_interest_total"] is None and result["savings_interest_credits"]:
             result["savings_interest_total"] = round(sum(float(x["amount"] or 0.0) for x in result["savings_interest_credits"]), 2)
+
+        # Plain-text fallback for non-tabular real bank interest certificates
+        amt_pat = r"(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"
+        if result["savings_interest_total"] is None:
+            m_sav = re.search(rf"(?:Savings\s*(?:Account|Bank)\s*Interest[^\n:]*|Interest\s*on\s*Savings[^\n:]*)\s*[:\-]\s*{amt_pat}", all_text, re.IGNORECASE)
+            if m_sav:
+                v_sav = parse_inr_optional(m_sav.group(1))
+                if v_sav is not None:
+                    result["savings_interest_total"] = v_sav
+                    record_field(field_key="interest_certificate.savings_interest_total", raw_label="Savings Interest Total", raw_text=m_sav.group(1), norm_val=v_sav, page_idx=0)
+        if result["fd_gross_interest"] is None:
+            m_fd = re.search(rf"(?:Fixed\s*Deposit\s*(?:Gross\s*)?Interest[^\n:]*|Term\s*Deposit\s*(?:Gross\s*)?Interest[^\n:]*)\s*[:\-]\s*{amt_pat}", all_text, re.IGNORECASE)
+            if m_fd:
+                v_fd = parse_inr_optional(m_fd.group(1))
+                if v_fd is not None:
+                    result["fd_gross_interest"] = v_fd
+                    record_field(field_key="interest_certificate.fd_gross_interest", raw_label="FD Gross Interest", raw_text=m_fd.group(1), norm_val=v_fd, page_idx=0)
+        if result["total_tds"] is None:
+            m_tds = re.search(rf"(?:Tax\s*Deducted(?:\s*at\s*Source)?[^\n:]*|Total\s*TDS[^\n:]*)\s*[:\-]\s*{amt_pat}", all_text, re.IGNORECASE)
+            if m_tds:
+                v_tds = parse_inr_optional(m_tds.group(1))
+                if v_tds is not None:
+                    result["total_tds"] = v_tds
+                    record_field(field_key="interest_certificate.total_tds", raw_label="Total TDS", raw_text=m_tds.group(1), norm_val=v_tds, page_idx=0)
+        if result["total_gross_interest"] is None and any(x is not None for x in (result["savings_interest_total"], result["fd_gross_interest"])):
+            result["total_gross_interest"] = round(float(result["savings_interest_total"] or 0.0) + float(result["fd_gross_interest"] or 0.0), 2)
         if result["fd_gross_interest"] is None and result["term_deposit_interest"]:
             result["fd_gross_interest"] = round(sum(float(x["gross_interest"] or 0.0) for x in result["term_deposit_interest"]), 2)
         return result

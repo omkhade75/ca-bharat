@@ -348,7 +348,7 @@ class Form16Parser(BaseDocParser):
             ay_kv = find_table_kv([r"Assessment\s*Year", r"^AY$"])
             ay_m = re.search(r"([0-9]{4}\s*-\s*[0-9]{2,4})", ay_kv[0]) if ay_kv else None
             if not ay_m:
-                ay_m = re.search(r"(?:Assessment\s*Year|AY)\s*[:\-\n/]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
+                ay_m = re.search(r"(?:Assessment\s*Year|\bAY)\s*[:\-\n/\s]*([0-9]{4}\s*-\s*[0-9]{2,4})", all_text, re.IGNORECASE)
             ay = ay_m.group(1).replace(" ", "") if ay_m else "2025-26"
 
             fy_kv = find_table_kv([r"Financial\s*Year", r"^FY$"])
@@ -590,12 +590,12 @@ class Form16Parser(BaseDocParser):
                             elif len(nums) >= 1 and ("bsr" in tbl_hdr or "challan" in tbl_hdr):
                                 reported_annual_totals["cin_total_tax_deposited"] = nums[-1]
 
-            # Plain line fallback for Q1..Q4 if no table rows extracted
+            # Plain line fallback for Q1..Q4 and Total row (supports both space-aligned and pipe-delimited TRACES tables)
             if not quarters:
                 seen_q = set()
                 for line in all_text.splitlines():
                     qm_plain = re.match(
-                        r"^\s*(Q[1-4])\b(?:\s+(?:19[2345][A-Z]?|206C|[A-Z0-9]{6,16}))?\s+(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s+(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\s+(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?))?",
+                        r"^\s*(Q[1-4])\b(?:\s*(?:\|\s*)?(?:19[2345][A-Z]?|206C|[A-Z0-9\-]{6,20}))?\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?))?",
                         line,
                         re.IGNORECASE,
                     )
@@ -615,6 +615,17 @@ class Form16Parser(BaseDocParser):
                                 tax_deposited=dep_v or 0.0,
                             )
                         )
+                        continue
+                    tm_plain = re.match(
+                        r"^\s*Total\s*(?:\(Rs\.?\))?\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\s*(?:\|\s*|\s+)(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?))?",
+                        line,
+                        re.IGNORECASE,
+                    )
+                    if tm_plain and reported_annual_totals["tax_deducted"] is None:
+                        t_paid_s, t_ded_s, t_dep_s = tm_plain.groups()
+                        reported_annual_totals["amount_paid_credited"] = parse_inr_optional(t_paid_s)
+                        reported_annual_totals["tax_deducted"] = parse_inr_optional(t_ded_s)
+                        reported_annual_totals["tax_deposited"] = parse_inr_optional(t_dep_s) if t_dep_s else reported_annual_totals["tax_deducted"]
 
             # Parse Form 24G / BIN tables, CIN challan tables, and Form 16A Summary of Payment tables
             for p_idx, rows in tables_by_page:
@@ -840,16 +851,16 @@ class Form16Parser(BaseDocParser):
 
                 # Chapter VI-A items with BOTH gross_amount & deductible_amount
                 ch6_defs = [
-                    ("80C", r"\b80C\s*-|\bSection\s*80C\b", r"Section\s*80C[^:\n]*:\s*" + amt_grp),
+                    ("80C", r"\b80C\s*-|\b(?:Section|u/s)\s*80C\b", r"(?:Section|u/s)\s*80C\b[^:\n]*:\s*" + amt_grp),
                     ("80CCC", r"\b80CCC\b", r"80CCC[^:\n]*:\s*" + amt_grp),
                     ("80CCD(1)", r"\b80CCD\(1\)", r"80CCD\(1\)[^:\n]*:\s*" + amt_grp),
                     ("80CCD(1)+80C", r"Combined\s*80C", ""),
                     ("80CCD(1B)", r"80CCD\(1B\)", r"80CCD\(1B\)[^:\n]*:\s*" + amt_grp),
                     ("80CCD(2)", r"80CCD\(2\)", r"80CCD\(2\)[^:\n]*:\s*" + amt_grp),
-                    ("80D", r"\b80D\b", r"Section\s*80D[^:\n]*:\s*" + amt_grp),
-                    ("80E", r"\b80E\b", r"Section\s*80E[^:\n]*:\s*" + amt_grp),
-                    ("80G", r"\b80G\b", r"Section\s*80G[^:\n]*:\s*" + amt_grp),
-                    ("80TTA", r"\b80TTA\b", r"Section\s*80TTA[^:\n]*:\s*" + amt_grp),
+                    ("80D", r"\b80D\b", r"(?:Section|u/s)\s*80D\b[^:\n]*:\s*" + amt_grp),
+                    ("80E", r"\b80E\b", r"(?:Section|u/s)\s*80E\b[^:\n]*:\s*" + amt_grp),
+                    ("80G", r"\b80G\b", r"(?:Section|u/s)\s*80G\b[^:\n]*:\s*" + amt_grp),
+                    ("80TTA", r"\b80TTA\b", r"(?:Section|u/s)\s*80TTA\b[^:\n]*:\s*" + amt_grp),
                 ]
                 for sec_code, row_pat, txt_pat in ch6_defs:
                     t_pats = [txt_pat] if txt_pat else []

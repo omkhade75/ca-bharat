@@ -1,159 +1,94 @@
-# CA Bharat AI — Enterprise Tax Platform & Statutory Workflow Engine
-### AI-Assisted, CA-Led Tax Compliance, Reconciliation & Personal Finance Intelligence for India
+# CA Bharat AI — Local-First Tax Preparation & Statutory Reconciliation Workbench
 
-> **Core Philosophy**: **AI + Deterministic Rules Engine + Mandatory CA Sign-off**  
-> *"AI assists the Chartered Accountant; it does not independently make tax decisions, calculate tax liability via probabilistic LLMs, or submit unapproved returns to the CBDT portal."*
-
----
-
-## 🌐 Live Production Deployment
-
-- **Live Web Application:** [https://ca-bharat-ai.onrender.com](https://ca-bharat-ai.onrender.com)
-- **Live Backend API & Rules Engine:** [https://ca-bharat-backend.onrender.com](https://ca-bharat-backend.onrender.com)
-- **Statutory Assessment Year:** AY 2025-26 (Finance Act 2024 & CBDT Rule 12)
-- **Current Deployed Architecture:** React 19 Frontend + FastAPI Backend + PostgreSQL Database + Deterministic Tax Engine
+> **Core Philosophy:** **Deterministic Rules Engine + Local Document Intelligence + Mandatory CA Sign-off**  
+> *"All client documents, SQLite records, OCR, financial calculations, and JSON/Excel workpapers run strictly on the CA's workstation — zero client PII is sent to external AI providers."*
 
 ---
 
-## 1. Executive Summary & Purpose
+## 1. Deployment Modes (Local Practice vs. Hosted Preview)
 
-**CA Bharat AI** is an enterprise financial SaaS platform built specifically for Indian Chartered Accountants, tax practitioners, and audit firms. It streamlines the statutory compliance lifecycle from client onboarding and discovery to multi-source document extraction, 3-way reconciliation (Form 16 vs 26AS vs AIS/TIS), Rule 12 ITR form selection, regime optimization (Old vs Section 115BAC New Regime), and final ITR filing preparation.
-
----
-
-## 2. Statutory 8-Stage Compliance Workflow
-
-```mermaid
-flowchart LR
-    S1["01. Client Onboarding"] --> S2["02. Taxpayer Discovery"]
-    S2 --> S3["03. Document Collection"]
-    S3 --> S4["04. Extraction & Validation"]
-    S4 --> S5["05. 3-Way Reconciliation"]
-    S5 --> S6["06. ITR Selection & Computation"]
-    S6 --> S7["07. CA Review & Approval"]
-    S7 --> S8["08. ITR Filing Package"]
-```
-
-1. **Client Onboarding (Stage 01):** Legal entity classification (Section 2(31)), PAN format validation, and DPDP Act 2023 digital consent logging.
-2. **Taxpayer & Income Details (Stage 02):** Dynamic discovery questionnaire capturing salary, multiple house properties, business turnover (44AD/44ADA), capital gains, unlisted directorships, and foreign assets.
-3. **Document Collection (Stage 03):** 1-Click **"Upload Docs"** button right in front of each customer in the client directory and existing customers modal.
-4. **Document Extraction & Validation (Stage 04):** Deterministic extraction of Form 16, 26AS, and AIS/TIS with coordinate bounding box citations and confidence scores.
-5. **Reconciliation (Stage 05):** 3-Way cross-audit matrix matching salary income, TDS tax credits, and flagging unreported savings bank or dividend interest.
-6. **ITR Selection & Tax Computation (Stage 06):** Deterministic evaluation under CBDT Rule 12 comparing Old vs Section 115BAC New Tax Regime with ₹75,000 standard deduction and 4% health & education cess.
-7. **CA Review & Approval (Stage 07):** 6-point statutory pre-approval audit checklist, partner review notes, cryptographic sign-off hash, and return-for-correction workflow.
-8. **ITR Filing Preparation (Stage 08):** Generation of validated, CBDT-compliant ITR JSON packages and taxpayer financial audit summaries.
+- **Recommended Production Mode (Local Windows Workstation):** Configured via [`installer/Setup_CA_Bharat_AI.ps1`](installer/Setup_CA_Bharat_AI.ps1) using local SQLite (`sqlite:///./ca_bharat.db`), private per-client storage under `CA_BHARAT_DATA_ROOT`, local PyMuPDF + `pdfplumber` parsing, and local `Windows.Media.Ocr` (with local `tesseract` fallback).
+- **Hosted Preview (`render.yaml`):** [https://ca-bharat-ai.onrender.com](https://ca-bharat-ai.onrender.com) paired with [https://ca-bharat-backend.onrender.com](https://ca-bharat-backend.onrender.com). Intended strictly for interactive preview/demo — runs ephemeral SQLite storage (`sqlite:///./ca_bharat.db`, `ALLOW_SUPABASE=false`) without a Linux Tesseract binary.
+- **Full Technical Audit:** See [`REAL_CA_DAILY_READINESS_REPORT.md`](REAL_CA_DAILY_READINESS_REPORT.md) for detailed module changes, live browser E2E results, and statutory scope boundaries.
 
 ---
 
-## 3. Key Recent Features & UI Improvements
+## 2. Core Capabilities Implemented
 
-### A. Intelligent Rule 12 Auto-Engine (No Premature Form Guessing)
-- Previously, users had to guess which ITR form a taxpayer required at Step 1.
-- Now, the intake profile includes **`Multiple Income Streams / Don't Know (Auto-Detect via AI Engine)`**.
-- For complex assessees (e.g. salary + stock trading + multiple rental houses + directorship in father's private company), the system automatically disqualifies ITR-1, ITR-2, and ITR-4 under Rule 12 and recommends **ITR-3** with full statutory legal citations.
+### A. Statutory Direct Tax Engine (`AY 2024-25`, `AY 2025-26`, `AY 2026-27`)
+- **Age-Aware Old Regime Slabs & Deductions:** General (`< 60`), Senior Citizen (`60–79`, `0–₹3L` @ 0%), and Super Senior Citizen (`80+`, `0–₹5L` @ 0%) slabs resolved dynamically from `dob_or_doi`, paired with **Section `80TTB`** (`₹50,000` deposit interest deduction for `>= 60`) and **Section `80TTA`** (`₹10,000` savings interest deduction for `< 60`).
+- **Special-Rate Capital Gains Separation:** Both New (`Sec 115BAC`) and Old Regimes segregate `STCG u/s 111A`, `LTCG u/s 112A` (with pre/post July 23, 2024 rate awareness), and `LTCG u/s 112` from slab income, exclude special-rate CG from Section `87A` rebate, and compute accurate marginal surcharge relief.
+- **Exact Section `87A` Proviso Marginal Relief:** Deterministic statutory cap (`slab_tax <= taxable_income - threshold`), including AY `2026-27` `₹12L` New Regime threshold.
+- **Deterministic Interest & Late Fees (`Sec 234A / 234B / 234C / 234F`):** Exact quarterly advance-tax shortfall and filing-date interest/fee computation when filing date & challans are provided, preserving fail-safe `UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS` status when omitted.
+- **Rule 12 ITR Form Eligibility (`ITR-1` to `ITR-4`):** Evaluates salary, house properties, business/presumptive `44AD`/`44ADA`, capital gains, directorships, and thresholds with full legal citations.
 
-### B. 1-Click "Upload Docs" In Front of Every Customer
-- An intuitive **Upload Docs** button is positioned directly on each client row in the **Customer Directory** (`Firm & Clients`) and on every card inside the **Existing Customers** popup.
-- Clicking this immediately activates that taxpayer and opens their document vault without navigating through unrelated menus.
+### B. Real-World Indian Tax Document Parsers
+- **Form 16 (Part A & Part B), Form 16C (`194-IB`) & Form 16D (`194M`):** Extracts TRACES pipe-delimited quarterly TDS summary (`Q1..Q4`), Sec 17 salary breakup, standard deduction, and Chapter VI-A (`80C`, `80D`, etc.) deductions.
+- **TRACES Form 26AS (Part A, B & D):** Multi-line TDS Deductor/TAN extraction (`192`, `194A`, dividends, etc.) and Part D Self-Assessment / Advance Tax Challan parsing.
+- **Official Income Tax Portal AIS `.json` & PDF AIS/TIS:** Parses native `incometax.gov.in` AIS JSON sections (`tdsTcsDetails`, `sftDetails`, `partB1`, `partB2`, `interestDetails`, `dividendDetails`) alongside PDF AIS/TIS summaries.
+- **Borderless Bank Statements & Interest Certificates:** Coordinate-column table extraction (`extract_borderless_text_tables`), `DD MMM YYYY` date parsing, inline/columnar `Dr`/`Cr` amounts, multi-line narration continuation, and interest-credit classification.
+- **Standalone Challan 280 (`ITNS 280`) & Broker Capital Gains:** Extracts 7-digit BSR codes, Challan Serial Numbers, Deposit Dates, and Minor Heads (`100`/`300`/`400`), plus `Zerodha / Groww / CAMS` CSV/XLSX/PDF capital-gains statements.
+- **Scanned Page OCR & Password Unlock:** Mixed digital/scanned PDFs inspect every page individually and OCR image-only pages; encrypted TRACES, AIS, and bank PDFs automatically test common PAN/DOB/name password patterns before prompting.
 
-### C. Full Backend Persistence & PAN Validation for Newly Added Taxpayers
-- **Real-Time PostgreSQL Synchronization:** Newly onboarded taxpayers and Step 2 Discovery questionnaire answers immediately persist via `POST /api/clients` and `PUT /api/clients/{pan}/intake` (with automatic pre-upload sync recovery for draft local entries), preventing `Client not found` / ownership mismatch errors during PDF uploads.
-- **Strict 10-Character PAN Validation:** Enforces statutory `[5 Letters][4 Digits][1 Letter]` validation cleanly during onboarding and profile edits.
-- **Multi-Source End-to-End Parity:** Verified full 8-stage pipeline from new multi-income client onboarding (`MULTI_INCOME_UNSURE` -> Rule 12 `ITR-3` selection) to document extraction, reconciliation, tax calculation, CA sign-off, and filing JSON export with zero hardcoded taxpayer leakage.
-
-### D. Two-Layer Extraction & Python Anti-Hallucination Cross-Verifier
-- **Layer 1 (Semantic / Layout Extraction):** Parses Form 16, Form 26AS, AIS/TIS, Shopkeeper Sales Registers, GST Returns (`GSTR-3B`/`GSTR-1`), Bank Statements, Broker Capital Gains, Property Proofs, and Chapter VI-A Proofs via PyMuPDF + `pdfplumber`, optionally calling configured free-tier LLM endpoints (`GEMINI_API_KEY` or `GROQ_API_KEY` in `backend/.env`, zero paid billing) with full offline Python fallback.
-- **Layer 2 (Deterministic Python Cross-Check):** Verifies every extracted rupee figure and identifier against raw PDF text and bounding-box coordinates (`SourceCitation`), executes statutory arithmetic checks (Sec 17 salary sums, TDS <= Gross, Sec 44AD `6% digital + 8% cash` floor, GSTIN syntax), and blocks/flags any ungrounded LLM hallucinated value.
-
-### E. Real-World Customer-Specific Checklists & Kirana Store (`44AD`) Support
-- **Salaried Assessees (`ITR-1`/`ITR-2`):** Form 16 (Part A & B), TRACES Form 26AS, AIS & TIS, Savings/FD Bank Interest & Chapter VI-A proofs — zero business/GST clutter.
-- **Kirana Stores & Retail Shopkeepers (`Sec 44AD` / `ITR-4`):** Automatically hides Form 16 and renders tailored cards for 12-Month Business Current & Savings Bank Statements (UPI vs Cash split), Annual Sales Register & 31-Mar Particulars (`Closing Stock`, `Sundry Debtors`, `Sundry Creditors`, `Cash-in-Hand`), GST Returns (`GSTR-3B`/`GSTR-1`/`Udyam`), Form 26AS, and AIS/TIS.
-
-### F. Regional Language Support (`i18n`), Clean CA-Only Mode & Resilient Auto-Reconciliation
-- **6 Languages Supported:** Live persistent language switcher supporting **English**, **Hindi (हिन्दी)**, **Marathi (मराठी)**, **Gujarati (ગુજરાતી)**, **Tamil (தமிழ்)**, and **Kannada (ಕನ್ನಡ)**.
-- **Streamlined Workspace & Cold-Start Resilience:** Staff seats paused cleanly (CA Partner + Taxpayer model), `Seed Statutory Entities (7)` sample clutter removed, automatic network retry protection added against API cold starts, and auto-reconciliation triggers smoothly when navigating to **Tax & Reconciliation**.
+### C. Customer Vault Storage, Name Search & Data Integrity
+- **Customer Lookup & Complete Document Retrieval by Name:**
+  - `GET /api/clients?q=...` searches across customer name, PAN, email, mobile, and storage slug.
+  - `GET /api/clients/by-name/{customer_name}/documents` retrieves matching client profiles (including duplicate-name disambiguation via `<client_id>_<Name>` folders), DB document metadata, and organized physical folders (`01_original_documents` .. `08_financial_insights`).
+- **4-Level Duplicate & Revision Guardrails:** SHA-256 file hashing, normalized content comparison, certificate/invoice identity checks, financial-event deduplication, and version lineage with CA approval before overwriting verified numbers.
+- **Portable Storage Re-Anchoring:** Safely re-anchors moved local vault paths inside `get_storage_root()` while blocking path traversal (`HTTP 403`).
 
 ---
 
-## 4. Testing & Demonstration Credentials
+## 3. Scope Boundaries & Disclosure
 
-The deployed environment supports role-based access control with pre-seeded synthetic demo accounts:
-
-| Role | Email / Username | Password | Permissions |
-|---|---|---|---|
-| **CA Partner** | `ca.partner@cabharat.demo` | `DemoPartner!2026` | Full audit sign-off, firm-wide administration, client onboarding & filing approval |
-| **CA Senior Associate** | `ca.staff@cabharat.demo` | `DemoStaff!2026` | Document review, mismatch resolution, discovery interview updates |
-| **Client (Salaried)** | `arun.verma@demo.in` | `DemoArun!2026` | Arun Kumar Verma (Salaried assessee demo portal) |
-| **Client (Doctor)** | `dr.radhika@senclinic.in` | `DemoRadhika!2026` | Dr. Radhika Sen (Medical professional u/s 44ADA demo) |
+1. **Official Portal Finalization Scope (`ITR-1` Only):** `evaluate_finalization_gate` (`backend/app/services/finalization_gate.py`) restricts final return lock/JSON package emission to **`ITR-1`**. Multi-form tax computation (`ITR-2`, `ITR-3`, `ITR-4`) and workpapers are supported for CA review, while full portal schema builders and external ITD offline utility validation for `ITR-2` through `ITR-7` remain outside final filing scope.
+2. **External ITD Offline Utility Verification:** Local JSON validation runs against bundled Draft-04 CBDT schemas (`portal_acceptance_verified=False`, `SWCreatedBy="UNREGISTERED_CA_BHARAT_LOCAL"`). Cross-verification in the official Income Tax Department Offline Utility and registration of `CBDT_REGISTERED_SOFTWARE_ID` are external prerequisites prior to unattended e-filing submission.
+3. **OCR Hardware Dependency:** Scanned PDFs rely on local `Windows.Media.Ocr` (Windows) or `tesseract` (Linux/macOS); handwritten or `<120 DPI` scans require manual CA verification inside Document Intelligence.
 
 ---
 
-## 5. Sample Test Documents for Uploading
+## 4. Near-to-Real Sample Client Pack (`AY 2026-27`)
 
-Pre-configured sample PDFs for **AY 2025-26** testing are located in the repository at:
-📂 `Sample_Tax_Documents_For_Testing/`
+A realistic, mathematically reconciled 6-document test pack (using **strictly fictitious taxpayer details** modeled on real TRACES, Portal AIS `.json`, HDFC Bank, and ITNS 280 layouts) is included at [`sample_data/realistic_ca_client_ay2026_27/`](sample_data/realistic_ca_client_ay2026_27/) and can be regenerated via [`backend/scripts/generate_realistic_sample_pack.py`](backend/scripts/generate_realistic_sample_pack.py):
 
-| File Name | Document Type | Data Contained |
+- **Assessee:** Prakash Narayan Kulkarni (`PAN: ABCPK7842L`, DOB: `1984-06-15`, Profile: `SALARIED`, AY `2026-27`, Expected: `ITR-1`)
+- **Files Included (`MANIFEST.json`):**
+  1. `01_Form16_PartAB_TRACES_AY2026_27.pdf` — Gross Salary `₹16,95,000` (`₹16,50,000` + `₹45,000` perquisites), Sec `192` TDS `₹1,42,000`, Chapter VI-A `80C ₹1,50,000` + `80D ₹25,000`
+  2. `02_Form26AS_TRACES_AY2026_27.pdf` — Part A Salary TDS `₹1,42,000`, Part B FD Interest `₹82,000` (`194A` TDS `₹8,200`), Part D Advance Tax Challan `₹12,000`
+  3. `03_Portal_AIS_AY2026_27.json` — Official `incometax.gov.in`-structured JSON (Salary `₹16,95,000`, FD `₹82,000`, Savings `₹21,400`, Dividend `₹18,500`)
+  4. `04_HDFC_Bank_Statement_FY2025_26.pdf` — Opening `₹1,50,000`, Credits `₹14,07,900`, Debits `₹4,92,000`, Closing `₹10,65,900`
+  5. `05_Challan_ITNS280_AdvanceTax.pdf` — Advance Tax (`Minor Head 100`) `₹12,000`
+  6. `06_HDFC_Interest_Certificate_FY2025_26.pdf` — Savings `₹21,400` + FD `₹82,000` (`TDS ₹8,200`)
+
+### Demo Sign-In Accounts
+| Role | Email / Username | Password |
 |---|---|---|
-| `01_Form16_Salary_TCS.pdf` | Form 16 Part A & B | Gross Salary ₹15,20,000, Std Deduction ₹75,000, TDS ₹1,18,560 |
-| `02_Form26AS_TaxCredit_TRACES.pdf` | TRACES Statement | Verified TDS Tax Credit of ₹1,23,180 across salary & bank interest |
-| `03_AIS_TIS_Annual_Statement.pdf` | AIS / TIS Summary | Salary ₹14,85,000 + Savings Interest ₹18,400 + Dividends ₹24,500 + Mutual Funds ₹1,85,000 |
+| **CA Partner** | `ca.partner@cabharat.demo` | `DemoPartner!2026` |
+| **CA Senior Associate** | `ca.staff@cabharat.demo` | `DemoStaff!2026` |
 
 ---
 
-## 6. Strict AI Boundaries & Guardrails
+## 5. Technology Stack
 
-```
-┌───────────────────────────────────────────────┐
-│              CA BHARAT AI PLATFORM            │
-├───────────────────────┬───────────────────────┤
-│    WHAT AI CAN DO     │   WHAT AI NEVER DOES  │
-├───────────────────────┼───────────────────────┤
-│ ✓ Read & extract PDFs │ ✕ No LLM tax math     │
-│ ✓ Bounding box quotes │ ✕ No data overwrite   │
-│ ✓ Flag discrepancies  │ ✕ No auto-filing      │
-│ ✓ Draft communications│ ✕ No fund transfers   │
-│ ✓ Summarize insights  │ ✕ No unreviewed advice│
-└───────────────────────┴───────────────────────┘
-```
-
-- **Deterministic Computation**: Tax calculations are executed by verified mathematical functions based on Finance Act 2024 rules, never generated via probabilistic LLMs.
-- **Mandatory Human-in-the-Loop**: Returns cannot progress to filing without formal sign-off by a licensed Chartered Accountant.
-- **Zero Live Government Submission**: Prototype demonstration — no live taxpayer PAN or private data is submitted to the CBDT portal without explicit DSC authorization.
+- **Frontend:** React `19.2.0`, Vite `8.0.16`, Tailwind CSS `4.2.1`, Recharts `3.8.1`, Lucide React
+- **Backend:** FastAPI, Python `3.11+`, Pydantic v2, SQLAlchemy ORM, PyMuPDF (`fitz`), `pdfplumber`, OpenPyXL
+- **Local Storage & OCR:** SQLite (`sqlite:///./ca_bharat.db`), `CA_BHARAT_DATA_ROOT`, `Windows.Media.Ocr` / `tesseract`
+- **Testing:** Pytest + Pytest-Asyncio (Backend), Vitest + Testing Library (Frontend), Grafana k6 (`npm run test:perf`)
 
 ---
 
-## 7. Technology Stack
+## 6. Verified Test & Build Status
 
-- **Frontend:** React 19, Vite 8, Tailwind CSS v4, Lucide React, Recharts
-- **Backend:** FastAPI, Python 3.13, Pydantic v2, PyMuPDF (fitz)
-- **Database:** PostgreSQL (Render Managed) + SQLAlchemy ORM + Alembic
-- **Testing:** Vitest (Frontend), Pytest + Pytest-Asyncio (Backend), Grafana k6 (Performance)
-- **Deployment:** Render (Cloud Native Web Service + Background API Worker)
+Executed cleanly against the current commit:
 
----
-
-## 8. Verification & Test Suite
-
-### Frontend Verification
-```powershell
-npm run build
-npx vitest run
-```
-- **Tests Passed:** 19 / 19 across 6 suites
-- **Build Status:** Clean production bundle
-
-### Backend Verification
-```powershell
-$env:PYTHONPATH="backend"
-python -m pytest backend/tests -v
-```
-- **Tests Passed:** 61 / 61 across 9 suites
-- **Coverage:** Auth, PAN validation, 2-layer extraction & Layer 2 Python hallucination guard, Kirana store (`44AD`) & Salaried workflows, 3-way reconciliation, Rule 12 ITR selection, tax computation, CA approval, and filing package generation.
+- **Backend Pytest Suite (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 322.92s`** (`0` failed, `0` skipped)
+- **Frontend Vitest Suite (`npm test -- --run`):** **`15` test files passed, `51` tests passed** (`0` failed)
+- **Frontend Production Build (`npm run build`):** **`609` modules transformed in `747ms`**
+- **Live Browser E2E Verification (`http://127.0.0.1:5173`):** Verified full workflow on `sample_data/realistic_ca_client_ay2026_27/` (`Prakash Narayan Kulkarni`, `ABCPK7842L`) across onboarding, search-by-name, 6-document extraction & verification, reconciliation (`6 Total / 1 Open`, intentional `DIV-001` `₹18,500` mismatch), tax computation (`GTI ₹18,16,900`, Recommended New Regime Tax `₹1,54,315`, Prepaid `₹1,62,200`, Refund `₹7,890`), ITR-1 Studio, CA Reports, and Financial Intelligence with `0` console errors and `0` HTTP `>= 400` responses.
 
 ---
 
-## 9. Quick Start (Local Development)
+## 7. Quick Start (Local Workstation)
 
 ```powershell
 # 1. Clone the repository
@@ -165,11 +100,14 @@ npm install
 npm run dev
 # Frontend runs at http://localhost:5173
 
-# 3. Backend setup
+# 3. Backend setup (in a second terminal)
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+$env:PYTHONPATH = "."
 python -m uvicorn app.main:app --reload --port 8000
 # Backend runs at http://localhost:8000
 ```
+
+Alternatively, on Windows workstations, run [`installer/Setup_CA_Bharat_AI.ps1`](installer/Setup_CA_Bharat_AI.ps1) to configure a dedicated local CA data root and virtual environment.

@@ -501,31 +501,73 @@ class Form26ASParser(BaseDocParser):
                         "UNMATCHED" if tot["dep"] + 0.01 < tot["ded"] else "MATCHED",
                     )
 
-            # 3c. Borderless plain-text TRACES line fallback
+            # 3c. Borderless / pipe-delimited plain-text TRACES line fallback
             if not tds_salary_items and not tds_non_salary_items:
+                current_part_sec: Optional[str] = None
                 for line in all_text.splitlines():
+                    low_ln = line.lower()
+                    if "part a" in low_ln and ("salary" in low_ln or "192" in low_ln):
+                        current_part_sec = "192"
+                        continue
+                    if "part b" in low_ln and "non-salary" in low_ln:
+                        current_part_sec = None
+                        continue
+                    if "part d" in low_ln or "part c" in low_ln:
+                        current_part_sec = None
+                        continue
+
                     tan_m = _TAN_RE.search(line.upper())
                     sec_m = _SEC_RE.search(line)
-                    if not (tan_m and sec_m):
-                        continue
-                    tan_val = tan_m.group(1).upper()
-                    sec_val = sec_m.group(1).upper()
-                    tail = line[sec_m.end():]
-                    nums = [
-                        parse_inr_optional(n) or 0.0
-                        for n in re.findall(r"(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", tail)
-                    ]
-                    if len(nums) >= 2:
-                        ded_name = line[:tan_m.start()].strip(" |:-") or "Deductor"
-                        _add_tds_row(
-                            ded_name,
-                            tan_val,
-                            sec_val,
-                            nums[0],
-                            nums[1],
-                            nums[2] if len(nums) >= 3 else nums[1],
-                            "UNMATCHED" if "UNMATCHED" in line.upper() else "MATCHED",
-                        )
+                    if tan_m and (sec_m or current_part_sec):
+                        tan_val = tan_m.group(1).upper()
+                        sec_val = sec_m.group(1).upper() if sec_m else current_part_sec
+                        # Extract numbers STRICTLY after TAN (or stripping TAN/section) so digits inside
+                        # TANs like 'MUMH19283B' are NEVER mistaken for currency amounts.
+                        after_tan = line[tan_m.end():]
+                        after_tan_clean = re.sub(rf"\b{re.escape(sec_val)}\b", " ", after_tan, flags=re.IGNORECASE)
+                        nums = [
+                            parse_inr_optional(n) or 0.0
+                            for n in re.findall(r"(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", after_tan_clean)
+                        ]
+                        if len(nums) >= 2:
+                            raw_left = line[:tan_m.start()]
+                            raw_left = re.sub(r"^\s*\d{1,3}\s*\|\s*", "", raw_left)
+                            if sec_m:
+                                raw_left = re.sub(rf"\b{re.escape(sec_m.group(1))}\b", "", raw_left, flags=re.IGNORECASE)
+                            ded_name = _clean_text_noise(raw_left.replace("|", " ").strip(" :-")) or "Deductor"
+                            _add_tds_row(
+                                ded_name,
+                                tan_val,
+                                sec_val,
+                                nums[0],
+                                nums[1],
+                                nums[2] if len(nums) >= 3 else nums[1],
+                                "UNMATCHED" if "UNMATCHED" in line.upper() else "MATCHED",
+                            )
+
+                    # Part D plain-text / pipe-delimited Advance/Self-Assessment Challan lines
+                    if not advance_tax_items:
+                        bsr_m = re.search(r"\b(\d{7})\b", line)
+                        dt_m = _DATE_RE.search(line)
+                        if bsr_m and dt_m and not tan_m:
+                            after_dt = line[dt_m.end():]
+                            ch_m = re.search(r"\b(\d{4,6})\b", after_dt)
+                            amt_nums = [
+                                parse_inr_optional(n) or 0.0
+                                for n in re.findall(r"(?:Rs\.?|INR|₹)?\s*([0-9][0-9,]*(?:\.[0-9]{2}))", line)
+                            ]
+                            if amt_nums and amt_nums[-1] > 0:
+                                minor = "300" if ("self" in low_ln or "| 300 |" in line) else "100"
+                                advance_tax_items.append(
+                                    Form26ASAdvanceTaxItem(
+                                        major_head="0021",
+                                        minor_head=minor,
+                                        bsr_code=bsr_m.group(1),
+                                        challan_serial_no=ch_m.group(1) if ch_m else "00001",
+                                        deposit_date=dt_m.group(1),
+                                        tax_paid=amt_nums[-1],
+                                    )
+                                )
 
             # 4. Inline Part IV Advance Tax pattern
             for m in re.finditer(

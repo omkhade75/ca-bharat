@@ -244,8 +244,13 @@ def classify_document_content(
             "alternative_candidates": [],
         }
 
-    # 3b. Standalone Tax Payment Challan 280 / e-Pay Tax (ITNS 280)
-    if (
+    # 3b. Standalone Tax Payment Challan 280 / e-Pay Tax (ITNS 280) — never hijack Form 26AS Part D
+    is_26as_marker = (
+        "form 26as" in b_low
+        or "annual tax statement" in b_low
+        or "203aa" in b_low
+    )
+    if not is_26as_marker and (
         "itns 280" in h_low
         or "challan no. 280" in h_low
         or "challan no 280" in h_low
@@ -419,10 +424,33 @@ def classify_document_content(
             "alternative_candidates": [],
         }
 
-    # 9. Fixed Deposit Advice / Term Deposit Advice
+    # 9. Bank Interest Certificate (check BEFORE FD advice so consolidated certificates never misclassify)
+    if (
+        "annual interest certificate" in h_low
+        or "interest certificate" in h_low
+        or "interest & tds certificate" in h_low
+        or "consolidated interest" in h_low
+        or ("interest on term deposit" in b_low and "interest on savings account" in b_low)
+        or ("savings bank interest" in b_low and "fixed deposit" in b_low and "tds" in b_low)
+        or ("total gross interest" in b_low and "net interest credited" in b_low)
+    ):
+        signals.append("Detected Bank Interest Certificate structure (Term deposit & Savings interest)")
+        return {
+            "document_type": "BANK_INTEREST_CERTIFICATE",
+            "category": "OTHER_PROOF",
+            "subtype": "BANK_INTEREST_CERTIFICATE",
+            "confidence": 0.96,
+            "signals": signals,
+            "classification_source": "AUTO_CONTENT",
+            "uncertain": False,
+            "alternative_candidates": [],
+        }
+
+    # 10. Fixed Deposit Advice / Term Deposit Advice
     if (
         "term deposit advice" in h_low
-        or "fixed deposit" in h_low
+        or "fixed deposit advice" in h_low
+        or ("fixed deposit" in h_low and "interest certificate" not in h_low)
         or "fd advice" in h_low
         or ("deposit reference" in b_low and "maturity date" in b_low and "principal amount" in b_low)
     ):
@@ -431,25 +459,6 @@ def classify_document_content(
             "document_type": "FIXED_DEPOSIT_ADVICE",
             "category": "OTHER_PROOF",
             "subtype": "FIXED_DEPOSIT_ADVICE",
-            "confidence": 0.96,
-            "signals": signals,
-            "classification_source": "AUTO_CONTENT",
-            "uncertain": False,
-            "alternative_candidates": [],
-        }
-
-    # 10. Bank Interest Certificate
-    if (
-        "annual interest certificate" in h_low
-        or "interest certificate" in h_low
-        or ("interest on term deposit" in b_low and "interest on savings account" in b_low)
-        or ("total gross interest" in b_low and "net interest credited" in b_low)
-    ):
-        signals.append("Detected Bank Interest Certificate structure (Term deposit & Savings interest)")
-        return {
-            "document_type": "BANK_INTEREST_CERTIFICATE",
-            "category": "OTHER_PROOF",
-            "subtype": "BANK_INTEREST_CERTIFICATE",
             "confidence": 0.96,
             "signals": signals,
             "classification_source": "AUTO_CONTENT",
