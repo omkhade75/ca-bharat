@@ -161,6 +161,7 @@ def _compute_and_persist_from_validated_db(
                 prepaid_tax=derived["prepaid_tax"],
                 advance_tax=derived["advance_tax"],
                 assessment_year=assessment_year,
+                dob_or_doi=getattr(db_client, "dob_or_doi", None) if db_client else None,
             )
         except UnsupportedStatutoryPeriodError as exc:
             raise HTTPException(status_code=400, detail=str(exc))

@@ -226,3 +226,43 @@ def open_pdf_with_text_and_ocr(
         "ocr_lines_by_page": ocr_lines_by_page,
         "extraction_method": ocr_engine or "PYMUPDF_PDFPLUMBER",
     }
+
+
+def extract_borderless_text_tables(
+    pdf_path: str,
+    passwords: Optional[List[str]] = None,
+) -> List[Tuple[int, List[List[str]]]]:
+    """Extracts column-aligned tables for borderless Indian bank/ledger PDFs lacking drawn grid lines."""
+    unlock_pwd: Optional[str] = None
+    try:
+        d = fitz.open(pdf_path)
+        try:
+            if d.is_encrypted or d.needs_pass:
+                for pwd in (passwords or []):
+                    if pwd and d.authenticate(str(pwd)) > 0:
+                        unlock_pwd = str(pwd)
+                        break
+        finally:
+            d.close()
+    except Exception:
+        pass
+
+    out: List[Tuple[int, List[List[str]]]] = []
+    try:
+        with pdfplumber.open(pdf_path, password=unlock_pwd) as plumber_pdf:
+            for p_idx, p_page in enumerate(plumber_pdf.pages):
+                raw_tables = p_page.extract_tables(
+                    {
+                        "vertical_strategy": "text",
+                        "horizontal_strategy": "text",
+                        "snap_tolerance": 4,
+                        "join_tolerance": 3,
+                    }
+                ) or []
+                for tbl in raw_tables:
+                    cleaned_rows = [[norm_cell(c) for c in row] for row in (tbl or []) if row and any(c is not None and str(c).strip() for c in row)]
+                    if cleaned_rows:
+                        out.append((p_idx, cleaned_rows))
+    except Exception:
+        return []
+    return out

@@ -41,6 +41,11 @@ from ..parsers.hybrid_extractor import HybridTwoLayerExtractor
 from ..parsers.doc_classifier import classify_document_content
 from ..parsers.evidence_builder import build_evidence_from_citations, stamp_document_id_on_evidence
 from ..parsers.gst_bill_extractor import GstBillClassifierExtractor, detect_document_classification
+from ..parsers.real_world_parsers import (
+    parse_broker_capital_gains_file,
+    parse_challan_280_pdf,
+    parse_portal_ais_json,
+)
 from ..parsers.structured_doc_extractor import StructuredDocumentExtractor, sanitize_excel_formula_injection
 from ..services.tenant_resolver import resolve_authorized_client
 from ..services.storage_service import (
@@ -67,6 +72,7 @@ SUPPORTED_ENGINE_NAMES = {
     "DETERMINISTIC_PDF",
     "DETERMINISTIC_CSV",
     "DETERMINISTIC_XLSX",
+    "DETERMINISTIC_JSON",
     "DETERMINISTIC_OCR",
 }
 
@@ -295,7 +301,38 @@ def _run_two_layer_extraction(
         "page_count": default_page_count,
     }
 
+    if ext == ".json" and cat_upper in ("AIS", "TIS", "AIS_TIS", "OTHER_PROOF"):
+        try:
+            portal_ais = parse_portal_ais_json(target_path, filename)
+            if (portal_ais.get("extracted_data") or {}).get("items") or (portal_ais.get("extracted_data") or {}).get("pan"):
+                return {
+                    "extracted_data": portal_ais["extracted_data"],
+                    "citations": portal_ais["citations"],
+                    "extraction_engine": portal_ais["extraction_engine"],
+                    "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                    "evidence_score": portal_ais["evidence_score"],
+                    "page_count": 1,
+                }
+        except ValueError:
+            pass
+        except Exception:
+            pass
+
     if ext == ".csv":
+        if cat_upper == DocumentCategoryEnum.CAPITAL_GAINS_STATEMENT.value:
+            try:
+                cg_res = parse_broker_capital_gains_file(target_path, filename, ext)
+                if cg_res.get("extraction_supported") and not cg_res.get("manual_review_required"):
+                    return {
+                        "extracted_data": cg_res["extracted_data"],
+                        "citations": cg_res["citations"],
+                        "extraction_engine": cg_res["extraction_engine"],
+                        "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                        "evidence_score": cg_res["evidence_score"],
+                        "page_count": 1,
+                    }
+            except Exception:
+                pass
         try:
             res = StructuredDocumentExtractor.extract_csv(target_path, filename)
         except ValueError as csv_exc:
@@ -312,6 +349,20 @@ def _run_two_layer_extraction(
         }
 
     if ext == ".xlsx":
+        if cat_upper == DocumentCategoryEnum.CAPITAL_GAINS_STATEMENT.value:
+            try:
+                cg_res = parse_broker_capital_gains_file(target_path, filename, ext)
+                if cg_res.get("extraction_supported") and not cg_res.get("manual_review_required"):
+                    return {
+                        "extracted_data": cg_res["extracted_data"],
+                        "citations": cg_res["citations"],
+                        "extraction_engine": cg_res["extraction_engine"],
+                        "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                        "evidence_score": cg_res["evidence_score"],
+                        "page_count": 1,
+                    }
+            except Exception:
+                pass
         try:
             res = StructuredDocumentExtractor.extract_xlsx(target_path, filename)
         except ValueError as xlsx_exc:
@@ -418,20 +469,49 @@ def _run_two_layer_extraction(
                 "evidence_score": res16a.evidence_score,
                 "page_count": default_page_count,
             }
-        if doc_t == "FORM_16B":
-            res16b = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
-            ed16b = dict(res16b.extracted_data)
-            ed16b["classification"] = cls_info
-            ed16b["detected_classification"] = "FORM_16B"
-            cits16b = [c.model_dump() for c in res16b.citations]
+        if doc_t in ("FORM_16B", "FORM_16C", "FORM_16D"):
+            res16x = Form16Parser().parse(target_path, file_name=filename, passwords=unlock_passwords)
+            ed16x = dict(res16x.extracted_data)
+            ed16x["classification"] = cls_info
+            ed16x["detected_classification"] = doc_t
+            cits16x = [c.model_dump() for c in res16x.citations]
             return {
-                "extracted_data": ed16b,
-                "citations": cits16b,
+                "extracted_data": ed16x,
+                "citations": cits16x,
                 "extraction_engine": "DETERMINISTIC_PDF",
                 "processing_status": DocumentProcessingStatusEnum.PARSED.value,
-                "evidence_score": res16b.evidence_score,
+                "evidence_score": res16x.evidence_score,
                 "page_count": default_page_count,
             }
+        if doc_t == "CHALLAN_280":
+            ch_res = parse_challan_280_pdf(target_path, filename=filename, passwords=unlock_passwords)
+            ed_ch = dict(ch_res["extracted_data"])
+            ed_ch["classification"] = cls_info
+            ed_ch["detected_classification"] = "CHALLAN_280"
+            return {
+                "extracted_data": ed_ch,
+                "citations": ch_res["citations"],
+                "extraction_engine": ch_res["extraction_engine"],
+                "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                "evidence_score": ch_res["evidence_score"],
+                "page_count": ch_res.get("page_count") or default_page_count,
+            }
+        if cat_upper == DocumentCategoryEnum.CAPITAL_GAINS_STATEMENT.value or doc_t == "CAPITAL_GAINS_STATEMENT":
+            try:
+                cg_pdf = parse_broker_capital_gains_file(target_path, filename, ext, passwords=unlock_passwords)
+                if cg_pdf.get("extraction_supported") and not cg_pdf.get("manual_review_required"):
+                    ed_cg = dict(cg_pdf["extracted_data"])
+                    ed_cg["classification"] = cls_info
+                    return {
+                        "extracted_data": ed_cg,
+                        "citations": cg_pdf["citations"],
+                        "extraction_engine": cg_pdf["extraction_engine"],
+                        "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                        "evidence_score": cg_pdf["evidence_score"],
+                        "page_count": default_page_count,
+                    }
+            except Exception:
+                pass
 
         if manual_document_type:
             effective_cat = cls_info["category"]

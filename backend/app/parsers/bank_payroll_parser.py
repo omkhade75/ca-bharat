@@ -13,10 +13,28 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from .evidence_builder import PARSER_VERSION, make_field_evidence
-from .pdf_utils import extract_clean_cell_number, open_pdf_with_text_and_ocr, parse_inr_optional
+from .pdf_utils import (
+    extract_borderless_text_tables,
+    extract_clean_cell_number,
+    open_pdf_with_text_and_ocr,
+    parse_inr_optional,
+)
 
 
-_DATE_TOKEN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$|^\d{2}[/-](?:\d{2}|[A-Za-z]{3})[/-]\d{2,4}$")
+_DATE_TOKEN_RE = re.compile(
+    r"^(?:\d{4}-\d{2}-\d{2}|\d{2}[/-](?:\d{2}|[A-Za-z]{3})[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})$"
+)
+
+def _split_dr_cr_amount(raw: str) -> Tuple[Optional[float], Optional[str]]:
+    """Parses amount cell that may carry an inline Dr/Cr indicator (e.g. '12,400.00 Cr')."""
+    txt = str(raw or "").strip()
+    if not txt:
+        return None, None
+    m = re.match(r"^(.*?)\s*\(?\b(DR|CR)\b\)?\.?$", txt, re.IGNORECASE)
+    if m:
+        amt = parse_inr_optional(extract_clean_cell_number(m.group(1)) or m.group(1))
+        return amt, m.group(2).upper()
+    return parse_inr_optional(extract_clean_cell_number(txt) or txt), None
 
 
 def _clean_text(s: Optional[str]) -> str:
@@ -115,7 +133,10 @@ class BankAndPayrollExtractor:
                 )
 
             if doc_type == "BANK_STATEMENT":
-                data = cls._parse_bank_statement(all_text, tables_by_page, record_field)
+                eff_tables = tables_by_page
+                if not eff_tables and not ctx["used_ocr"]:
+                    eff_tables = extract_borderless_text_tables(pdf_path, passwords=passwords)
+                data = cls._parse_bank_statement(all_text, eff_tables, record_field)
             elif doc_type == "BANK_INTEREST_CERTIFICATE":
                 data = cls._parse_interest_certificate(all_text, tables_by_page, record_field)
             elif doc_type == "FIXED_DEPOSIT_ADVICE":
@@ -191,20 +212,24 @@ class BankAndPayrollExtractor:
                 cells = [_clean_text(c) for c in row]
                 row_low = [c.lower() for c in cells]
 
-                # Check header row for ledger
-                if any("date" == c or "txn date" in c for c in row_low) and any("balance" in c for c in row_low):
+                # Check header row for ledger (supports Debit/Credit columns OR single Amount + Dr/Cr column)
+                if any("date" == c or "txn date" in c or "value date" in c for c in row_low) and any("balance" in c for c in row_low):
                     col_map = {}
                     for ci, hl in enumerate(row_low):
-                        if "date" in hl and "date" not in col_map:
+                        if ("txn date" in hl or "date" == hl or "tran date" in hl) and "date" not in col_map:
                             col_map["date"] = ci
-                        elif "narration" in hl or "description" in hl or "particular" in hl:
+                        elif ("narration" in hl or "description" in hl or "particular" in hl or "remarks" in hl) and "narration" not in col_map:
                             col_map["narration"] = ci
-                        elif "ref" in hl or "cheque" in hl or "chq" in hl:
+                        elif ("ref" in hl or "cheque" in hl or "chq" in hl or "utr" in hl) and "reference" not in col_map:
                             col_map["reference"] = ci
-                        elif "debit" in hl or "withdrawal" in hl:
+                        elif ("debit" in hl or "withdrawal" in hl or hl == "dr") and "debit" not in col_map:
                             col_map["debit"] = ci
-                        elif "credit" in hl or "deposit" in hl:
+                        elif ("credit" in hl or "deposit" in hl or hl == "cr") and "credit" not in col_map:
                             col_map["credit"] = ci
+                        elif ("type" in hl or "dr/cr" in hl or "cr/dr" in hl) and "drcr_type" not in col_map:
+                            col_map["drcr_type"] = ci
+                        elif ("amount" in hl or "txn amt" in hl) and "amount" not in col_map:
+                            col_map["amount"] = ci
                         elif "balance" in hl:
                             col_map["balance"] = ci
                     continue
@@ -240,25 +265,51 @@ class BankAndPayrollExtractor:
                         meta["total_credits"] = tc
                         record_field(field_key="bank_statement.total_credits", raw_label="Total credits", raw_text=val, norm_val=tc, page_idx=p_idx, table_row=r_idx + 1)
 
-                # Ledger transaction row
-                if col_map and len(cells) >= 4:
+                # Ledger transaction row (supports separate Debit/Credit, single Amount+Dr/Cr, and wrapped narration lines)
+                if col_map and len(cells) >= 3:
                     d_idx = col_map.get("date", 0)
                     date_str = cells[d_idx] if d_idx < len(cells) else ""
                     if _DATE_TOKEN_RE.match(date_str):
                         tx_id_counter += 1
                         nar_idx = col_map.get("narration", 1)
-                        ref_idx = col_map.get("reference", 2)
-                        deb_idx = col_map.get("debit", 3)
-                        crd_idx = col_map.get("credit", 4)
+                        ref_idx = col_map.get("reference")
+                        deb_idx = col_map.get("debit")
+                        crd_idx = col_map.get("credit")
+                        amt_idx = col_map.get("amount")
+                        drcr_idx = col_map.get("drcr_type")
                         bal_idx = col_map.get("balance", len(cells) - 1)
 
                         raw_nar = cells[nar_idx] if nar_idx < len(cells) else ""
                         # Repair occasional OCR/watermark 1-char injection inside long narration (e.g. "HouTsehold")
                         raw_nar = re.sub(r"\bHouTsehold\b", "Household", raw_nar)
-                        ref_val = cells[ref_idx] if ref_idx < len(cells) else None
-                        deb_val = parse_inr_optional(extract_clean_cell_number(cells[deb_idx]) or cells[deb_idx]) if deb_idx < len(cells) else None
-                        crd_val = parse_inr_optional(extract_clean_cell_number(cells[crd_idx]) or cells[crd_idx]) if crd_idx < len(cells) else None
-                        bal_val = parse_inr_optional(extract_clean_cell_number(cells[bal_idx]) or cells[bal_idx]) if bal_idx < len(cells) else None
+                        ref_val = cells[ref_idx] if (ref_idx is not None and ref_idx < len(cells)) else None
+
+                        deb_val: Optional[float] = None
+                        crd_val: Optional[float] = None
+                        if deb_idx is not None or crd_idx is not None:
+                            if deb_idx is not None and deb_idx < len(cells):
+                                d_amt, d_flag = _split_dr_cr_amount(cells[deb_idx])
+                                deb_val = d_amt if d_flag != "CR" else None
+                                if d_flag == "CR" and crd_val is None:
+                                    crd_val = d_amt
+                            if crd_idx is not None and crd_idx < len(cells):
+                                c_amt, c_flag = _split_dr_cr_amount(cells[crd_idx])
+                                if c_flag == "DR" and deb_val is None:
+                                    deb_val = c_amt
+                                elif c_amt is not None:
+                                    crd_val = c_amt
+                        elif amt_idx is not None and amt_idx < len(cells):
+                            a_amt, a_flag = _split_dr_cr_amount(cells[amt_idx])
+                            t_flag = (cells[drcr_idx].strip().upper() if (drcr_idx is not None and drcr_idx < len(cells)) else "") or (a_flag or "")
+                            if a_amt is not None:
+                                if "DR" in t_flag or "DEBIT" in t_flag or "WITHDRAW" in t_flag:
+                                    deb_val = a_amt
+                                elif "CR" in t_flag or "CREDIT" in t_flag or "DEPOSIT" in t_flag:
+                                    crd_val = a_amt
+                                else:
+                                    deb_val = a_amt
+
+                        bal_val, _ = _split_dr_cr_amount(cells[bal_idx]) if bal_idx < len(cells) else (None, None)
 
                         transactions.append(
                             {
@@ -273,12 +324,22 @@ class BankAndPayrollExtractor:
                                 "table_row": r_idx + 1,
                             }
                         )
+                    elif (
+                        not date_str
+                        and transactions
+                        and not any(k in " ".join(row_low) for k in ("opening balance", "closing balance", "total debits", "total credits", "page "))
+                    ):
+                        # Append wrapped multi-line narration continuation row (common in HDFC/SBI/ICICI PDFs)
+                        nar_idx = col_map.get("narration", 1)
+                        cont_nar = cells[nar_idx] if nar_idx < len(cells) else ""
+                        if cont_nar and not _DATE_TOKEN_RE.match(cont_nar):
+                            transactions[-1]["narration"] = f"{transactions[-1]['narration']} {cont_nar}".strip()
 
-        # Fallback regex for scanned/OCR bank statements if no grid tables detected
+        # Fallback regex for scanned/OCR or borderless bank statements if no grid tables detected
         if not transactions:
             for line in all_text.splitlines():
                 m = re.match(
-                    r"^\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})\s+(.+?)\s+([A-Z0-9\-]{4,24})\s+([0-9,]+\.?\d*)?\s*([0-9,]+\.?\d*)?\s+([0-9,]+\.?\d*)\s*$",
+                    r"^\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-](?:\d{2}|[A-Za-z]{3})[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})\s+(.+?)\s+([A-Z0-9\-]{4,24})\s+([0-9,]+\.?\d*)?\s*([0-9,]+\.?\d*)?\s+([0-9,]+\.?\d*)\s*$",
                     line,
                 )
                 if m:
@@ -302,6 +363,29 @@ class BankAndPayrollExtractor:
                             "balance": bal_v,
                         }
                     )
+                    continue
+                m_drcr = re.match(
+                    r"^\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-](?:\d{2}|[A-Za-z]{3})[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})\s+(.+?)\s+([0-9,]+\.\d{2})\s*\(?(DR|CR)\)?\s+([0-9,]+\.\d{2})(?:\s*\(?(?:DR|CR)\)?)?\s*$",
+                    line,
+                    re.IGNORECASE,
+                )
+                if m_drcr:
+                    dt_s, nar_s, amt_s, flag_s, bal_s = m_drcr.groups()
+                    amt_v = parse_inr_optional(amt_s)
+                    bal_v = parse_inr_optional(bal_s)
+                    is_dr = flag_s.upper() == "DR"
+                    tx_id_counter += 1
+                    transactions.append(
+                        {
+                            "row_number": tx_id_counter,
+                            "date": dt_s,
+                            "narration": nar_s.strip(),
+                            "reference": None,
+                            "debit": amt_v if is_dr else None,
+                            "credit": amt_v if not is_dr else None,
+                            "balance": bal_v,
+                        }
+                    )
 
         computed_credits = round(sum(float(t["credit"] or 0.0) for t in transactions), 2) if transactions else None
         computed_debits = round(sum(float(t["debit"] or 0.0) for t in transactions), 2) if transactions else None
@@ -319,7 +403,10 @@ class BankAndPayrollExtractor:
                 if (t.get("credit") or 0.0) > 0
                 and (
                     ("savings" in (t.get("narration") or "").lower() and "interest" in (t.get("narration") or "").lower())
-                    or "interest credit" in (t.get("narration") or "").lower()
+                    or any(
+                        tok in (t.get("narration") or "").lower()
+                        for tok in ("interest credit", "interest paid", "sb int", "int.pd", "int pd", "cr int", "int cr")
+                    )
                 )
             ),
             2,

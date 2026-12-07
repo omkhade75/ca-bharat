@@ -65,13 +65,17 @@ class Form16Parser(BaseDocParser):
             doc_type = cls_info["document_type"]
             is_form_16a = doc_type == "FORM_16A"
             is_form_16b = doc_type == "FORM_16B"
+            is_form_16c = doc_type == "FORM_16C"
+            is_form_16d = doc_type == "FORM_16D"
             has_part_a = doc_type in ("FORM_16_PART_A", "COMBINED_FORM_16")
             has_part_b = doc_type in ("FORM_16_PART_B", "COMBINED_FORM_16")
-            if not (is_form_16a or is_form_16b or has_part_a or has_part_b):
+            if not (is_form_16a or is_form_16b or is_form_16c or is_form_16d or has_part_a or has_part_b):
                 # Fallback structural classification if caller invoked Form16Parser directly
                 is_form_16b = bool(re.search(r"\bFORM\s*(?:NO\.?\s*)?16B\b|\b194[\-\s]?IA\b", all_text, re.IGNORECASE))
-                is_form_16a = not is_form_16b and bool(re.search(r"\bFORM\s*(?:NO\.?\s*)?16A\b", all_text, re.IGNORECASE))
-                if not is_form_16a and not is_form_16b:
+                is_form_16c = not is_form_16b and bool(re.search(r"\bFORM\s*(?:NO\.?\s*)?16C\b|\b194[\-\s]?IB\b", all_text, re.IGNORECASE))
+                is_form_16d = not is_form_16b and not is_form_16c and bool(re.search(r"\bFORM\s*(?:NO\.?\s*)?16D\b|\b194M\b", all_text, re.IGNORECASE))
+                is_form_16a = not (is_form_16b or is_form_16c or is_form_16d) and bool(re.search(r"\bFORM\s*(?:NO\.?\s*)?16A\b", all_text, re.IGNORECASE))
+                if not (is_form_16a or is_form_16b or is_form_16c or is_form_16d):
                     has_part_a = bool(re.search(r"PART\s*[-\s]?A\b|TAN\s*of\s*deductor|Quarterly\s*TDS", all_text, re.IGNORECASE))
                     has_part_b = bool(re.search(r"PART\s*[-\s]?B\b|17\(1\)|Income\s*chargeable\s*under\s*Salaries", all_text, re.IGNORECASE))
                     if not has_part_a and not has_part_b:
@@ -1020,7 +1024,35 @@ class Form16Parser(BaseDocParser):
                 "field_evidence": field_evidence,
             }
 
-            if is_form_16b:
+            if is_form_16c or is_form_16d:
+                sec_lbl = "194-IB" if is_form_16c else "194M"
+                cert_lbl = "FORM_16C" if is_form_16c else "FORM_16D"
+                ack_m = re.search(r"(?:Acknowledgement|Ack\.?)\s*(?:No\.?|Number)\s*[:\-]\s*([A-Z0-9]{6,20})", all_text, re.IGNORECASE)
+                amt_paid = extract_part_b_amount(
+                    field_key=f"{cert_lbl.lower()}.amount_paid",
+                    label=f"Gross Amount Paid ({sec_lbl})",
+                    table_row_patterns=[r"Amount\s*Paid", r"Rent\s*Paid", r"Contract\s*Consideration"],
+                    text_patterns=[rf"(?:Total\s*Amount\s*Paid/Credited|Amount\s*Paid|Total\s*Rent\s*Paid)\s*[:\-]?\s*{amt_grp}"],
+                    track_score=True,
+                )
+                tds_dep = total_tds or extract_part_b_amount(
+                    field_key=f"{cert_lbl.lower()}.tds_deposited",
+                    label=f"TDS Deposited ({sec_lbl})",
+                    table_row_patterns=[r"Tax\s*Deposited", r"TDS\s*Deducted"],
+                    text_patterns=[rf"(?:Total\s*Tax\s*Deposited|TDS\s*(?:Deducted|Deposited))\s*[:\-]?\s*{amt_grp}"],
+                    track_score=True,
+                )
+                extracted_payload["tds_classification"] = "NON_SALARY_RENT_194IB" if is_form_16c else "NON_SALARY_CONTRACT_194M"
+                extracted_payload[cert_lbl.lower()] = {
+                    "certificate_type": cert_lbl,
+                    "section": sec_lbl,
+                    "acknowledgement_no": ack_m.group(1) if ack_m else None,
+                    "deductor_pan": emp_pan,
+                    "deductee_pan": ee_pan,
+                    "amount_paid_credited": amt_paid,
+                    "tds_deposited": tds_dep,
+                }
+            elif is_form_16b:
                 ack_m = re.search(r"(?:Acknowledgement|Ack\.?)\s*(?:No\.?|Number)\s*[:\-]\s*([A-Z0-9]{6,20})", all_text, re.IGNORECASE)
                 buyer_m = re.search(r"PAN\s*of\s*(?:the\s*)?(?:Transferee\s*(?:\(Buyer\))?|Buyer)\s*[:\-]\s*([A-Z]{5}[0-9]{4}[A-Z]|DEMO-[0-9]{2})", all_text, re.IGNORECASE)
                 seller_m = re.search(r"PAN\s*of\s*(?:the\s*)?(?:Transferor\s*(?:\(Seller\))?|Seller)\s*[:\-]\s*([A-Z]{5}[0-9]{4}[A-Z]|DEMO-[0-9]{2})", all_text, re.IGNORECASE)
@@ -1148,11 +1180,19 @@ class Form16Parser(BaseDocParser):
                     }
 
             computed_evidence_score = round(sum(field_scores) / len(field_scores), 4) if field_scores else 0.0
-            doc_prefix = "f16b-" if is_form_16b else ("f16a-" if is_form_16a else "f16-")
+            doc_prefix = (
+                "f16b-" if is_form_16b
+                else ("f16c-" if is_form_16c
+                else ("f16d-" if is_form_16d
+                else ("f16a-" if is_form_16a else "f16-")))
+            )
 
             return ExtractionResult(
                 document_id=doc_prefix + (ee_pan or "UNKNOWN"),
-                document_type="OTHER_PROOF" if is_form_16a else ("PROPERTY_DOCUMENT" if is_form_16b else "FORM_16"),
+                document_type=(
+                    "OTHER_PROOF" if (is_form_16a or is_form_16d)
+                    else ("PROPERTY_DOCUMENT" if (is_form_16b or is_form_16c) else "FORM_16")
+                ),
                 file_name=file_name,
                 client_pan=ee_pan or "UNKNOWN",
                 assessment_year=ay,

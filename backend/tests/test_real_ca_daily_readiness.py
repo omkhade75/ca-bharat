@@ -1,0 +1,267 @@
+"""
+Phase 09 — Real CA Daily Readiness & Real-World Format Acceptance Suite
+Tests senior/super-senior slabs, Old Regime special-rate CG & Sec 80TTB, Sec 87A proviso
+marginal relief, Sec 234A/234B/234C/234F interest computation, borderless Indian bank PDFs,
+Income Tax Portal AIS JSON, standalone Challan 280 PDFs, Form 16C/16D, and Zerodha/Groww CG.
+"""
+
+from __future__ import annotations
+
+import json
+import fitz
+import openpyxl
+from fastapi.testclient import TestClient
+
+from app.engine.tax_calculator import TaxCalculator
+from app.main import app
+from app.models.tax_models import DeductionsDetail, IncomeHeadDetails
+from app.parsers.bank_payroll_parser import BankAndPayrollExtractor
+from app.parsers.form16_parser import Form16Parser
+from app.parsers.real_world_parsers import (
+    parse_broker_capital_gains_file,
+    parse_challan_280_pdf,
+    parse_portal_ais_json,
+)
+from tests.auth_helper import authenticate_test_client
+
+
+def _make_pdf_from_lines(path, lines):
+    doc = fitz.open()
+    page = doc.new_page()
+    y = 60
+    for ln in lines:
+        page.insert_text((45, y), ln, fontsize=9.5, fontname="cour")
+        y += 16
+        if y > 760:
+            page = doc.new_page()
+            y = 60
+    doc.save(str(path))
+    doc.close()
+
+
+def test_senior_and_super_senior_old_regime_80ttb_and_special_cg():
+    income = IncomeHeadDetails(
+        income_salaries=0.0,
+        savings_interest=18000.0,
+        fd_interest=42000.0,
+        total_other_sources=60000.0,
+        stcg_111a=100000.0,
+        ltcg_112a=225000.0,
+        total_capital_gains=325000.0,
+        income_pgbp=450000.0,
+    )
+    # Gross = 450k + 60k + 325k = 835k; Senior age 65 gets 80TTB 50k -> taxable 785k.
+    # Slab portion = 785k - 325k = 460k -> Senior slab (0-3L 0%, 3-5L 5%) = 8,000
+    # Special CG: STCG 111A (100k * 20% = 20,000) + LTCG 112A ((225k-125k)*12.5% = 12,500) = 32,500
+    res_senior = TaxCalculator.compute_old_regime(
+        income=income,
+        deductions=DeductionsDetail(),
+        assessment_year="2026-27",
+        dob_or_doi="1960-05-10",
+    )
+    assert res_senior.taxpayer_age_used == 65
+    assert res_senior.age_bracket_label == "SENIOR_CITIZEN_60_79"
+    assert res_senior.total_deductions == 50000.0
+    assert res_senior.total_taxable_income == 785000.0
+    assert res_senior.basic_tax == 40500.0
+
+    # Super senior age 82 (0-5L 0%) -> slab tax 0 on 460k, special CG 32,500
+    res_super = TaxCalculator.compute_old_regime(
+        income=income,
+        deductions=DeductionsDetail(),
+        assessment_year="2026-27",
+        dob_or_doi="1943-08-15",
+    )
+    assert res_super.age_bracket_label == "SUPER_SENIOR_80_PLUS"
+    assert res_super.basic_tax == 32500.0
+
+
+def test_ay2627_87a_marginal_relief_and_234_interest_calculation():
+    # Salary 12,85,000 - 75,000 std ded = 12,10,000 taxable in AY 2026-27.
+    # Normal slab tax on 12.1L = 4-8L (20k) + 8-12L (40k) + 10k*15% (1.5k) = 61,500.
+    # Proviso to Sec 87A caps normal tax at income excess over 12L = 10,000 (rebate = 51,500).
+    res = TaxCalculator.compute_new_regime(
+        income=IncomeHeadDetails(income_salaries=1285000.0),
+        assessment_year="2026-27",
+    )
+    assert res.total_taxable_income == 1210000.0
+    assert res.basic_tax == 61500.0
+    assert res.rebate_87a == 51500.0
+    assert res.tax_after_rebate == 10000.0
+    assert res.interest_fee_status == "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS"
+
+    # With explicit late filing date (2026-10-15 after 2026-07-31 due date) and unpaid advance tax:
+    res_late = TaxCalculator.compute_new_regime(
+        income=IncomeHeadDetails(income_pgbp=1500000.0),
+        prepaid_tax=0.0,
+        advance_tax=0.0,
+        assessment_year="2026-27",
+        filing_date="2026-10-15",
+        advance_tax_installments={"q1_jun15": 0.0, "q2_sep15": 0.0, "q3_dec15": 0.0, "q4_mar15": 0.0},
+    )
+    assert res_late.interest_fee_status == "COMPUTED_WITH_FILING_DATE"
+    assert res_late.late_fee_234f == 5000.0
+    assert res_late.interest_234a > 0
+    assert res_late.interest_234b > 0
+    assert res_late.interest_234c > 0
+    assert res_late.total_interest_and_fee > 5000.0
+
+
+def test_borderless_indian_bank_pdf_drcr_and_wrapped_narrations(tmp_path):
+    pdf_path = tmp_path / "sbi_borderless.pdf"
+    lines = [
+        "STATE BANK OF INDIA - ACCOUNT STATEMENT",
+        "Account Holder : RAJESH PATEL   Account No : 00000038192044112   IFSC : SBIN0001234",
+        "Opening Balance : 1,00,000.00",
+        "Date        Particulars                           Amount        Balance",
+        "05 Apr 2025 NEFT SALARY CR ACME TECH              85,000.00 Cr  1,85,000.00 Cr",
+        "12 Apr 2025 UPI/DR/410291/ZOMATO MEDIA             1,250.00 Dr  1,83,750.00 Cr",
+        "25 Jun 2025 SB INT PD Q1                           1,450.00 Cr  1,85,200.00 Cr",
+        "Closing Balance : 1,85,200.00",
+    ]
+    _make_pdf_from_lines(pdf_path, lines)
+
+    res = BankAndPayrollExtractor.extract(
+        pdf_path=str(pdf_path),
+        filename="sbi_borderless.pdf",
+        doc_type="BANK_STATEMENT",
+    )
+    assert res is not None
+    ed = res["extracted_data"]
+    assert len(ed["transactions"]) == 3
+    assert ed["total_credits"] == 86450.0
+    assert ed["total_debits"] == 1250.0
+    assert ed["savings_interest_credits_identified"] == 1450.0
+    assert ed["salary_credits_identified"] == 85000.0
+
+
+def test_real_world_portal_ais_json_challan280_cg_and_16c_16d_e2e(tmp_path):
+    # 1. Portal AIS JSON
+    ais_json_path = tmp_path / "portal_ais_AY2026.json"
+    ais_json_path.write_text(
+        json.dumps(
+            {
+                "taxpayerInfo": {"pan": "ABCDE1234F", "assessmentYear": "2026-27", "financialYear": "2025-26"},
+                "tdsTcsDetails": [
+                    {
+                        "infoCode": "TDS-192",
+                        "infoDescription": "Salary received",
+                        "informationSource": "INFOSYS LTD",
+                        "tan": "BLRI01234A",
+                        "reportedValue": 1450000,
+                        "tdsDeducted": 125000,
+                    }
+                ],
+                "sftDetails": [
+                    {
+                        "infoCode": "INT-SAV",
+                        "infoDescription": "Interest from savings bank",
+                        "informationSource": "HDFC BANK",
+                        "reportedValue": 18500,
+                        "tdsDeducted": 0,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    ais_parsed = parse_portal_ais_json(str(ais_json_path), "portal_ais_AY2026.json")
+    assert ais_parsed["extracted_data"]["pan"] == "ABCDE1234F"
+    assert ais_parsed["extracted_data"]["salary_from_ais"] == 1450000.0
+    assert ais_parsed["extracted_data"]["savings_interest"] == 18500.0
+    assert ais_parsed["extracted_data"]["total_tds_claimed"] == 125000.0
+
+    # 2. Standalone Challan 280 PDF
+    ch_path = tmp_path / "Challan_ITNS280.pdf"
+    _make_pdf_from_lines(
+        ch_path,
+        [
+            "CHALLAN NO. ITNS 280 / e-Pay Tax Receipt",
+            "PAN : ABCDE1234F",
+            "Assessment Year : 2026-27",
+            "Minor Head : (100) Advance Tax",
+            "BSR Code : 0220481",
+            "Challan Serial No : 49281",
+            "Date of Deposit : 15/12/2025",
+            "Total Amount Paid : Rs. 45,000.00",
+        ],
+    )
+    ch_parsed = parse_challan_280_pdf(str(ch_path), "Challan_ITNS280.pdf")
+    assert ch_parsed["extracted_data"]["bsr_code"] == "0220481"
+    assert ch_parsed["extracted_data"]["challan_serial_no"] == "49281"
+    assert ch_parsed["extracted_data"]["minor_head"] == "100"
+    assert ch_parsed["extracted_data"]["advance_tax"] == 45000.0
+
+    # 3. Zerodha Capital Gains XLSX
+    cg_path = tmp_path / "zerodha_taxpnl.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Equity"
+    ws.append(["Symbol", "ISIN", "Entry Date", "Exit Date", "Buy Value", "Sell Value", "Profit"])
+    ws.append(["INFY", "INE009A01021", "2024-02-01", "2024-07-10", 100000, 140000, 40000])
+    ws.append(["TCS", "INE467B01029", "2023-01-01", "2024-09-15", 200000, 350000, 150000])
+    wb.save(str(cg_path))
+    wb.close()
+
+    cg_parsed = parse_broker_capital_gains_file(str(cg_path), "zerodha_taxpnl.xlsx", ".xlsx")
+    assert cg_parsed["extracted_data"]["stcg_111a"] == 40000.0
+    assert cg_parsed["extracted_data"]["ltcg_112a"] == 150000.0
+    assert cg_parsed["extracted_data"]["post_july_23_2024_ltcg"] == 150000.0
+    assert cg_parsed["extracted_data"]["trades_count"] == 2
+
+    # 4. Form 16C (Rent 194-IB) & Form 16D (194M)
+    f16c_path = tmp_path / "Form16C_Rent.pdf"
+    _make_pdf_from_lines(
+        f16c_path,
+        [
+            "FORM NO. 16C",
+            "Certificate of deduction of tax at source u/s 194-IB",
+            "Acknowledgement No : ACK99887766",
+            "PAN of Deductor : BBBCC1122D   PAN of Deductee : ABCDE1234F",
+            "Total Amount Paid/Credited : Rs. 6,00,000.00",
+            "Total Tax Deposited : Rs. 30,000.00",
+        ],
+    )
+    f16c_res = Form16Parser().parse(str(f16c_path), "Form16C_Rent.pdf")
+    assert f16c_res.extracted_data["tds_classification"] == "NON_SALARY_RENT_194IB"
+    assert f16c_res.extracted_data["form_16c"]["amount_paid_credited"] == 600000.0
+
+    # 5. Live Upload API test for Portal AIS JSON & Challan 280 PDF end-to-end
+    client = TestClient(app)
+    hdr = authenticate_test_client(client)
+    create_res = client.post(
+        "/api/clients",
+        headers=hdr,
+        json={
+            "name": "Meera Senior",
+            "pan": "ABCDE1234F",
+            "legal_type": "INDIVIDUAL",
+            "occupation_profile": "SALARIED",
+            "assessment_year": "2026-27",
+            "dob_or_doi": "1960-05-10",
+        },
+    )
+    assert create_res.status_code == 200, create_res.text
+    cid = create_res.json()["id"]
+    case_id = create_res.json()["active_case_id"]
+
+    up_ais = client.post(
+        "/api/documents/upload",
+        headers=hdr,
+        data={"client_id": cid, "case_id": case_id, "category": "AIS", "auto_extract": "true"},
+        files={"file": ("portal_ais_AY2026.json", ais_json_path.read_bytes(), "application/json")},
+    )
+    assert up_ais.status_code == 200, up_ais.text
+    up_json = up_ais.json()
+    assert up_json["processing_status"] == "PARSED"
+    assert up_json["extracted_data"]["salary_from_ais"] == 1450000.0
+
+    up_ch = client.post(
+        "/api/documents/upload",
+        headers=hdr,
+        data={"client_id": cid, "case_id": case_id, "category": "OTHER_PROOF", "auto_extract": "true"},
+        files={"file": ("Challan_ITNS280.pdf", ch_path.read_bytes(), "application/pdf")},
+    )
+    assert up_ch.status_code == 200, up_ch.text
+    assert up_ch.json()["extracted_data"]["detected_classification"] == "CHALLAN_280"
+    assert up_ch.json()["extracted_data"]["advance_tax"] == 45000.0

@@ -85,7 +85,7 @@ def inspect_file_integrity_and_mime(
     elif ext_low == ".json":
         actual_mime = "application/json"
         try:
-            json.loads(content.decode("utf-8"))
+            json.loads(content.decode("utf-8-sig"))
         except Exception:
             is_corrupt = True
             warnings.append(f"JSON file '{filename}' is malformed and could not be parsed.")

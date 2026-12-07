@@ -57,6 +57,19 @@ _OLD_REGIME_SLABS = [
     {"min": 1000000, "max": float("inf"), "rate": 0.30},
 ]
 
+_OLD_REGIME_SLABS_SENIOR = [
+    {"min": 0, "max": 300000, "rate": 0.0},
+    {"min": 300000, "max": 500000, "rate": 0.05},
+    {"min": 500000, "max": 1000000, "rate": 0.20},
+    {"min": 1000000, "max": float("inf"), "rate": 0.30},
+]
+
+_OLD_REGIME_SLABS_SUPER_SENIOR = [
+    {"min": 0, "max": 500000, "rate": 0.0},
+    {"min": 500000, "max": 1000000, "rate": 0.20},
+    {"min": 1000000, "max": float("inf"), "rate": 0.30},
+]
+
 STATUTORY_VERSIONS: Dict[str, StatutoryVersionRuleSet] = {
     "2024-25": StatutoryVersionRuleSet(
         statutory_version_id="1961_AY2024_25",
@@ -252,3 +265,38 @@ def list_supported_statutory_versions() -> List[Dict[str, Any]]:
         }
         for v in STATUTORY_VERSIONS.values()
     ]
+
+
+def resolve_taxpayer_age(dob_or_doi: Optional[str], assessment_year: str) -> Optional[int]:
+    """Resolves taxpayer age in completed years at end of FY for senior/super-senior Old Regime slab routing."""
+    if not dob_or_doi:
+        return None
+    from datetime import date
+
+    raw = str(dob_or_doi).strip()
+    dob_dt: Optional[date] = None
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d %b %Y", "%d-%b-%Y"):
+        try:
+            from datetime import datetime
+            dob_dt = datetime.strptime(raw[:11].strip(), fmt).date()
+            break
+        except ValueError:
+            continue
+    if dob_dt is None:
+        return None
+
+    norm_ay = normalize_assessment_year(assessment_year)
+    m = re.match(r"^(?:TY\s+)?(20\d{2})", norm_ay)
+    fy_end_year = int(m.group(1)) if m else 2026
+    # Seniority threshold under Income-tax Act counts age attained on or before March 31 of the PY (or April 1 CBDT Circular 28/2016)
+    ref_date = date(fy_end_year, 4, 1)
+    age = ref_date.year - dob_dt.year - ((ref_date.month, ref_date.day) < (dob_dt.month, dob_dt.day))
+    return age if 0 <= age <= 125 else None
+
+
+def get_old_regime_slabs_for_age(age: Optional[int]) -> tuple[List[Dict[str, Any]], str]:
+    if age is not None and age >= 80:
+        return _OLD_REGIME_SLABS_SUPER_SENIOR, "SUPER_SENIOR_80_PLUS"
+    if age is not None and age >= 60:
+        return _OLD_REGIME_SLABS_SENIOR, "SENIOR_CITIZEN_60_79"
+    return _OLD_REGIME_SLABS, "GENERAL_BELOW_60"

@@ -21,6 +21,9 @@ CANONICAL_TYPE_TO_CATEGORY: Dict[str, str] = {
     "COMBINED_FORM_16": "FORM_16",
     "FORM_16A": "OTHER_PROOF",  # Non-salary TDS certificate; NEVER classified as salary TDS
     "FORM_16B": "PROPERTY_DOCUMENT",
+    "FORM_16C": "PROPERTY_DOCUMENT",
+    "FORM_16D": "OTHER_PROOF",
+    "CHALLAN_280": "OTHER_PROOF",
     "FORM_26AS": "FORM_26AS",
     "AIS": "AIS",
     "TIS": "TIS",
@@ -195,7 +198,7 @@ def classify_document_content(
             "alternative_candidates": [],
         }
 
-    # 3. Form 16B (Property sale 194-IA)
+    # 3. Form 16B (Property 194-IA), Form 16C (Rent 194-IB), Form 16D (Contractor/Prof 194M)
     if re.search(r"\bform\s*(?:no\.?\s*)?16b\b", h_low) or (
         re.search(r"\bform\s*(?:no\.?\s*)?16b\b", b_low) and ("194-ia" in b_low or "194ia" in b_low)
     ):
@@ -205,6 +208,56 @@ def classify_document_content(
             "category": "PROPERTY_DOCUMENT",
             "subtype": "FORM_16B",
             "confidence": 0.97,
+            "signals": signals,
+            "classification_source": "AUTO_CONTENT",
+            "uncertain": False,
+            "alternative_candidates": [],
+        }
+
+    if re.search(r"\bform\s*(?:no\.?\s*)?16c\b", h_low) or (
+        re.search(r"\bform\s*(?:no\.?\s*)?16c\b", b_low) and ("194-ib" in b_low or "194ib" in b_low)
+    ):
+        signals.append("Matched Form 16C / Sec 194-IB rent TDS markers")
+        return {
+            "document_type": "FORM_16C",
+            "category": "PROPERTY_DOCUMENT",
+            "subtype": "FORM_16C",
+            "confidence": 0.96,
+            "signals": signals,
+            "classification_source": "AUTO_CONTENT",
+            "uncertain": False,
+            "alternative_candidates": [],
+        }
+
+    if re.search(r"\bform\s*(?:no\.?\s*)?16d\b", h_low) or (
+        re.search(r"\bform\s*(?:no\.?\s*)?16d\b", b_low) and ("194m" in b_low or "194-m" in b_low)
+    ):
+        signals.append("Matched Form 16D / Sec 194M TDS markers")
+        return {
+            "document_type": "FORM_16D",
+            "category": "OTHER_PROOF",
+            "subtype": "FORM_16D",
+            "confidence": 0.96,
+            "signals": signals,
+            "classification_source": "AUTO_CONTENT",
+            "uncertain": False,
+            "alternative_candidates": [],
+        }
+
+    # 3b. Standalone Tax Payment Challan 280 / e-Pay Tax (ITNS 280)
+    if (
+        "itns 280" in h_low
+        or "challan no. 280" in h_low
+        or "challan no 280" in h_low
+        or ("e-pay tax" in b_low and "bsr code" in b_low and ("challan" in b_low or "0021" in b_low))
+        or ("bsr code" in b_low and "challan serial" in b_low and ("minor head" in b_low or "self assessment" in b_low or "advance tax" in b_low))
+    ):
+        signals.append("Matched Challan 280 / ITNS 280 e-Pay Tax receipt markers")
+        return {
+            "document_type": "CHALLAN_280",
+            "category": "OTHER_PROOF",
+            "subtype": "CHALLAN_280",
+            "confidence": 0.96,
             "signals": signals,
             "classification_source": "AUTO_CONTENT",
             "uncertain": False,

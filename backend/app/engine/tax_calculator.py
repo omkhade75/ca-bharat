@@ -5,15 +5,18 @@ Handles AY 2025-26 & AY 2024-25, Section 115BAC, Surcharge, Rebate 87A, Section 
 Zero-LLM Mathematical Engine
 """
 
+from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_UP
 import math
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from ..config import settings
 from ..registry.statutory_versions import (
     UnsupportedStatutoryPeriodError,
     assert_statutory_period_supported,
+    get_old_regime_slabs_for_age,
     get_statutory_version,
     normalize_assessment_year,
+    resolve_taxpayer_age,
 )
 from ..models.tax_models import (
     IncomeHeadDetails,
@@ -108,6 +111,125 @@ class TaxCalculator:
         tax, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(income, slabs)
         return tax
 
+    @staticmethod
+    def _compute_special_cg_tax(income: IncomeHeadDetails, norm_ay: str) -> Tuple[float, float]:
+        """Separates special-rate Capital Gains (Sec 111A/112A/112) and computes tax deterministically by AY."""
+        special_cg_total = round(income.stcg_111a + income.ltcg_112a + income.ltcg_112, 2)
+        stcg_111a_rate = 0.20 if norm_ay in ("2025-26", "2026-27") else 0.15
+        ltcg_112a_exempt = 125000.0 if norm_ay in ("2025-26", "2026-27") else 100000.0
+        ltcg_112a_taxable = max(0.0, income.ltcg_112a - ltcg_112a_exempt)
+        ltcg_112a_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
+        ltcg_112_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.20
+        special_rate_cg_tax = round(
+            income.stcg_111a * stcg_111a_rate
+            + ltcg_112a_taxable * ltcg_112a_rate
+            + income.ltcg_112 * ltcg_112_rate,
+            2,
+        )
+        return special_cg_total, special_rate_cg_tax
+
+    @staticmethod
+    def compute_interest_and_late_fee(
+        *,
+        assessment_year: str,
+        total_tax_liability: float,
+        tds_tcs_credit: float,
+        advance_tax_paid: float,
+        taxable_income: float,
+        filing_date: Optional[str] = None,
+        due_date: Optional[str] = None,
+        advance_tax_installments: Optional[Dict[str, float]] = None,
+        self_assessment_tax_paid: float = 0.0,
+    ) -> Dict[str, Any]:
+        """
+        Deterministically computes Sec 234A/234B/234C interest and Sec 234F late fee when filing_date
+        is supplied; returns zero with UNRESOLVED status when filing date is unknown.
+        """
+        if not filing_date:
+            return {
+                "resolved": False,
+                "interest_fee_status": "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+                "interest_234a": 0.0,
+                "interest_234b": 0.0,
+                "interest_234c": 0.0,
+                "late_fee_234f": 0.0,
+                "total_interest_and_fee": 0.0,
+            }
+
+        def _parse_dt(val: str) -> Optional[date]:
+            for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
+                try:
+                    return datetime.strptime(str(val).strip()[:10], fmt).date()
+                except ValueError:
+                    continue
+            return None
+
+        norm_ay = normalize_assessment_year(assessment_year)
+        ay_start_yr = int(norm_ay[:4]) if norm_ay[:4].isdigit() else 2026
+        default_due = date(ay_start_yr, 7, 31)
+        f_dt = _parse_dt(filing_date) or default_due
+        d_dt = _parse_dt(due_date) if due_date else default_due
+
+        assessed_tax = max(0.0, round(total_tax_liability - tds_tcs_credit))
+        assessed_hundreds = math.floor(assessed_tax / 100.0) * 100.0
+        unpaid_at_due = max(0.0, assessed_tax - advance_tax_paid)
+        unpaid_hundreds = math.floor(unpaid_at_due / 100.0) * 100.0
+
+        # Sec 234F late fee (Rs 5,000 if Total Income > Rs 5L, Rs 1,000 otherwise, Rs 0 if timely)
+        fee_234f = 0.0
+        if f_dt > d_dt:
+            fee_234f = 5000.0 if taxable_income > 500000.0 else 1000.0
+
+        # Sec 234A: 1% per month or part of month after due date
+        int_234a = 0.0
+        if f_dt > d_dt and unpaid_hundreds > 0:
+            months_late = (f_dt.year - d_dt.year) * 12 + (f_dt.month - d_dt.month) + (1 if f_dt.day > d_dt.day else 0)
+            months_late = max(1, months_late)
+            int_234a = round(unpaid_hundreds * 0.01 * months_late, 0)
+
+        # Sec 234B: applies when assessed tax >= 10,000 and advance tax < 90% of assessed tax
+        int_234b = 0.0
+        fy_end_next_apr = date(ay_start_yr, 4, 1)
+        if assessed_tax >= 10000.0 and advance_tax_paid < (0.90 * assessed_tax) and f_dt >= fy_end_next_apr:
+            months_234b = (f_dt.year - fy_end_next_apr.year) * 12 + (f_dt.month - fy_end_next_apr.month) + 1
+            months_234b = max(1, months_234b)
+            shortfall_b = max(0.0, math.floor((assessed_tax - advance_tax_paid) / 100.0) * 100.0)
+            int_234b = round(shortfall_b * 0.01 * months_234b, 0)
+
+        # Sec 234C: quarterly deferment when advance tax instalments are supplied & assessed tax >= 10,000
+        int_234c = 0.0
+        if assessed_tax >= 10000.0 and advance_tax_installments:
+            q1 = float(advance_tax_installments.get("q1_jun15") or 0.0)
+            q2 = q1 + float(advance_tax_installments.get("q2_sep15") or 0.0)
+            q3 = q2 + float(advance_tax_installments.get("q3_dec15") or 0.0)
+            q4 = q3 + float(advance_tax_installments.get("q4_mar15") or 0.0)
+            if q1 < 0.12 * assessed_tax:
+                sf1 = math.floor(max(0.0, 0.15 * assessed_tax - q1) / 100.0) * 100.0
+                int_234c += sf1 * 0.01 * 3
+            if q2 < 0.36 * assessed_tax:
+                sf2 = math.floor(max(0.0, 0.45 * assessed_tax - q2) / 100.0) * 100.0
+                int_234c += sf2 * 0.01 * 3
+            if q3 < 0.75 * assessed_tax:
+                sf3 = math.floor(max(0.0, 0.75 * assessed_tax - q3) / 100.0) * 100.0
+                int_234c += sf3 * 0.01 * 3
+            if q4 < 1.00 * assessed_tax:
+                sf4 = math.floor(max(0.0, assessed_tax - q4) / 100.0) * 100.0
+                int_234c += sf4 * 0.01 * 1
+            int_234c = round(int_234c, 0)
+
+        tot_if = round(int_234a + int_234b + int_234c + fee_234f, 0)
+        return {
+            "resolved": True,
+            "interest_fee_status": "COMPUTED_WITH_FILING_DATE",
+            "interest_234a": float(int_234a),
+            "interest_234b": float(int_234b),
+            "interest_234c": float(int_234c),
+            "late_fee_234f": float(fee_234f),
+            "total_interest_and_fee": float(tot_if),
+            "assessed_tax_for_234": assessed_hundreds,
+            "self_assessment_tax_paid": float(self_assessment_tax_paid),
+        }
+
     @classmethod
     def compute_new_regime(
         cls,
@@ -115,8 +237,12 @@ class TaxCalculator:
         prepaid_tax: float = 0.0,
         advance_tax: float = 0.0,
         assessment_year: str = "2025-26",
+        filing_date: Optional[str] = None,
+        due_date: Optional[str] = None,
+        advance_tax_installments: Optional[Dict[str, float]] = None,
+        self_assessment_tax: float = 0.0,
     ) -> TaxComputationResult:
-        """Computes tax under Section 115BAC New Tax Regime (Finance Act 2024)."""
+        """Computes tax under Section 115BAC New Tax Regime (AY 2024-25 / 2025-26 / 2026-27)."""
         gross_income = (
             income.income_salaries
             + income.income_house_property
@@ -140,18 +266,8 @@ class TaxCalculator:
         taxable_income = round(taxable_income / 10.0) * 10
 
         # Separate normal slab-rate taxable income from special-rate capital gains (Sec 111A / 112A / 112)
-        special_cg_total = round(income.stcg_111a + income.ltcg_112a + income.ltcg_112, 2)
+        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
         slab_taxable_income = max(0.0, taxable_income - special_cg_total)
-        stcg_111a_rate = 0.20 if norm_ay in ("2025-26", "2026-27") else 0.15
-        ltcg_112a_taxable = max(0.0, income.ltcg_112a - 125000.0) if norm_ay in ("2025-26", "2026-27") else max(0.0, income.ltcg_112a - 100000.0)
-        ltcg_112a_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
-        ltcg_112_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.20
-        special_rate_cg_tax = round(
-            income.stcg_111a * stcg_111a_rate
-            + ltcg_112a_taxable * ltcg_112a_rate
-            + income.ltcg_112 * ltcg_112_rate,
-            2,
-        )
 
         # Compute basic slab tax using AY-versioned slabs
         slabs = law.new_regime_slabs
@@ -160,15 +276,16 @@ class TaxCalculator:
         )
         basic_tax = round(slab_tax + special_rate_cg_tax, 2)
 
-        # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded)
+        # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded),
+        # with statutory marginal relief under proviso to Section 87A(1A).
         rebate_87a = 0.0
         threshold = law.rebate_87a_new_threshold
         if taxable_income <= threshold:
             rebate_87a = min(slab_tax, law.rebate_87a_new_max)
         else:
             diff = taxable_income - threshold
-            if slab_tax > diff and diff < law.rebate_87a_new_max * 2.5:
-                rebate_87a = max(0.0, slab_tax - diff)
+            if slab_tax > diff:
+                rebate_87a = round(max(0.0, slab_tax - diff), 2)
 
         tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
 
@@ -188,9 +305,21 @@ class TaxCalculator:
         total_liability = round(tax_before_rounding)
         rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
 
+        fee_res = cls.compute_interest_and_late_fee(
+            assessment_year=assessment_year,
+            total_tax_liability=float(total_liability),
+            tds_tcs_credit=prepaid_tax,
+            advance_tax_paid=advance_tax,
+            taxable_income=taxable_income,
+            filing_date=filing_date,
+            due_date=due_date,
+            advance_tax_installments=advance_tax_installments,
+            self_assessment_tax_paid=self_assessment_tax,
+        )
+
         # Net Tax / Refund (Round to nearest 10 as per Section 288B)
-        total_prepaid = round(prepaid_tax + advance_tax, 2)
-        net_balance = total_liability - total_prepaid
+        total_prepaid = round(prepaid_tax + advance_tax + self_assessment_tax, 2)
+        net_balance = total_liability + fee_res["total_interest_and_fee"] - total_prepaid
         net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
@@ -198,9 +327,14 @@ class TaxCalculator:
         tax_due = net_rounded if not is_refund else 0.0
         eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
         interest_note = (
-            f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
-            f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
-            "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+            f"Tax ₹{rounded_base_liability:,.0f} + Sec 234A/B/C/F ₹{fee_res['total_interest_and_fee']:,.0f} "
+            f"less prepaid tax ₹{total_prepaid:,.0f} yields net {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}."
+            if fee_res["resolved"]
+            else (
+                f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
+                f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
+                "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+            )
         )
 
         return TaxComputationResult(
@@ -217,7 +351,7 @@ class TaxCalculator:
             total_tax_liability=float(total_liability),
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
-            self_assessment_tax_paid=0.0,
+            self_assessment_tax_paid=float(self_assessment_tax),
             total_prepaid_tax=total_prepaid,
             net_tax_payable_or_refund=float(net_rounded),
             effective_tax_rate=eff_rate,
@@ -226,10 +360,15 @@ class TaxCalculator:
             tax_due_amount=float(tax_due),
             tax_before_rounding=float(tax_before_rounding),
             rounded_base_tax_liability=float(rounded_base_liability),
-            base_tax_payable_before_interest_fees=float(tax_due),
+            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, total_liability - total_prepaid))),
             statutory_version_id=law.statutory_version_id,
             slab_trace=slab_trace,
-            interest_fee_status="UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+            interest_234a=fee_res["interest_234a"],
+            interest_234b=fee_res["interest_234b"],
+            interest_234c=fee_res["interest_234c"],
+            late_fee_234f=fee_res["late_fee_234f"],
+            total_interest_and_fee=fee_res["total_interest_and_fee"],
+            interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
 
@@ -241,9 +380,19 @@ class TaxCalculator:
         prepaid_tax: float = 0.0,
         advance_tax: float = 0.0,
         assessment_year: str = "2025-26",
+        dob_or_doi: Optional[str] = None,
+        taxpayer_age: Optional[int] = None,
+        filing_date: Optional[str] = None,
+        due_date: Optional[str] = None,
+        advance_tax_installments: Optional[Dict[str, float]] = None,
+        self_assessment_tax: float = 0.0,
     ) -> TaxComputationResult:
-        """Computes tax under Old Tax Regime with Chapter VI-A deductions."""
+        """Computes tax under Old Tax Regime with age-based slabs, Chapter VI-A (incl. 80TTB), and special CG rates."""
         law = assert_statutory_period_supported(assessment_year)
+        norm_ay = law.assessment_year
+        resolved_age = taxpayer_age if taxpayer_age is not None else resolve_taxpayer_age(dob_or_doi, norm_ay)
+        slabs, age_bracket = get_old_regime_slabs_for_age(resolved_age)
+
         gross_income = (
             income.income_salaries
             + income.income_house_property
@@ -255,28 +404,36 @@ class TaxCalculator:
         # Standard deduction (₹50,000 for salaried in Old Regime)
         std_ded = min(income.income_salaries, law.old_regime_standard_deduction) if income.income_salaries > 0 else 0.0
 
-        # Chapter VI-A allowable limits
+        # Chapter VI-A allowable limits (80TTB ₹50k for seniors >= 60 on savings+FD; 80TTA ₹10k otherwise)
         c_80c = min(deductions.sec_80c, settings.MAX_80C_LIMIT)
         c_80ccd = min(deductions.sec_80ccd_1b_nps, settings.MAX_80CCD_1B_NPS_LIMIT)
         c_80d = min(deductions.sec_80d_health, settings.MAX_80D_SELF_LIMIT + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
-        c_80tta = min(income.savings_interest, settings.MAX_80TTA_SAVINGS_LIMIT)
+        if resolved_age is not None and resolved_age >= 60:
+            senior_int_base = max(income.savings_interest + income.fd_interest, deductions.sec_80tta_ttb_interest)
+            c_80tta_ttb = min(senior_int_base, settings.MAX_80TTB_SENIOR_INTEREST_LIMIT)
+        else:
+            c_80tta_ttb = min(income.savings_interest, settings.MAX_80TTA_SAVINGS_LIMIT)
 
-        total_via = c_80c + c_80ccd + c_80d + c_80tta + deductions.sec_80e_education_loan + deductions.sec_80g_donations
+        total_via = c_80c + c_80ccd + c_80d + c_80tta_ttb + deductions.sec_80e_education_loan + deductions.sec_80g_donations
         total_deductions = std_ded + deductions.professional_tax + total_via
 
         taxable_income = max(0.0, gross_income - total_deductions)
         taxable_income = round(taxable_income / 10.0) * 10
 
-        # Slabs
-        slabs = law.old_regime_slabs
-        basic_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(taxable_income, slabs)
+        # Separate special-rate Capital Gains (111A / 112A / 112) from slab income
+        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
+        slab_taxable_income = max(0.0, taxable_income - special_cg_total)
+        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(
+            slab_taxable_income if special_cg_total > 0 else taxable_income, slabs
+        )
+        basic_tax = round(slab_tax + special_rate_cg_tax, 2)
 
-        # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500)
+        # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500; special-rate 112A excluded)
         rebate_87a = 0.0
         if taxable_income <= law.rebate_87a_old_threshold:
-            rebate_87a = min(basic_tax, law.rebate_87a_old_max)
+            rebate_87a = min(slab_tax, law.rebate_87a_old_max)
 
-        tax_after_rebate = max(0.0, basic_tax - rebate_87a)
+        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
 
         # Surcharge with Marginal Relief (Up to 37% in Old Regime for >5 Cr)
         surcharge = cls._calculate_surcharge_with_marginal_relief(
@@ -284,6 +441,8 @@ class TaxCalculator:
             tax_after_rebate=tax_after_rebate,
             slabs=slabs,
             surcharge_slabs=settings.SURCHARGE_SLABS_OLD_REGIME,
+            special_cg_tax=special_rate_cg_tax,
+            slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
         )
 
         cess = round((tax_after_rebate + surcharge) * law.cess_rate, 2)
@@ -291,8 +450,20 @@ class TaxCalculator:
         total_liability = round(tax_before_rounding)
         rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
 
-        total_prepaid = round(prepaid_tax + advance_tax, 2)
-        net_balance = total_liability - total_prepaid
+        fee_res = cls.compute_interest_and_late_fee(
+            assessment_year=assessment_year,
+            total_tax_liability=float(total_liability),
+            tds_tcs_credit=prepaid_tax,
+            advance_tax_paid=advance_tax,
+            taxable_income=taxable_income,
+            filing_date=filing_date,
+            due_date=due_date,
+            advance_tax_installments=advance_tax_installments,
+            self_assessment_tax_paid=self_assessment_tax,
+        )
+
+        total_prepaid = round(prepaid_tax + advance_tax + self_assessment_tax, 2)
+        net_balance = total_liability + fee_res["total_interest_and_fee"] - total_prepaid
         net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
@@ -300,9 +471,14 @@ class TaxCalculator:
         tax_due = net_rounded if not is_refund else 0.0
         eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
         interest_note = (
-            f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
-            f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
-            "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+            f"Tax ₹{rounded_base_liability:,.0f} + Sec 234A/B/C/F ₹{fee_res['total_interest_and_fee']:,.0f} "
+            f"less prepaid tax ₹{total_prepaid:,.0f} yields net {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}."
+            if fee_res["resolved"]
+            else (
+                f"Base tax liability (Sec 288B rounded: ₹{rounded_base_liability:,.0f}; exact before rounding: ₹{tax_before_rounding:,.2f}) "
+                f"less prepaid TDS/TCS ₹{total_prepaid:,.0f} yields remaining base tax {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}. "
+                "Sections 234A/234B/234C interest, Section 234F late fee, filing date, and additional self-assessment challans are UNRESOLVED and NOT treated as final portal payable balance."
+            )
         )
 
         return TaxComputationResult(
@@ -319,7 +495,7 @@ class TaxCalculator:
             total_tax_liability=float(total_liability),
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
-            self_assessment_tax_paid=0.0,
+            self_assessment_tax_paid=float(self_assessment_tax),
             total_prepaid_tax=total_prepaid,
             net_tax_payable_or_refund=float(net_rounded),
             effective_tax_rate=eff_rate,
@@ -328,10 +504,17 @@ class TaxCalculator:
             tax_due_amount=float(tax_due),
             tax_before_rounding=float(tax_before_rounding),
             rounded_base_tax_liability=float(rounded_base_liability),
-            base_tax_payable_before_interest_fees=float(tax_due),
+            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, total_liability - total_prepaid))),
             statutory_version_id=law.statutory_version_id,
+            taxpayer_age_used=resolved_age,
+            age_bracket_label=age_bracket,
             slab_trace=slab_trace,
-            interest_fee_status="UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS",
+            interest_234a=fee_res["interest_234a"],
+            interest_234b=fee_res["interest_234b"],
+            interest_234c=fee_res["interest_234c"],
+            late_fee_234f=fee_res["late_fee_234f"],
+            total_interest_and_fee=fee_res["total_interest_and_fee"],
+            interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
 
@@ -345,6 +528,12 @@ class TaxCalculator:
         prepaid_tax: float = 0.0,
         advance_tax: float = 0.0,
         assessment_year: str = "2025-26",
+        dob_or_doi: Optional[str] = None,
+        taxpayer_age: Optional[int] = None,
+        filing_date: Optional[str] = None,
+        due_date: Optional[str] = None,
+        advance_tax_installments: Optional[Dict[str, float]] = None,
+        self_assessment_tax: float = 0.0,
     ) -> RegimeComparisonResult:
         """Runs side-by-side computation of New vs Old Regime and selects optimal statutory regime."""
         assert_statutory_period_supported(assessment_year)
@@ -356,6 +545,10 @@ class TaxCalculator:
             prepaid_tax=prepaid_tax,
             advance_tax=advance_tax,
             assessment_year=assessment_year,
+            filing_date=filing_date,
+            due_date=due_date,
+            advance_tax_installments=advance_tax_installments,
+            self_assessment_tax=self_assessment_tax,
         )
 
         old_res = cls.compute_old_regime(
@@ -364,6 +557,12 @@ class TaxCalculator:
             prepaid_tax=prepaid_tax,
             advance_tax=advance_tax,
             assessment_year=assessment_year,
+            dob_or_doi=dob_or_doi,
+            taxpayer_age=taxpayer_age,
+            filing_date=filing_date,
+            due_date=due_date,
+            advance_tax_installments=advance_tax_installments,
+            self_assessment_tax=self_assessment_tax,
         )
 
         # Determine optimal regime (lower total liability)

@@ -78,6 +78,13 @@ class TaxComputationResult(BaseModel):
     rounded_base_tax_liability: Optional[float] = None
     base_tax_payable_before_interest_fees: Optional[float] = None
     statutory_version_id: Optional[str] = None
+    taxpayer_age_used: Optional[int] = None
+    age_bracket_label: Optional[str] = None
+    interest_234a: float = 0.0
+    interest_234b: float = 0.0
+    interest_234c: float = 0.0
+    late_fee_234f: float = 0.0
+    total_interest_and_fee: float = 0.0
     slab_trace: List[Dict[str, Any]] = Field(default_factory=list)
     interest_fee_status: str = "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS"
     unresolved_adjustments_note: Optional[str] = (

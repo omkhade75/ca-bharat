@@ -1124,7 +1124,9 @@ def derive_validated_tax_inputs_from_db(
 
     # 4. Head 4: Capital Gains & Head 2: House Property
     stcg_111a = _to_float(cg_doc.get("stcg_111a"))
+    stcg_slab = _to_float(cg_doc.get("stcg_slab"))
     ltcg_112a = _to_float(cg_doc.get("ltcg_112a"))
+    ltcg_112 = _to_float(cg_doc.get("ltcg_112"))
     for item in ais.get("items") or []:
         if item.get("info_code") == "SFT-017":
             stcg_111a = max(stcg_111a, _to_float(item.get("taxable_amount")))
@@ -1169,7 +1171,7 @@ def derive_validated_tax_inputs_from_db(
         hp_income = -min(loan_int_24b, 200000.0)
 
     total_other_sources = savings_interest + fd_interest + dividend_income
-    gross_total_income = income_salaries + hp_income + income_pgbp + stcg_111a + ltcg_112a + total_other_sources
+    gross_total_income = income_salaries + hp_income + income_pgbp + stcg_111a + stcg_slab + ltcg_112a + ltcg_112 + total_other_sources
 
     # 5. Chapter VI-A Deductions (from validated Form 16 Part B + GPF + Investment Proofs)
     gpf_sub = _to_float((gpf_entry["effective"].get("total_subscription") if gpf_entry else None))
@@ -1237,6 +1239,11 @@ def derive_validated_tax_inputs_from_db(
         advance_tax = sum(
             _to_float(c.get("tax_paid")) for c in f26as.get("advance_tax_challans_part_d") or []
         )
+    if advance_tax == 0.0 and (by_sub.get("CHALLAN_280")):
+        advance_tax = round(
+            sum(_to_float((ch.get("effective") or {}).get("advance_tax") or (ch.get("effective") or {}).get("tax_paid")) for ch in by_sub["CHALLAN_280"]),
+            2,
+        )
 
     unresolved_rows = [k for k, v in row_map.items() if not v["is_resolved"]]
     if not val_summary["has_validated_data"]:
@@ -1262,8 +1269,10 @@ def derive_validated_tax_inputs_from_db(
         is_presumptive_44ada=is_44ada_active,
         gross_professional_receipts=prof_receipts,
         stcg_111a=stcg_111a,
+        stcg_slab=stcg_slab,
         ltcg_112a=ltcg_112a,
-        total_capital_gains=stcg_111a + ltcg_112a,
+        ltcg_112=ltcg_112,
+        total_capital_gains=stcg_111a + stcg_slab + ltcg_112a + ltcg_112,
         savings_interest=savings_interest,
         fd_interest=fd_interest,
         dividend_income=dividend_income,
