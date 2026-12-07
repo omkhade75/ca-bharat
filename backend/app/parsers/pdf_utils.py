@@ -172,30 +172,33 @@ def open_pdf_with_text_and_ocr(
         page_texts.append(doc[idx].get_text("text") or "")
 
     total_chars = sum(len(t.strip()) for t in page_texts)
+    image_only_indices = [idx for idx, t in enumerate(page_texts) if len(t.strip()) < 20]
     used_ocr = False
     ocr_engine: Optional[str] = None
     ocr_lines_by_page: Dict[int, List[Dict[str, Any]]] = {}
     ocr_reconstructed_tables: List[Tuple[int, List[List[str]]]] = []
 
-    if total_chars < 20:
-        # Scanned or image-only PDF: run local offline OCR
-        ocr_res = ocr_pdf_pages(doc)
+    if image_only_indices:
+        # Run local offline OCR on full scanned PDFs OR individual scanned pages inside mixed digital/scan PDFs
+        ocr_res = ocr_pdf_pages(doc, page_indices=None if total_chars < 20 else image_only_indices)
         if ocr_res.get("ok"):
             used_ocr = True
             ocr_engine = ocr_res.get("engine")
-            page_texts = []
             for p_info in ocr_res.get("pages") or []:
                 pno = int(p_info["page_number"])
+                if not p_info.get("ok"):
+                    continue
                 lines = p_info.get("lines") or []
                 ocr_lines_by_page[pno] = lines
                 # Reconstruct visual left-to-right row order using bounding-box Y coordinates
                 rows = _reconstruct_rows_from_ocr_lines(lines)
                 if rows:
                     ocr_reconstructed_tables.append((pno - 1, rows))
-                    page_texts.append("\n".join(" | ".join(r) for r in rows))
-                else:
-                    page_texts.append(p_info.get("text") or "")
-        else:
+                    if 0 <= (pno - 1) < len(page_texts):
+                        page_texts[pno - 1] = "\n".join(" | ".join(r) for r in rows)
+                elif 0 <= (pno - 1) < len(page_texts):
+                    page_texts[pno - 1] = p_info.get("text") or ""
+        elif total_chars < 20:
             err = ocr_res.get("error") or "No selectable text found and local OCR could not decode document."
             doc.close()
             raise ValueError(f"Unreadable scanned PDF: {err}")
@@ -203,18 +206,21 @@ def open_pdf_with_text_and_ocr(
     all_text = "\n".join(f"\n--- PAGE {i + 1} ---\n{txt}" for i, txt in enumerate(page_texts))
 
     tables_by_page: List[Tuple[int, List[List[str]]]] = []
-    if not used_ocr:
+    if total_chars >= 20:
         try:
             with pdfplumber.open(pdf_path, password=unlock_pwd_used) as plumber_pdf:
                 for p_idx, p_page in enumerate(plumber_pdf.pages):
+                    if p_idx in image_only_indices:
+                        continue
                     for tbl in (p_page.extract_tables() or []):
                         cleaned_rows = [[norm_cell(c) for c in row] for row in (tbl or []) if row and any(c is not None and str(c).strip() for c in row)]
                         if cleaned_rows:
                             tables_by_page.append((p_idx, cleaned_rows))
         except Exception:
             tables_by_page = []
-    if used_ocr and ocr_reconstructed_tables:
-        tables_by_page = ocr_reconstructed_tables
+    if ocr_reconstructed_tables:
+        tables_by_page.extend(ocr_reconstructed_tables)
+        tables_by_page.sort(key=lambda item: item[0])
 
     return {
         "doc": doc,

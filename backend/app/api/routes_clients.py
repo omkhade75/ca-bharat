@@ -54,6 +54,7 @@ router = APIRouter(prefix="/api/clients", tags=["Client Master"])
 
 @router.get("", response_model=List[ClientProfile])
 def list_clients(
+    q: Optional[str] = Query(None, description="Optional case-insensitive filter on customer name, PAN, email, mobile, or storage folder"),
     actor: ActorContext = Depends(require_authenticated_actor),
     db: Session = Depends(get_db),
 ):
@@ -68,6 +69,17 @@ def list_clients(
         allowed = set(actor.assigned_client_ids)
         db_clients = [c for c in db_clients if c.id in allowed]
 
+    if q and q.strip():
+        needle = q.strip().lower()
+        db_clients = [
+            c for c in db_clients
+            if needle in str(c.name or "").lower()
+            or needle in str(c.pan or "").lower()
+            or needle in str(c.email or "").lower()
+            or needle in str(c.mobile or "").lower()
+            or needle in str(getattr(c, "storage_folder_slug", "") or "").lower()
+        ]
+
     profiles = [db_client_to_profile(c, db) for c in db_clients]
     if actor.firm_id == DEFAULT_FIRM_ID:
         for p in profiles:
@@ -76,6 +88,121 @@ def list_clients(
                 p.intake_discovery = mem.intake_discovery
             case_manager.clients[p.pan] = p
     return profiles
+
+
+@router.get("/by-name/{customer_name}/documents")
+def get_customer_documents_by_name(
+    customer_name: str,
+    case_id: Optional[str] = Query(None),
+    assessment_year: Optional[str] = Query(None),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """
+    Retrieves every matching customer by name (exact or partial, case-insensitive) within actor.firm_id,
+    together with all database uploaded documents and all stored stage artifacts in their named folder.
+    """
+    from pathlib import Path
+    from ..services.storage_service import CUSTOMER_STAGE_FOLDERS, PrivateStorageService
+
+    query_name = (customer_name or "").strip().lower()
+    if not query_name:
+        raise HTTPException(status_code=400, detail="Customer name query must not be empty.")
+
+    repo = TaxpayerRepository(db)
+    db_clients = repo.get_all_clients(firm_id=actor.firm_id)
+    if actor.role in ("CLIENT", "CA_STAFF") or actor.assigned_client_ids:
+        allowed = set(actor.assigned_client_ids)
+        db_clients = [c for c in db_clients if c.id in allowed]
+
+    matched = [
+        c for c in db_clients
+        if query_name in str(c.name or "").lower()
+        or query_name in str(getattr(c, "storage_folder_slug", "") or "").lower()
+    ]
+    # Prefer exact matches first if any exist
+    exact = [c for c in matched if str(c.name or "").strip().lower() == query_name]
+    ordered = exact if exact else matched
+    if not ordered:
+        raise HTTPException(status_code=404, detail=f"No customer matching name '{customer_name}' found.")
+
+    results = []
+    for c in ordered:
+        docs_q = db.query(DBUploadedDocument).filter(
+            DBUploadedDocument.firm_id == actor.firm_id,
+            DBUploadedDocument.client_id == c.id,
+            DBUploadedDocument.archived_at.is_(None),
+        )
+        if case_id:
+            docs_q = docs_q.filter(DBUploadedDocument.case_id == case_id)
+        if assessment_year:
+            docs_q = docs_q.filter(DBUploadedDocument.assessment_year.contains(assessment_year.replace("AY ", "").strip()))
+        docs = docs_q.order_by(DBUploadedDocument.uploaded_at.desc()).all()
+
+        cases = db.query(DBTaxCase).filter(DBTaxCase.client_id == c.id, DBTaxCase.firm_id == actor.firm_id).all()
+        eff_ay = assessment_year or (cases[0].assessment_year if cases else "2026-27")
+        dir_meta = PrivateStorageService.ensure_customer_case_directories(
+            firm_id=actor.firm_id,
+            client_id=c.id,
+            customer_name=c.name,
+            assessment_year=eff_ay,
+            existing_folder_slug=getattr(c, "storage_folder_slug", None),
+        )
+        stage_files = {}
+        for st in CUSTOMER_STAGE_FOLDERS:
+            st_dir = Path(dir_meta["stage_paths"][st])
+            if st_dir.exists():
+                stage_files[st] = [
+                    {
+                        "filename": p.name,
+                        "size_bytes": p.stat().st_size,
+                        "path": str(p),
+                    }
+                    for p in sorted(st_dir.iterdir())
+                    if p.is_file()
+                ]
+            else:
+                stage_files[st] = []
+
+        results.append(
+            {
+                "client_id": c.id,
+                "name": c.name,
+                "pan": c.pan,
+                "storage_folder_slug": dir_meta["folder_slug"],
+                "storage_folder_path": dir_meta["customer_folder_path"],
+                "case_folder_path": dir_meta["case_folder_path"],
+                "cases": [
+                    {"case_id": tc.id, "assessment_year": tc.assessment_year, "selected_itr_form": tc.selected_itr_form}
+                    for tc in cases
+                ],
+                "documents_count": len(docs),
+                "documents": [
+                    {
+                        "id": d.id,
+                        "case_id": d.case_id,
+                        "assessment_year": d.assessment_year,
+                        "filename": d.filename,
+                        "original_filename": getattr(d, "original_filename", None) or d.filename,
+                        "category": d.category,
+                        "processing_status": d.processing_status,
+                        "ca_review_status": d.ca_review_status,
+                        "version_number": d.version_number,
+                        "is_latest_version": bool(d.is_latest_version),
+                        "storage_path": d.storage_path,
+                        "extracted_json_path": d.extracted_json_path,
+                    }
+                    for d in docs
+                ],
+                "stage_files": stage_files,
+            }
+        )
+
+    return {
+        "query": customer_name,
+        "matches_count": len(results),
+        "customers": results,
+    }
 
 
 @router.get("/{pan}", response_model=ClientProfile)

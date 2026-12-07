@@ -832,6 +832,23 @@ class PrivateStorageService:
 
         candidate = Path(storage_path).resolve()
         allowed_roots = get_allowed_read_roots()
+        if not any(candidate.is_relative_to(r) for r in allowed_roots) or not candidate.exists():
+            # Portable recovery: if storage_path came from a restored/moved data root or custom mount
+            # (containing '/firms/<firm>/...' or '/<firm_id>/<customer_slug>/...'), safely re-anchor
+            # strictly inside configured get_storage_root() while blocking any traversal ('..').
+            raw_norm = str(storage_path).replace("\\", "/")
+            if ".." not in Path(raw_norm).parts:
+                rel_candidate: Optional[str] = None
+                if "/firms/" in raw_norm:
+                    rel_candidate = raw_norm.split("/firms/", 1)[1].lstrip("/")
+                else:
+                    m_firm = re.search(r"/(firm-[^/]+/.+)$", raw_norm)
+                    if m_firm:
+                        rel_candidate = m_firm.group(1).lstrip("/")
+                if rel_candidate:
+                    reanchored = (get_storage_root() / rel_candidate).resolve()
+                    if any(reanchored.is_relative_to(r) for r in allowed_roots) and reanchored.exists() and reanchored.is_file():
+                        candidate = reanchored
         if not any(candidate.is_relative_to(r) for r in allowed_roots):
             raise StorageIntegrityError(403, "Access denied: path lies outside authorized private storage roots.")
 

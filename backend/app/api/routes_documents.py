@@ -255,15 +255,62 @@ def _sync_extracted_to_case_manager(pan: str, category: str, filename: str, doc_
 
 
 def _build_client_unlock_passwords(client: Any, fallback_pan: str) -> List[str]:
-    passwords: List[str] = [fallback_pan] if fallback_pan else []
-    if client:
-        if getattr(client, "pan", None) and client.pan not in passwords:
-            passwords.append(client.pan)
-        if getattr(client, "dob_or_doi", None):
-            digits = "".join(ch for ch in str(client.dob_or_doi) if ch.isdigit())
-            if digits:
-                passwords.append(digits)
-    return passwords
+    """
+    Builds common Indian taxpayer PDF password candidates (TRACES Form 16/26AS, IT Portal AIS,
+    Bank Statements): uppercase/lowercase PAN, DDMMYYYY/YYYYMMDD DOB variants, PAN+DDMMYYYY,
+    and first-4-letters-of-name + DDMM.
+    """
+    candidates: List[str] = []
+
+    def _add(val: Optional[str]) -> None:
+        if val and val not in candidates:
+            candidates.append(val)
+
+    pan_val = (getattr(client, "pan", None) or fallback_pan or "").strip()
+    if pan_val:
+        _add(pan_val.upper())
+        _add(pan_val.lower())
+
+    dob_raw = str(getattr(client, "dob_or_doi", None) or "").strip()
+    ddmmyyyy = ""
+    ddmmyy = ""
+    ddmm = ""
+    digits = "".join(ch for ch in dob_raw if ch.isdigit())
+    if dob_raw:
+        from datetime import datetime
+        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d %b %Y", "%d-%b-%Y"):
+            try:
+                dt = datetime.strptime(dob_raw[:11].strip(), fmt)
+                ddmmyyyy = dt.strftime("%d%m%Y")
+                ddmmyy = dt.strftime("%d%m%y")
+                ddmm = dt.strftime("%d%m")
+                break
+            except ValueError:
+                continue
+        if not ddmmyyyy and len(digits) == 8:
+            ddmmyyyy = digits
+            ddmmyy = digits[:4] + digits[6:]
+            ddmm = digits[:4]
+
+    if pan_val and ddmmyyyy:
+        _add(f"{pan_val.lower()}{ddmmyyyy}")
+        _add(f"{pan_val.upper()}{ddmmyyyy}")
+    if ddmmyyyy:
+        _add(ddmmyyyy)
+    if ddmmyy:
+        _add(ddmmyy)
+    if digits:
+        _add(digits)
+
+    name_alpha = "".join(ch for ch in str(getattr(client, "name", None) or "") if ch.isalpha())
+    if len(name_alpha) >= 4 and ddmm:
+        p4 = name_alpha[:4]
+        _add(f"{p4.lower()}{ddmm}")
+        _add(f"{p4.upper()}{ddmm}")
+        if ddmmyyyy:
+            _add(f"{p4.lower()}{ddmmyyyy}")
+            _add(f"{p4.upper()}{ddmmyyyy}")
+    return candidates
 
 
 def _run_two_layer_extraction(
@@ -1402,6 +1449,8 @@ def persist_document_with_versioning(
     page_count = outcome["page_count"]
 
     if isinstance(extracted_data, dict):
+        from ..services.financial_persistence_service import strict_null_clean
+        extracted_data = strict_null_clean(extracted_data)
         dup_eval = evaluate_four_level_duplicates(
             existing_docs=existing_case_docs,
             new_sha256=sha256_hash,
@@ -1496,7 +1545,8 @@ def persist_document_with_versioning(
         if latest_job and persisted_json_path:
             latest_job.extracted_json_path = persisted_json_path
             db.commit()
-    except Exception:
+    except Exception as persist_exc:
+        print(f"[Extraction Persistence Warning] doc_id={getattr(db_doc, 'id', 'unknown')}: {persist_exc}")
         db.rollback()
 
     return db_doc
@@ -1893,7 +1943,8 @@ def resolve_document_revision_or_duplicate(
             actor_role=actor.role,
             reason=f"Document revision decision ({act}) on '{doc.filename}'",
         )
-    except Exception:
+    except Exception as persist_exc:
+        print(f"[Extraction Persistence Warning] doc_id={getattr(db_doc, 'id', 'unknown')}: {persist_exc}")
         db.rollback()
 
     repo.add_audit_log(

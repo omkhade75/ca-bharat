@@ -42,7 +42,18 @@
 6. **Updated Coverage Registry ([`document_coverage_registry.py`](backend/app/registry/document_coverage_registry.py)):**
    - Updated registry entries accurately across `NON_SALARY_TDS_CERTIFICATES`, `AIS_AND_TIS`, `BANK_STATEMENTS`, `TAX_PAYMENT_CHALLANS`, and `INVESTMENT_CAPITAL_GAINS_STATEMENTS`.
 
-### C. Render Hosted Connectivity & POSIX Path Fixes (`bf0e5c1`)
+### C. Customer Database Storage, Retrieval by Name & Real-World Resilience
+1. **Customer Lookup & Complete Document Retrieval by Name ([`routes_clients.py`](backend/app/api/routes_clients.py)):**
+   - Added `?q=` search filtering on `GET /api/clients` (name, PAN, email, mobile, or storage folder slug).
+   - Added `GET /api/clients/by-name/{customer_name}/documents` returning matched firm customers (exact & partial, safely handling duplicate names via unique `<client_id>_<Name>` slugs), all uploaded DB documents (`uploaded_documents`), and all physical stage files (`01_original_documents` .. `08_financial_insights`).
+2. **Portable Vault Storage Re-Anchoring ([`storage_service.py`](backend/app/services/storage_service.py)):**
+   - Added safe mount/drive recovery in `PrivateStorageService.read_private_file()` so migrated or restored backups referencing previous drives/mounts re-anchor strictly inside `get_storage_root()` while keeping path-traversal (`..`) blocked (`HTTP 403`).
+3. **Mixed Digital + Scanned PDF OCR & Auto-Unlock Passwords ([`pdf_utils.py`](backend/app/parsers/pdf_utils.py), [`routes_documents.py`](backend/app/api/routes_documents.py)):**
+   - Upgraded `open_pdf_with_text_and_ocr()` to inspect pages individually and OCR scanned pages inside mixed digital/scanned multi-page PDFs (previously skipped whenever Page 1 had `>= 20` characters).
+   - Expanded `_build_client_unlock_passwords()` to automatically test TRACES/AIS (`pan_lower + DDMMYYYY`, `PAN + DDMMYYYY`), `DDMMYYYY`/`DDMMYY`, and Bank PDF (`NAME4 + DDMM`/`DDMMYYYY`) combinations before prompting.
+   - Applied `strict_null_clean()` before DB JSON persistence to prevent `NaN`/`Infinity` crashes, enabled UTF-8 BOM handling in `inspect_file_integrity_and_mime()`, added `.json` to the frontend upload picker in [`DocumentIntelligenceModule.jsx`](src/components/modules/document-intelligence/DocumentIntelligenceModule.jsx), and hardened PostgreSQL `search_path` initialization in [`session.py`](backend/app/db/session.py).
+
+### D. Render Hosted Connectivity & POSIX Path Fixes (`bf0e5c1`)
 - Updated `getApiBaseUrl()` in [`src/services/apiClient.js`](src/services/apiClient.js) so `.onrender.com` / `https:` hosted origins route to `https://ca-bharat-backend.onrender.com` even when `VITE_LOCAL_ONLY` is unset, while `localhost` / `127.0.0.1` remain strictly local.
 - Updated `get_local_data_root()` in [`backend/app/db/session.py`](backend/app/db/session.py) and [`backend/app/config.py`](backend/app/config.py) so Linux containers ignore Windows `D:/...` drive-letter paths and resolve `./local_data` cleanly.
 - Added `HEAD /` support in [`backend/app/main.py`](backend/app/main.py) and explicit Render env defaults in [`render.yaml`](render.yaml).
@@ -51,9 +62,9 @@
 
 ## 3. Verified Test & Build Evidence (Executed After Final Code Edits)
 
-- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`144 passed, 1 warning in 316.10s`** (`0` failed, `0` skipped), including the 4 new real-world end-to-end scenarios in [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
+- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 320.58s`** (`0` failed, `0` skipped), including the 5 real-world end-to-end tests in [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
 - **Frontend Vitest (`npm test -- --run`):** **`15` test files passed, `51` tests passed** (`0` failed).
-- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `967ms`**.
+- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `658ms`**.
 
 ---
 

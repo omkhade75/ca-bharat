@@ -763,7 +763,7 @@ export default function DocumentIntelligenceModule() {
         multiple
         ref={fileInputRef}
         onChange={handleRealFileChange}
-        accept=".pdf,.csv,.xlsx,.png,.jpg,.jpeg"
+        accept=".pdf,.csv,.xlsx,.json,.png,.jpg,.jpeg"
         className="hidden"
       />
 

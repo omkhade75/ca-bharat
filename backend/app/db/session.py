@@ -96,7 +96,12 @@ elif engine.dialect.name == "postgresql":
     def _set_postgres_search_path(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
         try:
-            cursor.execute(f'SET search_path TO "{POSTGRES_SCHEMA}"')
+            cursor.execute(f'SET search_path TO "{POSTGRES_SCHEMA}", public')
+        except Exception:
+            try:
+                cursor.execute("SET search_path TO public")
+            except Exception:
+                pass
         finally:
             cursor.close()
         dbapi_connection.commit()

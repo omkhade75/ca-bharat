@@ -265,3 +265,91 @@ def test_real_world_portal_ais_json_challan280_cg_and_16c_16d_e2e(tmp_path):
     assert up_ch.status_code == 200, up_ch.text
     assert up_ch.json()["extracted_data"]["detected_classification"] == "CHALLAN_280"
     assert up_ch.json()["extracted_data"]["advance_tax"] == 45000.0
+
+    # 6. Auto-unlock real Indian TRACES PDF password (lowercase PAN + DDMMYYYY) without explicit password param
+    enc_pdf_path = tmp_path / "traces_locked_form16.pdf"
+    plain_doc = fitz.open()
+    pg = plain_doc.new_page()
+    pg.insert_text((45, 70), "FORM NO. 16\nPART B\nEmployee PAN : ABCDE1234F\nSalary as per provisions contained in section 17(1) : Rs. 14,50,000.00\nGross Salary : Rs. 14,50,000.00", fontsize=10, fontname="cour")
+    plain_doc.save(
+        str(enc_pdf_path),
+        encryption=fitz.PDF_ENCRYPT_AES_256,
+        user_pw="abcde1234f10051960",
+        owner_pw="owner-secret-123",
+    )
+    plain_doc.close()
+
+    up_enc = client.post(
+        "/api/documents/upload",
+        headers=hdr,
+        data={"client_id": cid, "case_id": case_id, "category": "FORM_16", "auto_extract": "true"},
+        files={"file": ("traces_locked_form16.pdf", enc_pdf_path.read_bytes(), "application/pdf")},
+    )
+    assert up_enc.status_code == 200, up_enc.text
+    assert up_enc.json()["processing_status"] == "PARSED"
+    assert up_enc.json()["extracted_data"]["part_b"]["salary_us_17_1"] == 1450000.0
+
+    # 7. Customer search by name (?q=) and retrieval of ALL documents + physical stage files by customer name
+    search_res = client.get("/api/clients?q=Meera%20Senior", headers=hdr)
+    assert search_res.status_code == 200
+    assert any(c["pan"] == "ABCDE1234F" for c in search_res.json())
+
+    by_name_res = client.get("/api/clients/by-name/Meera%20Senior/documents", headers=hdr)
+    assert by_name_res.status_code == 200, by_name_res.text
+    bn_payload = by_name_res.json()
+    assert bn_payload["matches_count"] >= 1
+    cust_rec = bn_payload["customers"][0]
+    assert "Meera_Senior" in cust_rec["storage_folder_slug"]
+    assert cust_rec["documents_count"] >= 3
+    assert len(cust_rec["stage_files"]["01_original_documents"]) >= 3
+    assert len(cust_rec["stage_files"]["02_extracted_json"]) >= 3
+
+    # 8. Portable storage path recovery when storage_path references an old moved drive mount
+    from pathlib import Path
+    from app.services.storage_service import PrivateStorageService, StorageIntegrityError, get_storage_root
+    import pytest
+
+    first_doc_path = cust_rec["documents"][0]["storage_path"]
+    rel_under_root = str(Path(first_doc_path).resolve().relative_to(get_storage_root())).replace("\\", "/")
+    moved_path = f"Z:/RestoredBackupDrive/CA_Bharat_Local_Data/firms/{rel_under_root}"
+    recovered_bytes = PrivateStorageService.read_private_file(storage_path=moved_path)
+    assert len(recovered_bytes) > 0
+
+    with pytest.raises(StorageIntegrityError) as exc_info:
+        PrivateStorageService.read_private_file(storage_path="Z:/RestoredBackupDrive/firms/../../etc/passwd")
+    assert exc_info.value.status_code == 403
+
+
+def test_mixed_digital_and_scanned_multipage_pdf_runs_ocr_on_scanned_page(tmp_path):
+    from PIL import Image, ImageDraw
+    from app.parsers.local_ocr import get_ocr_status
+    from app.parsers.pdf_utils import open_pdf_with_text_and_ocr
+
+    if not get_ocr_status()["available"]:
+        return  # Skip safely only if host OS lacks local OCR
+
+    # Create crisp 200-DPI scanned Page 2 image (matching real office scanner output)
+    tmp_src = fitz.open()
+    sp = tmp_src.new_page()
+    sp.insert_text((50, 80), "SCANNED ANNEXURE PAGE TWO\nINTEREST CREDITED : RS. 24,500.00", fontsize=14, fontname="helv")
+    scan_img = tmp_path / "page2_scan.png"
+    sp.get_pixmap(dpi=200).save(str(scan_img))
+    tmp_src.close()
+
+    mixed_pdf = tmp_path / "mixed_digital_and_scan.pdf"
+    doc = fitz.open()
+    p1 = doc.new_page()
+    p1.insert_text((45, 60), "COVER LETTER DIGITAL TEXT ONLY PAGE ONE", fontsize=12)
+    p2 = doc.new_page()
+    p2.insert_image(fitz.Rect(20, 40, 550, 260), filename=str(scan_img))
+    doc.save(str(mixed_pdf))
+    doc.close()
+
+    ctx = open_pdf_with_text_and_ocr(str(mixed_pdf))
+    try:
+        assert "COVER LETTER DIGITAL TEXT" in ctx["all_text"]
+        assert "24500" in ctx["all_text"] or "ANNEXURE" in ctx["all_text"].upper()
+        assert ctx["used_ocr"] is True
+    finally:
+        ctx["doc"].close()
+
