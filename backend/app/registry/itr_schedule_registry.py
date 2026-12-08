@@ -154,6 +154,129 @@ _OFFICIAL_SCHEMA_PATH_MAP: Dict[str, Dict[str, Optional[str]]] = {
         "verification.place": "ITR.ITR1.Verification.Place",
         "verification.ca_review_status": None,
     },
+    "ITR-4": {
+        "personal_info.pan": "ITR.ITR4.PersonalInfo.PAN",
+        "personal_info.name": "ITR.ITR4.PersonalInfo.AssesseeName.SurNameOrOrgName",
+        "personal_info.dob_or_doi": "ITR.ITR4.PersonalInfo.DOB",
+        "personal_info.father_name": "ITR.ITR4.Verification.Declaration.FatherName",
+        "personal_info.address_line": "ITR.ITR4.PersonalInfo.Address.LocalityOrArea",
+        "personal_info.city": "ITR.ITR4.PersonalInfo.Address.CityOrTownOrDistrict",
+        "personal_info.state_code": "ITR.ITR4.PersonalInfo.Address.StateCode",
+        "personal_info.pin_code": "ITR.ITR4.PersonalInfo.Address.PinCode",
+        "personal_info.email": "ITR.ITR4.PersonalInfo.Address.EmailAddress",
+        "personal_info.mobile": "ITR.ITR4.PersonalInfo.Address.MobileNo",
+        "residential_status.status": None,
+        "residential_status.filing_section": "ITR.ITR4.FilingStatus.ReturnFileSec",
+        "tax_computation.chosen_regime": "ITR.ITR4.FilingStatus.Form10IEAEarlierAYOldRegime",
+        "metadata.assessment_year": "ITR.ITR4.Form_ITR4.AssessmentYear",
+        "salary.salary_17_1": "ITR.ITR4.IncomeDeductions.Salary",
+        "salary.perquisites_17_2": "ITR.ITR4.IncomeDeductions.PerquisitesValue",
+        "salary.exemptions_us_10": "ITR.ITR4.IncomeDeductions.AllwncExemptUs10.TotalAllwncExemptUs10",
+        "salary.standard_deduction_16ia": "ITR.ITR4.IncomeDeductions.DeductionUs16ia",
+        "salary.professional_tax_16iii": "ITR.ITR4.IncomeDeductions.ProfessionalTaxUs16iii",
+        "salary.net_salary": "ITR.ITR4.IncomeDeductions.IncomeFromSal",
+        "house_property.gross_rent_received": "ITR.ITR4.IncomeDeductions.AnnualValue",
+        "house_property.municipal_tax_paid": "ITR.ITR4.IncomeDeductions.AnnualValue",
+        "house_property.home_loan_interest_24b": "ITR.ITR4.IncomeDeductions.InterestPayable",
+        "house_property.net_hp_income": "ITR.ITR4.IncomeDeductions.TotalIncomeChargeableUnHP",
+        "business_profession.gross_turnover": "ITR.ITR4.ScheduleBP.PersumptiveInc44AD.GrsTotalTrnOver",
+        "business_profession.digital_receipts": "ITR.ITR4.ScheduleBP.PersumptiveInc44AD.GrsTrnOverBank",
+        "business_profession.cash_receipts": "ITR.ITR4.ScheduleBP.PersumptiveInc44AD.GrsTotalTrnOverInCash",
+        "business_profession.net_pgbp_profit": "ITR.ITR4.IncomeDeductions.IncomeFromBusinessProf",
+        "other_sources.savings_interest": "ITR.ITR4.IncomeDeductions.IncomeOthSrc",
+        "other_sources.fd_interest": "ITR.ITR4.IncomeDeductions.IncomeOthSrc",
+        "other_sources.dividend_income": "ITR.ITR4.IncomeDeductions.IncomeOthSrc",
+        "other_sources.total_other_sources": "ITR.ITR4.IncomeDeductions.IncomeOthSrc",
+        "deductions.sec_80c": "ITR.ITR4.IncomeDeductions.UsrDeductUndChapVIA.Section80C",
+        "deductions.sec_80ccd_1b_nps": "ITR.ITR4.IncomeDeductions.UsrDeductUndChapVIA.Section80CCD1B",
+        "deductions.sec_80d_health": "ITR.ITR4.IncomeDeductions.UsrDeductUndChapVIA.Section80D",
+        "deductions.sec_80tta_ttb": "ITR.ITR4.IncomeDeductions.UsrDeductUndChapVIA.Section80TTA",
+        "taxes_paid.tds_salary_192": "ITR.ITR4.TDSonSalaries.TotalTDSonSalaries",
+        "taxes_paid.tds_non_salary": "ITR.ITR4.TDSonOthThanSals.TotalTDSonOthThanSals",
+        "taxes_paid.tcs_credits": "ITR.ITR4.ScheduleTCS.TotalSchTCS",
+        "taxes_paid.advance_tax": "ITR.ITR4.TaxPaid.TaxesPaid.AdvanceTax",
+        "taxes_paid.self_assessment_tax": "ITR.ITR4.TaxPaid.TaxesPaid.SelfAssessmentTax",
+        "taxes_paid.total_taxes_paid": "ITR.ITR4.TaxPaid.TaxesPaid.TotalTaxesPaid",
+        "tax_computation.gross_total_income": "ITR.ITR4.IncomeDeductions.GrossTotIncome",
+        "tax_computation.chosen_total_deductions": "ITR.ITR4.IncomeDeductions.DeductUndChapVIA.TotalChapVIADeductions",
+        "tax_computation.chosen_taxable_income": "ITR.ITR4.IncomeDeductions.TotalIncome",
+        "tax_computation.chosen_basic_tax": "ITR.ITR4.TaxComputation.TotalTaxPayable",
+        "tax_computation.chosen_rebate_87a": "ITR.ITR4.TaxComputation.Rebate87A",
+        "tax_computation.chosen_cess": "ITR.ITR4.TaxComputation.EducationCess",
+        "tax_computation.chosen_tax_liability": "ITR.ITR4.TaxComputation.GrossTaxLiability",
+        "tax_computation.net_tax_payable": "ITR.ITR4.TaxPaid.BalTaxPayable",
+        "tax_computation.refund_due": "ITR.ITR4.Refund.RefundDue",
+        "bank_details.bank_name": "ITR.ITR4.Refund.BankAccountDtls.AddtnlBankDetails[].BankName",
+        "bank_details.ifsc_code": "ITR.ITR4.Refund.BankAccountDtls.AddtnlBankDetails[].IFSCCode",
+        "bank_details.account_number": "ITR.ITR4.Refund.BankAccountDtls.AddtnlBankDetails[].BankAccountNo",
+        "bank_details.account_type": "ITR.ITR4.Refund.BankAccountDtls.AddtnlBankDetails[].AccountType",
+        "verification.capacity": "ITR.ITR4.Verification.Capacity",
+        "verification.place": "ITR.ITR4.Verification.Place",
+        "verification.ca_review_status": None,
+    },
+    "ITR-2": {
+        "personal_info.pan": "ITR.ITR2.PartA_GEN1.PersonalInfo.PAN",
+        "personal_info.name": "ITR.ITR2.PartA_GEN1.PersonalInfo.AssesseeName.SurNameOrOrgName",
+        "personal_info.dob_or_doi": "ITR.ITR2.PartA_GEN1.PersonalInfo.DOB",
+        "personal_info.father_name": "ITR.ITR2.Verification.Declaration.FatherName",
+        "personal_info.address_line": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.LocalityOrArea",
+        "personal_info.city": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.CityOrTownOrDistrict",
+        "personal_info.state_code": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.StateCode",
+        "personal_info.pin_code": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.PinCode",
+        "personal_info.email": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.EmailAddress",
+        "personal_info.mobile": "ITR.ITR2.PartA_GEN1.PersonalInfo.Address.MobileNo",
+        "residential_status.status": "ITR.ITR2.PartA_GEN1.FilingStatus.ResidentialStatus",
+        "residential_status.filing_section": "ITR.ITR2.PartA_GEN1.FilingStatus.ReturnFileSec",
+        "tax_computation.chosen_regime": "ITR.ITR2.PartA_GEN1.FilingStatus.OptOutNewTaxRegime",
+        "metadata.assessment_year": "ITR.ITR2.Form_ITR2.AssessmentYear",
+        "salary.salary_17_1": "ITR.ITR2.ScheduleS.Salaries[].Salarys.Salary",
+        "salary.perquisites_17_2": "ITR.ITR2.ScheduleS.Salaries[].Salarys.ValueOfPerquisites",
+        "salary.exemptions_us_10": "ITR.ITR2.ScheduleS.AllwncExemptUs10.AllwncExemptUs10Dtls[].SalOthAmount",
+        "salary.standard_deduction_16ia": "ITR.ITR2.ScheduleS.DeductionUnderSection16ia",
+        "salary.professional_tax_16iii": "ITR.ITR2.ScheduleS.ProfessionalTaxUs16iii",
+        "salary.net_salary": "ITR.ITR2.ScheduleS.TotIncUnderHeadSalaries",
+        "house_property.gross_rent_received": "ITR.ITR2.ScheduleHP.PropertyDetails[].Rentdetails.AnnualLetableValue",
+        "house_property.municipal_tax_paid": "ITR.ITR2.ScheduleHP.PropertyDetails[].Rentdetails.LocalTaxes",
+        "house_property.home_loan_interest_24b": "ITR.ITR2.ScheduleHP.PropertyDetails[].Rentdetails.IntOnBorwCap",
+        "house_property.net_hp_income": "ITR.ITR2.ScheduleHP.TotalIncomeChargeableUnHP",
+        "capital_gains.stcg_111a": "ITR.ITR2.ScheduleCGFor23.CurrYrLosses.InStcg20Per.CurrYrCapGain",
+        "capital_gains.ltcg_112a": "ITR.ITR2.Schedule112A.TotalBalance112A",
+        "capital_gains.ltcg_112": "ITR.ITR2.ScheduleCGFor23.LongTermCapGain23.SaleofLandBuild.TotalLTCGImmblPrprty",
+        "capital_gains.total_capital_gains": "ITR.ITR2.ScheduleCGFor23.TotScheduleCGFor23",
+        "other_sources.savings_interest": "ITR.ITR2.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmSavingBank",
+        "other_sources.fd_interest": "ITR.ITR2.ScheduleOS.IncOthThanOwnRaceHorse.IntrstFrmTermDeposit",
+        "other_sources.dividend_income": "ITR.ITR2.ScheduleOS.IncOthThanOwnRaceHorse.DividendGross",
+        "other_sources.total_other_sources": "ITR.ITR2.ScheduleOS.TotOthSrcNoRaceHorse",
+        "deductions.sec_80c": "ITR.ITR2.ScheduleVIA.UsrDeductUndChapVIA.Section80C",
+        "deductions.sec_80ccd_1b_nps": "ITR.ITR2.ScheduleVIA.UsrDeductUndChapVIA.Section80CCD1B",
+        "deductions.sec_80d_health": "ITR.ITR2.ScheduleVIA.UsrDeductUndChapVIA.Section80D",
+        "deductions.sec_80tta_ttb": "ITR.ITR2.ScheduleVIA.UsrDeductUndChapVIA.Section80TTA",
+        "taxes_paid.tds_salary_192": "ITR.ITR2.ScheduleTDS1.TotalTDSonSalaries",
+        "taxes_paid.tds_non_salary": "ITR.ITR2.ScheduleTDS2.TotalTDSonOthThanSals",
+        "taxes_paid.tcs_credits": "ITR.ITR2.ScheduleTCS.TotalSchTCS",
+        "taxes_paid.advance_tax": "ITR.ITR2.PartB_TTI.TaxPaid.TaxesPaid.AdvanceTax",
+        "taxes_paid.self_assessment_tax": "ITR.ITR2.PartB_TTI.TaxPaid.TaxesPaid.SelfAssessmentTax",
+        "taxes_paid.total_taxes_paid": "ITR.ITR2.PartB_TTI.TaxPaid.TaxesPaid.TotalTaxesPaid",
+        "disclosures.is_director": "ITR.ITR2.PartA_GEN1.FilingStatus.CompDirectorPrvYrFlg",
+        "disclosures.holds_unlisted_equity": "ITR.ITR2.PartA_GEN1.FilingStatus.HeldUnlistedEqShrPrYrFlg",
+        "disclosures.has_foreign_assets": "ITR.ITR2.PartB_TTI.AssetOutIndiaFlag",
+        "tax_computation.gross_total_income": "ITR.ITR2.PartB-TI.GrossTotalIncome",
+        "tax_computation.chosen_total_deductions": "ITR.ITR2.PartB-TI.DeductionsUnderScheduleVIA",
+        "tax_computation.chosen_taxable_income": "ITR.ITR2.PartB-TI.TotalIncome",
+        "tax_computation.chosen_basic_tax": "ITR.ITR2.PartB_TTI.ComputationOfTaxLiability.TaxPayableOnTI.TaxPayableOnTotInc",
+        "tax_computation.chosen_rebate_87a": "ITR.ITR2.PartB_TTI.ComputationOfTaxLiability.Rebate87A",
+        "tax_computation.chosen_cess": "ITR.ITR2.PartB_TTI.ComputationOfTaxLiability.EducationCess",
+        "tax_computation.chosen_tax_liability": "ITR.ITR2.PartB_TTI.ComputationOfTaxLiability.GrossTaxLiability",
+        "tax_computation.net_tax_payable": "ITR.ITR2.PartB_TTI.TaxPaid.BalTaxPayable",
+        "tax_computation.refund_due": "ITR.ITR2.PartB_TTI.Refund.RefundDue",
+        "bank_details.bank_name": "ITR.ITR2.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankName",
+        "bank_details.ifsc_code": "ITR.ITR2.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].IFSCCode",
+        "bank_details.account_number": "ITR.ITR2.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].BankAccountNo",
+        "bank_details.account_type": "ITR.ITR2.PartB_TTI.Refund.BankAccountDtls.AddtnlBankDetails[].AccountType",
+        "verification.capacity": "ITR.ITR2.Verification.Capacity",
+        "verification.place": "ITR.ITR2.Verification.Place",
+        "verification.ca_review_status": None,
+    },
     "ITR-3": {
         "personal_info.pan": "ITR.ITR3.PartA_GEN1.PersonalInfo.PAN",
         "personal_info.name": "ITR.ITR3.PartA_GEN1.PersonalInfo.AssesseeName.SurNameOrOrgName",
@@ -453,10 +576,10 @@ class ITRScheduleRegistry:
                     title="Capital Gains",
                     statutory_section="Sections 45, 111A & 112A",
                     fields=[
-                        fld("Schedule_CG", "ScheduleCG.STCG111A", "Short-Term Capital Gains (u/s 111A Equity)", "capital_gains.stcg_111a", validation_rule="non_negative", requirement="CONDITIONAL", client_question_prompt="Provide broker Capital Gains P&L statement for short-term equity sales."),
-                        fld("Schedule_CG", "ScheduleCG.LTCG112A", "Long-Term Capital Gains (u/s 112A Listed Equity)", "capital_gains.ltcg_112a", validation_rule="non_negative", requirement="CONDITIONAL"),
-                        fld("Schedule_CG", "ScheduleCG.LTCG112", "Long-Term Capital Gains (Property / Other u/s 112)", "capital_gains.ltcg_112", validation_rule="non_negative", requirement="CONDITIONAL"),
-                        fld("Schedule_CG", "ScheduleCG.TotalCapitalGains", "Total Capital Gains", "capital_gains.total_capital_gains", transformation_rule="sum_cg", validation_rule="non_negative", requirement="CONDITIONAL"),
+                        fld("Schedule_CG", "ScheduleCG.STCG111A", "Short-Term Capital Gains (u/s 111A Equity)", "capital_gains.stcg_111a", validation_rule="optional", requirement="CONDITIONAL", client_question_prompt="Provide broker Capital Gains P&L statement for short-term equity sales."),
+                        fld("Schedule_CG", "ScheduleCG.LTCG112A", "Long-Term Capital Gains (u/s 112A Listed Equity)", "capital_gains.ltcg_112a", validation_rule="optional", requirement="CONDITIONAL"),
+                        fld("Schedule_CG", "ScheduleCG.LTCG112", "Long-Term Capital Gains (Property / Other u/s 112)", "capital_gains.ltcg_112", validation_rule="optional", requirement="CONDITIONAL"),
+                        fld("Schedule_CG", "ScheduleCG.TotalCapitalGains", "Total Capital Gains", "capital_gains.total_capital_gains", transformation_rule="sum_cg", validation_rule="optional", requirement="CONDITIONAL"),
                     ],
                 )
             )
@@ -704,21 +827,26 @@ def _resolve_schema_node(root_doc: Dict[str, Any], node: Any) -> Dict[str, Any]:
     return cur if isinstance(cur, dict) else {}
 
 
-def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dict[str, Any]:
+def build_complete_itr_field_inventory(
+    itr_form: str = "ITR-1",
+    assessment_year: str = "2026-27",
+) -> Dict[str, Any]:
     """
-    Constructs the complete official ITR-1 field inventory strictly from the verified
-    official CBDT Draft-04 JSON schema (resolving every $ref and repeating array),
-    explicitly preserving schema order, requirements, constraints, and PDF layout status.
+    Constructs the complete official ITR field inventory strictly from the verified
+    official CBDT Draft-04 JSON schema (ITR-1..ITR-4), resolving every $ref and repeating array
+    and explicitly preserving schema order, requirements, constraints, and PDF layout status.
     """
+    form_code = normalize_itr_form_code(itr_form)
+    itr_key = form_code.replace("-", "")
     norm_ay = normalize_assessment_year(assessment_year)
-    meta, schema_doc = OfficialSchemaRegistry.load_schema_document("ITR-1", norm_ay)
+    meta, schema_doc = OfficialSchemaRegistry.load_schema_document(form_code, norm_ay)
     if not meta.supported_for_validation or not schema_doc:
-        raise ValueError(f"Official verified CBDT schema for ITR-1 AY {norm_ay} is not available.")
+        raise ValueError(f"Official verified CBDT schema for {form_code} AY {norm_ay} is not available.")
 
     itr_root = _resolve_schema_node(schema_doc, (schema_doc.get("properties") or {}).get("ITR") or {})
-    itr1_node = _resolve_schema_node(schema_doc, (itr_root.get("properties") or {}).get("ITR1") or {})
-    top_req = set(itr1_node.get("required") or [])
-    top_props = itr1_node.get("properties") or {}
+    itr_node = _resolve_schema_node(schema_doc, (itr_root.get("properties") or {}).get(itr_key) or {})
+    top_req = set(itr_node.get("required") or [])
+    top_props = itr_node.get("properties") or {}
 
     items: List[OfficialFieldInventoryItem] = []
     sections_meta: List[Dict[str, Any]] = []
@@ -786,7 +914,7 @@ def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dic
                 section_id=sec_key,
                 field_id=sec_key,
                 official_label=f"{sec_key} (Official Top-Level Section)",
-                json_schema_path=f"$.ITR.ITR1.{sec_key}",
+                json_schema_path=f"$.ITR.{itr_key}.{sec_key}",
                 data_type=str(sec_node.get("type") or "object"),
                 required=is_req_sec,
                 is_container=True,
@@ -796,7 +924,7 @@ def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dic
                 applicability_rule=cond,
             )
         )
-        _walk(sec_node, sec_key, sec_idx, f"$.ITR.ITR1.{sec_key}", cond, False)
+        _walk(sec_node, sec_key, sec_idx, f"$.ITR.{itr_key}.{sec_key}", cond, False)
         sections_meta.append(
             {
                 "section_order": sec_idx,
@@ -807,7 +935,7 @@ def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dic
         )
 
     return {
-        "itr_form": "ITR-1",
+        "itr_form": form_code,
         "assessment_year": norm_ay,
         "official_schema_version": meta.official_schema_version,
         "official_schema_sha256": meta.actual_sha256,
@@ -821,3 +949,7 @@ def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dic
         "sections": sections_meta,
         "fields": [it.model_dump() for it in items],
     }
+
+
+def build_complete_itr1_field_inventory(assessment_year: str = "2026-27") -> Dict[str, Any]:
+    return build_complete_itr_field_inventory("ITR-1", assessment_year)

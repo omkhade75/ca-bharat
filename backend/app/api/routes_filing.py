@@ -503,22 +503,26 @@ def record_case_verification_status(
 class PrepareITR1Request(BaseModel):
     case_id: Optional[str] = None
     assessment_year: Optional[str] = "2026-27"
+    itr_form: Optional[str] = None
 
 
+@router.get("/itr-inventory")
 @router.get("/itr1-inventory")
 def get_official_itr1_field_inventory(
     assessment_year: str = Query("2026-27"),
+    itr_form: str = Query("ITR-1"),
     actor: ActorContext = Depends(require_authenticated_actor),
 ):
-    """Returns the complete official CBDT ITR-1 Draft-04 schema field inventory (resolved $ref & array items)."""
-    from ..registry.itr_schedule_registry import build_complete_itr1_field_inventory
+    """Returns the complete official CBDT Draft-04 schema field inventory for ITR-1..ITR-4."""
+    from ..registry.itr_schedule_registry import build_complete_itr_field_inventory
 
     try:
-        return build_complete_itr1_field_inventory(assessment_year)
+        return build_complete_itr_field_inventory(itr_form=itr_form, assessment_year=assessment_year)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+@router.post("/client/{client_id}/prepare")
 @router.post("/client/{client_id}/prepare-itr1")
 def prepare_client_itr1_outputs(
     client_id: str,
@@ -527,11 +531,11 @@ def prepare_client_itr1_outputs(
     db: Session = Depends(get_db),
 ):
     """
-    Generates & locally stores ITR_1_Prepared.pdf, ITR_1_Preparation.json,
-    ITR_1_Filing_Worksheet.xlsx, ITR_1_Validation_Report.json, and ITR_1_CA_Preparation_Report.md
-    inside customer `07_itr_preparation/`, returning full status, null taxonomy, and export blockers.
+    Generates & locally stores ITR_<N>_Prepared.pdf, ITR_<N>_Preparation.json,
+    ITR_<N>_Filing_Worksheet.xlsx, ITR_<N>_Validation_Report.json, and ITR_<N>_CA_Preparation_Report.md
+    inside customer `07_itr_preparation/`.
     """
-    from ..services.itr_preparation_service import ITR1PreparationService
+    from ..services.itr_preparation_service import ITRPreparationService
 
     case_id = req.case_id if req else None
     client = resolve_authorized_client(
@@ -545,12 +549,13 @@ def prepare_client_itr1_outputs(
         raise HTTPException(status_code=404, detail=f"Client {client_id} not found.")
 
     try:
-        return ITR1PreparationService.generate_and_persist_itr1_preparation(
+        return ITRPreparationService.generate_and_persist_preparation(
             db=db,
             firm_id=actor.firm_id,
             client_id=client.id,
             case_id=case_id,
             assessment_year=(req.assessment_year if req and req.assessment_year else None),
+            target_form=(req.itr_form if req and req.itr_form else None),
             actor_id=actor.actor_id,
             actor_name=actor.actor_name,
             actor_role=actor.role,
@@ -593,15 +598,21 @@ def _serve_prepared_itr1_artifact(
         case_id=eff_case_id,
     )
     if not art or not os.path.exists(art.storage_path):
-        ITR1PreparationService.generate_and_persist_itr1_preparation(
-            db=db,
-            firm_id=actor.firm_id,
-            client_id=client.id,
-            case_id=eff_case_id,
-            actor_id=actor.actor_id,
-            actor_name=actor.actor_name,
-            actor_role=actor.role,
-        )
+        target_f = "ITR-4" if artifact_type.startswith("ITR4") else ("ITR-2" if artifact_type.startswith("ITR2") else ("ITR-3" if artifact_type.startswith("ITR3") else "ITR-1"))
+        try:
+            from ..services.itr_preparation_service import ITRPreparationService
+            ITRPreparationService.generate_and_persist_preparation(
+                db=db,
+                firm_id=actor.firm_id,
+                client_id=client.id,
+                case_id=eff_case_id,
+                target_form=target_f,
+                actor_id=actor.actor_id,
+                actor_name=actor.actor_name,
+                actor_role=actor.role,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
         art = repo.get_latest_generated_artifact(
             firm_id=actor.firm_id,
             client_id=client.id,
@@ -609,7 +620,7 @@ def _serve_prepared_itr1_artifact(
             case_id=eff_case_id,
         )
     if not art or not os.path.exists(art.storage_path):
-        raise HTTPException(status_code=404, detail=f"Prepared ITR-1 artifact '{default_filename}' not available.")
+        raise HTTPException(status_code=404, detail=f"Prepared ITR artifact '{default_filename}' not available.")
 
     with open(art.storage_path, "rb") as fh:
         content = fh.read()
@@ -700,6 +711,58 @@ def download_itr1_validation_report(
     )
 
 
+@router.get("/client/{client_id}/prepared-pdf")
+def download_form_prepared_pdf(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    itr_form: str = Query("ITR-1"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_<N>_Prepared.pdf for ITR-1..ITR-4."""
+    from ..registry.itr_schedule_registry import normalize_itr_form_code
+
+    fc = normalize_itr_form_code(itr_form)
+    fnum = fc.split("-")[-1]
+    ftok = fc.replace("-", "")
+    art = _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type=f"{ftok}_PREPARED_PDF",
+        media_type="application/pdf",
+        default_filename=f"ITR_{fnum}_Prepared.pdf",
+        actor=actor,
+        db=db,
+    )
+    return art
+
+
+@router.get("/client/{client_id}/filing-worksheet-excel")
+def download_form_filing_worksheet_excel(
+    client_id: str,
+    case_id: Optional[str] = Query(None),
+    itr_form: str = Query("ITR-1"),
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """Serves locally stored ITR_<N>_Filing_Worksheet.xlsx for ITR-1..ITR-4."""
+    from ..registry.itr_schedule_registry import normalize_itr_form_code
+
+    fc = normalize_itr_form_code(itr_form)
+    fnum = fc.split("-")[-1]
+    ftok = fc.replace("-", "")
+    return _serve_prepared_itr1_artifact(
+        client_id=client_id,
+        case_id=case_id,
+        artifact_type=f"{ftok}_FILING_WORKSHEET_EXCEL",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        default_filename=f"ITR_{fnum}_Filing_Worksheet.xlsx",
+        actor=actor,
+        db=db,
+    )
+
+
+@router.get("/client/{client_id}/document-coverage")
 @router.get("/document-coverage")
 def get_document_coverage_registry(actor: ActorContext = Depends(require_authenticated_actor)):
     """Returns the authoritative 20-category document support & limitation matrix."""

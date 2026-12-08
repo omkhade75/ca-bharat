@@ -14,6 +14,7 @@ Design Principles:
 """
 
 from datetime import datetime, timezone
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -305,7 +306,12 @@ class Draft04Validator:
                     )
             if "multipleOf" in node and node["multipleOf"]:
                 step = node["multipleOf"]
-                if instance % step != 0:
+                try:
+                    rem = Decimal(str(instance)) % Decimal(str(step))
+                    bad_mult = (rem != 0)
+                except Exception:
+                    bad_mult = (instance % step != 0)
+                if bad_mult:
                     self._add_issue(
                         issues,
                         "SCHEMA_MULTIPLE_OF",
@@ -614,7 +620,7 @@ class OfficialCBDTPayloadBuilder:
         pers_info = canon.get("personal_info") or {}
         res_info = canon.get("residential_status") or {}
         sal = canon.get("salary") or {}
-        hp = canon.get("house_property") or {}
+        hp = {**(canon.get("house_property") or {}), **(canon.get("house_property_details") or {})}
         bp = canon.get("business_profession") or {}
         cg = canon.get("capital_gains") or {}
         os_inc = canon.get("other_sources") or {}
@@ -647,7 +653,7 @@ class OfficialCBDTPayloadBuilder:
         res_raw = str(res_info.get("status") or client_dict.get("residential_status") or "RESIDENT").upper()
         res_code = "NOR" if "NOT_ORDINARILY" in res_raw or res_raw == "NOR" else ("NRI" if "NON_RESIDENT" in res_raw or res_raw == "NRI" else "RES")
 
-        raw_sal = sal.get("salary_17_1")
+        raw_sal = sal.get("salary_17_1") if sal.get("salary_17_1") is not None else sal.get("gross_salary")
         if raw_sal is None:
             raw_sal = inc_sum.get("salary") if inc_sum.get("salary") is not None else inc_sum.get("income_salaries")
         gross_sal = max(0, round(float(raw_sal or 0.0)))
@@ -676,12 +682,31 @@ class OfficialCBDTPayloadBuilder:
         gross_turnover = max(0, round(float(bp.get("gross_turnover") if bp.get("gross_turnover") is not None else (inc_sum.get("gross_turnover") or 0.0))))
         inc_pgbp = max(0, round(float(bp.get("net_pgbp_profit") if bp.get("net_pgbp_profit") is not None else (inc_sum.get("pgbp") or inc_sum.get("income_pgbp") or 0.0))))
 
-        stcg_111a = max(0, round(float(cg.get("stcg_111a") or inc_sum.get("stcg_111a") or 0.0)))
-        ltcg_112a = max(0, round(float(cg.get("ltcg_112a") or inc_sum.get("ltcg_112a") or 0.0)))
-        ltcg_112 = max(0, round(float(cg.get("ltcg_112") or inc_sum.get("ltcg_112") or 0.0)))
-        inc_cg = stcg_111a + ltcg_112a + ltcg_112
-        if inc_cg == 0 and inc_sum.get("capital_gains"):
+        loss_sum = dict(chosen_reg.get("loss_setoff_summary") or {})
+        raw_stcg_111a = round(float(cg.get("stcg_111a") if cg.get("stcg_111a") is not None else (inc_sum.get("stcg_111a") or 0.0)))
+        raw_stcg_slab = round(float(cg.get("stcg_slab") if cg.get("stcg_slab") is not None else (inc_sum.get("stcg_slab") or 0.0)))
+        raw_ltcg_112a = round(float(cg.get("ltcg_112a") if cg.get("ltcg_112a") is not None else (inc_sum.get("ltcg_112a") or 0.0)))
+        raw_ltcg_112 = round(float(cg.get("ltcg_112") if cg.get("ltcg_112") is not None else (inc_sum.get("ltcg_112") or 0.0)))
+
+        post_stcg_111a = max(0, round(float(loss_sum.get("post_setoff_stcg_111a") if loss_sum else max(0, raw_stcg_111a))))
+        post_stcg_slab = max(0, round(float(loss_sum.get("post_setoff_stcg_slab") if loss_sum else max(0, raw_stcg_slab))))
+        post_ltcg_112a = max(0, round(float(loss_sum.get("post_setoff_ltcg_112a") if loss_sum else max(0, raw_ltcg_112a))))
+        post_ltcg_112 = max(0, round(float(loss_sum.get("post_setoff_ltcg_112") if loss_sum else max(0, raw_ltcg_112))))
+
+        stcg_111a = post_stcg_111a
+        ltcg_112a = post_ltcg_112a
+        ltcg_112 = post_ltcg_112
+        inc_cg = stcg_111a + post_stcg_slab + ltcg_112a + ltcg_112
+        if inc_cg == 0 and inc_sum.get("capital_gains") and float(inc_sum.get("capital_gains") or 0.0) > 0:
             inc_cg = max(0, round(float(inc_sum.get("capital_gains") or 0.0)))
+        if loss_sum.get("effective_hp_head") is not None:
+            inc_hp = round(float(loss_sum["effective_hp_head"]))
+        hp_props_list = list((hp.get("properties") if hp else None) or client_dict.get("house_properties") or [])
+        scrips_112a_list = list(cg.get("scrips_112a") or (loss_sum.get("scrip_112a_summary") or {}).get("rows") or [])
+        bf_losses_dict = dict(cg.get("brought_forward_losses") or {})
+        cf_losses_dict = dict(loss_sum.get("carry_forward_losses") or {})
+        fa_dict = dict(canon.get("foreign_assets") or {})
+        al_dict = dict(canon.get("assets_and_liabilities") or {})
 
         sav_int = max(0, round(float(os_inc.get("savings_interest") if os_inc.get("savings_interest") is not None else (inc_sum.get("savings_interest") or 0.0))))
         fd_int = max(0, round(float(os_inc.get("fd_interest") if os_inc.get("fd_interest") is not None else (inc_sum.get("fd_interest") or 0.0))))
@@ -793,13 +818,15 @@ class OfficialCBDTPayloadBuilder:
                 node = _schema_resolve_ref(schema_doc, node["properties"][step])
             return _schema_fill_required_zero_tree(schema_doc, node, overrides)
 
+        legal_up = str(client_dict.get("legal_type") or "").upper().strip()
+        ver_cap = "P" if "PARTNER" in legal_up or legal_up == "FIRM" else ("K" if legal_up == "HUF" else "S")
         verification_base = {
             "Declaration": {
                 "AssesseeVerName": full_name[:125],
                 "FatherName": father_name[:125],
                 "AssesseeVerPAN": pan,
             },
-            "Capacity": "K" if str(client_dict.get("legal_type") or "").upper() == "HUF" else "S",
+            "Capacity": ver_cap,
             "Place": place[:50],
         }
         if itr_key == "ITR3":
@@ -830,7 +857,8 @@ class OfficialCBDTPayloadBuilder:
             if include_emp:
                 pi["EmployerCategory"] = _infer_employer_category()
             if include_status:
-                pi["Status"] = "H" if str(client_dict.get("legal_type") or "").upper() == "HUF" else "I"
+                legal_u = str(client_dict.get("legal_type") or "").upper().strip()
+                pi["Status"] = "F" if ("PARTNER" in legal_u or legal_u == "FIRM") else ("H" if legal_u == "HUF" else "I")
             if ay_year_4 == "2026":
                 pi["SecondaryAdd"] = "N"
             return pi
@@ -1106,21 +1134,25 @@ class OfficialCBDTPayloadBuilder:
                 "TaxPayableOnRebate": tax_after_rebate,
                 "EducationCess": cess,
                 "GrossTaxLiability": gross_tax_liab,
-                "Section89": 0,
-                "NetTaxLiability": gross_tax_liab,
+                "Section89": sec89_elig,
+                "NetTaxLiability": net_tax_liab,
                 "IntrstPay": {
-                    "IntrstPayUs234A": 0,
-                    "IntrstPayUs234B": 0,
-                    "IntrstPayUs234C": 0,
-                    "LateFilingFee234F": 0,
+                    "IntrstPayUs234A": int_234a,
+                    "IntrstPayUs234B": int_234b,
+                    "IntrstPayUs234C": int_234c,
+                    "LateFilingFee234F": fee_234f,
                 },
-                "TotTaxPlusIntrstPay": gross_tax_liab,
+                "TotTaxPlusIntrstPay": tot_tax_plus_intrst,
             }
             # Construct ScheduleBP (mandatory per CBDT Category-A Validation Rules 1 & 139 when business/profession > 0)
             presumptive_mode = str(
                 bp.get("presumptive_election")
                 or tax_comp_dict.get("presumptive_election")
-                or ("44ADA" if str(client_dict.get("occupation_profile") or "").upper() == "FREELANCER_PROFESSIONAL" else "44AD")
+                or (
+                    "44AE"
+                    if bp.get("goods_carriages")
+                    else ("44ADA" if "FREELANCER" in str(client_dict.get("occupation_profile") or "").upper() or "PROFESSIONAL" in str(client_dict.get("occupation_profile") or "").upper() else "44AD")
+                )
             ).upper()
             dig_rc = max(0, round(float(bp.get("digital_receipts") if bp.get("digital_receipts") is not None else (inc_sum.get("digital_receipts") or 0.0))))
             cash_rc = max(0, round(float(bp.get("cash_receipts") if bp.get("cash_receipts") is not None else (inc_sum.get("cash_receipts") or max(0, gross_turnover - dig_rc)))))
@@ -1134,19 +1166,23 @@ class OfficialCBDTPayloadBuilder:
                     }
                 ]
                 if carriages:
-                    sched_bp_overrides["GoodsDtlsUs44AE"] = [
-                        {
-                            "RegNumberGoodsCarriage": str(v.get("reg_no") or f"MH12AB{1000 + idx}")[:11],
-                            "OwnedLeasedHiredFlag": str(v.get("ownership") or "OWN")[:5],
-                            "TonnageCapacity": min(100, max(0, round(float(v.get("tonnage_mt") or 10)))),
-                            "HoldingPeriod": min(12, max(1, int(v.get("months") or 12))),
-                            "PresumptiveIncome": max(7500, round(float(v.get("presumptive_income") or 7500 * int(v.get("months") or 12)))),
-                        }
-                        for idx, v in enumerate(carriages[:10])
-                    ]
+                    goods_rows = []
+                    for idx, v in enumerate(carriages[:10]):
+                        tons_v = max(0.0, float(v.get("tonnage_mt") or 10.0))
+                        months_v = min(12, max(1, int(v.get("months") or 12)))
+                        min_44ae_v = round(1000.0 * tons_v * months_v) if tons_v > 12.0 else (7500 * months_v)
+                        decl_44ae_v = max(min_44ae_v, round(float(v.get("presumptive_income") or min_44ae_v)))
+                        goods_rows.append({
+                            "RegNumberGoodsCarriage": re.sub(r"[^A-Za-z0-9]", "", str(v.get("reg_no") or f"MH12AB{1000 + idx}"))[:11],
+                            "OwnedLeasedHiredFlag": str(v.get("ownership") or "OWN").upper()[:5],
+                            "TonnageCapacity": min(100, max(1, round(tons_v))),
+                            "HoldingPeriod": months_v,
+                            "PresumptiveIncome": decl_44ae_v,
+                        })
+                    sched_bp_overrides["GoodsDtlsUs44AE"] = goods_rows
                 sched_bp_overrides["PersumptiveInc44AE"] = {
                     "TotPersumInc44AE": inc_pgbp,
-                    "SalInterestByFirm": 0,
+                    "SalInterestByFirm": max(0, round(float(bp.get("sal_interest_by_firm") or 0))),
                     "TotalPersumptiveInc": inc_pgbp,
                     "IncChargeableUnderBus": inc_pgbp,
                 }
@@ -1190,24 +1226,40 @@ class OfficialCBDTPayloadBuilder:
                     "PersumptiveInc44AD8Per": p8_final,
                     "TotPersumptiveInc44AD": inc_pgbp,
                 }
+            gstin_val = str(bp.get("gstin") or canon.get("gstin") or client_dict.get("gstin") or "").upper().strip()
+            if re.match(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$", gstin_val):
+                gst_to = max(gross_turnover, dig_rc + cash_rc)
+                sched_bp_overrides["TurnoverGrsRcptForGSTIN"] = [{"GSTINNo": gstin_val, "AmtTurnGrossRcptGSTIN": gst_to}]
+                sched_bp_overrides["TotalTurnoverGrsRcptGSTIN"] = gst_to
+            bs_c = canon.get("balance_sheet") or {}
+            cap_v = max(0, round(float(bs_c.get("share_capital") or 0)))
+            bor_v = max(0, round(float(bs_c.get("borrowings") or 0)))
+            pay_v = max(0, round(float(bs_c.get("payables") or 0)))
+            fa_v = max(0, round(float(bs_c.get("fixed_assets") or 0)))
+            rec_v = max(0, round(float(bs_c.get("receivables") or 0)))
+            bank_v = max(0, round(float(bs_c.get("bank_balance") or 0)))
+            inv_v = max(0, round(float(bs_c.get("inventories") or 0)))
+            cash_v = max(0, round(float(bs_c.get("cash_in_hand") or 0)))
+            tot_liab = max(cap_v + bor_v + pay_v, round(float(bs_c.get("total_liabilities_and_equity") or 0)))
+            tot_ast = max(fa_v + rec_v + bank_v + inv_v + cash_v, round(float(bs_c.get("total_assets") or 0)))
             sched_bp_overrides["FinanclPartclrOfBusiness"] = {
-                "PartnerMemberOwnCapital": 0,
-                "SecuredLoans": 0,
+                "PartnerMemberOwnCapital": cap_v,
+                "SecuredLoans": bor_v,
                 "UnSecuredLoans": 0,
                 "Advances": 0,
-                "SundryCreditors": 0,
+                "SundryCreditors": pay_v,
                 "OthrCurrLiab": 0,
-                "TotCapLiabilities": 0,
-                "FixedAssets": 0,
-                "Inventories": 0,
-                "SundryDebtors": 0,
-                "BalWithBanks": 0,
-                "CashInHand": 0,
+                "TotCapLiabilities": tot_liab,
+                "FixedAssets": fa_v,
+                "Inventories": inv_v,
+                "SundryDebtors": rec_v,
+                "BalWithBanks": bank_v,
+                "CashInHand": cash_v,
                 "LoansAndAdvances": 0,
                 "OtherAssets": 0,
-                "TotalAssets": 0,
+                "TotalAssets": tot_ast,
             }
-            sched_bp_block = fill_tree(["ScheduleBP"], sched_bp_overrides) if (inc_pgbp > 0 or gross_turnover > 0) else None
+            sched_bp_block = fill_tree(["ScheduleBP"], sched_bp_overrides) if (inc_pgbp > 0 or gross_turnover > 0 or carriages) else None
             body = {
                 "CreationInfo": creation_info,
                 "Form_ITR4": {
@@ -1239,6 +1291,66 @@ class OfficialCBDTPayloadBuilder:
             }
             if sched_bp_block:
                 body["ScheduleBP"] = sched_bp_block
+            sal_tan_rows_4 = [
+                {
+                    "EmployerOrDeductorOrCollectDetl": {
+                        "TAN": str(e.get("tan") or "").upper()[:10],
+                        "EmployerOrDeductorOrCollecterName": str(e.get("employer_name") or "Employer")[:125],
+                    },
+                    "IncChrgSal": max(0, round(float(inc_sal if inc_sal > 0 else (e.get("gross_salary") or gross_sal)))),
+                    "TotalTDSSal": max(0, round(float(e.get("tds_deducted") or 0))),
+                }
+                for e in tds_entries
+                if re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type", "SALARY") == "SALARY"
+            ]
+            if sal_tan_rows_4:
+                body["TDSonSalaries"] = {"TDSonSalary": sal_tan_rows_4, "TotalTDSonSalaries": sum(r["TotalTDSSal"] for r in sal_tan_rows_4)}
+            sec_enum_map4 = {
+                "194A": "94A", "194": "194", "194J": "94J-B", "194J(A)": "94J-A", "194J(B)": "94J-B",
+                "194C": "94C", "194H": "4H", "194I": "4-IB", "194IA": "4IA", "194IB": "4IB",
+                "194M": "94M", "194O": "94O", "194Q": "94Q", "194R": "94R",
+            }
+            bf_years_allowed = {str(y) for y in range(2008, (int(ay_year_4) - 1) if ay_year_4.isdigit() else 2025)}
+            nonsal_tan_rows_4 = []
+            for e in tds_entries:
+                if not (re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type") == "NON_SALARY"):
+                    continue
+                bf_amt = max(0, round(float(e.get("brought_fwd_tds") or 0)))
+                bf_yr = str(e.get("deducted_yr") or "").strip()
+                row_tds4: Dict[str, Any] = {
+                    "TANOfDeductor": str(e.get("tan") or "").upper()[:10],
+                    "BroughtFwdTDSAmt": bf_amt,
+                    "TDSDeducted": max(0, round(float(e.get("tds_deducted") or 0))),
+                    "TDSSection": sec_enum_map4.get(str(e.get("section") or "194J").upper().strip(), "94J-B"),
+                    "TDSClaimed": max(0, round(float(e.get("tds_claimed") or e.get("tds_deducted") or 0))),
+                    "GrossAmount": max(0, round(float(e.get("amount_paid") or gross_turnover or fd_int or 0))),
+                    "HeadOfIncome": "BP" if str(e.get("section") or "").upper().startswith(("194J", "194C", "194H", "194Q", "194O")) else "OS",
+                    "TDSCreditCarriedFwd": max(0, round(float(e.get("tds_carried_fwd") or 0))),
+                }
+                if bf_amt > 0 and bf_yr in bf_years_allowed:
+                    row_tds4["DeductedYr"] = bf_yr
+                nonsal_tan_rows_4.append(row_tds4)
+            if nonsal_tan_rows_4:
+                body["TDSonOthThanSals"] = {
+                    "TDSonOthThanSalDtls": nonsal_tan_rows_4,
+                    "TotalTDSonOthThanSals": sum(r["TDSClaimed"] for r in nonsal_tan_rows_4),
+                }
+            if not is_new_reg and sec80c > 0 and ay_year_4 == "2026":
+                body["Schedule80C"] = {"Schedule80CDtls": [{"IdentificationNo": "80C-INV", "Amount": min(sec80c, 150000)}], "TotalAmt": min(sec80c, 150000)}
+            if not is_new_reg and sec80d_elig > 0:
+                sr_flag4 = "Y" if is_senior_80ttb else "N"
+                s80d4 = {
+                    "SeniorCitizenFlag": sr_flag4,
+                    "ParentsSeniorCitizenFlag": "Y" if ded_sum.get("parents_senior_citizen") else "P",
+                    "EligibleAmountOfDedn": min(sec80d_elig, 100000),
+                }
+                if is_senior_80ttb:
+                    s80d4["SelfAndFamilySeniorCitizen"] = min(sec80d_elig, 50000)
+                else:
+                    s80d4["SelfAndFamily"] = min(sec80d_elig, 25000)
+                body["Schedule80D"] = {"Sec80DSelfFamSrCtznHealth": s80d4}
+            if not is_new_reg and sec80u_elig > 0:
+                body["Schedule80U"] = {"NatureOfDisability": "2" if sec80u_elig >= 125000 else "1", "TypeOfDisability": "2", "DeductionAmount": sec80u_elig}
             if norm_ay != "2024-25" and ltcg_112a > 0:
                 body["LTCG112A"] = {
                     "TotSaleCnsdrn": max(ltcg_112a, round(float(cg.get("ltcg_112a_sale_consideration") or ltcg_112a))),
@@ -1247,31 +1359,502 @@ class OfficialCBDTPayloadBuilder:
                 }
         elif itr_key == "ITR2":
             personal_info = _personal_info_dict(include_emp=False, include_status=True)
-            filing_status = {
+            filing_status: Dict[str, Any] = {
                 "ReturnFileSec": 11,
                 "OptOutNewTaxRegime": "N" if is_new_reg else "Y",
                 "SeventhProvisio139": "N",
                 "ResidentialStatus": res_code,
                 "HeldUnlistedEqShrPrYrFlg": held_unlisted,
+                "CompDirectorPrvYrFlg": "Y" if is_director else "N",
                 "FiiFpiFlag": "N",
-                "ItrFilingDueDate": due_date_map.get(ay_year_4, "2025-07-31"),
+                "ItrFilingDueDate": due_date_map.get(ay_year_4, "2026-07-31"),
             }
+            if ay_year_4 == "2026":
+                filing_status["AsseseeRepFlg"] = "N"
+
+            # Optional Schedules for ITR-2
+            opt_itr2_schedules: Dict[str, Any] = {}
+            emp_cat2 = _infer_employer_category()
+            if emp_cat2 == "NA":
+                emp_cat2 = "OTH"
+            if inc_sal > 0 or gross_sal > 0:
+                emp_name2 = str(client_dict.get("employer_or_trade_name") or (tds_entries[0].get("employer_name") if tds_entries else None) or "Employer")[:125]
+                pin_s_str = str(address_obj.get("PinCode") or "400001")
+                pin_s_int = int(pin_s_str) if re.fullmatch(r"[1-9][0-9]{5}", pin_s_str) else 400001
+                sal_item = fill_tree(
+                    ["ScheduleS"],
+                    {
+                        "Salaries": [{
+                            "NameOfEmployer": emp_name2,
+                            "NatureOfEmployment": emp_cat2,
+                            "AddressDetail": {
+                                "AddrDetail": str(address_obj.get("LocalityOrArea") or "India")[:200],
+                                "CityOrTownOrDistrict": str(address_obj.get("CityOrTownOrDistrict") or "City")[:50],
+                                "StateCode": str(address_obj.get("StateCode") or "27"),
+                                "PinCode": pin_s_int,
+                            },
+                            "Salarys": {
+                                "Salary": max(0, gross_sal - perq),
+                                "ValueOfPerquisites": perq,
+                                "ProfitsinLieuOfSalary": 0,
+                                "IncomeNotified89A": 0,
+                                "IncomeNotifiedOther89A": 0,
+                                "GrossSalary": gross_sal,
+                            },
+                        }],
+                        "TotalGrossSalary": gross_sal,
+                        "AllwncExtentExemptUs10": ex_10,
+                        "NetSalary": net_sal,
+                        "DeductionUS16": ded_16,
+                        "DeductionUnderSection16ia": std_16ia,
+                        "EntertainmntalwncUs16ii": 0,
+                        "ProfessionalTaxUs16iii": prof_tax,
+                        "TotIncUnderHeadSalaries": inc_sal,
+                    },
+                )
+                opt_itr2_schedules["ScheduleS"] = sal_item
+
+            if hp_props_list or rent_rec > 0 or hp_int > 0 or inc_hp != 0:
+                props_src = hp_props_list or [{
+                    "property_type": "L" if rent_rec > 0 else "S",
+                    "gross_rent": rent_rec,
+                    "municipal_tax_paid": muni_tax,
+                    "interest_24b": hp_int,
+                    "share_pct": 100,
+                }]
+                prop_dtls_rows = []
+                for idx_p, prp in enumerate(props_src, start=1):
+                    pt = str(prp.get("property_type") or ("L" if float(prp.get("gross_rent") or 0) > 0 else "S")).upper()[:1]
+                    if pt not in ("L", "D", "S"):
+                        pt = "L" if float(prp.get("gross_rent") or 0) > 0 else "S"
+                    gr = max(0, round(float(prp.get("gross_rent") or 0)))
+                    mt = max(0, round(float(prp.get("municipal_tax_paid") or 0)))
+                    i24 = max(0, round(float(prp.get("interest_24b") or 0)))
+                    bal_alv = max(0, gr - mt) if pt != "S" else 0
+                    s24a = round(bal_alv * 0.30) if pt != "S" else 0
+                    eff_i24 = 0 if (pt == "S" and is_new_reg) else (min(i24, 200000) if pt == "S" else i24)
+                    net_p = (bal_alv - s24a - eff_i24) if pt != "S" else (-eff_i24)
+                    pin_p = str(prp.get("pin_code") or address_obj.get("PinCode") or "400001")
+                    prop_dtls_rows.append({
+                        "HPSNo": idx_p,
+                        "AddressDetailWithZipCode": {
+                            "AddrDetail": str(prp.get("address") or address_obj.get("LocalityOrArea") or f"Property {idx_p}")[:200],
+                            "CityOrTownOrDistrict": str(prp.get("city") or address_obj.get("CityOrTownOrDistrict") or "City")[:50],
+                            "StateCode": str(prp.get("state_code") or address_obj.get("StateCode") or "27"),
+                            "CountryCode": "91",
+                            "PinCode": int(pin_p) if re.fullmatch(r"[1-9][0-9]{5}", pin_p) else 400001,
+                        },
+                        "PropertyOwner": "SE",
+                        "PropCoOwnedFlg": "YES" if prp.get("co_owned") else "NO",
+                        "AsseseeShareProperty": float(prp.get("share_pct") if prp.get("share_pct") is not None else 100.0),
+                        "ifLetOut": pt,
+                        "Rentdetails": {
+                            "AnnualLetableValue": gr if pt != "S" else 0,
+                            "RentNotRealized": 0,
+                            "LocalTaxes": mt if pt != "S" else 0,
+                            "TotalUnrealizedAndTax": mt if pt != "S" else 0,
+                            "BalanceALV": bal_alv,
+                            "AnnualOfPropOwned": bal_alv,
+                            "ThirtyPercentOfBalance": s24a,
+                            "IntOnBorwCap": eff_i24,
+                            "TotalDeduct": s24a + eff_i24,
+                            "ArrearsUnrealizedRentRcvd": 0,
+                            "IncomeOfHP": net_p,
+                        },
+                    })
+                opt_itr2_schedules["ScheduleHP"] = {
+                    "PropertyDetails": prop_dtls_rows,
+                    "PassThroghIncome": 0,
+                    "TotalIncomeChargeableUnHP": inc_hp,
+                }
+
+            has_any_cg_activity = (inc_cg > 0 or raw_stcg_111a < 0 or raw_stcg_slab < 0 or raw_ltcg_112a < 0 or raw_ltcg_112 < 0 or bool(scrips_112a_list))
+            if has_any_cg_activity:
+                st111_sale = max(0, round(float(cg.get("stcg_111a_sale_consideration") or max(0, raw_stcg_111a))))
+                st111_cost = max(0, round(float(cg.get("stcg_111a_cost") or (abs(raw_stcg_111a) if raw_stcg_111a < 0 else 0))))
+                eq_stt_list = [{
+                    "MFSectionCode": "1A",
+                    "EquityMFonSTTDtls": {
+                        "FullConsideration": st111_sale,
+                        "DeductSec48": {"AquisitCost": st111_cost, "ImproveCost": 0, "ExpOnTrans": 0, "TotalDedn": st111_cost},
+                        "BalanceCG": raw_stcg_111a,
+                        "LossSec94of7Or94of8": 0,
+                        "CapgainonAssets": raw_stcg_111a,
+                    },
+                }] if (raw_stcg_111a != 0) else []
+                s112a_rows = []
+                tot_112a_sale = 0
+                tot_112a_cost = 0
+                tot_112a_fmv = 0
+                tot_112a_exp = 0
+                tot_112a_bal = 0
+                for idx_s, sc in enumerate(scrips_112a_list, start=1):
+                    s_val = max(0, round(float(sc.get("sale_value") or 0)))
+                    r_cost = max(0, round(float(sc.get("raw_cost") or sc.get("cost_without_indexation") or sc.get("buy_value") or 0)))
+                    fmv_t = max(0, round(float(sc.get("fmv_31jan2018") or 0)))
+                    b_dt = str(sc.get("buy_date") or "").strip()
+                    is_be = (str(sc.get("share_on_or_before") or "").upper() == "BE") or (bool(b_dt) and b_dt <= "2018-01-31")
+                    eff_c = max(r_cost, min(fmv_t, s_val)) if (is_be and fmv_t > 0) else r_cost
+                    exp_s = max(0, round(float(sc.get("transfer_expenses") or 0)))
+                    bal_s = round(float(sc.get("balance_gain") if sc.get("balance_gain") is not None else (s_val - eff_c - exp_s)))
+                    units_n = max(1, round(float(sc.get("units") or 1)))
+                    tot_112a_sale += s_val
+                    tot_112a_cost += eff_c
+                    tot_112a_fmv += fmv_t
+                    tot_112a_exp += exp_s
+                    tot_112a_bal += bal_s
+                    s112a_rows.append({
+                        "ShareOnOrBefore": "BE" if is_be else "AE",
+                        "ISINCode": str(sc.get("isin") or "INE000000000")[:12],
+                        "ShareUnitName": str(sc.get("symbol") or f"Equity {idx_s}")[:75],
+                        "NumSharesUnits": units_n,
+                        "SalePricePerShareUnit": round(s_val / max(1, units_n)),
+                        "TotSaleValue": s_val,
+                        "CostAcqWithoutIndx": r_cost,
+                        "AcquisitionCost": eff_c,
+                        "LTCGBeforelowerB1B2": s_val - eff_c,
+                        "FairMktValuePerShareunit": round(fmv_t / max(1, units_n)) if fmv_t > 0 else 0,
+                        "TotFairMktValueCapAst": fmv_t,
+                        "ExpExclCnctTransfer": exp_s,
+                        "TotalDeductions": eff_c + exp_s,
+                        "Balance": bal_s,
+                    })
+                if not s112a_rows and raw_ltcg_112a != 0:
+                    s_val = max(max(0, raw_ltcg_112a), round(float(cg.get("ltcg_112a_sale_consideration") or max(0, raw_ltcg_112a))))
+                    c_val = max(0, round(float(cg.get("ltcg_112a_cost") or (abs(raw_ltcg_112a) if raw_ltcg_112a < 0 else max(0, s_val - raw_ltcg_112a)))))
+                    tot_112a_sale, tot_112a_cost, tot_112a_bal = s_val, c_val, s_val - c_val
+                    s112a_rows.append({
+                        "ShareOnOrBefore": "AE",
+                        "ISINCode": "INE000000000",
+                        "ShareUnitName": "Listed Equity Shares (Consolidated)",
+                        "NumSharesUnits": 1,
+                        "SalePricePerShareUnit": s_val,
+                        "TotSaleValue": s_val,
+                        "CostAcqWithoutIndx": c_val,
+                        "AcquisitionCost": c_val,
+                        "LTCGBeforelowerB1B2": tot_112a_bal,
+                        "FairMktValuePerShareunit": 0,
+                        "TotFairMktValueCapAst": 0,
+                        "ExpExclCnctTransfer": 0,
+                        "TotalDeductions": c_val,
+                        "Balance": tot_112a_bal,
+                    })
+                if s112a_rows:
+                    opt_itr2_schedules["Schedule112A"] = {
+                        "Schedule112ADtls": s112a_rows,
+                        "SaleValue112A": tot_112a_sale,
+                        "CostAcqWithoutIndx112A": tot_112a_cost,
+                        "AcquisitionCost112A": tot_112a_cost,
+                        "LTCGBeforelowerB1B2112A": tot_112a_sale - tot_112a_cost,
+                        "FairMktValueCapAst112A": tot_112a_fmv,
+                        "ExpExclCnctTransfer112A": tot_112a_exp,
+                        "Deductions112A": tot_112a_cost + tot_112a_exp,
+                        "Balance112A": tot_112a_bal,
+                        "TotalBalance112A": tot_112a_bal,
+                    }
+                opt_itr2_schedules["ScheduleCGFor23"] = fill_tree(
+                    ["ScheduleCGFor23"],
+                    {
+                        "ShortTermCapGainFor23": {
+                            "EquityMFonSTT": eq_stt_list,
+                            "TotalSTCG": raw_stcg_111a + raw_stcg_slab,
+                        },
+                        "LongTermCapGain23": {
+                            "SaleOfEquityShareUs112A": {
+                                "BalanceCG": raw_ltcg_112a,
+                                "DeductionUs54F": 0,
+                                "CapgainonAssets": raw_ltcg_112a,
+                            },
+                            "TotalLTCG": raw_ltcg_112a + raw_ltcg_112,
+                        },
+                        "CurrYrLosses": {
+                            "InStcg20Per": {"CurrYrCapGain": stcg_111a},
+                            "InStcgAppRate": {"CurrYrCapGain": post_stcg_slab},
+                            "InLtcg12_5Per": {"CurrYrCapGain": ltcg_112a + ltcg_112},
+                        },
+                        "SumOfCGIncm": inc_cg,
+                        "TotScheduleCGFor23": inc_cg,
+                    },
+                )
+
+            if inc_os > 0:
+                opt_itr2_schedules["ScheduleOS"] = fill_tree(
+                    ["ScheduleOS"],
+                    {
+                        "IncOthThanOwnRaceHorse": {
+                            "GrossIncChrgblTaxAtAppRate": inc_os,
+                            "DividendGross": div_inc,
+                            "InterestGross": sav_int + fd_int,
+                            "IntrstFrmSavingBank": sav_int,
+                            "IntrstFrmTermDeposit": fd_int,
+                            "BalanceNoRaceHorse": inc_os,
+                        },
+                        "TotOthSrcNoRaceHorse": inc_os,
+                        "IncChargeable": inc_os,
+                    },
+                )
+
+            if total_via_elig > 0 or total_via_usr > 0:
+                via_overrides_2 = {
+                    "Section80C": sec80c,
+                    "Section80CCD1B": sec80ccd1b,
+                    "Section80CCDEmployer": sec80ccd2_raw,
+                    "Section80D": sec80d,
+                    "Section80U": sec80u,
+                    "Section80TTA": sec80tta,
+                    "Section80TTB": sec80ttb,
+                    "TotalChapVIADeductions": total_via_usr,
+                }
+                ded_via_overrides_2 = {
+                    "Section80C": min(sec80c, 150000),
+                    "Section80CCD1B": min(sec80ccd1b, 50000),
+                    "Section80CCDEmployer": sec80ccd2_elig,
+                    "Section80D": sec80d_elig,
+                    "Section80U": sec80u_elig,
+                    "Section80TTA": min(sec80tta, 10000),
+                    "Section80TTB": min(sec80ttb, 50000),
+                    "TotalChapVIADeductions": total_via_elig,
+                }
+                opt_itr2_schedules["ScheduleVIA"] = fill_tree(
+                    ["ScheduleVIA"],
+                    {"UsrDeductUndChapVIA": via_overrides_2, "DeductUndChapVIA": ded_via_overrides_2},
+                )
+            if not is_new_reg and sec80c > 0:
+                opt_itr2_schedules["Schedule80C"] = {"Schedule80CDtls": [{"IdentificationNo": "80C-INV", "Amount": min(sec80c, 150000)}], "TotalAmt": min(sec80c, 150000)}
+            if not is_new_reg and sec80d_elig > 0:
+                sr2 = "Y" if is_senior_80ttb else "N"
+                opt_itr2_schedules["Schedule80D"] = fill_tree(
+                    ["Schedule80D"],
+                    {
+                        "Sec80DSelfFamSrCtznHealth": {
+                            "SeniorCitizenFlag": sr2,
+                            "SelfAndFamily": sec80d_elig if sr2 == "N" else 0,
+                            "HealthInsPremSlfFam": sec80d_elig if sr2 == "N" else 0,
+                            "SelfAndFamilySeniorCitizen": sec80d_elig if sr2 == "Y" else 0,
+                            "HlthInsPremSlfFamSrCtzn": sec80d_elig if sr2 == "Y" else 0,
+                            "ParentsSeniorCitizenFlag": "N",
+                            "EligibleAmountOfDedn": sec80d_elig,
+                        }
+                    },
+                )
+
+            spl_rows = []
+            st111_rate_pct = 20 if ay_year_4 in ("2025", "2026") else 15
+            lt112a_rate_pct = 12.5 if ay_year_4 in ("2025", "2026") else 10.0
+            lt112a_ex_amt = 125000 if ay_year_4 in ("2025", "2026") else 100000
+            lt112_rate_pct = 12.5 if ay_year_4 in ("2025", "2026") else 20.0
+            if stcg_111a > 0:
+                spl_rows.append({"SecCode": "1A", "SplRatePercent": st111_rate_pct, "SplRateInc": stcg_111a, "SplRateIncTax": round(stcg_111a * st111_rate_pct / 100.0)})
+            if ltcg_112a > lt112a_ex_amt:
+                taxable_112a = ltcg_112a - lt112a_ex_amt
+                spl_rows.append({"SecCode": "2A", "SplRatePercent": lt112a_rate_pct, "SplRateInc": taxable_112a, "SplRateIncTax": round(taxable_112a * lt112a_rate_pct / 100.0)})
+            if ltcg_112 > 0:
+                spl_rows.append({"SecCode": "21", "SplRatePercent": lt112_rate_pct, "SplRateInc": ltcg_112, "SplRateIncTax": round(ltcg_112 * lt112_rate_pct / 100.0)})
+            if spl_rows:
+                opt_itr2_schedules["ScheduleSI"] = {
+                    "SplCodeRateTax": spl_rows,
+                    "TotSplRateInc": sum(r["SplRateInc"] for r in spl_rows),
+                    "TotSplRateIncTax": sum(r["SplRateIncTax"] for r in spl_rows),
+                }
+
+            sal_tan_rows_2 = [
+                {
+                    "EmployerOrDeductorOrCollectDetl": {
+                        "TAN": str(e.get("tan") or "").upper()[:10],
+                        "EmployerOrDeductorOrCollecterName": str(e.get("employer_name") or "Employer")[:125],
+                    },
+                    "IncChrgSal": max(0, round(float(e.get("amount_paid") or gross_sal or 0))),
+                    "TotalTDSSal": max(0, round(float(e.get("tds_deducted") or e.get("tds_claimed") or 0))),
+                }
+                for e in tds_entries
+                if re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type", "SALARY") == "SALARY"
+            ]
+            if sal_tan_rows_2:
+                opt_itr2_schedules["ScheduleTDS1"] = {
+                    "TDSonSalary": sal_tan_rows_2,
+                    "TotalTDSonSalaries": sum(r["TotalTDSSal"] for r in sal_tan_rows_2),
+                }
+            sec_enum_map2 = {"194A": "94A", "194": "194", "194J": "94J-B", "194C": "94C", "194H": "4H", "194IA": "4IA", "194IB": "4IB", "194Q": "94Q"}
+            bf_yr_allowed_2 = {str(y) for y in range(2008, (int(ay_year_4) - 1) if ay_year_4.isdigit() else 2025)}
+            nonsal_tan_rows_2 = []
+            for e in tds_entries:
+                if not (re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type") == "NON_SALARY"):
+                    continue
+                tds_d = max(0, round(float(e.get("tds_deducted") or 0)))
+                tds_c = max(0, round(float(e.get("tds_claimed") or e.get("tds_deducted") or 0)))
+                bf_a = max(0, round(float(e.get("brought_fwd_tds") or 0)))
+                bf_y = str(e.get("deducted_yr") or "").strip()
+                row2: Dict[str, Any] = {
+                    "TDSCreditName": "S",
+                    "TANOfDeductor": str(e.get("tan") or "").upper()[:10],
+                    "TDSSection": sec_enum_map2.get(str(e.get("section") or "194A").upper().strip(), "94A"),
+                    "BroughtFwdTDSAmt": bf_a,
+                    "TaxDeductCreditDtls": {
+                        "TaxDeductedOwnHands": tds_d,
+                        "TaxClaimedOwnHands": tds_c,
+                    },
+                    "GrossAmount": max(0, round(float(e.get("amount_paid") or fd_int or 0))),
+                    "HeadOfIncome": "CG" if str(e.get("section") or "").upper().startswith("194IA") else "OS",
+                    "AmtCarriedFwd": max(0, round(float(e.get("tds_carried_fwd") or 0))),
+                }
+                if bf_a > 0 and bf_y in bf_yr_allowed_2:
+                    row2["DeductedYr"] = bf_y
+                nonsal_tan_rows_2.append(row2)
+            if nonsal_tan_rows_2:
+                opt_itr2_schedules["ScheduleTDS2"] = {
+                    "TDSOthThanSalaryDtls": nonsal_tan_rows_2,
+                    "TotalTDSonOthThanSals": sum(r["TaxDeductCreditDtls"]["TaxClaimedOwnHands"] for r in nonsal_tan_rows_2),
+                }
+
+            if bf_losses_dict or cf_losses_dict.get("total_carry_forward"):
+                cf_hp = max(0, round(float(cf_losses_dict.get("house_property_loss") or 0)))
+                cf_st = max(0, round(float(cf_losses_dict.get("stcl_loss") or 0)))
+                cf_lt = max(0, round(float(cf_losses_dict.get("ltcl_loss") or 0)))
+                opt_itr2_schedules["ScheduleCFL"] = fill_tree(
+                    ["ScheduleCFL"],
+                    {
+                        "CurrentAYloss": {
+                            "LossSummaryDetail": {
+                                "TotalHPPTILossCF": cf_hp,
+                                "TotalSTCGPTILossCF": cf_st,
+                                "TotalLTCGPTILossCF": cf_lt,
+                                "OthSrcLossRaceHorseCF": 0,
+                            }
+                        },
+                        "TotalLossCFSummary": {
+                            "LossSummaryDetail": {
+                                "TotalHPPTILossCF": cf_hp,
+                                "TotalSTCGPTILossCF": cf_st,
+                                "TotalLTCGPTILossCF": cf_lt,
+                                "OthSrcLossRaceHorseCF": 0,
+                            }
+                        },
+                    },
+                )
+
+            if fa_dict.get("fsi_rows"):
+                fsi_dtls = []
+                for frow in fa_dict.get("fsi_rows") or []:
+                    sal_fsi = round(float(frow.get("salary_income") or 0))
+                    os_fsi = round(float(frow.get("other_sources_income") or 0))
+                    tax_out = round(float(frow.get("tax_paid_outside") or 0))
+                    tax_ind = round(float(frow.get("tax_payable_india") or tax_out))
+                    rel_amt = round(float(frow.get("tax_relief") or min(tax_out, tax_ind)))
+                    fsi_dtls.append(
+                        fill_tree(
+                            ["ScheduleFSI", "ScheduleFSIDtls"] if False else ["ScheduleFSI"],
+                            {
+                                "ScheduleFSIDtls": [{
+                                    "CountryName": str(frow.get("country_name") or "UNITED STATES OF AMERICA")[:55],
+                                    "CountryCodeExcludingIndia": str(frow.get("country_code") or "2"),
+                                    "TaxIdentificationNo": str(frow.get("tin") or "FOREIGNTIN1")[:16],
+                                    "IncFromSal": {"IncFrmOutsideInd": sal_fsi, "TaxPaidOutsideInd": tax_out if sal_fsi > 0 else 0, "TaxPayableinInd": tax_ind if sal_fsi > 0 else 0, "TaxReliefinInd": rel_amt if sal_fsi > 0 else 0, "DTAAReliefUs90or90A": "90"},
+                                    "IncFromHP": {"IncFrmOutsideInd": 0, "TaxPaidOutsideInd": 0, "TaxPayableinInd": 0, "TaxReliefinInd": 0},
+                                    "IncCapGain": {"IncFrmOutsideInd": 0, "TaxPaidOutsideInd": 0, "TaxPayableinInd": 0, "TaxReliefinInd": 0},
+                                    "IncOthSrc": {"IncFrmOutsideInd": os_fsi, "TaxPaidOutsideInd": tax_out if sal_fsi == 0 and os_fsi > 0 else 0, "TaxPayableinInd": tax_ind if sal_fsi == 0 and os_fsi > 0 else 0, "TaxReliefinInd": rel_amt if sal_fsi == 0 and os_fsi > 0 else 0, "DTAAReliefUs90or90A": "90"},
+                                    "TotalCountryWise": {"IncFrmOutsideInd": sal_fsi + os_fsi, "TaxPaidOutsideInd": tax_out, "TaxPayableinInd": tax_ind, "TaxReliefinInd": rel_amt},
+                                }]
+                            },
+                        )["ScheduleFSIDtls"][0]
+                    )
+                if fsi_dtls:
+                    opt_itr2_schedules["ScheduleFSI"] = {"ScheduleFSIDtls": fsi_dtls}
+
+            if fa_dict.get("bank_accounts") or fa_dict.get("equity_interests") or has_foreign == "YES":
+                fa_payload: Dict[str, Any] = {}
+                if fa_dict.get("bank_accounts"):
+                    fa_payload["DetailsForiegnBank"] = [
+                        {
+                            "CountryName": str(fb.get("country_name") or "UNITED STATES OF AMERICA")[:55],
+                            "CountryCodeExcludingIndia": str(fb.get("country_code") or "2"),
+                            "Bankname": str(fb.get("bank_name") or "Foreign Bank")[:125],
+                            "AddressOfBank": str(fb.get("bank_address") or "New York NY")[:200],
+                            "ZipCode": str(fb.get("zip_code") or "10001")[:16],
+                            "ForeignAccountNumber": str(fb.get("account_number") or "FB0001")[:35],
+                            "OwnerStatus": str(fb.get("owner_status") or "OWNER"),
+                            "AccOpenDate": str(fb.get("open_date") or "2022-04-01"),
+                            "PeakBalanceDuringYear": max(0, round(float(fb.get("peak_balance_inr") or 0))),
+                            "ClosingBalance": max(0, round(float(fb.get("closing_balance_inr") or 0))),
+                            "IntrstAccured": max(0, round(float(fb.get("interest_accrued_inr") or 0))),
+                        }
+                        for fb in fa_dict.get("bank_accounts") or []
+                    ]
+                if fa_dict.get("equity_interests"):
+                    fa_payload["DtlsForeignEquityDebtInterest"] = [
+                        {
+                            "CountryName": str(eq.get("country_name") or "UNITED STATES OF AMERICA")[:55],
+                            "CountryCodeExcludingIndia": str(eq.get("country_code") or "2"),
+                            "NameOfEntity": str(eq.get("entity_name") or "Global Tech Inc")[:125],
+                            "AddressOfEntity": str(eq.get("entity_address") or "California US")[:200],
+                            "ZipCode": str(eq.get("zip_code") or "94043")[:16],
+                            "NatureOfEntity": str(eq.get("nature") or "Company")[:50],
+                            "InterestAcquiringDate": str(eq.get("acquire_date") or "2023-05-01"),
+                            "InitialValOfInvstmnt": max(0, round(float(eq.get("initial_value_inr") or 0))),
+                            "PeakBalanceDuringPeriod": max(0, round(float(eq.get("peak_value_inr") or 0))),
+                            "ClosingBalance": max(0, round(float(eq.get("closing_value_inr") or 0))),
+                            "TotGrossAmtPaidCredited": max(0, round(float(eq.get("gross_paid_inr") or 0))),
+                            "TotGrossProceeds": max(0, round(float(eq.get("gross_proceeds_inr") or 0))),
+                        }
+                        for eq in fa_dict.get("equity_interests") or []
+                    ]
+                if fa_payload:
+                    opt_itr2_schedules["ScheduleFA"] = fa_payload
+
+            if al_dict:
+                mov = dict(al_dict.get("movable") or al_dict)
+                immov_rows = [
+                    {
+                        "Description": str(im.get("description") or "Residential Property")[:75],
+                        "AddressAL": {
+                            "ResidenceNo": str(im.get("residence_no") or address_obj.get("ResidenceNo") or "1")[:50],
+                            "LocalityOrArea": str(im.get("address") or address_obj.get("LocalityOrArea") or "India")[:50],
+                            "CityOrTownOrDistrict": str(im.get("city") or address_obj.get("CityOrTownOrDistrict") or "City")[:50],
+                            "StateCode": str(im.get("state_code") or address_obj.get("StateCode") or "27"),
+                            "CountryCode": "91",
+                            "PinCode": int(str(im.get("pin_code") or address_obj.get("PinCode") or "400001")) if re.fullmatch(r"[1-9][0-9]{5}", str(im.get("pin_code") or address_obj.get("PinCode") or "")) else 400001,
+                        },
+                        "Amount": max(0, round(float(im.get("amount") or 0))),
+                    }
+                    for im in (al_dict.get("immovable") or [])
+                ]
+                al_obj: Dict[str, Any] = {
+                    "MovableAsset": {
+                        "DepositsInBank": max(0, round(float(mov.get("bank_deposits") or 0))),
+                        "SharesAndSecurities": max(0, round(float(mov.get("shares_securities") or 0))),
+                        "InsurancePolicies": max(0, round(float(mov.get("insurance_policies") or 0))),
+                        "LoansAndAdvancesGiven": max(0, round(float(mov.get("loans_given") or 0))),
+                        "CashInHand": max(0, round(float(mov.get("cash_in_hand") or 0))),
+                        "JewelleryBullionEtc": max(0, round(float(mov.get("jewellery") or 0))),
+                        "ArchCollDrawPaintSulpArt": max(0, round(float(mov.get("art_collections") or 0))),
+                        "VehiclYachtsBoatsAircrafts": max(0, round(float(mov.get("vehicles") or 0))),
+                    },
+                    "LiabilityInRelatAssets": max(0, round(float(al_dict.get("liabilities") or mov.get("liabilities") or 0))),
+                }
+                if immov_rows:
+                    al_obj["ImmovableDetails"] = immov_rows
+                opt_itr2_schedules["ScheduleAL"] = al_obj
+
+            spl_rate_inc_111_112 = stcg_111a + ltcg_112a + ltcg_112
             part_b_ti = fill_tree(
                 ["PartB-TI"],
                 {
                     "Salaries": inc_sal,
-                    "IncomeFromHP": inc_hp,
+                    "IncomeFromHP": max(0, inc_hp),
                     "CapGain": {
                         "ShortTerm": {
-                            "ShortTerm15Per": stcg_111a,
-                            "ShortTermAppRate": max(0, inc_cg - stcg_111a - ltcg_112a - ltcg_112),
-                            "TotalShortTerm": stcg_111a + max(0, inc_cg - stcg_111a - ltcg_112a - ltcg_112),
+                            "ShortTerm20Per": stcg_111a,
+                            "ShortTerm30Per": 0,
+                            "ShortTermAppRate": post_stcg_slab,
+                            "ShortTermSplRateDTAA": 0,
+                            "TotalShortTerm": stcg_111a + post_stcg_slab,
                         },
                         "LongTerm": {
                             "LongTerm12_5Per": ltcg_112a + ltcg_112,
+                            "LongTermSplRateDTAA": 0,
                             "TotalLongTerm": ltcg_112a + ltcg_112,
                         },
                         "ShortTermLongTermTotal": inc_cg,
+                        "CapGains30Per115BBH": 0,
                         "TotalCapGains": inc_cg,
                     },
                     "IncFromOS": {
@@ -1279,11 +1862,16 @@ class OfficialCBDTPayloadBuilder:
                         "TotIncFromOS": inc_os,
                     },
                     "TotalTI": gti,
+                    "CurrentYearLoss": max(0, round(float(loss_sum.get("hp_loss_setoff_other") or 0))),
                     "BalanceAfterSetoffLosses": gti,
+                    "BroughtFwdLossesSetoff": max(0, round(float(loss_sum.get("bfla_total_loss_setoff") or 0))),
                     "GrossTotalIncome": gti,
+                    "IncChargeTaxSplRate111A112": spl_rate_inc_111_112,
                     "DeductionsUnderScheduleVIA": total_via_elig,
                     "TotalIncome": total_income,
+                    "IncChargeableTaxSplRates": spl_rate_inc_111_112,
                     "AggregateIncome": total_income,
+                    "LossesOfCurrentYearCarriedFwd": max(0, round(float(cf_losses_dict.get("total_carry_forward") or 0))),
                 },
             )
             part_b_tti = fill_tree(
@@ -1293,7 +1881,8 @@ class OfficialCBDTPayloadBuilder:
                     "HealthEduCess": cess,
                     "ComputationOfTaxLiability": {
                         "TaxPayableOnTI": {
-                            "TaxAtNormalRatesOnAggrInc": basic_tax,
+                            "TaxAtNormalRatesOnAggrInc": max(0, basic_tax - round(float(chosen_reg.get("special_rate_income_tax") or 0))),
+                            "TaxAtSpecialRates": round(float(chosen_reg.get("special_rate_income_tax") or 0)),
                             "TaxPayableOnTotInc": basic_tax,
                         },
                         "Rebate87A": rebate_87a,
@@ -1302,8 +1891,14 @@ class OfficialCBDTPayloadBuilder:
                         "EducationCess": cess,
                         "GrossTaxLiability": gross_tax_liab,
                         "GrossTaxPayable": gross_tax_liab,
-                        "NetTaxLiability": gross_tax_liab,
-                        "AggregateTaxInterestLiability": gross_tax_liab,
+                        "NetTaxLiability": net_tax_liab,
+                        "IntrstPay": {
+                            "IntrstUs234A": int_234a,
+                            "IntrstUs234B": int_234b,
+                            "IntrstUs234C": int_234c,
+                            "LateFilingFee234F": fee_234f,
+                        },
+                        "AggregateTaxInterestLiability": tot_tax_plus_intrst,
                     },
                     "TaxPaid": {
                         "TaxesPaid": {
@@ -1319,7 +1914,26 @@ class OfficialCBDTPayloadBuilder:
                         "RefundDue": refund_due,
                         "BankAccountDtls": cls._build_bank_details(bank_dict, include_use_for_refund, include_flag=True),
                     },
-                    "AssetOutIndiaFlag": has_foreign,
+                    "AssetOutIndiaFlag": "YES" if (has_foreign == "YES" or "ScheduleFA" in opt_itr2_schedules) else "NO",
+                },
+            )
+            cyla_block = fill_tree(
+                ["ScheduleCYLA"],
+                {
+                    "Salary": {"IncCYLA": {"IncomeOfCurrYr": inc_sal, "IncomeAfterSetOff": inc_sal}},
+                    "STCG20Per": {"IncCYLA": {"IncomeOfCurrYr": stcg_111a, "IncomeAfterSetOff": stcg_111a}},
+                    "STCGAppRate": {"IncCYLA": {"IncomeOfCurrYr": post_stcg_slab, "IncomeAfterSetOff": post_stcg_slab}},
+                    "LTCG12_5Per": {"IncCYLA": {"IncomeOfCurrYr": ltcg_112a + ltcg_112, "IncomeAfterSetOff": ltcg_112a + ltcg_112}},
+                },
+            )
+            bfla_block = fill_tree(
+                ["ScheduleBFLA"],
+                {
+                    "Salary": {"IncBFLA": {"IncOfCurYrAftSetOff": inc_sal, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": inc_sal}},
+                    "STCG20Per": {"IncBFLA": {"IncOfCurYrAftSetOff": stcg_111a, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": stcg_111a}},
+                    "STCGAppRate": {"IncBFLA": {"IncOfCurYrAftSetOff": post_stcg_slab, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": post_stcg_slab}},
+                    "LTCG12_5Per": {"IncBFLA": {"IncOfCurYrAftSetOff": ltcg_112a + ltcg_112, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": ltcg_112a + ltcg_112}},
+                    "IncomeOfCurrYrAftCYLABFLA": gti,
                 },
             )
             body = {
@@ -1335,22 +1949,37 @@ class OfficialCBDTPayloadBuilder:
                     "PersonalInfo": personal_info,
                     "FilingStatus": filing_status,
                 },
-                "ScheduleCYLA": fill_tree(["ScheduleCYLA"], {}),
-                "ScheduleBFLA": fill_tree(["ScheduleBFLA"], {}),
+                **opt_itr2_schedules,
+                "ScheduleCYLA": cyla_block,
+                "ScheduleBFLA": bfla_block,
                 "PartB-TI": part_b_ti,
                 "PartB_TTI": part_b_tti,
                 "Verification": verification_base,
             }
-        else:  # ITR3 (or fallback structural build)
+        else:  # ITR3 — Full P&L, Balance Sheet, Trading, Sec 32 Depreciation, PartA_OI, ScheduleBP, 44AB Audit & GST
             personal_info = _personal_info_dict(include_emp=False, include_status=True)
+            bf_3 = dict(canon.get("business_financials") or {})
+            bs_3 = dict(canon.get("balance_sheet_financials") or {})
+            oi_3 = dict(canon.get("business_adjustments_oi") or {})
+            ta_3 = dict(canon.get("tax_audit_44ab") or {})
+            dep_blks_3 = list(canon.get("depreciation_blocks") or [])
+            gst_recs_3 = list(canon.get("gst_reconciliation") or [])
+            itr3_sum = dict(chosen_reg.get("itr3_business_summary") or {})
+            ta_eval = dict(itr3_sum.get("tax_audit") or {})
+
+            liable_44ab = bool(ta_3.get("liable_44ab") if ta_3.get("liable_44ab") is not None else ta_eval.get("liable_44ab"))
+            liable_44aa = bool(ta_3.get("liable_44aa") if ta_3.get("liable_44aa") is not None else (liable_44ab or gross_turnover > 2500000 or inc_pgbp > 250000))
+            eff_pgbp_3 = round(float(itr3_sum.get("adjusted_pgbp_profit") if itr3_sum.get("adjusted_pgbp_profit") is not None else inc_pgbp))
+
             filing_status = {
                 "ReturnFileSec": 11,
                 "SeventhProvisio139": "N",
                 "ResidentialStatus": res_code,
                 "HeldUnlistedEqShrPrYrFlg": held_unlisted,
+                "CompDirectorPrvYrFlg": "Y" if is_director else "N",
                 "ForeignExchangeFlag": "N",
                 "FiiFpiFlag": "N",
-                "ItrFilingDueDate": due_date_itr3_map.get(ay_year_4, "2025-07-31"),
+                "ItrFilingDueDate": "2026-10-31" if (liable_44ab and ay_year_4 == "2026") else due_date_itr3_map.get(ay_year_4, "2026-08-31"),
             }
             if ay_year_4 == "2024":
                 filing_status["OptOutNewTaxRegime"] = "N" if is_new_reg else "Y"
@@ -1358,60 +1987,337 @@ class OfficialCBDTPayloadBuilder:
                 filing_status["OptOutNewTaxRegime_Method"] = "OPTINRETURN"
             else:
                 filing_status["IncFrmBusOrProf"] = "N" if is_new_reg else "Y"
+                filing_status["AsseseeRepFlg"] = "N"
 
-            parta_gen2 = fill_tree(["PartA_GEN2"], {})
-            parta_bs = fill_tree(["PARTA_BS"], {})
-            parta_pl = fill_tree(
-                ["PARTA_PL"],
+            audit_info_over: Dict[str, Any] = {
+                "LiableSec44AAflg": "Y" if liable_44aa else "N",
+                "IncDclrdUs": "N",
+                "LiableSec44ABflg": "Y" if liable_44ab else "N",
+                "LiableSec92Eflg": "N",
+                "AccountAuditFlag": "Y" if liable_44ab else "N",
+            }
+            if liable_44ab:
+                cnd = str(ta_3.get("audit_condition") or ta_eval.get("audit_condition") or "bi")
+                if cnd not in ("bi", "bii", "biii"):
+                    cnd = "bi"
+                audit_info_over["Cndnfor44AB"] = cnd
+                audit_info_over["AuditAccountantFlg"] = "Y"
+                if ta_3.get("auditor_firm_name"):
+                    audit_info_over["AudFrmName"] = str(ta_3["auditor_firm_name"])[:125]
+                if ta_3.get("auditor_pan") and re.fullmatch(r"[A-Z]{5}[0-9]{4}[A-Z]", str(ta_3["auditor_pan"]).upper()):
+                    audit_info_over["AudFrmPAN"] = str(ta_3["auditor_pan"]).upper()
+                if ta_3.get("audit_report_date"):
+                    audit_info_over["AuditReportFurnishDate"] = str(ta_3["audit_report_date"])[:10]
+                if ta_3.get("ack_no_44ab") and re.fullmatch(r"[0-9]{15}", str(ta_3["ack_no_44ab"])):
+                    audit_info_over["AckNum44AB"] = int(ta_3["ack_no_44ab"])
+            parta_gen2 = fill_tree(["PartA_GEN2"], {"AuditInfo": audit_info_over})
+
+            # PARTA_BS (Balance Sheet)
+            bs_fixed_net = max(0, round(float(bs_3.get("fixed_assets") or 0)))
+            bs_recv = max(0, round(float(bs_3.get("receivables") or 0)))
+            bs_bank = max(0, round(float(bs_3.get("bank_balance") or 0)))
+            bs_tot_assets = max(0, round(float(bs_3.get("total_assets") or (bs_fixed_net + bs_recv + bs_bank))))
+            bs_curr_assets = max(0, bs_tot_assets - bs_fixed_net)
+            bs_cap = max(0, round(float(bs_3.get("share_capital") or 0)))
+            bs_borrow = max(0, round(float(bs_3.get("borrowings") or 0)))
+            bs_payables = max(0, round(float(bs_3.get("payables") or 0)))
+            bs_pbt = max(0, round(float(bs_3.get("current_year_pbt") or eff_pgbp_3)))
+            bs_tot_liab = max(0, round(float(bs_3.get("total_liabilities_and_equity") or (bs_cap + bs_borrow + bs_payables))))
+            bs_reserves = max(0, bs_tot_liab - bs_cap - bs_borrow - bs_payables)
+            bs_res_val = bs_reserves if bs_reserves > 0 else (bs_pbt if (bs_cap + bs_borrow + bs_payables == bs_tot_liab and bs_tot_liab == 0) else bs_reserves)
+            parta_bs = fill_tree(
+                ["PARTA_BS"],
                 {
-                    "NoBooksOfAccPL": {
-                        "GrossReceipt": gross_turnover,
-                        "NetProfit": inc_pgbp,
-                        "TotBusinessProfession": inc_pgbp,
-                    }
+                    "FundSrc": {
+                        "PropFund": {
+                            "PropCap": bs_cap,
+                            "ResrNSurp": {"OthResr": bs_res_val, "TotResrNSurp": bs_res_val},
+                            "TotPropFund": bs_cap + bs_res_val,
+                        },
+                        "LoanFunds": {
+                            "SecrLoan": {"RupeeLoan": {"FrmBank": bs_borrow, "FrmOthrs": 0, "TotRupeeLoan": bs_borrow}, "TotSecrLoan": bs_borrow},
+                            "UnsecrLoan": {"TotUnSecrLoan": 0},
+                            "TotLoanFund": bs_borrow,
+                        },
+                        "TotFundSrc": max(0, bs_tot_liab - bs_payables),
+                    },
+                    "FundApply": {
+                        "FixedAsset": {
+                            "GrossBlock": bs_fixed_net + round(float(itr3_sum.get("it_act_depreciation_total") or 0)),
+                            "Depreciation": round(float(itr3_sum.get("it_act_depreciation_total") or 0)),
+                            "NetBlock": bs_fixed_net,
+                            "TotFixedAsset": bs_fixed_net,
+                        },
+                        "CurrAssetLoanAdv": {
+                            "CurrAsset": {
+                                "SndryDebtors": bs_recv,
+                                "CashOrBankBal": {"CashinHand": 0, "BankBal": bs_bank, "TotCashOrBankBal": bs_bank},
+                                "OthCurrAsset": max(0, bs_curr_assets - bs_recv - bs_bank),
+                                "TotCurrAsset": bs_curr_assets,
+                            },
+                            "LoanAdv": {"TotLoanAdv": 0},
+                            "TotCurrAssetLoanAdv": bs_curr_assets,
+                            "CurrLiabilitiesProv": {
+                                "CurrLiabilities": {"SundryCred": bs_payables, "TotCurrLiabilities": bs_payables},
+                                "Provisions": {"OthProvision": 0, "TotProvisions": 0},
+                                "TotCurrLiabilitiesProvision": bs_payables,
+                            },
+                            "NetCurrAsset": max(0, bs_curr_assets - bs_payables),
+                        },
+                        "TotFundApply": max(0, bs_tot_assets - bs_payables),
+                    },
                 },
             )
+
+            # TradingAccount & PARTA_PL
+            has_books_3 = bool(bf_3.get("has_actual_books") or bs_3 or dep_blks_3 or oi_3 or liable_44ab)
+            total_exp_3 = max(0, round(float(bf_3.get("total_expenses") or oi_3.get("total_expenses") or 0)))
+            book_dep_3 = max(0, round(float(oi_3.get("book_depreciation") or itr3_sum.get("book_depreciation") or 0)))
+            book_pbt_3 = round(float(itr3_sum.get("book_profit") if itr3_sum.get("book_profit") is not None else (bf_3.get("book_profit") if bf_3.get("book_profit") is not None else inc_pgbp)))
+            purchases_3 = max(0, round(float(bf_3.get("purchases") or (bf_3.get("expense_breakdown") or {}).get("purchases") or 0)))
+            other_exp_3 = max(0, total_exp_3 - purchases_3 - book_dep_3)
+            gross_profit_3 = max(0, gross_turnover - purchases_3)
+
+            parta_pl_over: Dict[str, Any] = {}
+            if has_books_3:
+                parta_pl_over = {
+                    "CreditsToPL": {
+                        "GrossProfitTrnsfFrmTrdAcc": gross_profit_3,
+                        "OthIncome": {"MiscOthIncome": 0, "TotOthIncome": 0},
+                        "TotCreditsToPL": gross_profit_3,
+                    },
+                    "DebitsToPL": {
+                        "OtherExpenses": other_exp_3,
+                        "DepreciationAmort": book_dep_3,
+                        "PBIDTA": book_pbt_3 + book_dep_3,
+                        "PBT": book_pbt_3,
+                    },
+                }
+            else:
+                parta_pl_over = {
+                    "NoBooksOfAccPL": {
+                        "GrossReceipt": gross_turnover,
+                        "NetProfit": eff_pgbp_3,
+                        "TotBusinessProfession": eff_pgbp_3,
+                    }
+                }
+            parta_pl = fill_tree(["PARTA_PL"], parta_pl_over)
+
+            # PARTA_OI (Other Information — Accounting method + 36/37/40/40A/43B disallowances)
+            d36_3 = max(0, round(float(oi_3.get("disallowed_36") or 0)))
+            d37_3 = max(0, round(float(oi_3.get("disallowed_37") or 0)))
+            d40_3 = max(0, round(float(oi_3.get("disallowed_40") or 0)))
+            d40a_3 = max(0, round(float(oi_3.get("disallowed_40a") or 0)))
+            d43b_3 = max(0, round(float(oi_3.get("disallowed_43b") or 0)))
+            a43b_paid_3 = max(0, round(float(oi_3.get("allowable_43b_paid") or 0)))
+            acct_m = "CASH" if str(oi_3.get("accounting_method") or "MERC").upper() == "CASH" else "MERC"
+            parta_oi = fill_tree(
+                ["PARTA_OI"],
+                {
+                    "MethodOfAcct": acct_m,
+                    "ChangeInAcctMethFlg": "N",
+                    "AmtDisallUs36": {"OthDisallowances": d36_3, "TotAmtDisallUs36": d36_3},
+                    "AmtDisallUs37": {"OthAmtNotAllowUs37": d37_3, "TotAmtDisallUs37": d37_3},
+                    "AmtDisallUs40": {"OthDisallow": d40_3, "TotAmtDisallUs40": d40_3},
+                    "AmtDisallUs40A": {"AmtGT20kCash": d40a_3, "TotAmtDisallUs40A": d40a_3},
+                    "AmtDisallUs43BPyNowAll": {"AmtUs43B": {"TaxDutyCesAmt": a43b_paid_3, "TotAmtUs43b": a43b_paid_3}},
+                    "AmtDisall43B": {"AmtUs43B": {"TaxDutyCesAmt": d43b_3, "TotAmtUs43b": d43b_3}},
+                    "ScheduleTPSAFlg": "N",
+                },
+            )
+
+            # ScheduleDPM / ScheduleDOA / ScheduleDEP (Sec 32 WDV Depreciation)
+            it_dep_tot_3 = max(0, round(float(itr3_sum.get("it_act_depreciation_total") or 0)))
+            pm_sum = dict(itr3_sum.get("pm_depreciation_blocks") or {})
+            oth_sum = dict(itr3_sum.get("other_depreciation_blocks") or {})
+            dpm_over: Dict[str, Any] = {}
+            pm_rate_map = {"PM_15": "Rate15", "PM_30": "Rate30", "PM_40": "Rate40", "PM_45": "Rate45"}
+            for cls_c, r_key in pm_rate_map.items():
+                blk = pm_sum.get(cls_c)
+                if blk:
+                    dpm_over[r_key] = {
+                        "DepreciationDetail": {
+                            "WDVFirstDay": round(blk["opening_wdv"]),
+                            "AdditionsGrThan180Days": round(blk["additions_gt_180"]),
+                            "RealizationTotalPeriod": round(blk["realization_gt_180"]),
+                            "FullRateDeprAmt": round(blk["full_base"]),
+                            "AdditionsLessThan180Days": round(blk["additions_lt_180"]),
+                            "RealizationPeriodLessThan180days": round(blk["realization_lt_180"]),
+                            "HalfRateDeprAmt": round(blk["half_base"]),
+                            "DepreciationAtFullRate": round(blk["dep_full"]),
+                            "DepreciationAtHalfRate": round(blk["dep_half"]),
+                            "TotalDepreciation": round(blk["total_depreciation"]),
+                            "NetAggregateDepreciation": round(blk["total_depreciation"]),
+                            "ProportionateAggDepreciation": round(blk["total_depreciation"]),
+                            "WDVLastDay": round(blk["closing_wdv"]),
+                        }
+                    }
+
             sched_bp = fill_tree(
                 ["ITR3ScheduleBP"],
                 {
                     "BusinessIncOthThanSpec": {
-                        "ProfBfrTaxPL": inc_pgbp,
-                        "NetPLAftAdjBusOthThanSpec": inc_pgbp,
+                        "ProfBfrTaxPL": book_pbt_3,
+                        "DepreciationDebPLCosAct": book_dep_3,
+                        "DepreciationAllowITAct32": {
+                            "DepreciationAllowUs32_1_ii": it_dep_tot_3,
+                            "DepreciationAllowUs32_1_i": 0,
+                            "TotDeprAllowITAct": it_dep_tot_3,
+                        },
+                        "AmtDebPLDisallowUs36": d36_3,
+                        "AmtDebPLDisallowUs37": d37_3,
+                        "AmtDebPLDisallowUs40": d40_3,
+                        "AmtDebPLDisallowUs40A": d40a_3,
+                        "AmtDebPLDisallowUs43B": d43b_3,
+                        "AmtDisallUs43BNowAllow": a43b_paid_3,
+                        "NetPLAftAdjBusOthThanSpec": eff_pgbp_3,
                     },
-                    "IncChrgUnHdProftGain": inc_pgbp,
+                    "IncChrgUnHdProftGain": eff_pgbp_3,
                 },
             )
+
+            opt_itr3_schedules: Dict[str, Any] = {}
+            if has_books_3 or gross_turnover > 0:
+                opt_itr3_schedules["TradingAccount"] = fill_tree(
+                    ["TradingAccount"],
+                    {
+                        "SaleOfGoods": gross_turnover,
+                        "OperatingRevenueTotal": gross_turnover,
+                        "SalesGrossReceiptsTotal": gross_turnover,
+                        "TotRevenueFrmOperations": gross_turnover,
+                        "TardingAccTotCred": gross_turnover,
+                        "Purchases": purchases_3,
+                        "DirectExpenses": other_exp_3,
+                        "DirectExpensesTotal": purchases_3 + other_exp_3,
+                        "GrossProfitFrmBusProf": gross_profit_3,
+                    },
+                )
+            opt_itr3_schedules["PARTA_OI"] = parta_oi
+            if dpm_over or it_dep_tot_3 > 0:
+                opt_itr3_schedules["ScheduleDPM"] = fill_tree(["ScheduleDPM"], {"PlantMachinery": dpm_over})
+                opt_itr3_schedules["ScheduleDEP"] = fill_tree(
+                    ["ScheduleDEP"],
+                    {
+                        "SummaryFromDeprSch": {
+                            "PlantMachinerySummary": {
+                                "DeprBlockTot15Percent": round((pm_sum.get("PM_15") or {}).get("total_depreciation") or 0),
+                                "DeprBlockTot30Percent": round((pm_sum.get("PM_30") or {}).get("total_depreciation") or 0),
+                                "DeprBlockTot40Percent": round((pm_sum.get("PM_40") or {}).get("total_depreciation") or 0),
+                                "DeprBlockTot45Percent": round((pm_sum.get("PM_45") or {}).get("total_depreciation") or 0),
+                                "TotPlntMach": sum(round(b.get("total_depreciation") or 0) for b in pm_sum.values()),
+                            },
+                            "TotalDepreciation": it_dep_tot_3,
+                        }
+                    },
+                )
+            gstin_3 = str(bp.get("gstin") or client_dict.get("gstin") or "").upper().strip()
+            gst_rows_3 = [
+                {
+                    "GSTINNo": str(gr.get("gstin") or gstin_3).upper()[:15],
+                    "AmtTurnGrossRcptGSTIN": max(0, round(float(gr.get("gst_supplies") if gr.get("gst_supplies") is not None else (gr.get("turnover_reported") or gross_turnover)))),
+                }
+                for gr in (gst_recs_3 if gst_recs_3 else ([{"gstin": gstin_3, "gst_supplies": gross_turnover}] if re.fullmatch(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]", gstin_3) else []))
+                if re.fullmatch(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]", str(gr.get("gstin") or gstin_3).upper())
+            ]
+            if gst_rows_3:
+                opt_itr3_schedules["ScheduleGST"] = {"TurnoverGrsRcptForGSTIN": gst_rows_3}
+
+            if total_via_elig > 0 or total_via_usr > 0:
+                opt_itr3_schedules["ScheduleVIA"] = fill_tree(
+                    ["ScheduleVIA"],
+                    {
+                        "UsrDeductUndChapVIA": {
+                            "Section80C": sec80c,
+                            "Section80CCD1B": sec80ccd1b,
+                            "Section80CCDEmployer": sec80ccd2_raw,
+                            "Section80D": sec80d,
+                            "Section80U": sec80u,
+                            "Section80TTA": sec80tta,
+                            "Section80TTB": sec80ttb,
+                            "TotalChapVIADeductions": total_via_usr,
+                        },
+                        "DeductUndChapVIA": {
+                            "Section80C": min(sec80c, 150000),
+                            "Section80CCD1B": min(sec80ccd1b, 50000),
+                            "Section80CCDEmployer": sec80ccd2_elig,
+                            "Section80D": sec80d_elig,
+                            "Section80U": sec80u_elig,
+                            "Section80TTA": min(sec80tta, 10000),
+                            "Section80TTB": min(sec80ttb, 50000),
+                            "TotalChapVIADeductions": total_via_elig,
+                        },
+                    },
+                )
+            sec_enum_map3 = {"194A": "94A", "194": "194", "194J": "94J-B", "194C": "94C", "194H": "4H", "194IA": "4IA", "194IB": "4IB", "194Q": "94Q"}
+            bf_yr_allowed_3 = {str(y) for y in range(2008, (int(ay_year_4) - 1) if ay_year_4.isdigit() else 2025)}
+            nonsal_tan_rows_3 = []
+            for e in tds_entries:
+                if not (re.match(r"^[A-Z]{4}[0-9]{5}[A-Z]$", str(e.get("tan") or "").upper()) and e.get("tds_type") == "NON_SALARY"):
+                    continue
+                tds_d = max(0, round(float(e.get("tds_deducted") or 0)))
+                tds_c = max(0, round(float(e.get("tds_claimed") or e.get("tds_deducted") or 0)))
+                bf_a = max(0, round(float(e.get("brought_fwd_tds") or 0)))
+                bf_y = str(e.get("deducted_yr") or "").strip()
+                row3: Dict[str, Any] = {
+                    "TDSCreditName": "S",
+                    "TANOfDeductor": str(e.get("tan") or "").upper()[:10],
+                    "TDSSection": sec_enum_map3.get(str(e.get("section") or "194J").upper().strip(), "94J-B"),
+                    "BroughtFwdTDSAmt": bf_a,
+                    "TaxDeductCreditDtls": {
+                        "TaxDeductedOwnHands": tds_d,
+                        "TaxClaimedOwnHands": tds_c,
+                    },
+                    "GrossAmount": max(0, round(float(e.get("amount_paid") or gross_turnover or fd_int or 0))),
+                    "HeadOfIncome": "BP" if str(e.get("section") or "").upper().startswith(("194J", "194C", "194H", "194Q", "194O")) else "OS",
+                    "AmtCarriedFwd": max(0, round(float(e.get("tds_carried_fwd") or 0))),
+                }
+                if bf_a > 0 and bf_y in bf_yr_allowed_3:
+                    row3["DeductedYr"] = bf_y
+                nonsal_tan_rows_3.append(row3)
+            if nonsal_tan_rows_3:
+                opt_itr3_schedules["ScheduleTDS2"] = {
+                    "TDSOthThanSalaryDtls": nonsal_tan_rows_3,
+                    "TotalTDSonOthThanSals": sum(r["TaxDeductCreditDtls"]["TaxClaimedOwnHands"] for r in nonsal_tan_rows_3),
+                }
+
+            gti_3 = inc_sal + inc_hp + eff_pgbp_3 + inc_cg + inc_os
             part_b_ti = fill_tree(
                 ["PartB-TI"],
                 {
                     "Salaries": inc_sal,
-                    "IncomeFromHP": inc_hp,
+                    "IncomeFromHP": max(0, inc_hp),
                     "ProfBusGain": {
-                        "ProfGainNoSpecBus": inc_pgbp,
-                        "TotProfBusGain": inc_pgbp,
+                        "ProfGainNoSpecBus": eff_pgbp_3,
+                        "TotProfBusGain": eff_pgbp_3,
                     },
                     "CapGain": {
                         "ShortTerm": {
-                            "ShortTerm15Per": stcg_111a,
-                            "ShortTermAppRate": max(0, inc_cg - stcg_111a - ltcg_112a - ltcg_112),
-                            "TotalShortTerm": stcg_111a + max(0, inc_cg - stcg_111a - ltcg_112a - ltcg_112),
+                            "ShortTerm20Per": stcg_111a,
+                            "ShortTerm30Per": 0,
+                            "ShortTermAppRate": post_stcg_slab,
+                            "ShortTermSplRateDTAA": 0,
+                            "TotalShortTerm": stcg_111a + post_stcg_slab,
                         },
                         "LongTerm": {
                             "LongTerm12_5Per": ltcg_112a + ltcg_112,
+                            "LongTermSplRateDTAA": 0,
                             "TotalLongTerm": ltcg_112a + ltcg_112,
                         },
                         "ShortTermLongTermTotal": inc_cg,
+                        "CapGains30Per115BBH": 0,
                         "TotalCapGains": inc_cg,
                     },
                     "IncFromOS": {
                         "OtherSrcThanOwnRaceHorse": inc_os,
                         "TotIncFromOS": inc_os,
                     },
-                    "TotalTI": gti,
-                    "BalanceAfterSetoffLosses": gti,
-                    "GrossTotalIncome": gti,
+                    "TotalTI": gti_3,
+                    "BalanceAfterSetoffLosses": gti_3,
+                    "GrossTotalIncome": gti_3,
+                    "IncChargeTaxSplRate111A112": stcg_111a + ltcg_112a + ltcg_112,
                     "DeductionsUndSchVIADtl": {
                         "PartBchapterVIA": total_via_elig,
+                        "PartCchapterVIA": 0,
                         "TotDeductUndSchVIA": total_via_elig,
                     },
                     "TotalIncome": total_income,
@@ -1423,17 +2329,24 @@ class OfficialCBDTPayloadBuilder:
                 {
                     "ComputationOfTaxLiability": {
                         "TaxPayableOnTI": {
-                            "TaxAtNormalRatesOnAggrInc": basic_tax,
+                            "TaxAtNormalRatesOnAggrInc": max(0, basic_tax - round(float(chosen_reg.get("special_rate_income_tax") or 0))),
+                            "TaxAtSpecialRates": round(float(chosen_reg.get("special_rate_income_tax") or 0)),
                             "TaxPayableOnTotInc": basic_tax,
-                            "Rebate87A": rebate_87a,
-                            "TaxPayableOnRebate": tax_after_rebate,
-                            "TotalSurcharge": surcharge,
-                            "EducationCess": cess,
-                            "GrossTaxLiability": gross_tax_liab,
                         },
+                        "Rebate87A": rebate_87a,
+                        "TaxPayableOnRebate": tax_after_rebate,
+                        "TotalSurcharge": surcharge,
+                        "EducationCess": cess,
+                        "GrossTaxLiability": gross_tax_liab,
                         "GrossTaxPayable": gross_tax_liab,
-                        "NetTaxLiability": gross_tax_liab,
-                        "AggregateTaxInterestLiability": gross_tax_liab,
+                        "NetTaxLiability": net_tax_liab,
+                        "IntrstPay": {
+                            "IntrstUs234A": int_234a,
+                            "IntrstUs234B": int_234b,
+                            "IntrstUs234C": int_234c,
+                            "LateFilingFee234F": fee_234f,
+                        },
+                        "AggregateTaxInterestLiability": tot_tax_plus_intrst,
                     },
                     "TaxPaid": {
                         "TaxesPaid": {
@@ -1449,7 +2362,24 @@ class OfficialCBDTPayloadBuilder:
                         "RefundDue": refund_due,
                         "BankAccountDtls": cls._build_bank_details(bank_dict, include_use_for_refund, include_flag=True),
                     },
-                    "AssetOutIndiaFlag": has_foreign,
+                    "AssetOutIndiaFlag": "YES" if has_foreign == "YES" else "NO",
+                },
+            )
+            cyla_block_3 = fill_tree(
+                ["ScheduleCYLA"],
+                {
+                    "Salary": {"IncCYLA": {"IncomeOfCurrYr": inc_sal, "IncomeAfterSetOff": inc_sal}},
+                    "BusProf": {"IncCYLA": {"IncomeOfCurrYr": eff_pgbp_3, "IncomeAfterSetOff": eff_pgbp_3}},
+                    "STCG20Per": {"IncCYLA": {"IncomeOfCurrYr": stcg_111a, "IncomeAfterSetOff": stcg_111a}},
+                    "LTCG12_5Per": {"IncCYLA": {"IncomeOfCurrYr": ltcg_112a + ltcg_112, "IncomeAfterSetOff": ltcg_112a + ltcg_112}},
+                },
+            )
+            bfla_block_3 = fill_tree(
+                ["ScheduleBFLA"],
+                {
+                    "Salary": {"IncBFLA": {"IncOfCurYrAftSetOff": inc_sal, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": inc_sal}},
+                    "BusProf": {"IncBFLA": {"IncOfCurYrAftSetOff": eff_pgbp_3, "BFLossSetOff": 0, "IncOfCurYrAftBFLoss": eff_pgbp_3}},
+                    "IncomeOfCurrYrAftCYLABFLA": gti_3,
                 },
             )
             body = {
@@ -1468,9 +2398,10 @@ class OfficialCBDTPayloadBuilder:
                 "PartA_GEN2": parta_gen2,
                 "PARTA_BS": parta_bs,
                 "PARTA_PL": parta_pl,
+                **opt_itr3_schedules,
                 "ITR3ScheduleBP": sched_bp,
-                "ScheduleCYLA": fill_tree(["ScheduleCYLA"], {}),
-                "ScheduleBFLA": fill_tree(["ScheduleBFLA"], {}),
+                "ScheduleCYLA": cyla_block_3,
+                "ScheduleBFLA": bfla_block_3,
                 "PartB-TI": part_b_ti,
                 "PartB_TTI": part_b_tti,
                 "Verification": verification_base,
@@ -2022,8 +2953,10 @@ class OfficialSchemaValidator:
                     )
                 if sched_bp.get("PersumptiveInc44AD"):
                     ad_b = sched_bp["PersumptiveInc44AD"]
+                    to_tot = float(ad_b.get("GrsTotalTrnOver") or 0)
+                    cash_ad = float(ad_b.get("GrsTotalTrnOverInCash") or 0)
                     min_ad = float(ad_b.get("GrsTrnOverBank") or 0) * 0.06 + (
-                        float(ad_b.get("GrsTotalTrnOverInCash") or 0) + float(ad_b.get("GrsTrnOverAnyOthMode") or 0)
+                        cash_ad + float(ad_b.get("GrsTrnOverAnyOthMode") or 0)
                     ) * 0.08
                     if p44ad + 5 < min_ad:
                         stat_cnt += 1
@@ -2038,6 +2971,56 @@ class OfficialSchemaValidator:
                                 message=f"Declared 44AD profit ({p44ad:.0f}) is below statutory 6%/8% floor ({min_ad:.0f}) (Rules 5-7).",
                                 expected=f">= {min_ad:.0f}",
                                 actual=f"{p44ad:.0f}",
+                            )
+                        )
+                    if to_tot > 30000000 or (to_tot > 20000000 and to_tot > 0 and (cash_ad / to_tot) > 0.05):
+                        stat_cnt += 1
+                        issues.append(
+                            SchemaValidationIssue(
+                                issue_code="STATUTORY_44AD_TURNOVER_OR_CASH_EXCEEDED",
+                                severity="ERROR",
+                                category="STATUTORY_RULE",
+                                schedule_id="ScheduleBP",
+                                field_id="GrsTotalTrnOver",
+                                json_path="$.ITR.ITR4.ScheduleBP.PersumptiveInc44AD.GrsTotalTrnOver",
+                                message=f"Sec 44AD turnover ₹{to_tot:,.0f} (cash ₹{cash_ad:,.0f}) exceeds statutory 2Cr/3Cr (5% cash) limit for ITR-4.",
+                                expected="<= 2Cr (or <= 3Cr if cash <= 5%)",
+                                actual=f"Turnover={to_tot:.0f}, Cash={cash_ad:.0f}",
+                            )
+                        )
+                if sched_bp.get("PersumptiveInc44ADA"):
+                    ada_b = sched_bp["PersumptiveInc44ADA"]
+                    gr_ada = float(ada_b.get("GrsReceipt") or 0)
+                    cash_ada = float(ada_b.get("GrsTotalTrnOverInCash44ADA") or 0)
+                    min_ada = gr_ada * 0.50
+                    if p44ada + 5 < min_ada:
+                        stat_cnt += 1
+                        issues.append(
+                            SchemaValidationIssue(
+                                issue_code="STATUTORY_44ADA_BELOW_FLOOR",
+                                severity="ERROR",
+                                category="STATUTORY_RULE",
+                                schedule_id="ScheduleBP",
+                                field_id="TotPersumptiveInc44ADA",
+                                json_path="$.ITR.ITR4.ScheduleBP.PersumptiveInc44ADA.TotPersumptiveInc44ADA",
+                                message=f"Declared 44ADA profit ({p44ada:.0f}) is below statutory 50% floor ({min_ada:.0f}).",
+                                expected=f">= {min_ada:.0f}",
+                                actual=f"{p44ada:.0f}",
+                            )
+                        )
+                    if gr_ada > 7500000 or (gr_ada > 5000000 and gr_ada > 0 and (cash_ada / gr_ada) > 0.05):
+                        stat_cnt += 1
+                        issues.append(
+                            SchemaValidationIssue(
+                                issue_code="STATUTORY_44ADA_RECEIPTS_OR_CASH_EXCEEDED",
+                                severity="ERROR",
+                                category="STATUTORY_RULE",
+                                schedule_id="ScheduleBP",
+                                field_id="GrsReceipt",
+                                json_path="$.ITR.ITR4.ScheduleBP.PersumptiveInc44ADA.GrsReceipt",
+                                message=f"Sec 44ADA receipts ₹{gr_ada:,.0f} (cash ₹{cash_ada:,.0f}) exceed statutory 50L/75L (5% cash) limit for ITR-4.",
+                                expected="<= 50L (or <= 75L if cash <= 5%)",
+                                actual=f"Receipts={gr_ada:.0f}, Cash={cash_ada:.0f}",
                             )
                         )
                 if sched_bp.get("GoodsDtlsUs44AE") and len(sched_bp["GoodsDtlsUs44AE"]) > 10:
@@ -2105,9 +3088,99 @@ class OfficialSchemaValidator:
                         actual=f"{canon_bp:.0f}",
                     )
                 )
+        if expected_itr_key == "ITR2":
+            tot_ti_2 = float((body.get("PartB-TI") or {}).get("TotalIncome") or 0)
+            asset_flag_2 = str((body.get("PartB_TTI") or {}).get("AssetOutIndiaFlag") or "NO").upper()
+            if asset_flag_2 == "YES" and not body.get("ScheduleFA") and not body.get("ScheduleFSI"):
+                stat_cnt += 1
+                issues.append(
+                    SchemaValidationIssue(
+                        issue_code="STATUTORY_ITR2_FOREIGN_ASSETS_MISSING",
+                        severity="ERROR",
+                        category="MANDATORY_FIELD",
+                        schedule_id="ScheduleFA",
+                        field_id="AssetOutIndiaFlag",
+                        json_path="$.ITR.ITR2.ScheduleFA",
+                        message="Foreign assets/income declared (AssetOutIndiaFlag=YES), but ScheduleFA / ScheduleFSI is empty.",
+                        expected="ScheduleFA / ScheduleFSI details",
+                        actual="Missing",
+                    )
+                )
+            ay_start = int(str(norm_ay)[:4]) if str(norm_ay)[:4].isdigit() else 2026
+            al_thresh = 10000000.0 if ay_start >= 2025 else 5000000.0
+            if tot_ti_2 > al_thresh and not body.get("ScheduleAL"):
+                stat_cnt += 1
+                issues.append(
+                    SchemaValidationIssue(
+                        issue_code="STATUTORY_ITR2_SCHEDULE_AL_REQUIRED",
+                        severity="ERROR",
+                        category="MANDATORY_FIELD",
+                        schedule_id="ScheduleAL",
+                        field_id="MovableAsset",
+                        json_path="$.ITR.ITR2.ScheduleAL",
+                        message=f"Total Income ({tot_ti_2:,.0f}) exceeds Rs {al_thresh:,.0f}; Schedule AL (Assets & Liabilities) disclosure is mandatory.",
+                        expected="ScheduleAL populated",
+                        actual="Missing",
+                    )
+                )
+        if expected_itr_key == "ITR3":
+            bs_sec = body.get("PARTA_BS") or {}
+            tot_src = float((bs_sec.get("FundSrc") or {}).get("TotFundSrc") or 0)
+            tot_app = float((bs_sec.get("FundApply") or {}).get("TotFundApply") or 0)
+            if (tot_src > 0 or tot_app > 0) and abs(tot_src - tot_app) > 10:
+                arith_cnt += 1
+                issues.append(
+                    SchemaValidationIssue(
+                        issue_code="STATUTORY_ITR3_BS_IMBALANCE",
+                        severity="ERROR",
+                        category="CROSS_SCHEDULE_ARITHMETIC",
+                        schedule_id="PARTA_BS",
+                        field_id="TotFundApply",
+                        json_path="$.ITR.ITR3.PARTA_BS",
+                        message=f"Balance Sheet imbalance: Sources of Funds ({tot_src:,.0f}) != Application of Funds ({tot_app:,.0f}).",
+                        expected=f"{tot_src:,.0f}",
+                        actual=f"{tot_app:,.0f}",
+                    )
+                )
+            aud = (body.get("PartA_GEN2") or {}).get("AuditInfo") or {}
+            if str(aud.get("LiableSec44ABflg") or "N") == "Y" and (not aud.get("AudFrmName") or not aud.get("AudFrmPAN")):
+                stat_cnt += 1
+                issues.append(
+                    SchemaValidationIssue(
+                        issue_code="STATUTORY_ITR3_AUDIT_DETAILS_MISSING",
+                        severity="ERROR",
+                        category="MANDATORY_FIELD",
+                        schedule_id="PartA_GEN2",
+                        field_id="AudFrmName",
+                        json_path="$.ITR.ITR3.PartA_GEN2.AuditInfo",
+                        message="Taxpayer is liable for Sec 44AB Tax Audit (Form 3CA/3CB-3CD), but Auditor Firm Name / PAN is missing.",
+                        expected="Auditor Firm Name & PAN",
+                        actual="Missing",
+                    )
+                )
+            gst_rows = (body.get("ScheduleGST") or {}).get("TurnoverGrsRcptForGSTIN") or []
+            trd_sales = float((body.get("TradingAccount") or {}).get("SalesGrossReceiptsTotal") or 0)
+            if gst_rows and trd_sales > 0:
+                gst_sum = sum(float(g.get("AmtTurnGrossRcptGSTIN") or 0) for g in gst_rows)
+                if abs(gst_sum - trd_sales) > max(1000.0, trd_sales * 0.01):
+                    issues.append(
+                        SchemaValidationIssue(
+                            issue_code="STATUTORY_ITR3_GST_TURNOVER_MISMATCH",
+                            severity="WARNING",
+                            category="STATUTORY_RULE",
+                            schedule_id="ScheduleGST",
+                            field_id="AmtTurnGrossRcptGSTIN",
+                            json_path="$.ITR.ITR3.ScheduleGST.TurnoverGrsRcptForGSTIN",
+                            message=f"ScheduleGST aggregate supplies ({gst_sum:,.0f}) differ from Trading Account gross receipts ({trd_sales:,.0f}); ensure CA reconciliation note.",
+                            expected=f"{trd_sales:,.0f}",
+                            actual=f"{gst_sum:,.0f}",
+                        )
+                    )
+
         if is_new_regime and ded_via > 0 and expected_itr_key in ("ITR1", "ITR2", "ITR3", "ITR4"):
             # Under 115BAC(2), 80C/80D/80TTA etc. are disallowed (except employer NPS 80CCD(2)/80CCH)
-            emp_nps = float(((body.get(inc_sec_name, {}) if expected_itr_key in ("ITR1", "ITR4") else {}).get("DeductUndChapVIA") or {}).get("Section80CCDEmployer") or 0)
+            via_holder = body.get(inc_sec_name, {}) if expected_itr_key in ("ITR1", "ITR4") else (body.get("ScheduleVIA") or {})
+            emp_nps = float((via_holder.get("DeductUndChapVIA") or {}).get("Section80CCDEmployer") or 0)
             if ded_via > emp_nps:
                 stat_cnt += 1
                 issues.append(

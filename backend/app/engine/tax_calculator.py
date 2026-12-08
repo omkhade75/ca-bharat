@@ -143,6 +143,134 @@ class TaxCalculator:
         return round(min(fp / 3.0, ceiling), 2)
 
     @staticmethod
+    def evaluate_presumptive_income(
+        income: IncomeHeadDetails,
+        assessment_year: str = "2026-27",
+    ) -> Dict[str, Any]:
+        """
+        Deterministically evaluates Sections 44AD, 44ADA, and 44AE presumptive income,
+        cash-receipt 5% threshold conditions for enhanced ceilings, and heavy (>12 MT) vs
+        non-heavy (<=12 MT) goods carriage floors. Never invents receipts or switches to
+        ITR-3 silently.
+        """
+        mode = str(income.presumptive_election or ("44ADA" if income.is_presumptive_44ada else "")).upper().strip()
+        if not mode and not income.goods_carriages:
+            return {"active": False, "mode": None, "eligible": True, "warnings": [], "violations": []}
+
+        if income.goods_carriages and not mode:
+            mode = "44AE"
+
+        dig = max(0.0, float(income.digital_receipts or 0.0))
+        cash = max(0.0, float(income.cash_receipts or 0.0))
+        other_m = max(0.0, float(income.any_other_mode_receipts or 0.0))
+        eff_to = max(float(income.gross_turnover or 0.0), float(income.gross_professional_receipts or 0.0), dig + cash + other_m)
+        declared = max(0.0, float(income.income_pgbp or 0.0))
+        warnings: List[str] = []
+        violations: List[str] = []
+
+        if "44AE" in mode:
+            vehicles = list(income.goods_carriages or [])
+            if len(vehicles) > 10:
+                violations.append(f"Owns {len(vehicles)} goods carriages (> 10 maximum u/s 44AE); ineligible for ITR-4.")
+            v_rows: List[Dict[str, Any]] = []
+            min_total = 0.0
+            decl_total = 0.0
+            for idx, v in enumerate(vehicles, start=1):
+                tons = max(0.0, float((v or {}).get("tonnage_mt") or 0.0))
+                months = min(12, max(1, int((v or {}).get("months") or 12)))
+                is_heavy = tons > 12.0
+                v_min = round((1000.0 * tons * months) if is_heavy else (7500.0 * months), 2)
+                raw_decl = (v or {}).get("presumptive_income")
+                v_decl = round(float(raw_decl), 2) if raw_decl is not None else v_min
+                if v_decl + 1.0 < v_min:
+                    violations.append(f"Sec 44AE Vehicle #{idx} declared income ₹{v_decl:,.0f} is below statutory minimum ₹{v_min:,.0f}.")
+                min_total += v_min
+                decl_total += v_decl
+                v_rows.append({
+                    "reg_no": str((v or {}).get("reg_no") or f"VEH-{idx}"),
+                    "tonnage_mt": tons,
+                    "is_heavy_vehicle": is_heavy,
+                    "months": months,
+                    "statutory_minimum": v_min,
+                    "declared_income": v_decl,
+                })
+            eff_decl = max(declared, decl_total) if vehicles else declared
+            if eff_decl + 1.0 < min_total:
+                violations.append(f"Total 44AE presumptive income ₹{eff_decl:,.0f} is below statutory minimum ₹{min_total:,.0f}.")
+            return {
+                "active": True,
+                "mode": "44AE",
+                "eligible": len(violations) == 0,
+                "vehicles_count": len(vehicles),
+                "vehicles": v_rows,
+                "statutory_floor": round(min_total, 2),
+                "declared_profit": round(eff_decl, 2),
+                "warnings": warnings,
+                "violations": violations,
+            }
+
+        if "44ADA" in mode:
+            eff_gr = eff_to
+            cash_pct = round((cash / eff_gr) * 100.0, 2) if eff_gr > 0 else 0.0
+            floor_50 = round(eff_gr * 0.50, 2)
+            ceiling_limit = 7500000.0 if (eff_gr <= 7500000.0 and cash_pct <= 5.0) else 5000000.0
+            if eff_gr > 7500000.0:
+                violations.append(f"Sec 44ADA gross receipts ₹{eff_gr:,.2f} exceed maximum ₹75,00,000 ceiling; requires ITR-3 + Sec 44AB audit.")
+            elif eff_gr > 5000000.0 and cash_pct > 5.0:
+                violations.append(f"Sec 44ADA gross receipts ₹{eff_gr:,.2f} > ₹50,00,000 with {cash_pct:.2f}% cash (>5%); ineligible for ITR-4.")
+            if declared > 0 and declared + 1.0 < floor_50:
+                violations.append(f"Declared Sec 44ADA profit ₹{declared:,.2f} is below mandatory 50% floor (₹{floor_50:,.2f}); requires books & audit u/s 44AB (ITR-3).")
+            eff_profit = declared if declared >= floor_50 else floor_50
+            return {
+                "active": True,
+                "mode": "44ADA",
+                "eligible": len(violations) == 0,
+                "gross_receipts": round(eff_gr, 2),
+                "digital_receipts": round(dig, 2),
+                "cash_receipts": round(cash, 2),
+                "cash_percentage": cash_pct,
+                "applicable_ceiling": ceiling_limit,
+                "statutory_floor": floor_50,
+                "declared_profit": round(eff_profit, 2),
+                "warnings": warnings,
+                "violations": violations,
+            }
+
+        # Default Sec 44AD
+        cash_plus_other = cash + other_m
+        cash_pct = round((cash / eff_to) * 100.0, 2) if eff_to > 0 else 0.0
+        eff_dig = dig if (dig + cash_plus_other) > 0 else 0.0
+        eff_cash_base = cash_plus_other if (dig + cash_plus_other) > 0 else eff_to
+        floor_6 = round(eff_dig * 0.06, 2)
+        floor_8 = round(eff_cash_base * 0.08, 2)
+        floor_44ad = round(floor_6 + floor_8, 2)
+        ceiling_limit = 30000000.0 if (eff_to <= 30000000.0 and cash_pct <= 5.0) else 20000000.0
+        if eff_to > 30000000.0:
+            violations.append(f"Sec 44AD turnover ₹{eff_to:,.2f} exceeds maximum ₹3,00,00,000 ceiling; requires ITR-3 + Sec 44AB audit.")
+        elif eff_to > 20000000.0 and cash_pct > 5.0:
+            violations.append(f"Sec 44AD turnover ₹{eff_to:,.2f} > ₹2,00,00,000 with {cash_pct:.2f}% cash (>5%); ineligible for ITR-4.")
+        if declared > 0 and declared + 1.0 < floor_44ad:
+            violations.append(f"Declared Sec 44AD profit ₹{declared:,.2f} is below statutory 6%/8% floor (₹{floor_44ad:,.2f}); triggers Sec 44AD(4)/44AB audit (ITR-3).")
+        eff_profit = declared if declared >= floor_44ad else floor_44ad
+        return {
+            "active": True,
+            "mode": "44AD",
+            "eligible": len(violations) == 0,
+            "gross_turnover": round(eff_to, 2),
+            "digital_receipts": round(eff_dig, 2),
+            "cash_receipts": round(cash, 2),
+            "other_mode_receipts": round(other_m, 2),
+            "cash_percentage": cash_pct,
+            "applicable_ceiling": ceiling_limit,
+            "presumptive_6pct_component": floor_6,
+            "presumptive_8pct_component": floor_8,
+            "statutory_floor": floor_44ad,
+            "declared_profit": round(eff_profit, 2),
+            "warnings": warnings,
+            "violations": violations,
+        }
+
+    @staticmethod
     def _compute_80ccd2_eligible(
         income: IncomeHeadDetails,
         deductions: Optional[DeductionsDetail],
@@ -275,18 +403,384 @@ class TaxCalculator:
         return tax
 
     @staticmethod
-    def _compute_special_cg_tax(income: IncomeHeadDetails, norm_ay: str) -> Tuple[float, float]:
+    def compute_112a_scrip_taxable(scrips: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Computes scrip-wise Section 112A capital gains applying Sec 55(2)(ac) Jan 31, 2018 grandfathering."""
+        total_sale = 0.0
+        total_cost = 0.0
+        total_fmv = 0.0
+        total_exp = 0.0
+        total_gain = 0.0
+        normalized_rows: List[Dict[str, Any]] = []
+        for idx, sc in enumerate(scrips or [], start=1):
+            sale_val = round(float(sc.get("sale_value") or sc.get("full_consideration") or 0.0), 2)
+            raw_cost = round(float(sc.get("cost_without_indexation") or sc.get("buy_value") or 0.0), 2)
+            fmv_total = round(float(sc.get("fmv_31jan2018") or sc.get("TotFairMktValueCapAst") or 0.0), 2)
+            if fmv_total == 0.0 and sc.get("fmv_per_unit") and sc.get("units"):
+                fmv_total = round(float(sc["fmv_per_unit"]) * float(sc["units"]), 2)
+            exp = round(float(sc.get("transfer_expenses") or sc.get("ExpExclCnctTransfer") or 0.0), 2)
+            b_dt = str(sc.get("buy_date") or "").strip()
+            is_before_jan2018 = bool(b_dt and b_dt <= "2018-01-31") or str(sc.get("share_on_or_before") or "").upper() == "BE"
+            if is_before_jan2018 and fmv_total > 0.0:
+                eff_cost = round(max(raw_cost, min(fmv_total, sale_val)), 2)
+            else:
+                eff_cost = raw_cost
+            bal = round(sale_val - eff_cost - exp, 2)
+            total_sale += sale_val
+            total_cost += eff_cost
+            total_fmv += fmv_total
+            total_exp += exp
+            total_gain += bal
+            normalized_rows.append({
+                "row": idx,
+                "symbol": str(sc.get("symbol") or sc.get("ShareUnitName") or f"SCRIP-{idx}"),
+                "isin": str(sc.get("isin") or sc.get("ISINCode") or "INE000000000"),
+                "share_on_or_before": "BE" if is_before_jan2018 else "AE",
+                "units": float(sc.get("units") or sc.get("NumSharesUnits") or 1),
+                "sale_value": sale_val,
+                "raw_cost": raw_cost,
+                "fmv_31jan2018": fmv_total,
+                "grandfathered_cost": eff_cost,
+                "transfer_expenses": exp,
+                "balance_gain": bal,
+            })
+        return {
+            "rows": normalized_rows,
+            "total_sale_value": round(total_sale, 2),
+            "total_cost_of_acquisition": round(total_cost, 2),
+            "total_fmv_31jan2018": round(total_fmv, 2),
+            "total_transfer_expenses": round(total_exp, 2),
+            "net_ltcg_112a": round(total_gain, 2),
+        }
+
+    @classmethod
+    def evaluate_loss_setoff_and_carryforward(
+        cls,
+        income: IncomeHeadDetails,
+        is_new_regime: bool,
+        assessment_year: str = "2026-27",
+    ) -> Dict[str, Any]:
+        """
+        Deterministic multi-property HP aggregation + Sec 70/71/71(3A)/74 CYLA, BFLA & CFL computation.
+        - New Regime u/s 115BAC(2): self-occupied Sec 24(b) = 0; let-out HP loss cannot set off vs other heads.
+        - Old Regime u/s 71(3A): self-occupied Sec 24(b) capped at ₹2L; aggregate HP loss set-off capped at ₹2L, excess CF.
+        - STCL sets off vs STCG first, then LTCG (Sec 70(2)); LTCL sets off ONLY vs LTCG (Sec 70(3)).
+        - Capital loss NEVER sets off vs Salary / HP / PGBP / OS (Sec 71(3)).
+        """
+        notes: List[str] = []
+        # 1. Multi-Property House Property Calculation
+        if income.house_properties:
+            so_interest_total = 0.0
+            letout_net_total = 0.0
+            prop_breakdown: List[Dict[str, Any]] = []
+            for p_idx, prop in enumerate(income.house_properties, start=1):
+                ptype = str(prop.get("property_type") or prop.get("ifLetOut") or ("S" if float(prop.get("gross_rent") or 0.0) == 0 else "L")).upper()[:1]
+                share = float(prop.get("share_pct") if prop.get("share_pct") is not None else 100.0) / 100.0
+                g_rent = round(float(prop.get("gross_rent") or 0.0) * share, 2)
+                m_tax = round(float(prop.get("municipal_tax_paid") or 0.0) * share, 2)
+                int_24b = round(float(prop.get("interest_24b") or 0.0) * share, 2)
+                if ptype == "S":
+                    alv = 0.0
+                    std_30 = 0.0
+                    so_interest_total += int_24b
+                    p_net = 0.0 if is_new_regime else round(-min(int_24b, 200000.0), 2)
+                else:
+                    alv = round(max(0.0, g_rent - m_tax), 2)
+                    std_30 = round(alv * 0.30, 2)
+                    p_net = round(alv - std_30 - int_24b, 2)
+                    letout_net_total += p_net
+                prop_breakdown.append({
+                    "property_no": p_idx,
+                    "property_type": ptype,
+                    "balance_alv": alv,
+                    "sec_24a_30pct": std_30,
+                    "interest_24b": int_24b,
+                    "net_hp_income": p_net,
+                })
+            eff_so_ded = 0.0 if is_new_regime else min(so_interest_total, 200000.0)
+            raw_hp = round(letout_net_total - eff_so_ded, 2)
+        else:
+            prop_breakdown = []
+            raw_hp = round(float(income.income_house_property or 0.0), 2)
+
+        hp_loss_setoff_other = 0.0
+        cy_hp_loss_cf = 0.0
+        if raw_hp < 0.0:
+            if is_new_regime:
+                hp_loss_setoff_other = 0.0
+                cy_hp_loss_cf = round(abs(raw_hp), 2)
+                effective_hp_head = 0.0
+                notes.append("Sec 115BAC(2): House Property loss cannot set off against other heads under New Regime; carried forward if let-out.")
+            else:
+                hp_loss_setoff_other = round(min(abs(raw_hp), 200000.0), 2)
+                cy_hp_loss_cf = round(max(0.0, abs(raw_hp) - 200000.0), 2)
+                effective_hp_head = -hp_loss_setoff_other
+                if cy_hp_loss_cf > 0.0:
+                    notes.append(f"Sec 71(3A): HP loss inter-head set-off capped at Rs 2,00,000; excess Rs {cy_hp_loss_cf:,.0f} carried forward.")
+        else:
+            effective_hp_head = raw_hp
+
+        # 2. Capital Gains Within-Head Set-Off (CYLA Sec 70(2) / 70(3))
+        scrip_summary = cls.compute_112a_scrip_taxable(income.capital_gains_scrips_112a) if income.capital_gains_scrips_112a else {}
+        raw_111a = float(income.stcg_111a or 0.0)
+        raw_slab = float(income.stcg_slab or 0.0)
+        raw_112a = float(income.ltcg_112a if income.ltcg_112a != 0.0 else (scrip_summary.get("net_ltcg_112a") or 0.0))
+        raw_112 = float(income.ltcg_112 or 0.0)
+
+        pos_111a = max(0.0, raw_111a)
+        pos_slab = max(0.0, raw_slab)
+        pos_112a = max(0.0, raw_112a)
+        pos_112 = max(0.0, raw_112)
+
+        rem_stcl = round(max(0.0, -raw_111a) + max(0.0, -raw_slab), 2)
+        rem_ltcl = round(max(0.0, -raw_112a) + max(0.0, -raw_112), 2)
+        cg_within_setoff = 0.0
+
+        for key_pos in ("pos_112", "pos_112a"):
+            val_p = pos_112 if key_pos == "pos_112" else pos_112a
+            if rem_ltcl > 0.0 and val_p > 0.0:
+                used = min(rem_ltcl, val_p)
+                rem_ltcl = round(rem_ltcl - used, 2)
+                cg_within_setoff = round(cg_within_setoff + used, 2)
+                if key_pos == "pos_112":
+                    pos_112 = round(pos_112 - used, 2)
+                else:
+                    pos_112a = round(pos_112a - used, 2)
+
+        for bucket in ("pos_slab", "pos_111a", "pos_112", "pos_112a"):
+            if rem_stcl <= 0.0:
+                break
+            cur = {"pos_slab": pos_slab, "pos_111a": pos_111a, "pos_112": pos_112, "pos_112a": pos_112a}[bucket]
+            if cur > 0.0:
+                used = min(rem_stcl, cur)
+                rem_stcl = round(rem_stcl - used, 2)
+                cg_within_setoff = round(cg_within_setoff + used, 2)
+                if bucket == "pos_slab":
+                    pos_slab = round(pos_slab - used, 2)
+                elif bucket == "pos_111a":
+                    pos_111a = round(pos_111a - used, 2)
+                elif bucket == "pos_112":
+                    pos_112 = round(pos_112 - used, 2)
+                else:
+                    pos_112a = round(pos_112a - used, 2)
+
+        if rem_ltcl > 0.0 and (pos_111a > 0.0 or pos_slab > 0.0):
+            notes.append("Sec 70(3): Long-Term Capital Loss cannot set off against STCG or normal income; carried forward under Schedule CFL.")
+
+        # 3. Brought-Forward Loss Set-Off (Schedule BFLA)
+        bf = income.brought_forward_losses or {}
+        bf_hp = round(max(0.0, float(bf.get("house_property_loss") or 0.0)), 2)
+        bf_stcl = round(max(0.0, float(bf.get("stcl_loss") or 0.0)), 2)
+        bf_ltcl = round(max(0.0, float(bf.get("ltcl_loss") or 0.0)), 2)
+        bfla_setoff = 0.0
+
+        if bf_hp > 0.0 and effective_hp_head > 0.0:
+            used_hp = min(bf_hp, effective_hp_head)
+            bf_hp = round(bf_hp - used_hp, 2)
+            effective_hp_head = round(effective_hp_head - used_hp, 2)
+            bfla_setoff = round(bfla_setoff + used_hp, 2)
+
+        for bucket in ("pos_112", "pos_112a"):
+            if bf_ltcl <= 0.0:
+                break
+            cur = pos_112 if bucket == "pos_112" else pos_112a
+            if cur > 0.0:
+                used = min(bf_ltcl, cur)
+                bf_ltcl = round(bf_ltcl - used, 2)
+                bfla_setoff = round(bfla_setoff + used, 2)
+                if bucket == "pos_112":
+                    pos_112 = round(pos_112 - used, 2)
+                else:
+                    pos_112a = round(pos_112a - used, 2)
+
+        for bucket in ("pos_slab", "pos_111a", "pos_112", "pos_112a"):
+            if bf_stcl <= 0.0:
+                break
+            cur = {"pos_slab": pos_slab, "pos_111a": pos_111a, "pos_112": pos_112, "pos_112a": pos_112a}[bucket]
+            if cur > 0.0:
+                used = min(bf_stcl, cur)
+                bf_stcl = round(bf_stcl - used, 2)
+                bfla_setoff = round(bfla_setoff + used, 2)
+                if bucket == "pos_slab":
+                    pos_slab = round(pos_slab - used, 2)
+                elif bucket == "pos_111a":
+                    pos_111a = round(pos_111a - used, 2)
+                elif bucket == "pos_112":
+                    pos_112 = round(pos_112 - used, 2)
+                else:
+                    pos_112a = round(pos_112a - used, 2)
+
+        post_total_cg = round(pos_111a + pos_slab + pos_112a + pos_112, 2)
+        total_cf_hp = round(cy_hp_loss_cf + bf_hp, 2)
+        total_cf_stcl = round(rem_stcl + bf_stcl, 2)
+        total_cf_ltcl = round(rem_ltcl + bf_ltcl, 2)
+        return {
+            "assessment_year": assessment_year,
+            "is_new_regime": is_new_regime,
+            "raw_hp_income": raw_hp,
+            "effective_hp_head": round(effective_hp_head, 2),
+            "hp_loss_setoff_other": hp_loss_setoff_other,
+            "property_breakdown": prop_breakdown,
+            "post_setoff_stcg_111a": round(pos_111a, 2),
+            "post_setoff_stcg_slab": round(pos_slab, 2),
+            "post_setoff_ltcg_112a": round(pos_112a, 2),
+            "post_setoff_ltcg_112": round(pos_112, 2),
+            "post_setoff_total_cg": post_total_cg,
+            "cyla_total_loss_setoff": round(hp_loss_setoff_other + cg_within_setoff, 2),
+            "bfla_total_loss_setoff": bfla_setoff,
+            "scrip_112a_summary": scrip_summary,
+            "carry_forward_losses": {
+                "house_property_loss": total_cf_hp,
+                "stcl_loss": total_cf_stcl,
+                "ltcl_loss": total_cf_ltcl,
+                "total_carry_forward": round(total_cf_hp + total_cf_stcl + total_cf_ltcl, 2),
+            },
+            "notes": notes,
+        }
+
+    @classmethod
+    def evaluate_itr3_business_and_depreciation(
+        cls,
+        income: IncomeHeadDetails,
+        is_new_regime: bool,
+        assessment_year: str = "2026-27",
+    ) -> Dict[str, Any]:
+        """
+        Deterministic ITR-3 P&L / Sec 32 Depreciation / PartA_OI Disallowances / Sec 44AB Audit evaluator:
+        - Sec 32 WDV block depreciation: >= 180 days full rate, < 180 days half rate.
+        - PartA_OI adjustments: add back book depreciation & disallowances (36/37/40/40A/43B); deduct Sec 32 dep & 43B paid.
+        - Sec 44AB audit threshold: 1 Cr (10 Cr if cash <= 5% of total receipts & payments), 50L for profession.
+        """
+        oi = dict(income.business_adjustments_oi or {})
+        bf = dict(income.business_financials or {})
+        ta = dict(income.tax_audit_44ab or {})
+
+        # 1. Section 32 Depreciation Schedule (ScheduleDPM / ScheduleDOA / ScheduleDEP)
+        default_rates = {
+            "PM_15": 15.0,
+            "PM_30": 30.0,
+            "PM_40": 40.0,
+            "BLDG_10": 10.0,
+            "FURN_10": 10.0,
+            "INTANGIBLE_25": 25.0,
+        }
+        pm_blocks: Dict[str, Dict[str, float]] = {}
+        other_blocks: Dict[str, Dict[str, float]] = {}
+        total_it_dep = 0.0
+        for blk in (income.depreciation_blocks or []):
+            cls_code = str(blk.get("asset_class") or "PM_15").upper().strip()
+            rate = float(blk.get("rate_pct") if blk.get("rate_pct") is not None else default_rates.get(cls_code, 15.0))
+            op_wdv = max(0.0, float(blk.get("opening_wdv") or 0.0))
+            add_gt = max(0.0, float(blk.get("additions_gt_180") or 0.0))
+            real_gt = max(0.0, float(blk.get("realization_gt_180") or 0.0))
+            add_lt = max(0.0, float(blk.get("additions_lt_180") or 0.0))
+            real_lt = max(0.0, float(blk.get("realization_lt_180") or 0.0))
+
+            full_base = max(0.0, op_wdv + add_gt - real_gt)
+            half_base = max(0.0, add_lt - real_lt)
+            dep_full = round(full_base * rate / 100.0, 2)
+            dep_half = round(half_base * (rate / 2.0) / 100.0, 2)
+            dep_tot = round(dep_full + dep_half, 2)
+            closing_wdv = round(max(0.0, full_base + half_base - dep_tot), 2)
+            total_it_dep = round(total_it_dep + dep_tot, 2)
+
+            entry = {
+                "asset_class": cls_code,
+                "rate_pct": rate,
+                "opening_wdv": op_wdv,
+                "additions_gt_180": add_gt,
+                "realization_gt_180": real_gt,
+                "full_base": full_base,
+                "additions_lt_180": add_lt,
+                "realization_lt_180": real_lt,
+                "half_base": half_base,
+                "dep_full": dep_full,
+                "dep_half": dep_half,
+                "total_depreciation": dep_tot,
+                "closing_wdv": closing_wdv,
+            }
+            if cls_code.startswith("PM_"):
+                pm_blocks[cls_code] = entry
+            else:
+                other_blocks[cls_code] = entry
+
+        # 2. Schedule BP + PartA_OI Profit Reconciliation
+        raw_book_profit = float(oi.get("book_profit") if oi.get("book_profit") is not None else (bf.get("book_profit") if bf.get("book_profit") is not None else income.income_pgbp))
+        book_dep = max(0.0, float(oi.get("book_depreciation") or bf.get("book_depreciation") or 0.0))
+        d36 = max(0.0, float(oi.get("disallowed_36") or 0.0))
+        d37 = max(0.0, float(oi.get("disallowed_37") or 0.0))
+        d40 = max(0.0, float(oi.get("disallowed_40") or 0.0))
+        d40a = max(0.0, float(oi.get("disallowed_40a") or 0.0))
+        d43b = max(0.0, float(oi.get("disallowed_43b") or 0.0))
+        a43b_paid = max(0.0, float(oi.get("allowable_43b_paid") or 0.0))
+
+        has_oi_or_dep = bool(income.depreciation_blocks or oi)
+        if has_oi_or_dep:
+            adjusted_pgbp = round(
+                raw_book_profit + book_dep + d36 + d37 + d40 + d40a + d43b - total_it_dep - a43b_paid,
+                2,
+            )
+        else:
+            adjusted_pgbp = round(float(income.income_pgbp or 0.0), 2)
+
+        # 3. Sec 44AB Tax Audit Eligibility Check
+        turnover = max(float(income.gross_turnover or 0.0), float(bf.get("gross_revenue") or 0.0))
+        prof_rcpt = float(income.gross_professional_receipts or 0.0)
+        cash_rcpt = float(income.cash_receipts or 0.0)
+        total_mode = cash_rcpt + float(income.digital_receipts or 0.0)
+        cash_pct = (cash_rcpt / total_mode * 100.0) if total_mode > 0 else (0.0 if ta.get("cash_within_5pct") else 100.0)
+        biz_audit_thresh = 100000000.0 if (cash_pct <= 5.0 and ta.get("cash_within_5pct", True)) else 10000000.0
+        auto_liable_44ab = bool(
+            (prof_rcpt > 5000000.0 and not income.presumptive_election)
+            or (turnover > biz_audit_thresh and not income.presumptive_election)
+        )
+        liable_44ab = bool(ta.get("liable_44ab") if ta.get("liable_44ab") is not None else auto_liable_44ab)
+        liable_44aa = bool(ta.get("liable_44aa") if ta.get("liable_44aa") is not None else (liable_44ab or turnover > 2500000.0 or adjusted_pgbp > 250000.0))
+
+        return {
+            "assessment_year": assessment_year,
+            "is_new_regime": is_new_regime,
+            "accounting_method": str(oi.get("accounting_method") or "MERC").upper(),
+            "book_profit": round(raw_book_profit, 2),
+            "book_depreciation": book_dep,
+            "it_act_depreciation_total": total_it_dep,
+            "pm_depreciation_blocks": pm_blocks,
+            "other_depreciation_blocks": other_blocks,
+            "disallowances": {"sec_36": d36, "sec_37": d37, "sec_40": d40, "sec_40a": d40a, "sec_43b": d43b, "total": round(d36 + d37 + d40 + d40a + d43b, 2)},
+            "allowable_43b_paid": a43b_paid,
+            "adjusted_pgbp_profit": adjusted_pgbp,
+            "tax_audit": {
+                "liable_44aa": liable_44aa,
+                "liable_44ab": liable_44ab,
+                "threshold_applied": biz_audit_thresh,
+                "audit_condition": str(ta.get("audit_condition") or ("bi" if liable_44ab else "biii")),
+                "form_type": str(ta.get("form_type") or ("3CB-3CD" if liable_44ab else "")),
+                "auditor_firm_name": ta.get("auditor_firm_name"),
+                "auditor_pan": ta.get("auditor_pan"),
+                "audit_report_date": ta.get("audit_report_date"),
+                "ack_no_44ab": ta.get("ack_no_44ab"),
+            },
+        }
+
+    @staticmethod
+    def _compute_special_cg_tax(
+        income: IncomeHeadDetails,
+        norm_ay: str,
+        cg_override: Optional[Dict[str, float]] = None,
+    ) -> Tuple[float, float]:
         """Separates special-rate Capital Gains (Sec 111A/112A/112) and computes tax deterministically by AY."""
-        special_cg_total = round(income.stcg_111a + income.ltcg_112a + income.ltcg_112, 2)
+        stcg_111a_val = float((cg_override or {}).get("stcg_111a", income.stcg_111a) or 0.0)
+        ltcg_112a_val = float((cg_override or {}).get("ltcg_112a", income.ltcg_112a) or 0.0)
+        ltcg_112_val = float((cg_override or {}).get("ltcg_112", income.ltcg_112) or 0.0)
+        special_cg_total = round(max(0.0, stcg_111a_val) + max(0.0, ltcg_112a_val) + max(0.0, ltcg_112_val), 2)
         stcg_111a_rate = 0.20 if norm_ay in ("2025-26", "2026-27") else 0.15
         ltcg_112a_exempt = 125000.0 if norm_ay in ("2025-26", "2026-27") else 100000.0
-        ltcg_112a_taxable = max(0.0, income.ltcg_112a - ltcg_112a_exempt)
+        ltcg_112a_taxable = max(0.0, max(0.0, ltcg_112a_val) - ltcg_112a_exempt)
         ltcg_112a_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
         ltcg_112_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.20
         special_rate_cg_tax = round(
-            income.stcg_111a * stcg_111a_rate
+            max(0.0, stcg_111a_val) * stcg_111a_rate
             + ltcg_112a_taxable * ltcg_112a_rate
-            + income.ltcg_112 * ltcg_112_rate,
+            + max(0.0, ltcg_112_val) * ltcg_112_rate,
             2,
         )
         return special_cg_total, special_rate_cg_tax
@@ -410,19 +904,23 @@ class TaxCalculator:
         law = assert_statutory_period_supported(assessment_year)
         norm_ay = law.assessment_year
 
-        # Sec 115BAC(2): House Property loss cannot be set off against Salary/other heads under New Regime
-        effective_hp = max(0.0, income.income_house_property)
+        # Sec 115BAC(2) + CYLA/BFLA/CFL: Multi-property HP & Capital Gains loss set-off
+        loss_res_new = cls.evaluate_loss_setoff_and_carryforward(income, is_new_regime=True, assessment_year=norm_ay)
+        effective_hp = loss_res_new["effective_hp_head"]
+        eff_total_cg = loss_res_new["post_setoff_total_cg"] if (income.house_properties or income.brought_forward_losses or income.capital_gains_scrips_112a or income.stcg_111a < 0 or income.stcg_slab < 0 or income.ltcg_112a < 0 or income.ltcg_112 < 0) else max(0.0, income.total_capital_gains)
         fp_ded = cls._compute_family_pension_deduction(income.family_pension_income, norm_ay, is_new_regime=True)
         other_src_gross = max(
             income.total_other_sources,
             round(income.savings_interest + income.fd_interest + income.dividend_income + income.other_sources_misc + income.family_pension_income, 2),
         )
         effective_other_sources = max(0.0, round(other_src_gross - fp_ded, 2))
+        itr3_res_new = cls.evaluate_itr3_business_and_depreciation(income, is_new_regime=True, assessment_year=norm_ay)
+        effective_pgbp = itr3_res_new["adjusted_pgbp_profit"] if (income.depreciation_blocks or income.business_adjustments_oi) else income.income_pgbp
         gross_income = (
             income.income_salaries
             + effective_hp
-            + income.income_pgbp
-            + income.total_capital_gains
+            + effective_pgbp
+            + eff_total_cg
             + effective_other_sources
         )
 
@@ -437,7 +935,15 @@ class TaxCalculator:
         taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
 
         # Separate normal slab-rate taxable income from special-rate capital gains (Sec 111A / 112A / 112)
-        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
+        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(
+            income,
+            norm_ay,
+            cg_override={
+                "stcg_111a": loss_res_new["post_setoff_stcg_111a"],
+                "ltcg_112a": loss_res_new["post_setoff_ltcg_112a"],
+                "ltcg_112": loss_res_new["post_setoff_ltcg_112"],
+            },
+        )
         slab_taxable_income = max(0.0, taxable_income - special_cg_total)
 
         # Compute basic slab tax using AY-versioned slabs
@@ -564,6 +1070,10 @@ class TaxCalculator:
             interest_234c=fee_res["interest_234c"],
             late_fee_234f=fee_res["late_fee_234f"],
             total_interest_and_fee=fee_res["total_interest_and_fee"],
+            presumptive_summary=cls.evaluate_presumptive_income(income, assessment_year),
+            loss_setoff_summary=loss_res_new,
+            itr3_business_summary=itr3_res_new,
+            special_rate_income_tax=special_rate_cg_tax,
             interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
@@ -589,19 +1099,23 @@ class TaxCalculator:
         resolved_age = taxpayer_age if taxpayer_age is not None else resolve_taxpayer_age(dob_or_doi, norm_ay)
         slabs, age_bracket = get_old_regime_slabs_for_age(resolved_age)
 
-        # Sec 71(3A): Inter-head House Property loss set-off capped at ₹2,00,000 in Old Regime
-        effective_hp_old = max(-200000.0, income.income_house_property)
+        # Sec 71(3A) + CYLA/BFLA/CFL: Multi-property HP & Capital Gains loss set-off
+        loss_res_old = cls.evaluate_loss_setoff_and_carryforward(income, is_new_regime=False, assessment_year=norm_ay)
+        effective_hp_old = loss_res_old["effective_hp_head"]
+        eff_total_cg_old = loss_res_old["post_setoff_total_cg"] if (income.house_properties or income.brought_forward_losses or income.capital_gains_scrips_112a or income.stcg_111a < 0 or income.stcg_slab < 0 or income.ltcg_112a < 0 or income.ltcg_112 < 0) else max(0.0, income.total_capital_gains)
         fp_ded_old = cls._compute_family_pension_deduction(income.family_pension_income, norm_ay, is_new_regime=False)
         other_src_gross_old = max(
             income.total_other_sources,
             round(income.savings_interest + income.fd_interest + income.dividend_income + income.other_sources_misc + income.family_pension_income, 2),
         )
         effective_other_sources_old = max(0.0, round(other_src_gross_old - fp_ded_old, 2))
+        itr3_res_old = cls.evaluate_itr3_business_and_depreciation(income, is_new_regime=False, assessment_year=norm_ay)
+        effective_pgbp_old = itr3_res_old["adjusted_pgbp_profit"] if (income.depreciation_blocks or income.business_adjustments_oi) else income.income_pgbp
         gross_income = (
             income.income_salaries
             + effective_hp_old
-            + income.income_pgbp
-            + income.total_capital_gains
+            + effective_pgbp_old
+            + eff_total_cg_old
             + effective_other_sources_old
         )
 
@@ -635,7 +1149,15 @@ class TaxCalculator:
         taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
 
         # Separate special-rate Capital Gains (111A / 112A / 112) from slab income
-        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
+        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(
+            income,
+            norm_ay,
+            cg_override={
+                "stcg_111a": loss_res_old["post_setoff_stcg_111a"],
+                "ltcg_112a": loss_res_old["post_setoff_ltcg_112a"],
+                "ltcg_112": loss_res_old["post_setoff_ltcg_112"],
+            },
+        )
         slab_taxable_income = max(0.0, taxable_income - special_cg_total)
         eff_slab_inc_old = slab_taxable_income if special_cg_total > 0 else taxable_income
         slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(eff_slab_inc_old, slabs)
@@ -762,6 +1284,10 @@ class TaxCalculator:
             interest_234c=fee_res["interest_234c"],
             late_fee_234f=fee_res["late_fee_234f"],
             total_interest_and_fee=fee_res["total_interest_and_fee"],
+            presumptive_summary=cls.evaluate_presumptive_income(income, assessment_year),
+            loss_setoff_summary=loss_res_old,
+            itr3_business_summary=itr3_res_old,
+            special_rate_income_tax=special_rate_cg_tax,
             interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
@@ -849,6 +1375,12 @@ class TaxCalculator:
             missing_flags.append(
                 "No prepaid tax credit recorded; verify 26AS/AIS SFT records to ensure all TDS/TCS entries are claimed."
             )
+        if new_res.presumptive_summary.get("active"):
+            missing_flags.extend(new_res.presumptive_summary.get("violations") or [])
+            if rec == TaxRegimeEnum.OLD_REGIME:
+                missing_flags.append(
+                    "Old Regime elected with Business/Profession income: Form 10-IEA filing acknowledgement before Sec 139(1) due date is mandatory u/s 115BAC(6)."
+                )
 
         breakdown = {
             "income_heads": {

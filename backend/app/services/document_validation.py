@@ -643,8 +643,15 @@ def resolve_client_documents_for_engine(
                     if v is not None and k not in ("document_subtype", "line_items", "citations"):
                         bank_data.setdefault(k, v)
         elif cat_canon == "CAPITAL_GAINS_STATEMENT":
-            cg_data = eff_raw
-            originals["CAPITAL_GAINS_STATEMENT"] = orig_raw
+            if cg_data is None:
+                cg_data = dict(eff_raw)
+                originals["CAPITAL_GAINS_STATEMENT"] = orig_raw
+            else:
+                for num_k in ("stcg_111a", "stcg_slab", "ltcg_112a", "ltcg_112", "total_capital_gains", "ltcg_112a_sale_consideration", "ltcg_112a_cost"):
+                    cg_data[num_k] = round(_to_float(cg_data.get(num_k)) + _to_float(eff_raw.get(num_k)), 2)
+                for list_k in ("trades", "schedule_112a_rows"):
+                    if eff_raw.get(list_k):
+                        cg_data[list_k] = list(cg_data.get(list_k) or []) + list(eff_raw.get(list_k) or [])
         elif cat_canon == "PROPERTY_DOCUMENT" or subtype in ("RENT_STATEMENT", "MUNICIPAL_TAX_RECEIPT"):
             if property_data is None:
                 property_data = dict(eff_raw)
@@ -1287,10 +1294,22 @@ def derive_validated_tax_inputs_from_db(
     elif any(k in emp_name_low for k in ("public sector", "psu", "ntpc", "ongc")):
         inferred_emp_cat = "PSU"
 
+    scrips_112a_derived = list(cg_doc.get("schedule_112a_rows") or [])
+    house_props_derived = list(prop_doc.get("properties") or [])
+    if not house_props_derived and (hp_gross_rent > 0 or loan_int_24b > 0 or (hp_muni_paid or 0.0) > 0):
+        house_props_derived = [{
+            "property_no": 1,
+            "property_type": "L" if hp_gross_rent > 0 else "S",
+            "gross_rent": hp_gross_rent,
+            "municipal_tax_paid": float(hp_muni_paid or 0.0),
+            "interest_24b": loan_int_24b,
+        }]
+
     income_model = IncomeHeadDetails(
         income_salaries=income_salaries,
         employer_category=inferred_emp_cat,
         income_house_property=hp_income,
+        house_properties=house_props_derived,
         income_pgbp=income_pgbp,
         is_presumptive_44ada=is_44ada_active,
         gross_professional_receipts=prof_receipts,
@@ -1299,6 +1318,7 @@ def derive_validated_tax_inputs_from_db(
         ltcg_112a=ltcg_112a,
         ltcg_112=ltcg_112,
         total_capital_gains=stcg_111a + stcg_slab + ltcg_112a + ltcg_112,
+        capital_gains_scrips_112a=scrips_112a_derived,
         savings_interest=savings_interest,
         fd_interest=fd_interest,
         dividend_income=dividend_income,
@@ -1388,6 +1408,7 @@ def derive_validated_tax_inputs_from_db(
             "net_annual_value_before_std_ded": hp_nav_before_std,
             "standard_deduction_30pct": round(hp_nav_before_std * 0.30, 2) if hp_nav_before_std is not None else None,
             "net_hp_income": hp_income if hp_gross_rent > 0 else None,
+            "properties": house_props_derived,
         },
         "classified_non_revenue_items": {
             "loan_receipt_excluded_from_income": loan_excluded if loan_excluded > 0 else None,

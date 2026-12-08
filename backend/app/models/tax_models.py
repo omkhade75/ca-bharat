@@ -20,12 +20,24 @@ class IncomeHeadDetails(BaseModel):
 
     # Head 2: House Property (Sec 22-27)
     income_house_property: float = 0.0  # Can be negative for interest u/s 24(b)
+    house_properties: List[Dict[str, Any]] = Field(default_factory=list)
 
     # Head 3: Profits and Gains of Business / Profession (Sec 28-44)
-    # Includes Sec 44ADA 50% deemed profit or Sec 44AD 6%/8% profit
+    # Includes Sec 44ADA 50% deemed profit, Sec 44AD 6%/8% profit, Sec 44AE carriage, and actual books PGBP
     income_pgbp: float = 0.0
     is_presumptive_44ada: bool = False
     gross_professional_receipts: float = 0.0
+    presumptive_election: Optional[str] = None  # 44AD | 44ADA | 44AE | None
+    gross_turnover: float = 0.0
+    digital_receipts: float = 0.0
+    cash_receipts: float = 0.0
+    any_other_mode_receipts: float = 0.0
+    goods_carriages: List[Dict[str, Any]] = Field(default_factory=list)
+    business_financials: Optional[Dict[str, Any]] = None
+    depreciation_blocks: List[Dict[str, Any]] = Field(default_factory=list)
+    business_adjustments_oi: Dict[str, Any] = Field(default_factory=dict)
+    tax_audit_44ab: Dict[str, Any] = Field(default_factory=dict)
+    gst_reconciliation: List[Dict[str, Any]] = Field(default_factory=list)
 
     # Head 4: Capital Gains (Sec 45-55)
     stcg_111a: float = 0.0
@@ -33,6 +45,10 @@ class IncomeHeadDetails(BaseModel):
     ltcg_112a: float = 0.0
     ltcg_112: float = 0.0
     total_capital_gains: float = 0.0
+    capital_gains_scrips_112a: List[Dict[str, Any]] = Field(default_factory=list)
+    brought_forward_losses: Dict[str, Any] = Field(default_factory=dict)
+    foreign_assets: Dict[str, Any] = Field(default_factory=dict)
+    assets_and_liabilities: Dict[str, Any] = Field(default_factory=dict)
 
     # Head 5: Other Sources (Sec 56-59)
     savings_interest: float = 0.0
@@ -119,6 +135,10 @@ class TaxComputationResult(BaseModel):
     interest_234c: float = 0.0
     late_fee_234f: float = 0.0
     total_interest_and_fee: float = 0.0
+    presumptive_summary: Dict[str, Any] = Field(default_factory=dict)
+    loss_setoff_summary: Dict[str, Any] = Field(default_factory=dict)
+    itr3_business_summary: Dict[str, Any] = Field(default_factory=dict)
+    special_rate_income_tax: float = 0.0
     slab_trace: List[Dict[str, Any]] = Field(default_factory=list)
     interest_fee_status: str = "UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS"
     unresolved_adjustments_note: Optional[str] = (

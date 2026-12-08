@@ -207,8 +207,8 @@ def test_phase8_registries_finalization_gate_chaos_and_production_auth(tmp_path:
 
     mat = client_http.get("/api/filing/itr-support-matrix", headers=hdr)
     assert mat.status_code == 200
-    assert mat.json()["production_supported_forms"] == ["ITR-1"]
-    assert set(["ITR-2", "ITR-3", "ITR-4", "ITR-5", "ITR-6", "ITR-7"]).issubset(set(mat.json()["unsupported_or_preview_forms"]))
+    assert mat.json()["production_supported_forms"] == ["ITR-1", "ITR-2", "ITR-3", "ITR-4"]
+    assert set(mat.json()["unsupported_or_preview_forms"]) == {"ITR-5", "ITR-6", "ITR-7"}
 
     ver = client_http.post("/api/filing/statutory-resources/verify-local?assessment_year=2026-27", headers=hdr)
     assert ver.status_code == 200

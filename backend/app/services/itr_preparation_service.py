@@ -29,7 +29,7 @@ from ..db.repository import TaxpayerRepository
 from ..engine.itr_selector import ITRSelectionEngine
 from ..engine.tax_calculator import TaxCalculator
 from ..parsers.structured_doc_extractor import sanitize_excel_formula_injection
-from ..registry.itr_schedule_registry import build_complete_itr1_field_inventory
+from ..registry.itr_schedule_registry import build_complete_itr_field_inventory, build_complete_itr1_field_inventory, normalize_itr_form_code
 from ..registry.official_schema_registry import OfficialSchemaRegistry
 from ..registry.statutory_versions import assert_statutory_period_supported, normalize_assessment_year
 from ..services.canonical_service import CanonicalTaxCaseService
@@ -120,8 +120,8 @@ def _is_placeholder_str(val: Any) -> bool:
     )
 
 
-class ITR1PreparationService:
-    """Deterministic AY 2026-27 ITR-1 preparation & verification generator."""
+class ITRPreparationService:
+    """Deterministic AY 2024-25..2026-27 ITR-1..ITR-4 preparation & verification generator."""
 
     @classmethod
     def _classify_mapped_value(
@@ -137,27 +137,33 @@ class ITR1PreparationService:
         is_new_regime: bool,
         taxable_income: float,
         norm_ay: str,
+        itr_form: str = "ITR-1",
     ) -> Dict[str, Any]:
         """
         Determines strict dual-representation (value, preparation_status, source_evidence, notes)
-        for each official ITR-1 schema inventory path.
+        for each official ITR schema inventory path across ITR-1..ITR-4.
         """
         sec = inv_item["section_id"]
         fid = inv_item["field_id"]
         jpath = inv_item["json_schema_path"]
         is_container = bool(inv_item.get("is_container"))
         is_req = bool(inv_item.get("required"))
+        itr_key = normalize_itr_form_code(itr_form).replace("-", "")
 
-        itr1_body = ((official_payload.get("ITR") or {}).get("ITR1") or {})
-        rel_path = jpath.replace("$.ITR.ITR1.", "")
+        itr_body = ((official_payload.get("ITR") or {}).get(itr_key) or {})
+        rel_path = re.sub(rf"^\$\.ITR\.{itr_key}\.", "", jpath)
         rel_parts = [p.replace("[]", "") for p in rel_path.split(".") if p]
 
-        # Unsupported optional specialized schedules in CA Bharat ITR-1 scope
+        # Unsupported optional specialized schedules not mapped in CA Bharat ITR scope
         unsupported_sections = {
             "Schedule80G", "Schedule80GGA", "Schedule80GGC", "Schedule80DD",
-            "Schedule80EE", "Schedule80EEA", "Schedule80EEB",
-            "ScheduleTDS3Dtls", "ScheduleTCS", "TaxReturnPreparer",
+            "Schedule80EE", "Schedule80EEA", "Schedule80EEB", "Schedule80RA",
+            "Schedule80_IA", "Schedule80_IB", "Schedule80_IC", "Schedule10AA",
+            "ScheduleTDS3Dtls", "ScheduleTDS3", "ScheduleTCS", "TaxReturnPreparer",
+            "ScheduleSPI", "SchedulePTI", "Schedule5A2014", "ScheduleTPSA", "ScheduleICDS",
         }
+        if itr_key == "ITR1":
+            unsupported_sections.add("TaxReturnPreparer")
         if sec in unsupported_sections:
             return {
                 "value": None,
@@ -182,7 +188,7 @@ class ITR1PreparationService:
                 }
 
         # Section 234 interest / late fees: NEVER coerce unresolved portal interest to confirmed zero
-        if sec == "ITR1_TaxComputation" and fid in ("IntrstPay", "TotalIntrstPay", "IntrstPayUs234A", "IntrstPayUs234B", "IntrstPayUs234C", "LateFilingFee234F"):
+        if sec in ("ITR1_TaxComputation", "TaxComputation", "PartB_TTI") and fid in ("IntrstPay", "TotalIntrstPay", "IntrstPayUs234A", "IntrstPayUs234B", "IntrstPayUs234C", "LateFilingFee234F"):
             return {
                 "value": None,
                 "status": STATUS_MANUAL_INPUT_REQUIRED,
@@ -199,15 +205,15 @@ class ITR1PreparationService:
                 "notes": "GPF / Sec 80C deductions are disallowed under New Tax Regime u/s 115BAC(2) (CBDT Rule P13).",
             }
 
-        # LTCG112A & Schedule80E/80D/80G when taxpayer has 0 capital gains or 0 deductions
-        if sec == "LTCG112A" and "LTCG112A" not in itr1_body:
+        # Conditional schedules absent from current return -> NOT_APPLICABLE
+        if sec in ("LTCG112A", "Schedule112A") and sec not in itr_body:
             return {
                 "value": None,
                 "status": STATUS_NOT_APPLICABLE,
                 "source_evidence": None,
                 "notes": "No taxable LTCG u/s 112A extracted.",
             }
-        if sec in ("Schedule80D", "Schedule80E", "ScheduleEA10_13A", "TaxPayments") and sec not in itr1_body:
+        if sec in ("Schedule80D", "Schedule80E", "ScheduleEA10_13A", "TaxPayments", "ScheduleIT", "ScheduleBP", "ScheduleCGFor23", "ScheduleFA", "ScheduleFSI", "ScheduleAL", "ScheduleCFL", "ScheduleVDA", "ScheduleDEP", "ScheduleDPM", "ScheduleDOA", "ScheduleGST", "PARTA_OI") and sec not in itr_body:
             return {
                 "value": None,
                 "status": STATUS_NOT_APPLICABLE,
@@ -216,17 +222,17 @@ class ITR1PreparationService:
             }
 
         # Personal / Bank / Address / Verification real missing vs extracted checks
-        found, raw_val = _resolve_nested(itr1_body, rel_parts)
+        found, raw_val = _resolve_nested(itr_body, rel_parts)
         if not found and "[]" in rel_path:
             # Resolve first array item if array present in official JSON
             pre_parts = rel_path.split("[]")[0].split(".")
             post_parts = [p for p in rel_path.split("[]")[1].split(".") if p]
-            f_arr, arr_val = _resolve_nested(itr1_body, pre_parts)
+            f_arr, arr_val = _resolve_nested(itr_body, pre_parts)
             if f_arr and isinstance(arr_val, list) and arr_val:
                 found, raw_val = _resolve_nested(arr_val[0], post_parts)
 
         # Explicitly inspect missing mandatory personal / address / bank / TAN / verification fields
-        if sec == "PersonalInfo" and fid in ("AadhaarCardNo", "AlternateAddress"):
+        if sec in ("PersonalInfo", "PartA_GEN1") and fid in ("AadhaarCardNo", "AlternateAddress"):
             if not found or not raw_val:
                 return {
                     "value": None,
@@ -234,7 +240,7 @@ class ITR1PreparationService:
                     "source_evidence": None,
                     "notes": "Aadhaar / secondary contact not extracted from documents; confirm manually.",
                 }
-        if sec == "PersonalInfo" and fid == "DOB":
+        if sec in ("PersonalInfo", "PartA_GEN1") and fid == "DOB":
             dob_val = raw_val if found else None
             if not dob_val or str(dob_val).strip() == "":
                 return {
@@ -249,7 +255,7 @@ class ITR1PreparationService:
                 "source_evidence": _ev_ref(src_docs, ("ais", "checklist", "form_16")) or {"profile": "client_profile"},
                 "notes": "Extracted taxpayer DOB.",
             }
-        if sec == "PersonalInfo" and "Address" in rel_parts and fid in ("ResidenceNo", "LocalityOrArea", "CityOrTownOrDistrict", "PinCode", "MobileNo", "EmailAddress"):
+        if sec in ("PersonalInfo", "PartA_GEN1") and "Address" in rel_parts and fid in ("ResidenceNo", "LocalityOrArea", "CityOrTownOrDistrict", "PinCode", "MobileNo", "EmailAddress"):
             if not found or raw_val in (None, "", 0) or _is_placeholder_str(raw_val) or (fid == "MobileNo" and str(raw_val).startswith("90000")):
                 if fid == "PinCode" and not found:
                     return {
@@ -265,7 +271,7 @@ class ITR1PreparationService:
                         "source_evidence": None,
                         "notes": f"Mandatory address/contact field '{fid}' is missing or placeholder.",
                     }
-        if sec == "Refund" and ("BankAccountDtls" in rel_parts or fid in ("BankName", "IFSCCode", "BankAccountNo")):
+        if sec in ("Refund", "PartB_TTI") and ("BankAccountDtls" in rel_parts or fid in ("BankName", "IFSCCode", "BankAccountNo")):
             if found and isinstance(raw_val, str) and (_is_placeholder_str(raw_val) or raw_val == "SBIN0000001"):
                 return {
                     "value": None,
@@ -381,14 +387,40 @@ class ITR1PreparationService:
         actor_name: str = "CA Bharat Preparation Engine",
         actor_role: str = "CA_PARTNER",
     ) -> Dict[str, Any]:
+        return cls.generate_and_persist_preparation(
+            db=db,
+            firm_id=firm_id,
+            client_id=client_id,
+            case_id=case_id,
+            assessment_year=assessment_year,
+            target_form="ITR-1",
+            actor_id=actor_id,
+            actor_name=actor_name,
+            actor_role=actor_role,
+        )
+
+    @classmethod
+    def generate_and_persist_preparation(
+        cls,
+        *,
+        db: Session,
+        firm_id: str,
+        client_id: str,
+        case_id: Optional[str] = None,
+        assessment_year: Optional[str] = None,
+        target_form: Optional[str] = None,
+        actor_id: str = "system-prep",
+        actor_name: str = "CA Bharat Preparation Engine",
+        actor_role: str = "CA_PARTNER",
+    ) -> Dict[str, Any]:
         """
-        End-to-end deterministic Phase 05 orchestrator:
+        End-to-end deterministic ITR-1 / ITR-2 / ITR-3 / ITR-4 preparation & verification orchestrator:
         1. Syncs canonical snapshot & loads reviewed financials + tax computation + reconciliation
-        2. Evaluates statutory ITR eligibility (Rule 12)
-        3. Builds complete official ITR-1 field inventory (542 paths)
-        4. Maps ITR_1_Preparation.json (strict nulls) & official_cbdt_json (Draft-04 schema)
-        5. Generates ITR_1_Validation_Report.json, ITR_1_Prepared.pdf, ITR_1_Filing_Worksheet.xlsx,
-           and ITR_1_CA_Preparation_Report.md + saves all into `07_itr_preparation/` & SQLite.
+        2. Evaluates statutory ITR eligibility (Rule 12) and blocks mismatched / unsupported forms
+        3. Builds complete official Draft-04 field inventory for the active form
+        4. Maps ITR_<N>_Preparation.json (strict nulls) & official_cbdt_json
+        5. Generates ITR_<N>_Validation_Report.json, ITR_<N>_Prepared.pdf,
+           ITR_<N>_Filing_Worksheet.xlsx, and ITR_<N>_CA_Preparation_Report.md + saves into `07_itr_preparation/` & SQLite.
         """
         repo = TaxpayerRepository(db)
         client_row = db.query(DBClientProfile).filter(
@@ -441,6 +473,7 @@ class ITR1PreparationService:
         except Exception:
             disc_raw = {}
 
+        pers_c = canon_payload.get("personal_info") or {}
         client_profile_dict = {
             "id": client_row.id,
             "name": client_row.name,
@@ -448,14 +481,14 @@ class ITR1PreparationService:
             "legal_type": client_row.legal_type or "INDIVIDUAL",
             "occupation_profile": occ,
             "residential_status": client_row.residential_status or "RESIDENT",
-            "dob_or_doi": client_row.dob_or_doi,
-            "father_name": getattr(client_row, "father_name", None),
-            "email": client_row.email,
-            "mobile": client_row.mobile,
-            "address_line": getattr(client_row, "address_line", None),
-            "city": getattr(client_row, "city", None),
-            "state_code": getattr(client_row, "state_code", None),
-            "pin_code": getattr(client_row, "pin_code", None),
+            "dob_or_doi": client_row.dob_or_doi or pers_c.get("dob_or_doi"),
+            "father_name": getattr(client_row, "father_name", None) or pers_c.get("father_name"),
+            "email": client_row.email or pers_c.get("email"),
+            "mobile": client_row.mobile or pers_c.get("mobile"),
+            "address_line": getattr(client_row, "address_line", None) or pers_c.get("address_line"),
+            "city": getattr(client_row, "city", None) or pers_c.get("city"),
+            "state_code": getattr(client_row, "state_code", None) or pers_c.get("state_code"),
+            "pin_code": getattr(client_row, "pin_code", None) or pers_c.get("pin_code"),
             "is_synthetic_demo": bool(getattr(client_row, "is_synthetic_demo", False)),
             "intake_discovery": disc_raw,
             "bank_details": canon_payload.get("bank_details") or {
@@ -500,6 +533,82 @@ class ITR1PreparationService:
 
         inc_model = derived["income"]
         ded_model = derived["deductions"]
+
+        # Overlay CA-verified canonical workbench overrides (Sec 44AD/44ADA/44AE, HP, CG, OS)
+        bp_c = canon_payload.get("business_profession") or {}
+        bf_c = canon_payload.get("business_financials") or {}
+        ci_c = canon_payload.get("income_summary") or {}
+        cg_c = canon_payload.get("capital_gains") or {}
+        hp_c = canon_payload.get("house_property") or {}
+        acc_b = str(bp_c.get("accounting_basis") or bf_c.get("accounting_basis") or "")
+        pres_el = bp_c.get("presumptive_election") or bf_c.get("presumptive_election") or (
+            "44ADA" if acc_b == "PRESUMPTIVE_44ADA" else ("44AE" if acc_b == "PRESUMPTIVE_44AE" else ("44AD" if acc_b == "PRESUMPTIVE_44AD" else inc_model.presumptive_election))
+        )
+        if pres_el:
+            inc_model.presumptive_election = pres_el
+            inc_model.is_presumptive_44ada = (pres_el == "44ADA")
+        c_gt = bp_c.get("gross_turnover") if bp_c.get("gross_turnover") is not None else ci_c.get("gross_turnover")
+        if c_gt is not None and float(c_gt or 0.0) > 0.0:
+            gt_val = float(c_gt or 0.0)
+            inc_model.gross_turnover = gt_val
+            if pres_el == "44ADA":
+                inc_model.gross_professional_receipts = max(float(inc_model.gross_professional_receipts or 0.0), gt_val)
+        c_dig = bp_c.get("digital_receipts") if bp_c.get("digital_receipts") is not None else ci_c.get("digital_receipts")
+        if c_dig is not None and float(c_dig or 0.0) > 0.0:
+            inc_model.digital_receipts = float(c_dig or 0.0)
+        c_cash = bp_c.get("cash_receipts") if bp_c.get("cash_receipts") is not None else ci_c.get("cash_receipts")
+        if c_cash is not None and float(c_cash or 0.0) >= 0.0 and (bp_c.get("cash_receipts") is not None or float(c_cash or 0.0) > 0.0):
+            inc_model.cash_receipts = float(c_cash or 0.0)
+        if bp_c.get("goods_carriages"):
+            inc_model.goods_carriages = list(bp_c.get("goods_carriages") or [])
+        c_pgbp = bp_c.get("net_pgbp_profit") if bp_c.get("net_pgbp_profit") is not None else ci_c.get("income_pgbp")
+        if c_pgbp is not None and (float(c_pgbp or 0.0) > 0.0 or pres_el):
+            inc_model.income_pgbp = float(c_pgbp or 0.0)
+        hp_c = canon_payload.get("house_property_details") or canon_payload.get("house_property") or {}
+        if hp_c.get("properties"):
+            inc_model.house_properties = list(hp_c.get("properties") or [])
+        if cg_c.get("scrips_112a"):
+            inc_model.capital_gains_scrips_112a = list(cg_c.get("scrips_112a") or [])
+        if cg_c.get("brought_forward_losses"):
+            inc_model.brought_forward_losses = dict(cg_c.get("brought_forward_losses") or {})
+        if cg_c.get("stcg_111a") is not None and (float(cg_c.get("stcg_111a") or 0.0) != 0.0):
+            inc_model.stcg_111a = float(cg_c["stcg_111a"])
+        if cg_c.get("stcg_slab") is not None and (float(cg_c.get("stcg_slab") or 0.0) != 0.0):
+            inc_model.stcg_slab = float(cg_c["stcg_slab"])
+        if cg_c.get("ltcg_112a") is not None and (float(cg_c.get("ltcg_112a") or 0.0) != 0.0):
+            inc_model.ltcg_112a = float(cg_c["ltcg_112a"])
+        if cg_c.get("ltcg_112") is not None and (float(cg_c.get("ltcg_112") or 0.0) != 0.0):
+            inc_model.ltcg_112 = float(cg_c["ltcg_112"])
+        inc_model.total_capital_gains = round(
+            float(inc_model.stcg_111a or 0.0) + float(inc_model.stcg_slab or 0.0) + float(inc_model.ltcg_112a or 0.0) + float(inc_model.ltcg_112 or 0.0),
+            2,
+        )
+        if canon_payload.get("foreign_assets"):
+            inc_model.foreign_assets = dict(canon_payload.get("foreign_assets") or {})
+        if canon_payload.get("assets_and_liabilities"):
+            inc_model.assets_and_liabilities = dict(canon_payload.get("assets_and_liabilities") or {})
+        if canon_payload.get("depreciation_blocks") or disc_raw.get("depreciationBlocks"):
+            inc_model.depreciation_blocks = list(canon_payload.get("depreciation_blocks") or disc_raw.get("depreciationBlocks") or [])
+        if canon_payload.get("business_adjustments_oi") or disc_raw.get("businessAdjustmentsOI"):
+            inc_model.business_adjustments_oi = dict(canon_payload.get("business_adjustments_oi") or disc_raw.get("businessAdjustmentsOI") or {})
+        if canon_payload.get("tax_audit_44ab") or disc_raw.get("taxAudit44AB"):
+            inc_model.tax_audit_44ab = dict(canon_payload.get("tax_audit_44ab") or disc_raw.get("taxAudit44AB") or {})
+        if canon_payload.get("gst_reconciliation") or disc_raw.get("gstReconciliation"):
+            inc_model.gst_reconciliation = list(canon_payload.get("gst_reconciliation") or disc_raw.get("gstReconciliation") or [])
+        if canon_payload.get("business_financials"):
+            inc_model.business_financials = dict(canon_payload.get("business_financials") or {})
+        inc_model.gross_total_income = round(
+            float(inc_model.income_salaries or 0.0)
+            + float(inc_model.income_house_property or 0.0)
+            + float(inc_model.income_pgbp or 0.0)
+            + float(inc_model.total_capital_gains or 0.0)
+            + float(inc_model.total_other_sources or 0.0),
+            2,
+        )
+        if isinstance(derived.get("income_summary"), dict):
+            derived["income_summary"]["business_profession"] = inc_model.income_pgbp
+            derived["income_summary"]["gross_total_income"] = inc_model.gross_total_income
+
         comp_res = TaxCalculator.compare_and_optimize(
             client_pan=client_row.pan,
             client_name=client_row.name,
@@ -508,17 +617,26 @@ class ITR1PreparationService:
             prepaid_tax=derived["prepaid_tax"],
             advance_tax=derived["advance_tax"],
             assessment_year=norm_ay,
+            dob_or_doi=getattr(client_row, "dob_or_doi", None),
         )
 
         # 2. Evaluate ITR Eligibility (Task 2)
+        incomes_eval = dict(canon_payload.get("disclosures") or {})
         eligibility = ITRSelectionEngine.evaluate(
             entity_type=str(client_row.legal_type or "INDIVIDUAL"),
             residential_status=str(client_row.residential_status or "RESIDENT"),
             incomes={
                 "salary": inc_model.income_salaries,
                 "house_property": inc_model.income_house_property,
-                "house_property_count": 1 if inc_model.income_house_property != 0 else 0,
+                "house_property_count": int(hp_c.get("house_property_count") or (len(inc_model.house_properties) if inc_model.house_properties else (1 if inc_model.income_house_property != 0 else 0))),
+                "house_properties": inc_model.house_properties or hp_c.get("properties"),
                 "business_profession": inc_model.income_pgbp,
+                "turnover": max(float(bp_c.get("gross_turnover") or 0.0), float(inc_model.gross_turnover or 0.0)),
+                "professional_receipts": float(inc_model.gross_professional_receipts or 0.0),
+                "digital_receipts": float(bp_c.get("digital_receipts") or inc_model.digital_receipts or 0.0),
+                "cash_receipts": bp_c.get("cash_receipts") if bp_c.get("cash_receipts") is not None else inc_model.cash_receipts,
+                "presumptive_election": pres_el,
+                "goods_carriages": bp_c.get("goods_carriages") or inc_model.goods_carriages,
                 "capital_gains": inc_model.total_capital_gains,
                 "capital_gains_ltcg_112a": inc_model.ltcg_112a,
                 "capital_gains_ltcg_112": inc_model.ltcg_112,
@@ -530,9 +648,20 @@ class ITR1PreparationService:
             disclosures=canon_payload.get("disclosures") or {},
             assessment_year=norm_ay,
         )
-        if eligibility.form_code != "ITR-1":
+        eff_form = normalize_itr_form_code(target_form or eligibility.form_code)
+        if eff_form in ("ITR-5", "ITR-6", "ITR-7"):
+            raise ValueError(f"Preparation for '{eff_form}' is explicitly unsupported in CA Bharat AI.")
+        if target_form and target_form == "ITR-1" and eligibility.form_code != "ITR-1":
             raise ValueError(
                 f"Taxpayer '{client_row.name}' is not eligible for ITR-1 (Recommended form: {eligibility.recommended_form})."
+            )
+        if eff_form == "ITR-4" and eligibility.form_code not in ("ITR-4",):
+            raise ValueError(
+                f"Taxpayer '{client_row.name}' is not eligible for ITR-4 (Recommended form: {eligibility.recommended_form})."
+            )
+        if eff_form == "ITR-2" and inc_model.income_pgbp > 0:
+            raise ValueError(
+                f"Taxpayer '{client_row.name}' has business/profession income and is ineligible for ITR-2 (Recommended form: {eligibility.recommended_form})."
             )
 
         comp_db = (
@@ -542,7 +671,8 @@ class ITR1PreparationService:
         taxes_sum = dict(canon_payload.get("taxes_paid") or {})
         tax_comp_dict = {
             "recommended_regime": comp_res.recommended_regime.value,
-            "selected_itr_form": "ITR-1 (Sahaj)",
+            "selected_itr_form": eff_form,
+            "presumptive_election": pres_el,
             "is_ca_approved": bool(comp_db and comp_db.is_ca_approved),
             "ca_sign_off_status": (comp_db.ca_review_status if comp_db else "PENDING_CA_REVIEW"),
             "ca_approver": (comp_db.ca_approver if comp_db else None),
@@ -558,20 +688,20 @@ class ITR1PreparationService:
         }
 
         # 3. Official Resources & Schema Metadata (Task 1)
-        schema_meta = OfficialSchemaRegistry.get_schema_metadata("ITR-1", norm_ay)
+        schema_meta = OfficialSchemaRegistry.get_schema_metadata(eff_form, norm_ay)
 
         # 4. Complete Field Inventory (Task 3) & Official Payload + Validation (Task 4 & 5)
-        inventory = build_complete_itr1_field_inventory(norm_ay)
+        inventory = build_complete_itr_field_inventory(eff_form, norm_ay)
         official_cbdt_json = OfficialCBDTPayloadBuilder.build_official_json(
             client_dict=client_profile_dict,
             tax_comp_dict=tax_comp_dict,
             canonical_payload=canon_payload,
             assessment_year=norm_ay,
-            itr_form="ITR-1",
+            itr_form=eff_form,
         )
         official_val_report = OfficialSchemaValidator.validate_official_payload(
             official_payload=official_cbdt_json,
-            itr_form="ITR-1",
+            itr_form=eff_form,
             assessment_year=norm_ay,
             canonical_payload=canon_payload,
             reconciled_rows=recon_dicts,
@@ -601,6 +731,7 @@ class ITR1PreparationService:
                 is_new_regime=is_new_regime,
                 taxable_income=taxable_income,
                 norm_ay=norm_ay,
+                itr_form=eff_form,
             )
             st = mapped["status"]
             status_counts[st] = status_counts.get(st, 0) + 1
@@ -691,6 +822,7 @@ class ITR1PreparationService:
         prep_json_payload = strict_null_clean(
             {
                 "schema_version": PREPARATION_SCHEMA_VERSION,
+                "itr_form": eff_form,
                 "prepared_at": now_iso,
                 "client_id": client_id,
                 "case_id": eff_case_id,
@@ -774,13 +906,15 @@ class ITR1PreparationService:
             ("ITR1_VALIDATION_REPORT_JSON", f"ITR_1_Validation_Report_{client_id}_AY_{ay_slug}_v{snap_ver}.json", json_dumps_strict(val_report_payload).encode("utf-8")),
             ("ITR1_CA_PREPARATION_REPORT", f"ITR_1_CA_Preparation_Report_{client_id}_AY_{ay_slug}_v{snap_ver}.md", report_md.encode("utf-8")),
         ]
-        # Also write canonical base filenames requested in Task 7 (`ITR_1_Prepared.pdf`, etc.)
+        # Also write canonical base filenames (`ITR_1_Prepared.pdf`, `ITR_4_Prepared.pdf`, etc.)
+        f_num = eff_form.split("-")[-1]
+        f_tok = eff_form.replace("-", "")
         canonical_named_files = [
-            ("ITR1_PREPARED_PDF", "ITR_1_Prepared.pdf", pdf_bytes),
-            ("ITR1_PREPARATION_JSON", "ITR_1_Preparation.json", json_dumps_strict(prep_json_payload).encode("utf-8")),
-            ("ITR1_FILING_WORKSHEET_EXCEL", "ITR_1_Filing_Worksheet.xlsx", xlsx_bytes),
-            ("ITR1_VALIDATION_REPORT_JSON", "ITR_1_Validation_Report.json", json_dumps_strict(val_report_payload).encode("utf-8")),
-            ("ITR1_CA_PREPARATION_REPORT", "ITR_1_CA_Preparation_Report.md", report_md.encode("utf-8")),
+            (f"{f_tok}_PREPARED_PDF", f"ITR_{f_num}_Prepared.pdf", pdf_bytes),
+            (f"{f_tok}_PREPARATION_JSON", f"ITR_{f_num}_Preparation.json", json_dumps_strict(prep_json_payload).encode("utf-8")),
+            (f"{f_tok}_FILING_WORKSHEET_EXCEL", f"ITR_{f_num}_Filing_Worksheet.xlsx", xlsx_bytes),
+            (f"{f_tok}_VALIDATION_REPORT_JSON", f"ITR_{f_num}_Validation_Report.json", json_dumps_strict(val_report_payload).encode("utf-8")),
+            (f"{f_tok}_CA_PREPARATION_REPORT", f"ITR_{f_num}_CA_Preparation_Report.md", report_md.encode("utf-8")),
         ]
         actor_label = f"{actor_name} ({actor_role})"
         for art_type, fname, raw_b in canonical_named_files:
@@ -850,6 +984,7 @@ class ITR1PreparationService:
         return {
             "client_id": client_id,
             "case_id": eff_case_id,
+            "itr_form": eff_form,
             "assessment_year": norm_ay,
             "snapshot_version": snap_ver,
             "snapshot_hash": snap_hash,
@@ -875,8 +1010,9 @@ class ITR1PreparationService:
 
         def new_page() -> Tuple[Any, float]:
             pg = doc.new_page(width=W, height=H)
+            form_lbl = str(prep.get("itr_form") or "ITR-1")
             # Top & Bottom header/footer
-            pg.insert_text((MARGIN, 22), f"FORM ITR-1 (SAHAJ) — AY {prep['assessment_year']} | Structured Official-Schema Preparation", fontsize=8.5, fontname="helv", color=(0.1, 0.22, 0.38))
+            pg.insert_text((MARGIN, 22), f"FORM {form_lbl} — AY {prep['assessment_year']} | Structured Official-Schema Preparation", fontsize=8.5, fontname="helv", color=(0.1, 0.22, 0.38))
             pg.insert_text((W - 210, 22), f"Snapshot v{prep['canonical_snapshot_version']} ({str(prep['canonical_snapshot_hash'])[:10]})", fontsize=7.5, fontname="helv", color=(0.3, 0.35, 0.42))
             pg.draw_line((MARGIN, 28), (W - MARGIN, 28), color=(0.75, 0.8, 0.88), width=0.7)
             pg.draw_line((MARGIN, H - 28), (W - MARGIN, H - 28), color=(0.75, 0.8, 0.88), width=0.7)
@@ -925,7 +1061,8 @@ class ITR1PreparationService:
         draw_section_banner("OFFICIAL RESOURCE PROVENANCE & SCOPE NOTICE")
         res_info = prep["official_resources"]
         blocker_txt = (res_info.get("notified_blank_gazette_pdf") or {}).get("blocker") or "Gazette PDF unavailable; schema layout used."
-        draw_row("Notified Form & AY", f"ITR-1 (SAHAJ) | AY {prep['assessment_year']}", "VERIFIED")
+        form_lbl = str(prep.get("itr_form") or "ITR-1")
+        draw_row("Notified Form & AY", f"{form_lbl} | AY {prep['assessment_year']}", "VERIFIED")
         draw_row("Official Schema Ref", f"{res_info['json_schema']['version']} ({str(res_info['json_schema']['sha256'])[:12]}...)", "VERIFIED")
         draw_row("Official Rules Ref", f"{res_info['validation_rules']['version']} ({str(res_info['validation_rules']['sha256'])[:12]}...)", "VERIFIED")
         draw_row("Gazette Form PDF Status", "BLOCKED (HTTP 403 incometaxindia.gov.in)", STATUS_UNSUPPORTED)
@@ -943,7 +1080,12 @@ class ITR1PreparationService:
             if not f["is_container"]:
                 fields_by_sec[s].append(f)
 
-        core_sections = {"Form_ITR1", "PersonalInfo", "FilingStatus", "ITR1_IncomeDeductions", "ITR1_TaxComputation", "TaxPaid", "Refund", "TDSonSalaries", "TDSonOthThanSals", "Verification"}
+        core_sections = {
+            "Form_ITR1", "PersonalInfo", "FilingStatus", "ITR1_IncomeDeductions", "ITR1_TaxComputation", "TaxPaid", "Refund", "TDSonSalaries", "TDSonOthThanSals", "Verification",
+            "Form_ITR4", "ScheduleBP", "IncomeDeductions", "TaxComputation", "LTCG112A", "ScheduleIT",
+            "Form_ITR2", "PartA_GEN1", "ScheduleS", "ScheduleHP", "ScheduleCGFor23", "Schedule112A", "ScheduleOS", "ScheduleCYLA", "ScheduleBFLA", "ScheduleCFL", "ScheduleFSI", "ScheduleFA", "ScheduleAL", "PartB-TI", "PartB_TTI", "ScheduleTDS1", "ScheduleTDS2",
+            "Form_ITR3", "PartA_GEN2", "PARTA_PL", "PARTA_BS", "ITR3ScheduleBP", "ScheduleDEP", "PARTA_OI", "ScheduleGST",
+        }
         for sec in sections_order:
             sec_fields = fields_by_sec.get(sec) or []
             if not sec_fields:
@@ -997,7 +1139,7 @@ class ITR1PreparationService:
         # Sheet 1: Overview & Official Resources
         ws1 = wb.active
         ws1.title = "Overview & Resources"
-        ws1["A1"] = f"CA BHARAT AI — ITR-1 (SAHAJ) AY {prep['assessment_year']} PREPARATION WORKSHEET"
+        ws1["A1"] = _safe_text(f"CA BHARAT AI — {prep.get('itr_form', 'ITR-1')} AY {prep['assessment_year']} PREPARATION WORKSHEET")
         ws1["A1"].font = Font(name="Calibri", size=13, bold=True, color="0F2B46")
         ws1["A2"] = _safe_text(f"Watermark: {prep['watermark_text']} | Snapshot v{prep['canonical_snapshot_version']} ({prep['canonical_snapshot_hash']})")
         ws1["A2"].font = Font(name="Calibri", size=10, italic=True, color="B91C1C")
@@ -1147,3 +1289,7 @@ class ITR1PreparationService:
         lines.append("")
         lines.append(f"> {prep['portal_acceptance_disclaimer']}")
         return "\n".join(lines)
+
+
+class ITR1PreparationService(ITRPreparationService):
+    """Backward-compatible wrapper preserving Phase 05–09C ITR-1 entrypoint imports."""

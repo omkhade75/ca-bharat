@@ -643,6 +643,10 @@ class CanonicalTaxCaseService:
         prev_payload["business_financials"] = biz_fin
         prev_payload["balance_sheet_financials"] = bs_fin
         prev_payload["house_property_details"] = hp_det
+        prev_payload["capital_gains"] = {
+            **cg_doc,
+            "scrips_112a": list(cg_doc.get("schedule_112a_rows") or []) if cg_doc else ((prev_payload.get("capital_gains") or {}).get("scrips_112a") or []),
+        }
         prev_payload["classified_non_revenue_items"] = non_rev
         prev_payload["financial_validation"] = fin_val_report
         prev_payload["source_documents"] = src_docs
@@ -815,16 +819,85 @@ class CanonicalTaxCaseService:
             .filter(DBClientProfile.id == canonical_case.client_id, DBClientProfile.firm_id == canonical_case.firm_id)
             .first()
         )
+        pres_mode = None
+        if acc_basis == "PRESUMPTIVE_44ADA" or (client_for_pgbp and client_for_pgbp.occupation_profile == "FREELANCER_PROFESSIONAL" and acc_basis not in ("ACTUAL_BOOKS", "CORPORATE_MERCANTILE")):
+            pres_mode = "44ADA"
+        elif acc_basis == "PRESUMPTIVE_44AE":
+            pres_mode = "44AE"
+        elif acc_basis == "PRESUMPTIVE_44AD":
+            pres_mode = "44AD"
+
+        disc_recomp = _json_loads(client.discovery_json if client else None, {}) or {}
+        hp_det_r = prev_canon_payload.get("house_property_details") or {}
+        cg_det_r = prev_canon_payload.get("capital_gains") or {}
+        hp_props_c = (
+            (disc_recomp.get("houseProperties") if isinstance(disc_recomp.get("houseProperties"), list) else None)
+            or (hp_det_r.get("properties") if hp_det_r else None)
+            or []
+        )
+        scrips_112a_c = (
+            (disc_recomp.get("capitalGainsScrips112a") if isinstance(disc_recomp.get("capitalGainsScrips112a"), list) else None)
+            or (cg_det_r.get("schedule_112a_rows") or cg_det_r.get("scrips_112a") if cg_det_r else None)
+            or []
+        )
+        bf_losses_c = (
+            (disc_recomp.get("broughtForwardLosses") if isinstance(disc_recomp.get("broughtForwardLosses"), dict) else None)
+            or (cg_det_r.get("brought_forward_losses") if cg_det_r else None)
+            or {}
+        )
+        fa_c = (
+            (disc_recomp.get("foreignAssets") if isinstance(disc_recomp.get("foreignAssets"), dict) else None)
+            or (prev_canon_payload.get("foreign_assets") or {})
+        )
+        al_c = (
+            (disc_recomp.get("assetsAndLiabilities") if isinstance(disc_recomp.get("assetsAndLiabilities"), dict) else None)
+            or (prev_canon_payload.get("assets_and_liabilities") or {})
+        )
+        dep_blks_c = (
+            (disc_recomp.get("depreciationBlocks") if isinstance(disc_recomp.get("depreciationBlocks"), list) else None)
+            or (prev_canon_payload.get("depreciation_blocks") or [])
+        )
+        biz_oi_c = (
+            (disc_recomp.get("businessAdjustmentsOI") if isinstance(disc_recomp.get("businessAdjustmentsOI"), dict) else None)
+            or (prev_canon_payload.get("business_adjustments_oi") or {})
+        )
+        audit_44ab_c = (
+            (disc_recomp.get("taxAudit44AB") if isinstance(disc_recomp.get("taxAudit44AB"), dict) else None)
+            or (prev_canon_payload.get("tax_audit_44ab") or {})
+        )
+        gst_rec_c = (
+            (disc_recomp.get("gstReconciliation") if isinstance(disc_recomp.get("gstReconciliation"), list) else None)
+            or (prev_canon_payload.get("gst_reconciliation") or [])
+        )
+        if not gst_rec_c and isinstance(prev_canon_payload.get("business_financials"), dict):
+            bf_gst = prev_canon_payload["business_financials"].get("gst_taxable_supplies")
+            gst_id_c = (disc_recomp.get("businessProfession") or {}).get("gstin")
+            if bf_gst is not None and gst_id_c:
+                gst_rec_c = [{"gstin": gst_id_c, "turnover_reported": gross_to, "gst_supplies": float(bf_gst or 0.0)}]
         income_model = IncomeHeadDetails(
             income_salaries=gross_sal_total,
             income_house_property=net_hp,
+            house_properties=hp_props_c,
             income_pgbp=net_pgbp,
-            is_presumptive_44ada=bool(client and client.occupation_profile == "FREELANCER_PROFESSIONAL"),
-            gross_professional_receipts=gross_to,
+            is_presumptive_44ada=(pres_mode == "44ADA"),
+            presumptive_election=pres_mode,
+            gross_turnover=gross_to,
+            gross_professional_receipts=gross_to if pres_mode == "44ADA" else 0.0,
+            digital_receipts=dig_rc,
+            cash_receipts=cash_rc,
             stcg_111a=stcg_111a,
             ltcg_112a=ltcg_112a,
-            ltcg_other=ltcg_112,
+            ltcg_112=ltcg_112,
             total_capital_gains=total_cg,
+            capital_gains_scrips_112a=scrips_112a_c,
+            brought_forward_losses=bf_losses_c,
+            foreign_assets=fa_c,
+            assets_and_liabilities=al_c,
+            depreciation_blocks=dep_blks_c,
+            business_adjustments_oi=biz_oi_c,
+            tax_audit_44ab=audit_44ab_c,
+            gst_reconciliation=gst_rec_c,
+            business_financials=prev_canon_payload.get("business_financials"),
             savings_interest=sav_int,
             fd_interest=fd_int,
             dividend_income=div_inc,
@@ -895,6 +968,8 @@ class CanonicalTaxCaseService:
             bp_disc.get("presumptiveElection") != "44ADA" or ca_pres_confirmed or (client and client.occupation_profile == "PROFESSIONAL")
         ):
             pres_election = bp_disc.get("presumptiveElection")
+        elif acc_basis in ("PRESUMPTIVE_44AD", "PRESUMPTIVE_44ADA", "PRESUMPTIVE_44AE"):
+            pres_election = acc_basis.replace("PRESUMPTIVE_", "")
         elif acc_basis in ("ACTUAL_BOOKS", "CORPORATE_MERCANTILE", "PROFESSIONAL_RECEIPTS_PENDING_CA"):
             pres_election = None
         elif client and client.occupation_profile == "FREELANCER_PROFESSIONAL":
@@ -911,7 +986,8 @@ class CanonicalTaxCaseService:
             incomes={
                 "salary": gross_sal_total,
                 "house_property": net_hp,
-                "house_property_count": 1 if net_hp != 0 else 0,
+                "house_property_count": len(hp_props_c) if hp_props_c else (1 if net_hp != 0 else 0),
+                "house_properties": hp_props_c,
                 "business_profession": net_pgbp,
                 "has_business_profession": net_pgbp > 0 or gross_to > 0 or pres_election in ("44AD", "44ADA", "44AE"),
                 "presumptive_election": pres_election,
@@ -996,9 +1072,20 @@ class CanonicalTaxCaseService:
             "business_financials": {
                 **(prev_canon_payload.get("business_financials") or {}),
                 "accounting_basis": acc_basis,
+                "presumptive_election": pres_election,
                 "gross_revenue": gross_to,
                 "total_expenses": total_biz_exp,
                 "book_profit": net_pgbp if gross_to > 0 or net_pgbp > 0 else (prev_canon_payload.get("business_financials") or {}).get("book_profit"),
+            },
+            "business_profession": {
+                "accounting_basis": acc_basis,
+                "presumptive_election": pres_election,
+                "gross_turnover": gross_to,
+                "digital_receipts": dig_rc,
+                "cash_receipts": cash_rc,
+                "total_expenses": total_biz_exp,
+                "net_pgbp_profit": net_pgbp,
+                "goods_carriages": carriages_list,
             },
             "balance_sheet_financials": {
                 **(prev_canon_payload.get("balance_sheet_financials") or {}),
@@ -1017,8 +1104,26 @@ class CanonicalTaxCaseService:
                 "gross_rent": rent_rec if rent_rec > 0 else None,
                 "municipal_tax_paid": muni_tax_val,
                 "net_annual_value_before_std_ded": nav_before_30pct if rent_rec > 0 else None,
-                "net_hp_income": net_hp if rent_rec > 0 else None,
+                "net_hp_income": net_hp if (rent_rec > 0 or hp_props_c) else None,
+                "properties": hp_props_c,
             },
+            "capital_gains": {
+                "stcg_111a": stcg_111a,
+                "stcg_slab": float(cg_det_r.get("stcg_slab") or 0.0) if cg_det_r else 0.0,
+                "ltcg_112a": ltcg_112a,
+                "ltcg_112": ltcg_112,
+                "total_capital_gains": total_cg,
+                "ltcg_112a_sale_consideration": cg_det_r.get("ltcg_112a_sale_consideration") if cg_det_r else None,
+                "ltcg_112a_cost": cg_det_r.get("ltcg_112a_cost") if cg_det_r else None,
+                "scrips_112a": scrips_112a_c,
+                "brought_forward_losses": bf_losses_c,
+            },
+            "foreign_assets": fa_c,
+            "assets_and_liabilities": al_c,
+            "depreciation_blocks": dep_blks_c,
+            "business_adjustments_oi": biz_oi_c,
+            "tax_audit_44ab": audit_44ab_c,
+            "gst_reconciliation": gst_rec_c,
             "classified_non_revenue_items": {
                 **(prev_canon_payload.get("classified_non_revenue_items") or {}),
                 "loan_receipt_excluded_from_income": val("other_sources.loan_receipt_excluded", None),

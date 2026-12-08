@@ -428,6 +428,12 @@ def parse_broker_capital_gains_file(
                     col_map["buy_date"] = ci
                 elif any(k in h for k in ("exit date", "sell date", "sale date")) and "sell_date" not in col_map:
                     col_map["sell_date"] = ci
+                elif any(k in h for k in ("qty", "quantity", "units", "shares")) and "units" not in col_map:
+                    col_map["units"] = ci
+                elif any(k in h for k in ("fmv", "31 jan", "jan 2018", "fair market")) and "fmv" not in col_map:
+                    col_map["fmv"] = ci
+                elif any(k in h for k in ("expense", "brokerage", "transfer cost")) and "expenses" not in col_map:
+                    col_map["expenses"] = ci
                 elif ("buy value" in h or "purchase value" in h or "cost" in h) and "buy_val" not in col_map:
                     col_map["buy_val"] = ci
                 elif ("sell value" in h or "sale value" in h or "consideration" in h) and "sell_val" not in col_map:
@@ -462,6 +468,9 @@ def parse_broker_capital_gains_file(
             if not sym or sym.lower().startswith(("total", "summary", "sub total", "grand total")):
                 continue
             isin = r[col_map["isin"]] if "isin" in col_map and col_map["isin"] < len(r) else None
+            units_v = _safe_num(r[col_map["units"]]) if "units" in col_map and col_map["units"] < len(r) else None
+            fmv_v = _safe_num(r[col_map["fmv"]]) if "fmv" in col_map and col_map["fmv"] < len(r) else None
+            exp_v = _safe_num(r[col_map["expenses"]]) if "expenses" in col_map and col_map["expenses"] < len(r) else None
             b_val = _safe_num(r[col_map["buy_val"]]) if "buy_val" in col_map and col_map["buy_val"] < len(r) else None
             s_val = _safe_num(r[col_map["sell_val"]]) if "sell_val" in col_map and col_map["sell_val"] < len(r) else None
             st_col = _safe_num(r[col_map["stcg"]]) if "stcg" in col_map and col_map["stcg"] < len(r) else None
@@ -471,17 +480,23 @@ def parse_broker_capital_gains_file(
             s_dt_s = r[col_map["sell_date"]] if "sell_date" in col_map and col_map["sell_date"] < len(r) else None
             term_s = (r[col_map["term"]] if "term" in col_map and col_map["term"] < len(r) else "").lower()
 
-            if prof is None and s_val is not None and b_val is not None:
-                prof = round(s_val - b_val, 2)
-            sale_consideration += float(s_val or 0.0)
-            cost_of_acquisition += float(b_val or 0.0)
-
             b_dt = _parse_dt(b_dt_s or "")
             s_dt = _parse_dt(s_dt_s or "")
+            # Apply Sec 55(2)(ac) Jan 31, 2018 grandfathering when FMV is given and buy_date <= 2018-01-31
+            eff_cost_v = float(b_val or 0.0)
+            if fmv_v and b_dt and b_dt <= datetime(2018, 1, 31) and s_val is not None:
+                eff_cost_v = max(eff_cost_v, min(float(fmv_v), float(s_val)))
+
+            if prof is None and s_val is not None and b_val is not None:
+                prof = round(float(s_val) - eff_cost_v - float(exp_v or 0.0), 2)
+            sale_consideration += float(s_val or 0.0)
+            cost_of_acquisition += eff_cost_v
+
             days_held = (s_dt - b_dt).days if (b_dt and s_dt) else None
             is_equity_listed = bool(isin and isin.upper().startswith("IN")) or "equity" in term_s or "111a" in term_s or "112a" in term_s
             cutoff_dt = datetime(2024, 7, 23)
 
+            row_is_112a = False
             if st_col is not None or lt_col is not None:
                 if st_col:
                     if is_equity_listed or "non" not in term_s:
@@ -491,6 +506,7 @@ def parse_broker_capital_gains_file(
                 if lt_col:
                     if is_equity_listed:
                         ltcg_112a += lt_col
+                        row_is_112a = True
                     else:
                         ltcg_112 += lt_col
                     if s_dt:
@@ -503,6 +519,7 @@ def parse_broker_capital_gains_file(
                 if is_lt:
                     if is_equity_listed or "112a" in term_s:
                         ltcg_112a += prof
+                        row_is_112a = True
                     else:
                         ltcg_112 += prof
                     if s_dt:
@@ -520,11 +537,16 @@ def parse_broker_capital_gains_file(
                 {
                     "row_number": idx,
                     "symbol": sym,
-                    "isin": isin,
-                    "buy_date": b_dt_s,
-                    "sell_date": s_dt_s,
+                    "isin": isin or "INE000000000",
+                    "buy_date": b_dt.strftime("%Y-%m-%d") if b_dt else (b_dt_s or ""),
+                    "sell_date": s_dt.strftime("%Y-%m-%d") if s_dt else (s_dt_s or ""),
+                    "units": float(units_v or 1.0),
                     "buy_value": b_val,
                     "sell_value": s_val,
+                    "fmv_31jan2018": fmv_v,
+                    "grandfathered_cost": round(eff_cost_v, 2),
+                    "transfer_expenses": float(exp_v or 0.0),
+                    "is_112a": row_is_112a,
                     "profit": prof if prof is not None else ((st_col or 0.0) + (lt_col or 0.0)),
                     "holding_days": days_held,
                 }
@@ -568,6 +590,22 @@ def parse_broker_capital_gains_file(
         "DETERMINISTIC_CSV" if ext_low == ".csv"
         else ("DETERMINISTIC_XLSX" if ext_low == ".xlsx" else "DETERMINISTIC_PDF")
     )
+    schedule_112a_rows = [
+        {
+            "symbol": t["symbol"],
+            "isin": t["isin"],
+            "buy_date": t["buy_date"],
+            "sell_date": t["sell_date"],
+            "units": t["units"],
+            "sale_value": round(float(t.get("sell_value") or max(0.0, float(t.get("profit") or 0.0))), 2),
+            "cost_without_indexation": round(float(t.get("buy_value") or 0.0), 2),
+            "fmv_31jan2018": round(float(t.get("fmv_31jan2018") or 0.0), 2),
+            "transfer_expenses": round(float(t.get("transfer_expenses") or 0.0), 2),
+            "gain": round(float(t.get("profit") or 0.0), 2),
+        }
+        for t in trades
+        if t.get("is_112a")
+    ]
     return {
         "extraction_supported": True,
         "manual_review_required": not bool(trades or total_cg),
@@ -588,6 +626,7 @@ def parse_broker_capital_gains_file(
             "post_july_23_2024_ltcg": round(post_cutoff_ltcg, 2),
             "trades_count": len(trades),
             "trades": trades[:500],
+            "schedule_112a_rows": schedule_112a_rows[:500],
             "parser_version": PARSER_VERSION,
             "extraction_supported": True,
         },
