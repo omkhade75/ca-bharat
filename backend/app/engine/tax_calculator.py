@@ -75,10 +75,12 @@ class TaxCalculator:
         surcharge_slabs: list,
         special_cg_tax: float = 0.0,
         slab_tax_income: Optional[float] = None,
+        capped_15pct_slab_tax: float = 0.0,
     ) -> float:
         """
         Computes surcharge at 50L / 1Cr / 2Cr / 5Cr thresholds with statutory Marginal Relief:
         Tax + Surcharge at income (T + delta) cannot exceed (Tax + Surcharge at T) + delta.
+        Statutory Finance Act proviso caps surcharge at 15% for Sec 111A/112A/112 CG and Dividend income.
         """
         if taxable_income <= 5000000.0 or tax_after_rebate <= 0:
             return 0.0
@@ -91,22 +93,180 @@ class TaxCalculator:
                 active_slab = s_slab
         if not active_slab:
             return 0.0
-        raw_slab_tax = max(0.0, tax_after_rebate - special_cg_tax)
-        eff_cg_rate = min(active_slab["rate"], 0.15)
-        eff_prev_cg_rate = min(prev_rate, 0.15)
-        raw_surcharge = round(raw_slab_tax * active_slab["rate"] + special_cg_tax * eff_cg_rate, 2)
+        capped_tax_total = min(tax_after_rebate, max(0.0, special_cg_tax + capped_15pct_slab_tax))
+        uncapped_slab_tax = max(0.0, tax_after_rebate - capped_tax_total)
+        eff_cap_rate = min(active_slab["rate"], 0.15)
+        eff_prev_cap_rate = min(prev_rate, 0.15)
+        raw_surcharge = round(uncapped_slab_tax * active_slab["rate"] + capped_tax_total * eff_cap_rate, 2)
         threshold = float(active_slab["min"])
         if slab_tax_income is None:
             t_slab, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(threshold, slabs)
-            total_at_t = round(t_slab * (1.0 + prev_rate) + special_cg_tax * (1.0 + eff_prev_cg_rate), 2)
+            uncapped_t = max(0.0, t_slab - capped_15pct_slab_tax)
+            total_at_t = round(uncapped_t * (1.0 + prev_rate) + capped_tax_total * (1.0 + eff_prev_cap_rate), 2)
         else:
             adj = max(0.0, slab_tax_income - (taxable_income - threshold))
             t_slab, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(adj, slabs)
-            total_at_t = round(t_slab * (1.0 + prev_rate) + special_cg_tax * (1.0 + eff_prev_cg_rate), 2)
+            cap_slab_at_t = min(t_slab, capped_15pct_slab_tax)
+            uncapped_t = max(0.0, t_slab - cap_slab_at_t)
+            total_at_t = round(uncapped_t * (1.0 + prev_rate) + (special_cg_tax + cap_slab_at_t) * (1.0 + eff_prev_cap_rate), 2)
         max_allowed_tax_plus_sur = total_at_t + (taxable_income - threshold)
         if tax_after_rebate + raw_surcharge > max_allowed_tax_plus_sur:
             return round(max(0.0, max_allowed_tax_plus_sur - tax_after_rebate), 2)
         return raw_surcharge
+
+    @staticmethod
+    def _compute_dividend_capped_tax(
+        slab_taxable_income: float,
+        slab_tax: float,
+        dividend_income: float,
+        slabs: list,
+    ) -> float:
+        """Computes marginal slab tax attributable to dividend income (capped at 15% surcharge)."""
+        if dividend_income <= 0 or slab_taxable_income <= 0 or slab_tax <= 0:
+            return 0.0
+        div_part = min(float(dividend_income), slab_taxable_income)
+        non_div_income = max(0.0, slab_taxable_income - div_part)
+        non_div_tax, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(non_div_income, slabs)
+        return round(max(0.0, slab_tax - non_div_tax), 2)
+
+    @staticmethod
+    def _compute_family_pension_deduction(
+        family_pension_income: float,
+        norm_ay: str,
+        is_new_regime: bool,
+    ) -> float:
+        """Section 57(iia): 1/3rd of family pension or Rs 15,000 (Rs 25,000 under New Regime AY 2025-26+)."""
+        fp = max(0.0, float(family_pension_income or 0.0))
+        if fp <= 0:
+            return 0.0
+        ceiling = 25000.0 if (is_new_regime and norm_ay in ("2025-26", "2026-27")) else 15000.0
+        return round(min(fp / 3.0, ceiling), 2)
+
+    @staticmethod
+    def _compute_80ccd2_eligible(
+        income: IncomeHeadDetails,
+        deductions: Optional[DeductionsDetail],
+        norm_ay: str,
+        is_new_regime: bool,
+    ) -> float:
+        """
+        Section 80CCD(2) Employer NPS Limits:
+        - Pensioners (PE/PESG/PEPS/PEO) & Not Applicable (NA): 0% (CBDT Rule 116)
+        - Central Govt (CGOV) & State Govt (SGOV): 14% under BOTH Old & New Regimes (all AYs)
+        - Other Employers (OTH / PSU): 10% Old Regime (all AYs); 10% New AY 2024-25; 14% New AY 2025-26+
+        Applies on eligible salary (Basic + DA when supplied, else salary income), capped at actual contribution.
+        """
+        actual = float(getattr(deductions, "sec_80ccd_2_employer_nps", 0.0) or 0.0) if deductions else 0.0
+        if actual <= 0 or income.income_salaries <= 0:
+            return 0.0
+        emp_cat = (
+            getattr(income, "employer_category", None)
+            or (getattr(deductions, "employer_category", None) if deductions else None)
+            or "OTH"
+        ).strip().upper()
+        if emp_cat in ("PE", "PESG", "PEPS", "PEO", "NA"):
+            return 0.0
+        eligible_salary = (
+            float(income.salary_basic_plus_da)
+            if getattr(income, "salary_basic_plus_da", None) is not None
+            else float(income.income_salaries)
+        )
+        if eligible_salary <= 0:
+            return 0.0
+        if emp_cat in ("CGOV", "SGOV"):
+            pct = 0.14
+        elif is_new_regime and norm_ay in ("2025-26", "2026-27"):
+            pct = 0.14
+        else:
+            pct = 0.10
+        return round(min(actual, round(eligible_salary * pct, 2)), 2)
+
+    @staticmethod
+    def _compute_80d_eligible(deductions: DeductionsDetail, resolved_age: Optional[int]) -> float:
+        """
+        Section 80D (Old Regime only) separating Self/Family and Parents ceilings:
+        - Self/Family ceiling: Rs 25,000 (< 60) or Rs 50,000 (self/spouse >= 60)
+        - Parents ceiling: Rs 25,000 (< 60) or Rs 50,000 (parents >= 60)
+        - Combined Preventive Health Checkup cap: Rs 5,000 across Self & Parents (cash allowed)
+        - Senior Medical Expenditure allowed ONLY when >= 60 and NO medical insurance policy covers that group
+        - Health insurance & medical expenditure require non-cash payment mode.
+        """
+        self_senior = (resolved_age is not None and resolved_age >= 60) or bool(
+            getattr(deductions, "self_or_spouse_senior_citizen", False)
+        )
+        parents_senior = bool(getattr(deductions, "parents_senior_citizen", False))
+        self_cap = 50000.0 if self_senior else 25000.0
+        parents_cap = 50000.0 if parents_senior else 25000.0
+
+        has_granular = any(
+            [
+                getattr(deductions, "sec_80d_self_family", None) is not None,
+                getattr(deductions, "sec_80d_parents", None) is not None,
+                float(getattr(deductions, "sec_80d_preventive_checkup", 0.0) or 0.0) > 0.0,
+                float(getattr(deductions, "sec_80d_preventive_checkup_parents", 0.0) or 0.0) > 0.0,
+                float(getattr(deductions, "sec_80d_medical_exp_senior_self", 0.0) or 0.0) > 0.0,
+                float(getattr(deductions, "sec_80d_medical_exp_senior_parents", 0.0) or 0.0) > 0.0,
+            ]
+        )
+        paid_cash = bool(getattr(deductions, "sec_80d_paid_in_cash", False))
+
+        if has_granular:
+            prev_self_raw = max(0.0, float(getattr(deductions, "sec_80d_preventive_checkup", 0.0) or 0.0))
+            prev_par_explicit = getattr(deductions, "sec_80d_preventive_checkup_parents", None)
+            prev_par_raw = max(0.0, float(prev_par_explicit or 0.0))
+            # Preventive checkup u/s 80D(2)(d)/(2A) allows cash payment up to aggregate Rs 5,000 across Self + Parents
+            prev_pool = min(prev_self_raw + prev_par_raw, 5000.0)
+            self_ins_val = getattr(deductions, "sec_80d_self_family", None)
+            if self_ins_val is None and float(deductions.sec_80d_health or 0.0) > 0.0:
+                self_ins_val = float(deductions.sec_80d_health)
+            self_ins = 0.0 if paid_cash else max(0.0, float(self_ins_val or 0.0))
+            self_med_raw = (
+                0.0
+                if (paid_cash or not self_senior or self_ins > 0 or bool(getattr(deductions, "sec_80d_self_has_insurance", True)))
+                else max(0.0, float(getattr(deductions, "sec_80d_medical_exp_senior_self", 0.0) or 0.0))
+            )
+            par_ins = 0.0 if paid_cash else max(0.0, float(getattr(deductions, "sec_80d_parents", 0.0) or 0.0))
+            par_med_raw = (
+                0.0
+                if (paid_cash or not parents_senior or par_ins > 0 or bool(getattr(deductions, "sec_80d_parents_has_insurance", True)))
+                else max(0.0, float(getattr(deductions, "sec_80d_medical_exp_senior_parents", 0.0) or 0.0))
+            )
+            self_base = min(self_ins + self_med_raw, self_cap)
+            par_base = min(par_ins + par_med_raw, parents_cap)
+
+            has_parents_claim = bool(
+                getattr(deductions, "sec_80d_parents", None) is not None
+                or parents_senior
+                or float(getattr(deductions, "sec_80d_medical_exp_senior_parents", 0.0) or 0.0) > 0.0
+                or (prev_par_explicit is not None and float(prev_par_explicit) > 0.0)
+            )
+            if prev_par_explicit is not None:
+                eff_self_prev_req = min(prev_self_raw, prev_pool)
+                eff_par_prev_req = min(prev_par_raw, max(0.0, prev_pool - eff_self_prev_req))
+                prev_self = min(eff_self_prev_req, max(0.0, self_cap - self_base))
+                prev_par = min(eff_par_prev_req, max(0.0, parents_cap - par_base))
+            else:
+                prev_self = min(prev_pool, max(0.0, self_cap - self_base))
+                prev_par = (
+                    min(max(0.0, prev_pool - prev_self), max(0.0, parents_cap - par_base))
+                    if has_parents_claim
+                    else 0.0
+                )
+            return round(min(100000.0, self_base + prev_self + par_base + prev_par), 2)
+
+        if paid_cash:
+            return 0.0
+        return round(min(max(0.0, float(deductions.sec_80d_health or 0.0)), self_cap + parents_cap), 2)
+
+    @staticmethod
+    def _compute_80u_eligible(deductions: DeductionsDetail, available_gti: float) -> float:
+        """Section 80U (Old Regime only): Fixed Rs 75,000 (disability >=40%) or Rs 1,25,000 (severe >=80%), capped at GTI."""
+        raw_80u = max(0.0, float(getattr(deductions, "sec_80u_disability", 0.0) or 0.0))
+        is_severe = bool(getattr(deductions, "sec_80u_severe", False))
+        if not is_severe and raw_80u <= 0:
+            return 0.0
+        fixed = 125000.0 if (is_severe or raw_80u >= 125000.0) else 75000.0
+        return round(min(fixed, max(0.0, available_gti)), 2)
 
     @staticmethod
     def calculate_basic_tax_slabs(income: float, slabs: list) -> float:
@@ -247,36 +407,34 @@ class TaxCalculator:
         deductions: Optional[DeductionsDetail] = None,
     ) -> TaxComputationResult:
         """Computes tax under Section 115BAC New Tax Regime (AY 2024-25 / 2025-26 / 2026-27)."""
+        law = assert_statutory_period_supported(assessment_year)
+        norm_ay = law.assessment_year
+
         # Sec 115BAC(2): House Property loss cannot be set off against Salary/other heads under New Regime
         effective_hp = max(0.0, income.income_house_property)
+        fp_ded = cls._compute_family_pension_deduction(income.family_pension_income, norm_ay, is_new_regime=True)
+        other_src_gross = max(
+            income.total_other_sources,
+            round(income.savings_interest + income.fd_interest + income.dividend_income + income.other_sources_misc + income.family_pension_income, 2),
+        )
+        effective_other_sources = max(0.0, round(other_src_gross - fp_ded, 2))
         gross_income = (
             income.income_salaries
             + effective_hp
             + income.income_pgbp
             + income.total_capital_gains
-            + income.total_other_sources
+            + effective_other_sources
         )
-
-        law = assert_statutory_period_supported(assessment_year)
-        norm_ay = law.assessment_year
 
         # Standard deduction + Employer NPS u/s 80CCD(2) allowable u/s 115BAC(2)
         std_ded = 0.0
         if income.income_salaries > 0:
             std_ded = min(income.income_salaries, law.new_regime_standard_deduction)
-        emp_nps_80ccd2 = float(getattr(deductions, "sec_80ccd_2_employer_nps", 0.0) or 0.0) if deductions else 0.0
-        if emp_nps_80ccd2 > 0 and income.income_salaries > 0:
-            # Up to 14% of salary allowed in New Regime from AY 2025-26 (10% in AY 2024-25)
-            nps_pct = 0.14 if norm_ay in ("2025-26", "2026-27") else 0.10
-            emp_nps_80ccd2 = min(emp_nps_80ccd2, round(income.income_salaries * nps_pct, 2))
-        else:
-            emp_nps_80ccd2 = 0.0
+        emp_nps_80ccd2 = cls._compute_80ccd2_eligible(income, deductions, norm_ay, is_new_regime=True)
 
-        # Most Chapter VI-A deductions (80C, 80D, 80TTA) are disallowable u/s 115BAC(2)
+        # Most Chapter VI-A deductions (80C, 80D, 80TTA, 80U) are disallowable u/s 115BAC(2)
         total_deductions = std_ded + emp_nps_80ccd2
-        taxable_income = max(0.0, gross_income - total_deductions)
-        # Round to nearest 10 as per Section 288A
-        taxable_income = round(taxable_income / 10.0) * 10
+        taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
 
         # Separate normal slab-rate taxable income from special-rate capital gains (Sec 111A / 112A / 112)
         special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
@@ -284,9 +442,8 @@ class TaxCalculator:
 
         # Compute basic slab tax using AY-versioned slabs
         slabs = law.new_regime_slabs
-        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(
-            slab_taxable_income if special_cg_total > 0 else taxable_income, slabs
-        )
+        eff_slab_inc = slab_taxable_income if special_cg_total > 0 else taxable_income
+        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(eff_slab_inc, slabs)
         basic_tax = round(slab_tax + special_rate_cg_tax, 2)
 
         # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded),
@@ -301,8 +458,9 @@ class TaxCalculator:
                 rebate_87a = round(max(0.0, slab_tax - diff), 2)
 
         tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
+        div_capped_tax = cls._compute_dividend_capped_tax(eff_slab_inc, max(0.0, slab_tax - rebate_87a), income.dividend_income, slabs)
 
-        # Surcharge with Marginal Relief (Capped at 25% under New Regime)
+        # Surcharge with Marginal Relief (Capped at 25% under New Regime, 15% on CG & Dividends)
         surcharge = cls._calculate_surcharge_with_marginal_relief(
             taxable_income=taxable_income,
             tax_after_rebate=tax_after_rebate,
@@ -310,17 +468,36 @@ class TaxCalculator:
             surcharge_slabs=settings.SURCHARGE_SLABS_NEW_REGIME,
             special_cg_tax=special_rate_cg_tax,
             slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
+            capped_15pct_slab_tax=div_capped_tax,
         )
 
         # Health & Education Cess @ 4% on (Tax + Surcharge)
         cess = round((tax_after_rebate + surcharge) * law.cess_rate, 2)
         tax_before_rounding = round(tax_after_rebate + surcharge + cess, 2)
         total_liability = round(tax_before_rounding)
-        rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
+        raw_relief_89 = float(getattr(deductions, "relief_us_89", 0.0) or 0.0) if deductions else 0.0
+        relief_89 = (
+            min(max(0.0, round(raw_relief_89, 2)), float(total_liability))
+            if (income.income_salaries > 0 or income.family_pension_income > 0)
+            else 0.0
+        )
+        net_liability_after_89 = max(0.0, float(total_liability) - relief_89)
+        rounded_base_liability = cls._round_sec_288b(net_liability_after_89)
+        f10e_ok = bool(deductions and (getattr(deductions, "form_10e_filed", False) or getattr(deductions, "form_10e_ack_number", None)))
+        relief_89_source = (
+            (getattr(deductions, "relief_us_89_source", None) or ("CA_MANUAL_VERIFIED" if f10e_ok else "UNVERIFIED_MANUAL_PENDING_FORM_10E"))
+            if relief_89 > 0
+            else "NONE"
+        )
+        form_10e_warn = (
+            f"Section 89(1) relief (₹{relief_89:,.0f}) requires mandatory Form 10E filing & acknowledgement prior to ITR submission (Rule 21AA)."
+            if (relief_89 > 0 and not f10e_ok)
+            else None
+        )
 
         fee_res = cls.compute_interest_and_late_fee(
             assessment_year=assessment_year,
-            total_tax_liability=float(total_liability),
+            total_tax_liability=net_liability_after_89,
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
             taxable_income=taxable_income,
@@ -332,13 +509,13 @@ class TaxCalculator:
 
         # Net Tax / Refund (Round to nearest 10 as per Section 288B)
         total_prepaid = round(prepaid_tax + advance_tax + self_assessment_tax, 2)
-        net_balance = total_liability + fee_res["total_interest_and_fee"] - total_prepaid
+        net_balance = net_liability_after_89 + fee_res["total_interest_and_fee"] - total_prepaid
         net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
         refund_amount = abs(net_rounded) if is_refund else 0.0
         tax_due = net_rounded if not is_refund else 0.0
-        eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
+        eff_rate = round((net_liability_after_89 / gross_income * 100), 2) if gross_income > 0 else 0.0
         interest_note = (
             f"Tax ₹{rounded_base_liability:,.0f} + Sec 234A/B/C/F ₹{fee_res['total_interest_and_fee']:,.0f} "
             f"less prepaid tax ₹{total_prepaid:,.0f} yields net {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}."
@@ -362,6 +539,12 @@ class TaxCalculator:
             surcharge=surcharge,
             health_and_education_cess=cess,
             total_tax_liability=float(total_liability),
+            family_pension_deduction=fp_ded,
+            deduction_80ccd_2=emp_nps_80ccd2,
+            relief_us_89=relief_89,
+            relief_us_89_source=relief_89_source,
+            form_10e_warning=form_10e_warn,
+            tax_after_relief_89=float(net_liability_after_89),
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
             self_assessment_tax_paid=float(self_assessment_tax),
@@ -373,7 +556,7 @@ class TaxCalculator:
             tax_due_amount=float(tax_due),
             tax_before_rounding=float(tax_before_rounding),
             rounded_base_tax_liability=float(rounded_base_liability),
-            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, total_liability - total_prepaid))),
+            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, net_liability_after_89 - total_prepaid))),
             statutory_version_id=law.statutory_version_id,
             slab_trace=slab_trace,
             interest_234a=fee_res["interest_234a"],
@@ -400,7 +583,7 @@ class TaxCalculator:
         advance_tax_installments: Optional[Dict[str, float]] = None,
         self_assessment_tax: float = 0.0,
     ) -> TaxComputationResult:
-        """Computes tax under Old Tax Regime with age-based slabs, Chapter VI-A (incl. 80TTB), and special CG rates."""
+        """Computes tax under Old Tax Regime with age-based slabs, separate Self/Parents 80D, 80CCD(2), 80TTB, 80U, Sec 89, and special CG rates."""
         law = assert_statutory_period_supported(assessment_year)
         norm_ay = law.assessment_year
         resolved_age = taxpayer_age if taxpayer_age is not None else resolve_taxpayer_age(dob_or_doi, norm_ay)
@@ -408,38 +591,35 @@ class TaxCalculator:
 
         # Sec 71(3A): Inter-head House Property loss set-off capped at ₹2,00,000 in Old Regime
         effective_hp_old = max(-200000.0, income.income_house_property)
+        fp_ded_old = cls._compute_family_pension_deduction(income.family_pension_income, norm_ay, is_new_regime=False)
+        other_src_gross_old = max(
+            income.total_other_sources,
+            round(income.savings_interest + income.fd_interest + income.dividend_income + income.other_sources_misc + income.family_pension_income, 2),
+        )
+        effective_other_sources_old = max(0.0, round(other_src_gross_old - fp_ded_old, 2))
         gross_income = (
             income.income_salaries
             + effective_hp_old
             + income.income_pgbp
             + income.total_capital_gains
-            + income.total_other_sources
+            + effective_other_sources_old
         )
 
         # Standard deduction (₹50,000 for salaried in Old Regime)
         std_ded = min(income.income_salaries, law.old_regime_standard_deduction) if income.income_salaries > 0 else 0.0
 
-        # Chapter VI-A allowable limits (80TTB ₹50k & 80D up to ₹1L for seniors >= 60; 80TTA ₹10k & 80D ₹75k otherwise)
+        # Chapter VI-A allowable limits (80CCD(2) govt/other split; separate Self/Parents 80D; 80TTB/80TTA; 80U)
         c_80c = min(deductions.sec_80c, settings.MAX_80C_LIMIT)
         c_80ccd = min(deductions.sec_80ccd_1b_nps, settings.MAX_80CCD_1B_NPS_LIMIT)
-        c_80ccd2 = (
-            min(float(getattr(deductions, "sec_80ccd_2_employer_nps", 0.0) or 0.0), round(income.income_salaries * 0.10, 2))
-            if income.income_salaries > 0
-            else 0.0
-        )
-        max_80d = (
-            (50000.0 + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
-            if (resolved_age is not None and resolved_age >= 60)
-            else (settings.MAX_80D_SELF_LIMIT + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
-        )
-        c_80d = min(deductions.sec_80d_health, max_80d)
+        c_80ccd2 = cls._compute_80ccd2_eligible(income, deductions, norm_ay, is_new_regime=False)
+        c_80d = cls._compute_80d_eligible(deductions, resolved_age)
         if resolved_age is not None and resolved_age >= 60:
             senior_int_base = max(income.savings_interest + income.fd_interest, deductions.sec_80tta_ttb_interest)
             c_80tta_ttb = min(senior_int_base, settings.MAX_80TTB_SENIOR_INTEREST_LIMIT)
         else:
             c_80tta_ttb = min(income.savings_interest, settings.MAX_80TTA_SAVINGS_LIMIT)
 
-        total_via = (
+        via_before_80u = (
             c_80c
             + c_80ccd
             + c_80ccd2
@@ -448,17 +628,17 @@ class TaxCalculator:
             + deductions.sec_80e_education_loan
             + deductions.sec_80g_donations
         )
+        c_80u = cls._compute_80u_eligible(deductions, max(0.0, gross_income - std_ded - deductions.professional_tax - via_before_80u))
+        total_via = via_before_80u + c_80u
         total_deductions = std_ded + deductions.professional_tax + total_via
 
-        taxable_income = max(0.0, gross_income - total_deductions)
-        taxable_income = round(taxable_income / 10.0) * 10
+        taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
 
         # Separate special-rate Capital Gains (111A / 112A / 112) from slab income
         special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(income, norm_ay)
         slab_taxable_income = max(0.0, taxable_income - special_cg_total)
-        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(
-            slab_taxable_income if special_cg_total > 0 else taxable_income, slabs
-        )
+        eff_slab_inc_old = slab_taxable_income if special_cg_total > 0 else taxable_income
+        slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(eff_slab_inc_old, slabs)
         basic_tax = round(slab_tax + special_rate_cg_tax, 2)
 
         # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500; special-rate 112A excluded)
@@ -467,8 +647,9 @@ class TaxCalculator:
             rebate_87a = min(slab_tax, law.rebate_87a_old_max)
 
         tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
+        div_capped_tax_old = cls._compute_dividend_capped_tax(eff_slab_inc_old, max(0.0, slab_tax - rebate_87a), income.dividend_income, slabs)
 
-        # Surcharge with Marginal Relief (Up to 37% in Old Regime for >5 Cr)
+        # Surcharge with Marginal Relief (Up to 37% in Old Regime for >5 Cr, capped at 15% on CG & Dividends)
         surcharge = cls._calculate_surcharge_with_marginal_relief(
             taxable_income=taxable_income,
             tax_after_rebate=tax_after_rebate,
@@ -476,16 +657,41 @@ class TaxCalculator:
             surcharge_slabs=settings.SURCHARGE_SLABS_OLD_REGIME,
             special_cg_tax=special_rate_cg_tax,
             slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
+            capped_15pct_slab_tax=div_capped_tax_old,
         )
 
         cess = round((tax_after_rebate + surcharge) * law.cess_rate, 2)
         tax_before_rounding = round(tax_after_rebate + surcharge + cess, 2)
         total_liability = round(tax_before_rounding)
-        rounded_base_liability = cls._round_sec_288b(tax_before_rounding)
+        raw_relief_89_old = float(getattr(deductions, "relief_us_89", 0.0) or 0.0)
+        relief_89_old = (
+            min(max(0.0, round(raw_relief_89_old, 2)), float(total_liability))
+            if (income.income_salaries > 0 or income.family_pension_income > 0)
+            else 0.0
+        )
+        net_liability_after_89_old = max(0.0, float(total_liability) - relief_89_old)
+        rounded_base_liability = cls._round_sec_288b(net_liability_after_89_old)
+        f10e_ok_old = bool(getattr(deductions, "form_10e_filed", False) or getattr(deductions, "form_10e_ack_number", None))
+        relief_89_source_old = (
+            (getattr(deductions, "relief_us_89_source", None) or ("CA_MANUAL_VERIFIED" if f10e_ok_old else "UNVERIFIED_MANUAL_PENDING_FORM_10E"))
+            if relief_89_old > 0
+            else "NONE"
+        )
+        form_10e_warn_old = (
+            f"Section 89(1) relief (₹{relief_89_old:,.0f}) requires mandatory Form 10E filing & acknowledgement prior to ITR submission (Rule 21AA)."
+            if (relief_89_old > 0 and not f10e_ok_old)
+            else None
+        )
+        has_80u_cert = bool(getattr(deductions, "sec_80u_certificate_ref", None) or getattr(deductions, "sec_80u_udid_number", None))
+        sec_80u_warn = (
+            f"Section 80U deduction (₹{c_80u:,.0f}) requires valid Form 10-IA / CMHO disability certificate or UDID reference."
+            if (c_80u > 0 and not has_80u_cert)
+            else None
+        )
 
         fee_res = cls.compute_interest_and_late_fee(
             assessment_year=assessment_year,
-            total_tax_liability=float(total_liability),
+            total_tax_liability=net_liability_after_89_old,
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
             taxable_income=taxable_income,
@@ -496,13 +702,13 @@ class TaxCalculator:
         )
 
         total_prepaid = round(prepaid_tax + advance_tax + self_assessment_tax, 2)
-        net_balance = total_liability + fee_res["total_interest_and_fee"] - total_prepaid
+        net_balance = net_liability_after_89_old + fee_res["total_interest_and_fee"] - total_prepaid
         net_rounded = cls._round_sec_288b(net_balance)
 
         is_refund = net_rounded < 0
         refund_amount = abs(net_rounded) if is_refund else 0.0
         tax_due = net_rounded if not is_refund else 0.0
-        eff_rate = round((total_liability / gross_income * 100), 2) if gross_income > 0 else 0.0
+        eff_rate = round((net_liability_after_89_old / gross_income * 100), 2) if gross_income > 0 else 0.0
         interest_note = (
             f"Tax ₹{rounded_base_liability:,.0f} + Sec 234A/B/C/F ₹{fee_res['total_interest_and_fee']:,.0f} "
             f"less prepaid tax ₹{total_prepaid:,.0f} yields net {'payable' if not is_refund else 'refund'} ₹{abs(net_rounded):,.0f}."
@@ -526,6 +732,15 @@ class TaxCalculator:
             surcharge=surcharge,
             health_and_education_cess=cess,
             total_tax_liability=float(total_liability),
+            family_pension_deduction=fp_ded_old,
+            deduction_80ccd_2=c_80ccd2,
+            deduction_80d_eligible=c_80d,
+            deduction_80u_eligible=c_80u,
+            relief_us_89=relief_89_old,
+            relief_us_89_source=relief_89_source_old,
+            form_10e_warning=form_10e_warn_old,
+            sec_80u_certificate_warning=sec_80u_warn,
+            tax_after_relief_89=float(net_liability_after_89_old),
             tds_tcs_credit=prepaid_tax,
             advance_tax_paid=advance_tax,
             self_assessment_tax_paid=float(self_assessment_tax),
@@ -537,7 +752,7 @@ class TaxCalculator:
             tax_due_amount=float(tax_due),
             tax_before_rounding=float(tax_before_rounding),
             rounded_base_tax_liability=float(rounded_base_liability),
-            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, total_liability - total_prepaid))),
+            base_tax_payable_before_interest_fees=float(cls._round_sec_288b(max(0.0, net_liability_after_89_old - total_prepaid))),
             statutory_version_id=law.statutory_version_id,
             taxpayer_age_used=resolved_age,
             age_bracket_label=age_bracket,

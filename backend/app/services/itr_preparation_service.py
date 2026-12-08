@@ -155,7 +155,7 @@ class ITR1PreparationService:
         # Unsupported optional specialized schedules in CA Bharat ITR-1 scope
         unsupported_sections = {
             "Schedule80G", "Schedule80GGA", "Schedule80GGC", "Schedule80DD",
-            "Schedule80U", "Schedule80EE", "Schedule80EEA", "Schedule80EEB",
+            "Schedule80EE", "Schedule80EEA", "Schedule80EEB",
             "ScheduleTDS3Dtls", "ScheduleTCS", "TaxReturnPreparer",
         }
         if sec in unsupported_sections:

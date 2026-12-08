@@ -146,6 +146,10 @@ def db_client_to_profile(db_client: DBClientProfile, db: Session) -> ClientProfi
         docs_uploaded=uploaded_docs_count,
         is_synthetic_demo=is_demo,
         synthetic_case_key=getattr(db_client, "synthetic_case_key", None),
+        is_archived=bool(getattr(db_client, "is_archived", False)),
+        archived_at=(db_client.archived_at.isoformat() if getattr(db_client, "archived_at", None) else None),
+        archived_by=getattr(db_client, "archived_by", None),
+        archive_reason=getattr(db_client, "archive_reason", None),
         created_at=db_client.created_at.isoformat() if db_client.created_at else "2026-06-01T10:00:00Z",
     )
     if is_demo:

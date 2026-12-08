@@ -1,0 +1,62 @@
+[
+  {
+    "filename": "01_Form_16_Part_A.pdf",
+    "category": "FORM_16",
+    "status": "PARSED",
+    "subtype": "FORM_16_PART_A"
+  },
+  {
+    "filename": "02_Form_16_Part_B.pdf",
+    "category": "FORM_16",
+    "status": "PARSED",
+    "subtype": "FORM_16_PART_B"
+  },
+  {
+    "filename": "03_Form_16A_Bank_Interest_Q4.pdf",
+    "category": "OTHER_PROOF",
+    "status": "PARSED",
+    "subtype": "FORM_16A"
+  },
+  {
+    "filename": "04_Form_26AS_Initial.pdf",
+    "category": "FORM_26AS",
+    "status": "PARSED",
+    "subtype": "FORM_26AS"
+  },
+  {
+    "filename": "05_AIS.pdf",
+    "category": "AIS",
+    "status": "PARSED",
+    "subtype": "AIS"
+  },
+  {
+    "filename": "06_TIS.pdf",
+    "category": "TIS",
+    "status": "PARSED",
+    "subtype": "TIS"
+  },
+  {
+    "filename": "07_Bank_Statement_Full_Year.pdf",
+    "category": "BANK_STATEMENT",
+    "status": "PARSED",
+    "subtype": "BANK_STATEMENT"
+  },
+  {
+    "filename": "08_Bank_Interest_Certificate.pdf",
+    "category": "INVESTMENT_PROOF",
+    "status": "PARSED",
+    "subtype": "BANK_INTEREST_CERTIFICATE"
+  },
+  {
+    "filename": "09_Fixed_Deposit_Advice.pdf",
+    "category": "INVESTMENT_PROOF",
+    "status": "PARSED",
+    "subtype": "FIXED_DEPOSIT_ADVICE"
+  },
+  {
+    "filename": "10_GPF_Contribution_Statement.pdf",
+    "category": "OTHER_PROOF",
+    "status": "PARSED",
+    "subtype": "GPF_STATEMENT"
+  }
+]

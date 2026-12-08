@@ -220,7 +220,34 @@ class FinancialInsightsAgent:
         doc_sav_int = 0.0
         doc_fd_int = 0.0
 
+        def _num_val(val: Any) -> float:
+            if val is None or isinstance(val, bool):
+                return 0.0
+            if isinstance(val, (int, float)):
+                return float(val)
+            if isinstance(val, list):
+                tot = 0.0
+                for item in val:
+                    if isinstance(item, dict):
+                        tot += _num_val(
+                            item.get("gross_interest")
+                            or item.get("interest")
+                            or item.get("interest_amount")
+                            or item.get("amount")
+                        )
+                    else:
+                        tot += _num_val(item)
+                return round(tot, 2)
+            if isinstance(val, dict):
+                return _num_val(val.get("gross_interest") or val.get("interest") or val.get("amount"))
+            try:
+                return float(str(val).replace(",", "").strip())
+            except Exception:
+                return 0.0
+
         for d in parsed_docs:
+            if getattr(d, "is_duplicate", False) or str(d.processing_status or "").upper() == "SUPERSEDED":
+                continue
             ed = _safe_json(d.extracted_data_json, {})
             if not isinstance(ed, dict):
                 continue
@@ -244,20 +271,22 @@ class FinancialInsightsAgent:
                         ltcg_112a = amt
                         cg_total = amt
             elif d_cat == "BANK_STATEMENT":
-                if ed.get("savings_interest_credited"):
-                    sav_b = float(ed.get("savings_interest_credited") or 0.0)
+                sav_raw = ed.get("savings_interest_credited") or ed.get("savings_interest_credits_identified")
+                if sav_raw:
+                    sav_b = _num_val(sav_raw)
                     doc_sav_int = max(doc_sav_int, sav_b)
                     if savings_int == 0.0:
                         savings_int = sav_b
-                if ed.get("term_deposit_interest"):
-                    fd_b = float(ed.get("term_deposit_interest") or 0.0)
+                fd_raw = ed.get("fd_gross_interest") or ed.get("term_deposit_interest")
+                if fd_raw:
+                    fd_b = _num_val(fd_raw)
                     doc_fd_int = max(doc_fd_int, fd_b)
                     if fd_int == 0.0:
                         fd_int = fd_b
                 if ed.get("upi_digital_credits"):
-                    biz_digital_upi = max(biz_digital_upi, float(ed.get("upi_digital_credits") or 0.0))
+                    biz_digital_upi = max(biz_digital_upi, _num_val(ed.get("upi_digital_credits")))
                 if ed.get("cash_deposits"):
-                    biz_cash_receipts = max(biz_cash_receipts, float(ed.get("cash_deposits") or 0.0))
+                    biz_cash_receipts = max(biz_cash_receipts, _num_val(ed.get("cash_deposits")))
             elif d_cat == "CAPITAL_GAINS_STATEMENT":
                 if stcg_111a == 0.0 and ed.get("stcg_111a"):
                     stcg_111a = float(ed.get("stcg_111a") or 0.0)

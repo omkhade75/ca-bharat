@@ -377,13 +377,36 @@ class ApiClient {
   // ---------------------------------------------------------------------------
   // 2. Client Master & Step 01 Tax Discovery Intake
   // ---------------------------------------------------------------------------
-  async getClients() {
-    return this._request('/api/clients')
+  async getClients(includeArchived = false) {
+    return this._request('/api/clients', {
+      query: includeArchived ? { include_archived: 'true' } : null,
+    })
   }
 
-  async deleteClient(clientId) {
+  async getClientDeletionImpact(clientId) {
+    return this._request(`/api/clients/${encodeURIComponent(clientId)}/deletion-impact`)
+  }
+
+  async archiveClient(clientId, reason = '') {
+    return this._request(`/api/clients/${encodeURIComponent(clientId)}/archive`, {
+      method: 'POST',
+      body: { reason: reason || null },
+    })
+  }
+
+  async restoreClient(clientId) {
+    return this._request(`/api/clients/${encodeURIComponent(clientId)}/restore`, {
+      method: 'POST',
+    })
+  }
+
+  async deleteClient(clientId, { confirmPermanentDelete = true, forcePurgeFiled = false } = {}) {
+    const query = {}
+    if (confirmPermanentDelete) query.confirm_permanent_delete = 'true'
+    if (forcePurgeFiled) query.force_purge_filed = 'true'
     return this._request(`/api/clients/${encodeURIComponent(clientId)}`, {
       method: 'DELETE',
+      query: Object.keys(query).length ? query : null,
     })
   }
 

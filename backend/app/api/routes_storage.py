@@ -20,6 +20,7 @@ from ..services.storage_service import (
     TEMP_FILE_DISPOSAL_NOTE,
     BackupKeyManager,
     BackupRecoveryService,
+    DeletionJournalService,
     PrivateStorageService,
     StorageIntegrityError,
     get_firm_retention_policy,
@@ -119,6 +120,8 @@ def get_storage_health(
         "encryption_at_rest_configured": is_encryption_enabled(),
         "backup_encryption_configured": is_backup_encryption_enabled(),
         "backup_key_provider": BackupKeyManager.get_configured_key_provider(),
+        "key_recovery": BackupKeyManager.get_key_recovery_diagnostics(),
+        "retention_alignment": BackupRecoveryService.get_retention_alignment_status(db, actor.firm_id),
         "kms_key_id_configured": bool(os.getenv("BACKUP_KMS_KEY_ID", "").strip()),
         "raw_http_key_headers_rejected": True,
         "temp_file_disposal_note": TEMP_FILE_DISPOSAL_NOTE,
@@ -158,6 +161,7 @@ def verify_firm_storage_integrity(
 @router.post("/backup")
 def export_firm_recovery_backup(
     request: Request,
+    statutory_milestone: bool = False,
     actor: ActorContext = Depends(require_ca_partner),
     db: Session = Depends(get_db),
 ):
@@ -178,7 +182,13 @@ def export_firm_recovery_backup(
     archive_sha256 = manifest.get("archive_sha256", "")
     is_enc = bool(manifest.get("encrypted", False))
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"ca_bharat_backup_{actor.firm_id}_{ts}.zip"
+    prefix = "ca_bharat_statutory" if statutory_milestone else "ca_bharat_backup"
+    filename = f"{prefix}_{actor.firm_id}_{ts}.zip"
+    retention_meta = BackupRecoveryService.persist_local_backup_and_apply_retention(
+        archive_bytes,
+        filename,
+        preserve_statutory_milestone=statutory_milestone,
+    )
 
     TaxpayerRepository(db).add_audit_log(
         firm_id=actor.firm_id,
@@ -186,7 +196,8 @@ def export_firm_recovery_backup(
         action="BACKUP_ARCHIVE_EXPORTED",
         details=(
             f"Exported recovery archive '{filename}' "
-            f"(Encrypted={is_enc}, Entries={manifest.get('file_count', 0)}, ManifestSHA={archive_sha256[:12]}...)."
+            f"(Encrypted={is_enc}, Entries={manifest.get('file_count', 0)}, ManifestSHA={archive_sha256[:12]}..., "
+            f"RetainedLocal={retention_meta['retained_count']}, Pruned={len(retention_meta['pruned_backups'])})."
         ),
         category="Backup & Recovery",
     )
@@ -199,9 +210,51 @@ def export_firm_recovery_backup(
             "X-Content-Type-Options": "nosniff",
             "X-Backup-Archive-SHA256": archive_sha256,
             "X-Backup-Archive-Encrypted": "true" if is_enc else "false",
+            "X-Local-Backup-Retained-Count": str(retention_meta["retained_count"]),
+            "X-Local-Backup-Pruned": str(len(retention_meta["pruned_backups"])),
             "Cache-Control": "no-store, private",
         },
     )
+
+
+@router.get("/backups")
+def list_local_backups(
+    actor: ActorContext = Depends(require_ca_partner),
+    db: Session = Depends(get_db),
+):
+    """Lists locally retained firm recovery backups and active retention policy limits."""
+    from pathlib import Path
+    from ..db.session import get_local_data_root
+    backups_dir = (get_local_data_root() / "backups").resolve()
+    max_cnt, max_days = BackupRecoveryService.get_backup_retention_limits()
+    items = []
+    if backups_dir.exists():
+        for zp in sorted([p for p in backups_dir.glob("*.zip") if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True):
+            items.append({
+                "filename": zp.name,
+                "size_bytes": zp.stat().st_size,
+                "retention_class": "STATUTORY_MILESTONE" if zp.name.startswith("ca_bharat_statutory_") else "ROLLING_DR",
+                "modified_at": datetime.fromtimestamp(zp.stat().st_mtime, tz=timezone.utc).isoformat(),
+            })
+    return {
+        "max_retention_count": max_cnt,
+        "max_retention_days": max_days,
+        "retention_alignment": BackupRecoveryService.get_retention_alignment_status(db, actor.firm_id),
+        "backups": items,
+    }
+
+
+@router.get("/deletion-journal")
+def get_deletion_journal(actor: ActorContext = Depends(require_ca_partner)):
+    """Returns pending and swept customer deletion journal entries for orphan cleanup verification."""
+    entries = [e for e in DeletionJournalService.list_entries() if e.get("firm_id") == actor.firm_id]
+    return {"entries": entries, "pending_count": sum(1 for e in entries if e.get("status") != "SWEPT")}
+
+
+@router.post("/deletion-journal/sweep")
+def sweep_deletion_journal(actor: ActorContext = Depends(require_ca_partner)):
+    """Safely sweeps and removes orphaned files left behind after post-commit filesystem locks."""
+    return DeletionJournalService.sweep_pending_deletions(firm_id=actor.firm_id)
 
 
 @router.post("/backup/verify")

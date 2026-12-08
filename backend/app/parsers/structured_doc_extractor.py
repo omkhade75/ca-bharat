@@ -308,6 +308,40 @@ def _detect_invoice_direction(full_text: str) -> str:
     return "INVOICE_SPECIMEN"
 
 
+def _detect_header_column_map(headers: List[str]) -> Dict[str, int]:
+    """Maps flexible spreadsheet or PDF register column headers to canonical invoice fields."""
+    cmap: Dict[str, int] = {}
+    for idx, raw_h in enumerate(headers):
+        hl = re.sub(r"[^a-z0-9]+", " ", str(raw_h or "").lower()).strip()
+        if not hl:
+            continue
+        if "supplier gstin" in hl or "seller gstin" in hl or "vendor gstin" in hl or hl == "supplier gst" or hl == "gstin of supplier":
+            cmap.setdefault("supplier_gstin", idx)
+        elif "customer gstin" in hl or "buyer gstin" in hl or "recipient gstin" in hl or hl == "gstin of buyer":
+            cmap.setdefault("customer_gstin", idx)
+        elif hl == "gstin" or "gstin" in hl:
+            cmap.setdefault("supplier_gstin", idx)
+        elif any(k in hl for k in ("invoice no", "invoice number", "inv no", "invoice ref", "bill no", "document no", "note no", "voucher no")) or hl == "invoice":
+            cmap.setdefault("invoice_number", idx)
+        elif any(k in hl for k in ("invoice date", "inv date", "bill date", "note date")) or hl == "date":
+            cmap.setdefault("invoice_date", idx)
+        elif "financial year" in hl or hl in ("fy", "f y"):
+            cmap.setdefault("financial_year", idx)
+        elif any(k in hl for k in ("transaction type", "doc type", "document type", "voucher type", "supply type")) or hl == "type":
+            cmap.setdefault("transaction_type", idx)
+        elif "taxable" in hl:
+            cmap.setdefault("taxable_amount", idx)
+        elif "cgst" in hl:
+            cmap.setdefault("cgst", idx)
+        elif "sgst" in hl or "utgst" in hl:
+            cmap.setdefault("sgst", idx)
+        elif "igst" in hl:
+            cmap.setdefault("igst", idx)
+        elif any(k in hl for k in ("invoice total", "total invoice", "grand total", "total value", "total amount", "gross value", "bill amount")) or hl == "total":
+            cmap.setdefault("invoice_total", idx)
+    return cmap
+
+
 def _parse_rows_into_structured_financials(
     *,
     subtype: str,
@@ -315,6 +349,7 @@ def _parse_rows_into_structured_financials(
     full_text: str,
     filename: str,
     source_kind: str,
+    headers: Optional[List[str]] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
     """
     Maps tabular rows & label/value rows generically into normalized canonical structures
@@ -325,6 +360,7 @@ def _parse_rows_into_structured_financials(
     line_items: List[Dict[str, Any]] = []
     citations: List[Dict[str, Any]] = []
     warnings: List[str] = []
+    header_col_map: Dict[str, int] = _detect_header_column_map(headers or [])
 
     for row in table_rows:
         cells = [str(c or "").strip() for c in (row.get("cells") or [])]
@@ -382,7 +418,12 @@ def _parse_rows_into_structured_financials(
             last_dec = parse_financial_decimal(cells[-1])
             mid_dec = parse_financial_decimal(cells[-2])
             first_low = cells[0].lower()
-            if first_low in ("quarter", "invoice ref", "invoice", "date", "side", "particulars", "description", "expense category", "category", "information category"):
+            detected_row_hdr = _detect_header_column_map(cells)
+            if first_low in ("quarter", "invoice ref", "invoice", "date", "side", "particulars", "description", "expense category", "category", "information category") or (
+                "invoice_number" in detected_row_hdr and ("taxable_amount" in detected_row_hdr or "invoice_total" in detected_row_hdr)
+            ):
+                if "invoice_number" in detected_row_hdr:
+                    header_col_map = detected_row_hdr
                 continue
             item_entry: Dict[str, Any] = {
                 "label": cells[0],
@@ -391,6 +432,49 @@ def _parse_rows_into_structured_financials(
                 "location": loc,
                 "page_number": page_num,
             }
+            if "invoice_number" in header_col_map and not item_entry["is_subtotal"]:
+                def _cell_at(k: str) -> Optional[str]:
+                    ci = header_col_map.get(k)
+                    return cells[ci].strip() if (ci is not None and ci < len(cells) and cells[ci].strip()) else None
+
+                inv_no = _cell_at("invoice_number")
+                inv_dt = _cell_at("invoice_date")
+                sup_g = _cell_at("supplier_gstin")
+                cust_g = _cell_at("customer_gstin")
+                tx_type = _cell_at("transaction_type")
+                fy_cell = _cell_at("financial_year")
+                tax_d = parse_financial_decimal(_cell_at("taxable_amount") or "")
+                cgst_d = parse_financial_decimal(_cell_at("cgst") or "")
+                sgst_d = parse_financial_decimal(_cell_at("sgst") or "")
+                igst_d = parse_financial_decimal(_cell_at("igst") or "")
+                tot_d = parse_financial_decimal(_cell_at("invoice_total") or "")
+                if inv_no:
+                    item_entry["invoice_number"] = inv_no
+                    item_entry["invoice_ref"] = inv_no
+                if inv_dt:
+                    item_entry["invoice_date"] = inv_dt
+                    item_entry["date"] = inv_dt
+                if sup_g:
+                    item_entry["supplier_gstin"] = sup_g.upper()
+                if cust_g:
+                    item_entry["customer_gstin"] = cust_g.upper()
+                if tx_type:
+                    item_entry["transaction_type"] = tx_type.upper()
+                if fy_cell:
+                    item_entry["financial_year"] = fy_cell
+                if tax_d is not None:
+                    item_entry["taxable_amount"] = _dec_to_num(tax_d)
+                if cgst_d is not None:
+                    item_entry["cgst"] = _dec_to_num(cgst_d)
+                if sgst_d is not None:
+                    item_entry["sgst"] = _dec_to_num(sgst_d)
+                if igst_d is not None:
+                    item_entry["igst"] = _dec_to_num(igst_d)
+                if tot_d is not None:
+                    item_entry["invoice_total"] = _dec_to_num(tot_d)
+                    item_entry["amount"] = _dec_to_num(tot_d)
+                elif tax_d is not None:
+                    item_entry["amount"] = _dec_to_num(tax_d)
             if subtype == "INVOICE_REGISTER" and len(cells) >= 4:
                 amt_d = parse_financial_decimal(cells[2])
                 if amt_d is not None:
@@ -1262,9 +1346,40 @@ class StructuredDocumentExtractor:
             full_text=preview_text,
             filename=filename,
             source_kind="OPENPYXL_XLSX_CELLS",
+            headers=headers,
         )
         warnings.extend(row_warnings)
         fingerprint = _compute_ledger_fingerprint(line_items, subtype)
+        structured_invs = [r for r in line_items if r.get("invoice_number") and not r.get("is_subtotal")]
+        single_inv_promote: Dict[str, Any] = {}
+        if len(structured_invs) == 1:
+            si = structured_invs[0]
+            single_inv_promote = {
+                k: v
+                for k, v in {
+                    "invoice_number": si.get("invoice_number"),
+                    "invoice_date": si.get("invoice_date"),
+                    "supplier_gstin": si.get("supplier_gstin"),
+                    "buyer_gstin": si.get("customer_gstin"),
+                    "taxable_value": si.get("taxable_amount") if si.get("taxable_amount") is not None else si.get("amount"),
+                    "cgst_amount": si.get("cgst") or 0.0,
+                    "sgst_amount": si.get("sgst") or 0.0,
+                    "igst_amount": si.get("igst") or 0.0,
+                    "grand_total": si.get("invoice_total") if si.get("invoice_total") is not None else si.get("amount"),
+                    "transaction_type": si.get("transaction_type"),
+                }.items()
+                if v is not None
+            }
+        elif len(structured_invs) > 1:
+            reg_taxable = round(sum(float(r.get("taxable_amount") if r.get("taxable_amount") is not None else (r.get("amount") or 0.0)) for r in structured_invs), 2)
+            reg_total = round(sum(float(r.get("invoice_total") if r.get("invoice_total") is not None else (r.get("amount") or 0.0)) for r in structured_invs), 2)
+            tx_types = {str(r.get("transaction_type") or "").upper() for r in structured_invs if r.get("transaction_type")}
+            single_inv_promote = {
+                "taxable_value": reg_taxable,
+                "grand_total": reg_total,
+                "transaction_type": next(iter(tx_types)) if len(tx_types) == 1 else "MIXED",
+                "invoice_count": len(structured_invs),
+            }
 
         return {
             "extraction_supported": True,
@@ -1281,6 +1396,7 @@ class StructuredDocumentExtractor:
                 "ledger_fingerprint": fingerprint,
                 "warnings": warnings,
                 **{k: v for k, v in norm.items() if k not in ("document_subtype", "extraction_method") and v is not None},
+                **single_inv_promote,
             },
             "citations": citations,
             "evidence_score": 1.0 if citations else 0.85,
@@ -1336,8 +1452,39 @@ class StructuredDocumentExtractor:
             full_text=preview_text,
             filename=filename,
             source_kind="PYTHON_CSV_READER",
+            headers=headers,
         )
         fingerprint = _compute_ledger_fingerprint(line_items, subtype)
+        structured_invs = [r for r in line_items if r.get("invoice_number") and not r.get("is_subtotal")]
+        single_inv_promote = {}
+        if len(structured_invs) == 1:
+            si = structured_invs[0]
+            single_inv_promote = {
+                k: v
+                for k, v in {
+                    "invoice_number": si.get("invoice_number"),
+                    "invoice_date": si.get("invoice_date"),
+                    "supplier_gstin": si.get("supplier_gstin"),
+                    "buyer_gstin": si.get("customer_gstin"),
+                    "taxable_value": si.get("taxable_amount") if si.get("taxable_amount") is not None else si.get("amount"),
+                    "cgst_amount": si.get("cgst") or 0.0,
+                    "sgst_amount": si.get("sgst") or 0.0,
+                    "igst_amount": si.get("igst") or 0.0,
+                    "grand_total": si.get("invoice_total") if si.get("invoice_total") is not None else si.get("amount"),
+                    "transaction_type": si.get("transaction_type"),
+                }.items()
+                if v is not None
+            }
+        elif len(structured_invs) > 1:
+            reg_taxable = round(sum(float(r.get("taxable_amount") if r.get("taxable_amount") is not None else (r.get("amount") or 0.0)) for r in structured_invs), 2)
+            reg_total = round(sum(float(r.get("invoice_total") if r.get("invoice_total") is not None else (r.get("amount") or 0.0)) for r in structured_invs), 2)
+            tx_types = {str(r.get("transaction_type") or "").upper() for r in structured_invs if r.get("transaction_type")}
+            single_inv_promote = {
+                "taxable_value": reg_taxable,
+                "grand_total": reg_total,
+                "transaction_type": next(iter(tx_types)) if len(tx_types) == 1 else "MIXED",
+                "invoice_count": len(structured_invs),
+            }
 
         return {
             "extraction_supported": True,
@@ -1355,6 +1502,7 @@ class StructuredDocumentExtractor:
                 "ledger_fingerprint": fingerprint,
                 "warnings": warnings,
                 **{k: v for k, v in norm.items() if k not in ("document_subtype", "extraction_method") and v is not None},
+                **single_inv_promote,
             },
             "citations": citations,
             "evidence_score": 1.0 if citations else 0.85,

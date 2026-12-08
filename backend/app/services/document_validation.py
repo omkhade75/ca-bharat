@@ -464,8 +464,9 @@ def resolve_client_documents_for_engine(
         applied_corrections.extend(doc_corrs)
         corr_keys = {c["field_key"] for c in doc_corrs}
 
-        # Detect SHA-256 duplicates & CSV/XLSX equivalent ledger duplicates
-        is_dup_doc = False
+        # Detect SHA-256 duplicates, cross-format duplicate invoices & CSV/XLSX equivalent ledger duplicates
+        dup_meta = eff_raw.get("_phase8_duplicate_analysis") or {} if isinstance(eff_raw, dict) else {}
+        is_dup_doc = bool(getattr(d, "is_duplicate", False)) or bool(dup_meta.get("is_duplicate_or_possible", False))
         if d.file_hash_sha256:
             if d.file_hash_sha256 in seen_sha:
                 is_dup_doc = True
@@ -483,6 +484,13 @@ def resolve_client_documents_for_engine(
                 seen_sha[d.file_hash_sha256] = d
 
         eff_nf = dict(eff_raw.get("normalized_financials") or {}) if isinstance(eff_raw, dict) else {}
+        inv_dedup = dup_meta.get("invoice_deduplication") or {}
+        if inv_dedup.get("duplicate_invoice_count", 0) > 0 and inv_dedup.get("unique_invoice_count", 0) > 0:
+            # Partial register overlap: retain only unique non-duplicate invoice rows for revenue/turnover
+            if "sales_turnover" in eff_nf:
+                eff_nf["sales_turnover"] = inv_dedup.get("deduplicated_taxable_amount")
+            if "invoice_total" in eff_nf:
+                eff_nf["invoice_total"] = inv_dedup.get("deduplicated_total_amount")
         subtype = str(eff_nf.get("document_subtype") or eff_raw.get("document_subtype") or "") if isinstance(eff_raw, dict) else ""
         norm_fin = eff_nf
         fp = eff_raw.get("ledger_fingerprint") if isinstance(eff_raw, dict) else None
@@ -1270,8 +1278,18 @@ def derive_validated_tax_inputs_from_db(
         reconciled_rows=reconciled_rows,
     )
 
+    emp_name_low = str((part_a.get("employer_name") if isinstance(part_a, dict) else None) or (client_profile or {}).get("employer_or_trade_name") or "").lower()
+    inferred_emp_cat = "OTH"
+    if any(k in emp_name_low for k in ("central govt", "central government", "ministry of", "indian railways")):
+        inferred_emp_cat = "CGOV"
+    elif any(k in emp_name_low for k in ("state public works", "state govt", "state government", "pwd")):
+        inferred_emp_cat = "SGOV"
+    elif any(k in emp_name_low for k in ("public sector", "psu", "ntpc", "ongc")):
+        inferred_emp_cat = "PSU"
+
     income_model = IncomeHeadDetails(
         income_salaries=income_salaries,
+        employer_category=inferred_emp_cat,
         income_house_property=hp_income,
         income_pgbp=income_pgbp,
         is_presumptive_44ada=is_44ada_active,
@@ -1293,6 +1311,7 @@ def derive_validated_tax_inputs_from_db(
         sec_80c=sec_80c,
         sec_80ccd_1b_nps=sec_80ccd,
         sec_80ccd_2_employer_nps=sec_80ccd_2,
+        employer_category=inferred_emp_cat,
         sec_80d_health=sec_80d,
         sec_80tta_ttb_interest=sec_80tta,
     )

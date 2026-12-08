@@ -60,6 +60,11 @@ export default function FirmClientsModule() {
     setActiveClientId,
     addClient,
     deleteClient,
+    archiveClient,
+    restoreClient,
+    showArchivedClients,
+    setShowArchivedClients,
+    syncBackendWorkspace,
     clearAllClients,
     updateClient,
     grantConsent,
@@ -139,6 +144,12 @@ export default function FirmClientsModule() {
   const [backupNotice, setBackupNotice] = useState(null)
   const [isExportingBackup, setIsExportingBackup] = useState(false)
   const [openRowMenuId, setOpenRowMenuId] = useState(null)
+  const [purgeModalClient, setPurgeModalClient] = useState(null)
+  const [purgeImpact, setPurgeImpact] = useState(null)
+  const [purgeConfirmChecked, setPurgeConfirmChecked] = useState(false)
+  const [purgeForceFiledChecked, setPurgeForceFiledChecked] = useState(false)
+  const [purgeError, setPurgeError] = useState(null)
+  const [isPurgingClient, setIsPurgingClient] = useState(false)
 
   useEffect(() => {
     if (!openRowMenuId) return undefined
@@ -281,6 +292,8 @@ export default function FirmClientsModule() {
 
   // Filter clients
   const filteredClients = clients.filter((c) => {
+    const isArch = Boolean(c.isArchived || c.is_archived)
+    if (!showArchivedClients && isArch) return false
     const matchesSearch =
       (c.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (c.pan || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -560,6 +573,25 @@ export default function FirmClientsModule() {
                 <option value="Gold">Gold (Quarterly Advisory)</option>
                 <option value="Platinum">Platinum (SEBI RIA Wealth)</option>
               </select>
+
+              <button
+                type="button"
+                data-testid="toggle-show-archived-clients"
+                onClick={async () => {
+                  const next = !showArchivedClients
+                  setShowArchivedClients?.(next)
+                  if (authSession?.access_token && syncBackendWorkspace) {
+                    await syncBackendWorkspace(authSession, { force: true, includeArchived: next })
+                  }
+                }}
+                className={`px-2.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                  showArchivedClients
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {showArchivedClients ? 'Showing Archived' : 'Show Archived'}
+              </button>
             </div>
           </div>
 
@@ -664,6 +696,14 @@ export default function FirmClientsModule() {
                                     {isSelected && (
                                       <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-blue-100 text-[#2563EB] font-bold">
                                         ACTIVE
+                                      </span>
+                                    )}
+                                    {(client.isArchived || client.is_archived) && (
+                                      <span
+                                        data-testid={`badge-archived-${client.id}`}
+                                        className="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300 font-bold uppercase"
+                                      >
+                                        Archived
                                       </span>
                                     )}
                                   </p>
@@ -850,19 +890,59 @@ export default function FirmClientsModule() {
                                         </button>
                                       )}
                                       <div className="my-1 border-t border-slate-100 dark:border-[#2E2B26]" />
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setOpenRowMenuId(null)
-                                          if (confirm(`Remove taxpayer "${client.name}" (${client.pan}) from firm directory?`)) {
-                                            deleteClient(client.id)
-                                          }
-                                        }}
-                                        className="w-full px-3 py-2 flex items-center gap-2 text-[#DC2626] dark:text-[#FCA5A5] hover:bg-red-50 dark:hover:bg-red-500/15 font-medium cursor-pointer"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                        <span>Remove Taxpayer</span>
-                                      </button>
+                                      {(client.isArchived || client.is_archived) ? (
+                                        <button
+                                          type="button"
+                                          data-testid={`btn-restore-client-${client.id}`}
+                                          onClick={async () => {
+                                            setOpenRowMenuId(null)
+                                            await restoreClient?.(client.id)
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-emerald-700 hover:bg-emerald-50 font-medium cursor-pointer"
+                                        >
+                                          <RefreshCw className="w-3.5 h-3.5" />
+                                          <span>Restore Taxpayer</span>
+                                        </button>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          data-testid={`btn-archive-client-${client.id}`}
+                                          onClick={async () => {
+                                            setOpenRowMenuId(null)
+                                            await archiveClient?.(client.id, 'Archived by CA office (preserves all vault files & computations)')
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-amber-700 hover:bg-amber-50 font-medium cursor-pointer"
+                                        >
+                                          <Clock className="w-3.5 h-3.5" />
+                                          <span>Archive (Keep Files)</span>
+                                        </button>
+                                      )}
+                                      {isPartner && (
+                                        <button
+                                          type="button"
+                                          data-testid={`btn-permanent-delete-client-${client.id}`}
+                                          onClick={async () => {
+                                            setOpenRowMenuId(null)
+                                            setPurgeModalClient(client)
+                                            setPurgeConfirmChecked(false)
+                                            setPurgeForceFiledChecked(false)
+                                            setPurgeError(null)
+                                            setPurgeImpact(null)
+                                            if (authSession?.access_token) {
+                                              try {
+                                                const imp = await apiClient.getClientDeletionImpact(client.id)
+                                                setPurgeImpact(imp)
+                                              } catch (err) {
+                                                setPurgeError(err?.message || 'Unable to inspect customer vault impact.')
+                                              }
+                                            }
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-[#DC2626] dark:text-[#FCA5A5] hover:bg-red-50 dark:hover:bg-red-500/15 font-medium cursor-pointer"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                          <span>Permanent Delete (Partner)</span>
+                                        </button>
+                                      )}
                                     </div>
                                   )}
                                 </div>
@@ -2555,6 +2635,137 @@ export default function FirmClientsModule() {
           }}
         />
       )}
+
+      {/* MODAL: PARTNER-CONFIRMED PERMANENT CUSTOMER DELETION */}
+      <Modal
+        isOpen={Boolean(purgeModalClient)}
+        onClose={() => setPurgeModalClient(null)}
+        title="Archive or Permanently Delete Customer"
+        subtitle={purgeModalClient ? `${purgeModalClient.name} (${purgeModalClient.pan}) • Irreversible local vault cleanup` : ''}
+        maxWidth="max-w-lg"
+      >
+        {purgeModalClient && (
+          <div className="space-y-3.5 text-xs">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+              <p className="font-bold">Recommended Alternative: Archive Instead of Deleting</p>
+              <p className="text-[11px] leading-relaxed">
+                Archiving hides the taxpayer from active work queues while keeping 100% of uploaded PDFs, Excel workpapers, tax computations, and audit logs safely for the statutory retention period (6–8 years).
+              </p>
+            </div>
+
+            {purgeImpact && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Uploaded Docs</span>
+                  <span className="font-bold text-slate-900">{purgeImpact.docs_count}</span>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Generated Files</span>
+                  <span className="font-bold text-slate-900">{purgeImpact.artifacts_count}</span>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Tax Runs</span>
+                  <span className="font-bold text-slate-900">{purgeImpact.computations_count}</span>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block">Legal Holds</span>
+                  <span className={`font-bold ${purgeImpact.legal_hold_docs_count > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                    {purgeImpact.legal_hold_docs_count}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {purgeImpact?.legal_hold_docs_count > 0 && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+                <strong>Deletion Blocked (Legal Hold Active):</strong> {purgeImpact.legal_hold_docs_count} document(s) are locked under Legal Hold ({(purgeImpact.legal_hold_filenames || []).join(', ')}).
+              </div>
+            )}
+
+            {purgeError && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+                {purgeError}
+              </div>
+            )}
+
+            <label className="flex items-start gap-2 cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                checked={purgeConfirmChecked}
+                onChange={(e) => setPurgeConfirmChecked(e.target.checked)}
+                className="mt-0.5 rounded border-slate-300"
+              />
+              <span className="text-slate-700">
+                I confirm as an authorized <strong>CA Partner</strong> to permanently erase all local files, database records, and computations for <strong>{purgeModalClient.name}</strong> (an audit log entry of deletion will be preserved).
+              </span>
+            </label>
+
+            {purgeImpact?.filed_or_verified_cases_count > 0 && (
+              <label className="flex items-start gap-2 cursor-pointer select-none text-rose-800 bg-rose-50 p-2 rounded-lg border border-rose-200">
+                <input
+                  type="checkbox"
+                  checked={purgeForceFiledChecked}
+                  onChange={(e) => setPurgeForceFiledChecked(e.target.checked)}
+                  className="mt-0.5 rounded border-rose-400"
+                />
+                <span>
+                  This customer has <strong>{purgeImpact.filed_or_verified_cases_count}</strong> submitted/verified ITR filing(s). Confirm Partner override to purge statutory records anyway (take a backup first).
+                </span>
+              </label>
+            )}
+
+            <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={async () => {
+                  await archiveClient?.(purgeModalClient.id, 'Archived by CA Partner instead of permanent deletion')
+                  setPurgeModalClient(null)
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer"
+              >
+                Archive Safely Instead
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPurgeModalClient(null)}
+                  className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  data-testid="confirm-permanent-purge-btn"
+                  disabled={
+                    isPurgingClient ||
+                    !purgeConfirmChecked ||
+                    (purgeImpact?.legal_hold_docs_count > 0) ||
+                    (purgeImpact?.filed_or_verified_cases_count > 0 && !purgeForceFiledChecked)
+                  }
+                  onClick={async () => {
+                    setIsPurgingClient(true)
+                    setPurgeError(null)
+                    try {
+                      await deleteClient(purgeModalClient.id, {
+                        confirmPermanentDelete: true,
+                        forcePurgeFiled: purgeForceFiledChecked,
+                      })
+                      setPurgeModalClient(null)
+                    } catch (err) {
+                      setPurgeError(err?.message || 'Unable to permanently purge taxpayer.')
+                    } finally {
+                      setIsPurgingClient(false)
+                    }
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {isPurgingClient ? 'Purging...' : 'Permanently Delete All Data'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }

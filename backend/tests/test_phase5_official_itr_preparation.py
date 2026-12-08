@@ -240,7 +240,7 @@ def test_phase5_gov_emp_complete_itr1_preparation_pdf_json_excel_and_blocks():
     assert fmap["$.ITR.ITR1.Schedule80C"]["value"] is None
     assert fmap["$.ITR.ITR1.Schedule80C"]["preparation_status"] == "NOT_APPLICABLE"
     assert fmap["$.ITR.ITR1.Schedule80U"]["value"] is None
-    assert fmap["$.ITR.ITR1.Schedule80U"]["preparation_status"] == "UNSUPPORTED"
+    assert fmap["$.ITR.ITR1.Schedule80U"]["preparation_status"] == "NOT_APPLICABLE"
     assert fmap["$.ITR.ITR1.ITR1_TaxComputation.IntrstPay.IntrstPayUs234A"]["value"] is None
     assert fmap["$.ITR.ITR1.ITR1_TaxComputation.IntrstPay.IntrstPayUs234A"]["preparation_status"] == "MANUAL_INPUT_REQUIRED"
     assert fmap["$.ITR.ITR1.PersonalInfo.Address.PinCode"]["value"] is None

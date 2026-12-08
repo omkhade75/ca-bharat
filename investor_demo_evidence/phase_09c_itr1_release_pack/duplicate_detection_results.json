@@ -1,0 +1,9 @@
+{
+  "equal_amount_diff_invoice_merged": false,
+  "leading_zero_ddmmyyyy_caught": true,
+  "original_invoice_identifier_preserved": "INV-45",
+  "different_supplier_merged": false,
+  "different_fy_merged": false,
+  "credit_vs_debit_note_merged": false,
+  "ambiguous_missing_gstin_flagged_for_ca_review": true
+}

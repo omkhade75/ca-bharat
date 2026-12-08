@@ -368,6 +368,7 @@ def test_tax_engine_real_world_rules_hp_loss_nps_senior_80d_and_surcharge_cap():
         sec_80c=150000.0,
         sec_80ccd_2_employer_nps=120000.0,
         sec_80d_health=95000.0,
+        parents_senior_citizen=True,
     )
     comp = TaxCalculator.compare_and_optimize(
         client_pan="SENRT1234A",
@@ -450,7 +451,7 @@ def test_delete_single_customer_purges_all_db_records_and_local_disk_folder(tmp_
     folder_path = Path(bn_res.json()["customers"][0]["storage_folder_path"])
     assert folder_path.exists()
 
-    del_res = client.delete(f"/api/clients/{cid}", headers=hdr)
+    del_res = client.delete(f"/api/clients/{cid}?confirm_permanent_delete=true", headers=hdr)
     assert del_res.status_code == 200, del_res.text
 
     assert client.get(f"/api/clients/{pan}", headers=hdr).status_code == 404

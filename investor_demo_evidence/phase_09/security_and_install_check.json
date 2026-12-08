@@ -1,0 +1,6 @@
+{
+  "document_encryption_at_rest_tested": true,
+  "backup_encryption_and_isolated_restore_tested": true,
+  "restored_files_count": 45,
+  "windows_setup_ps1_non_interactive_tested": true
+}

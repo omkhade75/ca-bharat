@@ -1,0 +1,139 @@
+{
+  "workbench_summary": {
+    "total_fields": 54,
+    "applicable_fields": 51,
+    "populated_fields": 42,
+    "not_applicable_fields_count": 3,
+    "missing_fields_count": 7,
+    "manual_input_required_count": 2,
+    "unsupported_fields_count": 0,
+    "completeness_pct": 82.4
+  },
+  "unpopulated_and_inapplicable_fields_breakdown": [
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.dob_or_doi",
+      "official_field_id": "PersonalInfo.DOB",
+      "label": "Date of Birth / Incorporation (YYYY-MM-DD)",
+      "requirement": "MANDATORY",
+      "preparation_state": "MANUAL_INPUT_REQUIRED",
+      "phase_09c_classification": "Manual CA input required"
+    },
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.father_name",
+      "official_field_id": "PersonalInfo.FatherName",
+      "label": "Father's Name (Verification Declaration)",
+      "requirement": "MANDATORY",
+      "preparation_state": "MANUAL_INPUT_REQUIRED",
+      "phase_09c_classification": "Manual CA input required"
+    },
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.address_line",
+      "official_field_id": "PersonalInfo.Address",
+      "label": "Street / Flat / Locality Address",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.city",
+      "official_field_id": "PersonalInfo.City",
+      "label": "City / Town / District",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.pin_code",
+      "official_field_id": "PersonalInfo.PinCode",
+      "label": "PIN Code (6 digits)",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "PartA_GEN",
+      "field_path": "personal_info.mobile",
+      "official_field_id": "PersonalInfo.MobileNo",
+      "label": "Mobile Number",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "Schedule_HP",
+      "field_path": "house_property.gross_rent_received",
+      "official_field_id": "ScheduleHP.AnnualRentReceived",
+      "label": "Gross Annual Rent Received",
+      "requirement": "CONDITIONAL",
+      "preparation_state": "NOT_APPLICABLE",
+      "phase_09c_classification": "Not applicable"
+    },
+    {
+      "schedule_id": "Schedule_HP",
+      "field_path": "house_property.municipal_tax_paid",
+      "official_field_id": "ScheduleHP.MunicipalTaxPaid",
+      "label": "Municipal Taxes Paid",
+      "requirement": "OPTIONAL",
+      "preparation_state": "NOT_APPLICABLE",
+      "phase_09c_classification": "Not applicable"
+    },
+    {
+      "schedule_id": "Schedule_HP",
+      "field_path": "house_property.home_loan_interest_24b",
+      "official_field_id": "ScheduleHP.InterestBorrowedCapital24b",
+      "label": "Home Loan Interest u/s 24(b)",
+      "requirement": "CONDITIONAL",
+      "preparation_state": "NOT_APPLICABLE",
+      "phase_09c_classification": "Not applicable"
+    },
+    {
+      "schedule_id": "Schedule_Bank",
+      "field_path": "bank_details.bank_name",
+      "official_field_id": "BankAccountDtls.BankName",
+      "label": "Primary Bank Name",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "Schedule_Bank",
+      "field_path": "bank_details.ifsc_code",
+      "official_field_id": "BankAccountDtls.IFSCCode",
+      "label": "IFSC Code (11 chars)",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    },
+    {
+      "schedule_id": "Schedule_Bank",
+      "field_path": "bank_details.account_number",
+      "official_field_id": "BankAccountDtls.BankAccountNo",
+      "label": "Refund Bank Account Number",
+      "requirement": "MANDATORY",
+      "preparation_state": "MISSING",
+      "phase_09c_classification": "Missing required information"
+    }
+  ],
+  "schema_542_distinction": {
+    "structural_schema_inventory_total_nodes": 542,
+    "structural_container_nodes": 94,
+    "structural_leaf_nodes": 448,
+    "actual_populated_official_json_leaf_mappings_for_case": 129,
+    "distinction_note": "The 542 figure enumerates every container and leaf node in CBDT Draft-04 schema ITR-1_2026_Main_V1.1.json (structural schema inventory); it is NOT 542 independent taxpayer inputs implemented in OfficialCBDTPayloadBuilder."
+  },
+  "preparation_status_counts_across_542": {
+    "CALCULATED": 26,
+    "CA_REVIEWED": 62,
+    "MANUAL_INPUT_REQUIRED": 10,
+    "NOT_APPLICABLE": 146,
+    "MISSING_REQUIRED": 62,
+    "EXTRACTED": 1,
+    "CONFIRMED_ZERO": 51,
+    "UNSUPPORTED": 184
+  }
+}

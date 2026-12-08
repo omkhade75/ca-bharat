@@ -143,6 +143,10 @@ class GstBillClassifierExtractor:
         text = full_text or ""
         upper_text = text.upper()
         doc_cls = detect_document_classification(text, filename=filename, requested_category="GST_RETURN")
+        if re.search(r"\b(?:CREDIT\s*NOTE|CR\.?\s*NOTE|CDN)\b", upper_text):
+            doc_cls = "GST_CREDIT_NOTE"
+        elif re.search(r"\b(?:DEBIT\s*NOTE|DB\.?\s*NOTE|DR\.?\s*NOTE)\b", upper_text):
+            doc_cls = "GST_DEBIT_NOTE"
 
         gstins_found: List[str] = []
         for g in _GSTIN_RE.findall(upper_text):

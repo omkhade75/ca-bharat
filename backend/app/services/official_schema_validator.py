@@ -657,8 +657,8 @@ class OfficialCBDTPayloadBuilder:
         if gross_sal > 0:
             default_std = 75000 if (is_new_reg and norm_ay != "2024-25") else 50000
             raw_std = sal.get("standard_deduction_16ia")
-            if raw_std is None:
-                raw_std = chosen_reg.get("total_deductions") if is_new_reg else ded_sum.get("standard_deduction")
+            if raw_std is None and not is_new_reg:
+                raw_std = ded_sum.get("standard_deduction")
             std_16ia = min(max(0, round(float(raw_std if raw_std is not None else default_std))), net_sal, default_std)
         else:
             std_16ia = 0
@@ -691,13 +691,23 @@ class OfficialCBDTPayloadBuilder:
 
         sec80c = max(0, round(float(ded_canon.get("sec_80c") if ded_canon.get("sec_80c") is not None else (ded_sum.get("sec_80c") or 0.0)))) if not is_new_reg else 0
         sec80ccd1b = max(0, round(float(ded_canon.get("sec_80ccd_1b_nps") if ded_canon.get("sec_80ccd_1b_nps") is not None else (ded_sum.get("sec_80ccd_1b_nps") or 0.0)))) if not is_new_reg else 0
+        sec80ccd2_raw = max(0, round(float(ded_canon.get("sec_80ccd_2_employer_nps") if ded_canon.get("sec_80ccd_2_employer_nps") is not None else (ded_sum.get("sec_80ccd_2_employer_nps") or chosen_reg.get("deduction_80ccd_2") or 0.0))))
+        sec80ccd2_elig = max(0, round(float(chosen_reg.get("deduction_80ccd_2") if chosen_reg.get("deduction_80ccd_2") is not None else sec80ccd2_raw)))
         sec80d = max(0, round(float(ded_canon.get("sec_80d_health") if ded_canon.get("sec_80d_health") is not None else (ded_sum.get("sec_80d_health") or 0.0)))) if not is_new_reg else 0
-        sec80tta = max(0, round(float(ded_canon.get("sec_80tta_ttb") if ded_canon.get("sec_80tta_ttb") is not None else (ded_sum.get("sec_80tta_ttb_interest") or 0.0)))) if not is_new_reg else 0
-        total_via_usr = sec80c + sec80ccd1b + sec80d + sec80tta
-        total_via_elig = min(sec80c, 150000) + min(sec80ccd1b, 50000) + min(sec80d, 100000) + min(sec80tta, 10000)
+        sec80d_elig = max(0, round(float(chosen_reg.get("deduction_80d_eligible") if (not is_new_reg and chosen_reg.get("deduction_80d_eligible") is not None) else min(sec80d, 100000)))) if not is_new_reg else 0
+        sec80tta_or_b = max(0, round(float(ded_canon.get("sec_80tta_ttb") if ded_canon.get("sec_80tta_ttb") is not None else (ded_sum.get("sec_80tta_ttb_interest") or 0.0)))) if not is_new_reg else 0
+        taxpayer_age = chosen_reg.get("taxpayer_age_used")
+        is_senior_80ttb = (taxpayer_age is not None and int(taxpayer_age) >= 60)
+        sec80tta = sec80tta_or_b if (not is_new_reg and not is_senior_80ttb) else 0
+        sec80ttb = sec80tta_or_b if (not is_new_reg and is_senior_80ttb) else 0
+        sec80u = max(0, round(float(ded_canon.get("sec_80u_disability") if ded_canon.get("sec_80u_disability") is not None else (ded_sum.get("sec_80u_disability") or 0.0)))) if not is_new_reg else 0
+        sec80u_elig = max(0, round(float(chosen_reg.get("deduction_80u_eligible") if (not is_new_reg and chosen_reg.get("deduction_80u_eligible") is not None) else (125000 if sec80u >= 125000 else (75000 if sec80u > 0 else 0))))) if not is_new_reg else 0
+        sec89_relief = max(0, round(float(ded_canon.get("relief_us_89") if ded_canon.get("relief_us_89") is not None else (ded_sum.get("relief_us_89") or chosen_reg.get("relief_us_89") or 0.0))))
+
+        total_via_usr = sec80c + sec80ccd1b + sec80ccd2_raw + sec80d + sec80tta + sec80ttb + sec80u
+        total_via_elig = min(sec80c, 150000) + min(sec80ccd1b, 50000) + sec80ccd2_elig + sec80d_elig + min(sec80tta, 10000) + min(sec80ttb, 50000) + sec80u_elig
         if not is_new_reg and chosen_reg.get("total_deductions") is not None:
-            # Prefer computed eligible deduction from computation engine when available
-            calc_via = round(float(chosen_reg.get("total_deductions") or 0.0))
+            calc_via = max(0, round(float(chosen_reg.get("total_deductions") or 0.0)) - std_16ia - prof_tax)
             if calc_via > 0 and total_via_elig == 0:
                 total_via_elig = calc_via
                 total_via_usr = calc_via
@@ -712,6 +722,14 @@ class OfficialCBDTPayloadBuilder:
         surcharge = max(0, round(float(chosen_reg.get("surcharge") or 0.0)))
         cess = max(0, round(float(chosen_reg.get("health_and_education_cess") or 0.0)))
         gross_tax_liab = max(0, round(float(chosen_reg.get("total_tax_liability") or (tax_after_rebate + surcharge + cess))))
+        sec89_elig = min(sec89_relief, gross_tax_liab) if (gross_sal > 0 or inc_os > 0) else 0
+        net_tax_liab = max(0, gross_tax_liab - sec89_elig)
+        int_234a = max(0, round(float(chosen_reg.get("interest_234a") or 0.0)))
+        int_234b = max(0, round(float(chosen_reg.get("interest_234b") or 0.0)))
+        int_234c = max(0, round(float(chosen_reg.get("interest_234c") or 0.0)))
+        fee_234f = max(0, round(float(chosen_reg.get("late_fee_234f") or 0.0)))
+        tot_intrst_pay = int_234a + int_234b + int_234c + fee_234f
+        tot_tax_plus_intrst = net_tax_liab + tot_intrst_pay
 
         adv_tax = max(0, round(float(taxes_sum.get("advance_tax") or 0.0)))
         tds_sal = max(0, round(float(taxes_sum.get("tds_salary_192") if taxes_sum.get("tds_salary_192") is not None else (tax_comp_dict.get("tds_credits") or 0.0))))
@@ -722,8 +740,8 @@ class OfficialCBDTPayloadBuilder:
         tds_entries = list(taxes_sum.get("tds_entries") or tax_comp_dict.get("tds_entries") or [])
         total_taxes_paid = adv_tax + total_tds + tcs_val + sa_tax
 
-        bal_payable = max(0, gross_tax_liab - total_taxes_paid)
-        refund_due = max(0, total_taxes_paid - gross_tax_liab)
+        bal_payable = max(0, tot_tax_plus_intrst - total_taxes_paid)
+        refund_due = max(0, total_taxes_paid - tot_tax_plus_intrst)
         if bal_payable > 0:
             bal_payable = round(bal_payable / 10.0) * 10
         if refund_due > 0:
@@ -833,15 +851,21 @@ class OfficialCBDTPayloadBuilder:
             via_overrides = {
                 "Section80C": sec80c,
                 "Section80CCD1B": sec80ccd1b,
+                "Section80CCDEmployer": sec80ccd2_raw,
                 "Section80D": sec80d,
+                "Section80U": sec80u,
                 "Section80TTA": sec80tta,
+                "Section80TTB": sec80ttb,
                 "TotalChapVIADeductions": total_via_usr,
             }
             ded_via_overrides = {
                 "Section80C": min(sec80c, 150000),
                 "Section80CCD1B": min(sec80ccd1b, 50000),
-                "Section80D": min(sec80d, 100000),
+                "Section80CCDEmployer": sec80ccd2_elig,
+                "Section80D": sec80d_elig,
+                "Section80U": sec80u_elig,
                 "Section80TTA": min(sec80tta, 10000),
+                "Section80TTB": min(sec80ttb, 50000),
                 "TotalChapVIADeductions": total_via_elig,
             }
             gti_for_itr1 = gti_excl_112a if (norm_ay != "2024-25" and ltcg_112a > 0) else gti
@@ -895,16 +919,16 @@ class OfficialCBDTPayloadBuilder:
                 "TaxPayableOnRebate": tax_after_rebate,
                 "EducationCess": cess,
                 "GrossTaxLiability": gross_tax_liab,
-                "Section89": 0,
-                "NetTaxLiability": gross_tax_liab,
-                "TotalIntrstPay": 0,
+                "Section89": sec89_elig,
+                "NetTaxLiability": net_tax_liab,
+                "TotalIntrstPay": tot_intrst_pay,
                 "IntrstPay": {
-                    "IntrstPayUs234A": 0,
-                    "IntrstPayUs234B": 0,
-                    "IntrstPayUs234C": 0,
-                    "LateFilingFee234F": 0,
+                    "IntrstPayUs234A": int_234a,
+                    "IntrstPayUs234B": int_234b,
+                    "IntrstPayUs234C": int_234c,
+                    "LateFilingFee234F": fee_234f,
                 },
-                "TotTaxPlusIntrstPay": gross_tax_liab,
+                "TotTaxPlusIntrstPay": tot_tax_plus_intrst,
             }
             body = {
                 "CreationInfo": creation_info,
@@ -980,6 +1004,33 @@ class OfficialCBDTPayloadBuilder:
                     "Schedule80CDtls": [{"IdentificationNo": "GPF-80C", "Amount": min(sec80c, 150000)}],
                     "TotalAmt": min(sec80c, 150000),
                 }
+            if not is_new_reg and sec80d_elig > 0:
+                sr_flag = "Y" if is_senior_80ttb else "N"
+                p_sr = bool(ded_sum.get("parents_senior_citizen"))
+                par_flag = "Y" if p_sr else "P"
+                s80d_health_block: Dict[str, Any] = {
+                    "SeniorCitizenFlag": sr_flag,
+                    "ParentsSeniorCitizenFlag": par_flag,
+                    "EligibleAmountOfDedn": min(sec80d_elig, 100000),
+                }
+                if is_senior_80ttb:
+                    s80d_health_block["SelfAndFamilySeniorCitizen"] = min(sec80d_elig, 50000)
+                else:
+                    s80d_health_block["SelfAndFamily"] = min(sec80d_elig, 25000)
+                if sec80d_elig > (50000 if is_senior_80ttb else 25000):
+                    rem_par = sec80d_elig - (50000 if is_senior_80ttb else 25000)
+                    s80d_health_block["ParentsSeniorCitizenFlag"] = "Y" if rem_par > 25000 or p_sr else "N"
+                    if s80d_health_block["ParentsSeniorCitizenFlag"] == "Y":
+                        s80d_health_block["ParentsSeniorCitizen"] = min(rem_par, 50000)
+                    else:
+                        s80d_health_block["Parents"] = min(rem_par, 25000)
+                body["Schedule80D"] = {"Sec80DSelfFamSrCtznHealth": s80d_health_block}
+            if not is_new_reg and sec80u_elig > 0:
+                body["Schedule80U"] = {
+                    "NatureOfDisability": "2" if sec80u_elig >= 125000 else "1",
+                    "TypeOfDisability": "2",
+                    "DeductionAmount": sec80u_elig,
+                }
             if norm_ay != "2024-25" and ltcg_112a > 0:
                 body["LTCG112A"] = {
                     "TotSaleCnsdrn": max(ltcg_112a, round(float(cg.get("ltcg_112a_sale_consideration") or ltcg_112a))),
@@ -1003,15 +1054,21 @@ class OfficialCBDTPayloadBuilder:
             via_overrides = {
                 "Section80C": sec80c,
                 "Section80CCD1B": sec80ccd1b,
+                "Section80CCDEmployer": sec80ccd2_raw,
                 "Section80D": sec80d,
+                "Section80U": sec80u,
                 "Section80TTA": sec80tta,
+                "Section80TTB": sec80ttb,
                 "TotalChapVIADeductions": total_via_usr,
             }
             ded_via_overrides = {
                 "Section80C": min(sec80c, 150000),
                 "Section80CCD1B": min(sec80ccd1b, 50000),
-                "Section80D": min(sec80d, 100000),
+                "Section80CCDEmployer": sec80ccd2_elig,
+                "Section80D": sec80d_elig,
+                "Section80U": sec80u_elig,
                 "Section80TTA": min(sec80tta, 10000),
+                "Section80TTB": min(sec80ttb, 50000),
                 "TotalChapVIADeductions": total_via_elig,
             }
             gti_for_itr4 = gti_excl_112a if (norm_ay != "2024-25" and ltcg_112a > 0) else gti

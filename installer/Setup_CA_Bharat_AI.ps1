@@ -35,11 +35,19 @@ foreach ($sub in @("database", "backups", "exports", "firms", "logs")) {
     New-Item -ItemType Directory -Force -Path $target | Out-Null
 }
 
-# Generate 64-char random cryptographic secret locally
+# Generate 64-char random cryptographic secret + two independent Fernet keys locally
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $bytes = New-Object byte[] 32
 $rng.GetBytes($bytes)
 $sessionSecret = ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
+
+$docBytes = New-Object byte[] 32
+$rng.GetBytes($docBytes)
+$docEncKey = [Convert]::ToBase64String($docBytes).Replace("+", "-").Replace("/", "_")
+
+$bkpBytes = New-Object byte[] 32
+$rng.GetBytes($bkpBytes)
+$bkpEncKey = [Convert]::ToBase64String($bkpBytes).Replace("+", "-").Replace("/", "_")
 
 $dbFile = "$DataRoot/database/ca_bharat.db"
 $strictFlag = if ($AllowDemoAuth) { "false" } else { "true" }
@@ -54,6 +62,10 @@ ALLOW_PROTOTYPE_AUTH=$protoFlag
 CA_BHARAT_DATA_ROOT=$DataRoot
 DATABASE_URL=sqlite:///$dbFile
 SESSION_SECRET_KEY=$sessionSecret
+DOCUMENT_ENCRYPTION_KEY=$docEncKey
+BACKUP_ENCRYPTION_KEY=$bkpEncKey
+BACKUP_RETENTION_COUNT=10
+BACKUP_RETENTION_DAYS=90
 "@
 
 $envPath = Join-Path $BackendDir ".env"

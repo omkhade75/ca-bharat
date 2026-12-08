@@ -1,0 +1,3441 @@
+{
+  "client_id": "cli-18d22703fe",
+  "case_id": "case-cli-18d22703fe-202627-722fb3",
+  "client_pan": "ZZZPK0000Z",
+  "client_name": "Vikram Kulkarni",
+  "assessment_year": "2026-27",
+  "rows": [
+    {
+      "id": "row-salary-gross",
+      "category": "Salary Income",
+      "field_label": "Gross Salary u/s 17(1) + 17(2)",
+      "source_a_label": "Form 16 Part B / 12 Payslips",
+      "source_b_label": "TRACES Form 26AS & AIS TDS-192",
+      "source_a_value": 2000000.0,
+      "source_b_value": 2000000.0,
+      "form_16_value": 2000000.0,
+      "form_26as_value": 2000000.0,
+      "ais_value": 2000000.0,
+      "variance": 0.0,
+      "signed_difference": null,
+      "absolute_difference": null,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Section 15-17 Chargeability of Salary & Employer Reconciliation",
+      "explanation": "Cross-verifies employer reported salary in Form 16 Part B & 12 monthly salary slips against TRACES 26AS Part A & AIS TDS-192.",
+      "simple_explanation": "Gross Salary u/s 17(1) + 17(2) matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "salary.salary_17_1",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 2000000.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Salary u/s 17(1)",
+          "page_number": 1,
+          "bounding_box": [
+            518.0,
+            228.52,
+            554.0,
+            240.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Perquisites u/s 17(2)",
+          "page_number": 1,
+          "bounding_box": [
+            549.5,
+            248.52,
+            554.0,
+            260.53
+          ],
+          "raw_text": "0",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Total gross salary",
+          "page_number": 1,
+          "bounding_box": [
+            518.0,
+            288.52,
+            554.0,
+            300.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "1",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            208.52,
+            135.74,
+            220.53
+          ],
+          "raw_text": "1: Gross salary [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "a_salary_under_section_17_1",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            228.52,
+            554.0,
+            240.53
+          ],
+          "raw_text": "(a) | Salary under section 17(1) | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "b_perquisites_under_section_17_2",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            248.52,
+            554.0,
+            260.53
+          ],
+          "raw_text": "(b) | Perquisites under section 17(2) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "c_profits_in_lieu_of_salary_under_section_17_3",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            268.52,
+            554.0,
+            280.53
+          ],
+          "raw_text": "(c) | Profits in lieu of salary under section 17(3) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "d_total_gross_salary",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            288.52,
+            554.0,
+            300.53
+          ],
+          "raw_text": "(d) | Total gross salary | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "e_reported_salary_from_other_employer_s",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            308.52,
+            554.0,
+            320.53
+          ],
+          "raw_text": "(e) | Reported salary from other employer(s) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "d_leave_salary_encashment_10_10aa",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            408.52,
+            554.0,
+            420.53
+          ],
+          "raw_text": "(d) | Leave salary encashment - 10(10AA) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "3_salary_received_from_current_employer_1_d_2_i",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            528.52,
+            554.0,
+            540.53
+          ],
+          "raw_text": "3 | Salary received from current employer [1(d)-2(i)] | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Salary Deductor TAN",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            189.52,
+            281.0,
+            201.53
+          ],
+          "raw_text": "PNET00000Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            524.75,
+            189.52,
+            554.0,
+            201.53
+          ],
+          "raw_text": "190,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 190,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            360.0,
+            244.52,
+            396.0,
+            256.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "TIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            365.0,
+            192.52,
+            401.0,
+            204.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "salary_2_000_000",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            192.52,
+            554.0,
+            204.53
+          ],
+          "raw_text": "Salary | 2,000,000 | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "salary_state_public_works_department_fictional_2",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            304.52,
+            554.0,
+            316.53
+          ],
+          "raw_text": "Salary | State Public Works Department - Fictional | 2,000,000 | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "Salary Deductor TAN",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            189.52,
+            281.0,
+            201.53
+          ],
+          "raw_text": "PNET00000Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            444.75,
+            189.52,
+            474.0,
+            201.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "form_16_original": 2000000.0,
+        "form_26as_original": 2000000.0,
+        "ais_original": 2000000.0,
+        "salary_slips_12_sum": 2000000.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-tds-192",
+      "category": "Tax Deducted at Source",
+      "field_label": "Salary TDS Credit u/s 192",
+      "source_a_label": "Form 16 Part A",
+      "source_b_label": "TRACES Form 26AS",
+      "source_a_value": 192400.0,
+      "source_b_value": 192400.0,
+      "form_16_value": 192400.0,
+      "form_26as_value": 192400.0,
+      "ais_value": 192400.0,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Rule 37BA & Section 143(1)(a) CPC TDS Credit Match",
+      "explanation": "TDS claimed in Form 16 matches deposited tax on TRACES Form 26AS / AIS.",
+      "simple_explanation": "Salary TDS Credit u/s 192 matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "taxes_paid.tds_salary_192",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 192400.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Quarter Q1 TDS",
+          "page_number": 1,
+          "bounding_box": [
+            418.25,
+            293.52,
+            443.0,
+            305.53
+          ],
+          "raw_text": "48000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "Quarter Q2 TDS",
+          "page_number": 1,
+          "bounding_box": [
+            418.25,
+            293.52,
+            443.0,
+            305.53
+          ],
+          "raw_text": "48000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "Quarter Q3 TDS",
+          "page_number": 1,
+          "bounding_box": [
+            418.25,
+            293.52,
+            443.0,
+            305.53
+          ],
+          "raw_text": "48000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "Quarter Q4 TDS",
+          "page_number": 1,
+          "bounding_box": [
+            418.25,
+            353.52,
+            443.0,
+            365.53
+          ],
+          "raw_text": "48400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "Total TDS Deposited",
+          "page_number": 1,
+          "bounding_box": [
+            413.75,
+            373.52,
+            443.0,
+            385.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "tds_q1",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            293.52,
+            554.0,
+            305.53
+          ],
+          "raw_text": "Q1: Paid=TEST24Q1, TDS=495,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "tds_q2",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            313.52,
+            554.0,
+            325.53
+          ],
+          "raw_text": "Q2: Paid=TEST24Q2, TDS=495,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "tds_q3",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            333.52,
+            554.0,
+            345.53
+          ],
+          "raw_text": "Q3: Paid=TEST24Q3, TDS=504,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "tds_q4",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            353.52,
+            554.0,
+            365.53
+          ],
+          "raw_text": "Q4: Paid=TEST24Q4, TDS=506,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "tds_total",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            373.52,
+            554.0,
+            385.53
+          ],
+          "raw_text": "Total: Paid=2,000,000, TDS=192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "total",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            260.52,
+            122.25,
+            272.53
+          ],
+          "raw_text": "Total: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_Form_16_Part_A.pdf"
+        },
+        {
+          "field_name": "Tax payable (employer)",
+          "page_number": 3,
+          "bounding_box": [
+            524.75,
+            348.52,
+            554.0,
+            360.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Net tax payable (employer)",
+          "page_number": 3,
+          "bounding_box": [
+            524.75,
+            388.52,
+            554.0,
+            400.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "7",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            108.52,
+            289.21,
+            120.53
+          ],
+          "raw_text": "7: Other income reported by employee for employer TDS [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "b_other_sources_offered_to_employer_for_tds",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            148.52,
+            554.0,
+            160.53
+          ],
+          "raw_text": "(b) | Other sources offered to employer for TDS | 0 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "17_tax_payable",
+          "page_number": 3,
+          "bounding_box": [
+            53.0,
+            348.52,
+            554.0,
+            360.53
+          ],
+          "raw_text": "17 | Tax payable | 192,400 [page 3]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "19_net_tax_payable",
+          "page_number": 3,
+          "bounding_box": [
+            53.0,
+            388.52,
+            554.0,
+            400.53
+          ],
+          "raw_text": "19 | Net tax payable | 192,400 [page 3]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Quarter Q4 TDS",
+          "page_number": 1,
+          "bounding_box": [
+            411.75,
+            404.52,
+            432.0,
+            416.53
+          ],
+          "raw_text": "6000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "03_Form_16A_Bank_Interest_Q4.pdf"
+        },
+        {
+          "field_name": "Total TDS Deposited",
+          "page_number": 1,
+          "bounding_box": [
+            411.75,
+            404.52,
+            432.0,
+            416.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "03_Form_16A_Bank_Interest_Q4.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            524.75,
+            189.52,
+            554.0,
+            201.53
+          ],
+          "raw_text": "190,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "total_tds_credit_claimed",
+          "page_number": 2,
+          "bounding_box": [
+            524.75,
+            360.52,
+            554.0,
+            372.53
+          ],
+          "raw_text": "total_tds_credit_claimed: 196,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_1 state public works department -",
+          "page_number": 1,
+          "bounding_box": [
+            76.5,
+            189.52,
+            554.0,
+            201.53
+          ],
+          "raw_text": "1 State Public Works Department -: Paid=PNET00000Z, TDS=2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            250.52,
+            554.0,
+            262.53
+          ],
+          "raw_text": "192: Paid=30/04/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            268.52,
+            554.0,
+            280.53
+          ],
+          "raw_text": "192: Paid=31/05/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            283.9,
+            554.0,
+            461.22
+          ],
+          "raw_text": "192: Paid=30/06/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            304.52,
+            554.0,
+            316.53
+          ],
+          "raw_text": "192: Paid=31/07/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            322.52,
+            554.0,
+            334.53
+          ],
+          "raw_text": "192: Paid=31/08/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "192: Paid=30/09/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            358.52,
+            554.0,
+            370.53
+          ],
+          "raw_text": "192: Paid=31/10/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            376.52,
+            554.0,
+            388.53
+          ],
+          "raw_text": "192: Paid=30/11/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            394.52,
+            554.0,
+            406.53
+          ],
+          "raw_text": "192: Paid=31/12/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            412.52,
+            554.0,
+            424.53
+          ],
+          "raw_text": "192: Paid=31/01/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            430.52,
+            554.0,
+            442.53
+          ],
+          "raw_text": "192: Paid=28/02/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            448.52,
+            554.0,
+            460.53
+          ],
+          "raw_text": "192: Paid=31/03/2026, TDS=P",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_2 example training bank (fictional)",
+          "page_number": 1,
+          "bounding_box": [
+            76.5,
+            509.52,
+            554.0,
+            521.53
+          ],
+          "raw_text": "2 Example Training Bank (fictional): Paid=PNET00001Z, TDS=60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 190,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "bank_interest_tds_deposited",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "Bank interest TDS deposited: 6,000 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            360.0,
+            244.52,
+            396.0,
+            256.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "AIS Interest Income (TDS-194A)",
+          "page_number": 1,
+          "bounding_box": [
+            371.25,
+            288.52,
+            396.0,
+            300.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "TIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            365.0,
+            192.52,
+            401.0,
+            204.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "Total TDS",
+          "page_number": 1,
+          "bounding_box": [
+            458.75,
+            218.52,
+            479.0,
+            230.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_Bank_Interest_Certificate.pdf"
+        },
+        {
+          "field_name": "TDS on annual payout",
+          "page_number": 1,
+          "bounding_box": [
+            533.75,
+            288.52,
+            554.0,
+            300.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_Fixed_Deposit_Advice.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "01_PaySlip_2025-04.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_PaySlip_2025-05.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "03_PaySlip_2025-06.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_PaySlip_2025-07.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_PaySlip_2025-08.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_PaySlip_2025-09.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "07_PaySlip_2025-10.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_PaySlip_2025-11.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_PaySlip_2025-12.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "10_PaySlip_2026-01.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "11_PaySlip_2026-02.pdf"
+        },
+        {
+          "field_name": "Income tax (TDS)",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            227.52,
+            554.0,
+            239.53
+          ],
+          "raw_text": "16,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "12_PaySlip_2026-03.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            444.75,
+            189.52,
+            474.0,
+            201.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "total_tds_credit_claimed",
+          "page_number": 2,
+          "bounding_box": [
+            524.75,
+            360.52,
+            554.0,
+            372.53
+          ],
+          "raw_text": "total_tds_credit_claimed: 198,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_1 state public works department -",
+          "page_number": 1,
+          "bounding_box": [
+            76.5,
+            189.52,
+            554.0,
+            201.53
+          ],
+          "raw_text": "1 State Public Works Department -: Paid=PNET00000Z, TDS=2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            250.52,
+            554.0,
+            262.53
+          ],
+          "raw_text": "192: Paid=30/04/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            268.52,
+            554.0,
+            280.53
+          ],
+          "raw_text": "192: Paid=31/05/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            283.9,
+            554.0,
+            461.22
+          ],
+          "raw_text": "192: Paid=30/06/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            304.52,
+            554.0,
+            316.53
+          ],
+          "raw_text": "192: Paid=31/07/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            322.52,
+            554.0,
+            334.53
+          ],
+          "raw_text": "192: Paid=31/08/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "192: Paid=30/09/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            358.52,
+            554.0,
+            370.53
+          ],
+          "raw_text": "192: Paid=31/10/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            376.52,
+            554.0,
+            388.53
+          ],
+          "raw_text": "192: Paid=30/11/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            394.52,
+            554.0,
+            406.53
+          ],
+          "raw_text": "192: Paid=31/12/2025, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            412.52,
+            554.0,
+            424.53
+          ],
+          "raw_text": "192: Paid=31/01/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            430.52,
+            554.0,
+            442.53
+          ],
+          "raw_text": "192: Paid=28/02/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_192",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            448.52,
+            554.0,
+            460.53
+          ],
+          "raw_text": "192: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_2 example training bank (fictional)",
+          "page_number": 1,
+          "bounding_box": [
+            76.5,
+            509.52,
+            554.0,
+            521.53
+          ],
+          "raw_text": "2 Example Training Bank (fictional): Paid=PNET00001Z, TDS=60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "bank_interest_tds_deposited",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "Bank interest TDS deposited: 6,000 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "form_16_original": 192400.0,
+        "form_26as_original": 190400.0,
+        "ais_original": 192400.0,
+        "corrected_26as_followup": 192400.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": 192400.0,
+      "followup_doc_id": "doc-ZZZPK0000Z-form_26as-1796731254136-0295",
+      "followup_doc_name": "04_Form_26AS_Corrected.pdf",
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-salary-net-bank",
+      "category": "Salary Income",
+      "field_label": "Net Payroll Slips vs Bank Salary Credits",
+      "source_a_label": "12 Monthly Payslips (Net of GPF, PT & TDS)",
+      "source_b_label": "Bank Statement Salary Credits",
+      "source_a_value": 1661100.0,
+      "source_b_value": 1661100.0,
+      "form_16_value": 1661100.0,
+      "form_26as_value": 1661100.0,
+      "ais_value": null,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Section 15 Gross Payroll vs Bank Net Settlement Reconciliation",
+      "explanation": "Bank salary credits (\u20b91,661,100.00) reconcile cleanly with net payroll across 12 payslips (\u20b91,661,100.00, after GPF, PT, and Sec 192 TDS); gross salary is not equated blindly to bank credits.",
+      "simple_explanation": "Net Payroll Slips vs Bank Salary Credits matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "other_sources.savings_interest",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 1661100.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Salary u/s 17(1)",
+          "page_number": 1,
+          "bounding_box": [
+            518.0,
+            228.52,
+            554.0,
+            240.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Total gross salary",
+          "page_number": 1,
+          "bounding_box": [
+            518.0,
+            288.52,
+            554.0,
+            300.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "1",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            208.52,
+            135.74,
+            220.53
+          ],
+          "raw_text": "1: Gross salary [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "a_salary_under_section_17_1",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            228.52,
+            554.0,
+            240.53
+          ],
+          "raw_text": "(a) | Salary under section 17(1) | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "c_profits_in_lieu_of_salary_under_section_17_3",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            268.52,
+            554.0,
+            280.53
+          ],
+          "raw_text": "(c) | Profits in lieu of salary under section 17(3) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "d_total_gross_salary",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            288.52,
+            554.0,
+            300.53
+          ],
+          "raw_text": "(d) | Total gross salary | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "e_reported_salary_from_other_employer_s",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            308.52,
+            554.0,
+            320.53
+          ],
+          "raw_text": "(e) | Reported salary from other employer(s) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "d_leave_salary_encashment_10_10aa",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            408.52,
+            554.0,
+            420.53
+          ],
+          "raw_text": "(d) | Leave salary encashment - 10(10AA) | 0 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "3_salary_received_from_current_employer_1_d_2_i",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            528.52,
+            554.0,
+            540.53
+          ],
+          "raw_text": "3 | Salary received from current employer [1(d)-2(i)] | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "Salary Deductor TAN",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            189.52,
+            281.0,
+            201.53
+          ],
+          "raw_text": "PNET00000Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            524.75,
+            189.52,
+            554.0,
+            201.53
+          ],
+          "raw_text": "190,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 190,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            360.0,
+            244.52,
+            396.0,
+            256.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "TIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            365.0,
+            192.52,
+            401.0,
+            204.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "salary_2_000_000",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            192.52,
+            554.0,
+            204.53
+          ],
+          "raw_text": "Salary | 2,000,000 | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "salary_state_public_works_department_fictional_2",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            304.52,
+            554.0,
+            316.53
+          ],
+          "raw_text": "Salary | State Public Works Department - Fictional | 2,000,000 | 2,000,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "Salary Deductor TAN",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            189.52,
+            281.0,
+            201.53
+          ],
+          "raw_text": "PNET00000Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Salary TDS Deposited (Sec 192)",
+          "page_number": 1,
+          "bounding_box": [
+            444.75,
+            189.52,
+            474.0,
+            201.53
+          ],
+          "raw_text": "192,400",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deducted",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            300.52,
+            554.0,
+            312.53
+          ],
+          "raw_text": "Salary TDS deducted: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "salary_tds_deposited_in_this_statement",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            320.52,
+            554.0,
+            332.53
+          ],
+          "raw_text": "Salary TDS deposited in this statement: 192,400 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "net_payroll_12_slips": 1661100.0,
+        "bank_salary_credits": 1661100.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-tds-194a",
+      "category": "Tax Deducted at Source",
+      "field_label": "Non-Salary TDS u/s 194A (Interest TDS)",
+      "source_a_label": "Form 16A Certificate",
+      "source_b_label": "TRACES Form 26AS Part II & AIS TDS-194A",
+      "source_a_value": 6000.0,
+      "source_b_value": 6000.0,
+      "form_16_value": 6000.0,
+      "form_26as_value": 6000.0,
+      "ais_value": 6000.0,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Rule 37BA Credit for Tax Deducted on Interest Income (Form 16A vs 26AS Part II)",
+      "explanation": "Verified non-salary TDS credit of \u20b96,000.00 across Form 16A, TRACES Form 26AS Part II, and AIS TDS-194A.",
+      "simple_explanation": "Non-Salary TDS u/s 194A (Interest TDS) matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "taxes_paid.tds_non_salary",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 6000.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Form 16A Gross Amount Credited",
+          "page_number": 1,
+          "bounding_box": [
+            166.25,
+            292.52,
+            191.0,
+            304.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "03_Form_16A_Bank_Interest_Q4.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Interest Income (TDS-194A)",
+          "page_number": 1,
+          "bounding_box": [
+            371.25,
+            288.52,
+            396.0,
+            300.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "form_16a_original": 6000.0,
+        "form_26as_original": 6000.0,
+        "ais_original": 6000.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-fd-interest",
+      "category": "Income from Other Sources",
+      "field_label": "Fixed Deposit Gross Interest u/s 56",
+      "source_a_label": "Bank Interest Cert / Form 16A / FD Advice",
+      "source_b_label": "AIS TDS-194A & TIS INT-TD",
+      "source_a_value": 60000.0,
+      "source_b_value": 60000.0,
+      "form_16_value": 60000.0,
+      "form_26as_value": 60000.0,
+      "ais_value": 60000.0,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Section 56(2) Fixed Deposit Interest (SFT-005 Deduplicated against TDS-194A)",
+      "explanation": "Fixed deposit gross interest \u20b960,000.00 corroborated across Bank Interest Certificate, Form 16A (194A), FD Advice, and AIS without SFT double counting.",
+      "simple_explanation": "Fixed Deposit Gross Interest u/s 56 matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "other_sources.savings_interest",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 60000.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Interest Income (TDS-194A)",
+          "page_number": 1,
+          "bounding_box": [
+            371.25,
+            288.52,
+            396.0,
+            300.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "Non-Salary Deductor TAN (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            236.0,
+            509.52,
+            286.5,
+            521.53
+          ],
+          "raw_text": "PNET00001Z",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "Non-Salary TDS (194A)",
+          "page_number": 1,
+          "bounding_box": [
+            455.75,
+            250.52,
+            476.0,
+            262.53
+          ],
+          "raw_text": "6,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        },
+        {
+          "field_name": "tds_194a",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            561.52,
+            554.0,
+            573.53
+          ],
+          "raw_text": "194A: Paid=31/03/2026, TDS=F",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "interest_certificate_fd": 60000.0,
+        "form_16a_paid": 60000.0,
+        "fd_advice_interest": 60000.0,
+        "ais_tds_194a": 60000.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-ais-savings-interest",
+      "category": "Income from Other Sources",
+      "field_label": "Savings Bank Interest (AIS SFT reporting)",
+      "source_a_label": "Bank Interest Cert / Passbook",
+      "source_b_label": "AIS SFT Interest",
+      "source_a_value": 4000.0,
+      "source_b_value": 4000.0,
+      "form_16_value": 4000.0,
+      "form_26as_value": 4000.0,
+      "ais_value": 4000.0,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Section 56(2) & Section 80TTA Deduction Rule",
+      "explanation": "Savings bank interest \u20b94,000.00 verified across Bank Interest Certificate, Bank Statement, and AIS INT-SAV.",
+      "simple_explanation": "Savings Bank Interest (AIS SFT reporting) matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "other_sources.savings_interest",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 4000.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "h_80e_education_loan_interest_0",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            398.52,
+            554.0,
+            410.53
+          ],
+          "raw_text": "(h) | 80E - education loan interest | 0 | 0 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "l_80tta_savings_interest_0_0",
+          "page_number": 3,
+          "bounding_box": [
+            53.0,
+            140.52,
+            554.0,
+            152.53
+          ],
+          "raw_text": "(l) | 80TTA - savings interest | 0 | 0 | 0 [page 3]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "02_Form_16_Part_B.pdf"
+        },
+        {
+          "field_name": "bank_interest_tds_deposited",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "Bank interest TDS deposited: 6,000 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Initial.pdf"
+        },
+        {
+          "field_name": "AIS Interest Income (TDS-194A)",
+          "page_number": 1,
+          "bounding_box": [
+            371.25,
+            288.52,
+            396.0,
+            300.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "AIS Savings Bank Interest (INT-SAV)",
+          "page_number": 1,
+          "bounding_box": [
+            353.75,
+            416.52,
+            374.0,
+            428.53
+          ],
+          "raw_text": "4,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "TIS Term Deposit Interest (INT-TD)",
+          "page_number": 1,
+          "bounding_box": [
+            376.25,
+            212.52,
+            401.0,
+            224.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "TIS Savings Bank Interest (INT-SAV)",
+          "page_number": 1,
+          "bounding_box": [
+            380.75,
+            232.52,
+            401.0,
+            244.53
+          ],
+          "raw_text": "4,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "interest_from_deposit_60_000",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            212.52,
+            554.0,
+            224.53
+          ],
+          "raw_text": "Interest from deposit | 60,000 | 60,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "interest_from_savings_bank_4_000",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            232.52,
+            554.0,
+            244.53
+          ],
+          "raw_text": "Interest from savings bank | 4,000 | 4,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "deposit_interest_example_training_bank_fictional",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            336.52,
+            554.0,
+            348.53
+          ],
+          "raw_text": "Deposit interest | Example Training Bank (fictional) | 60,000 | 60,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "savings_interest_example_training_bank_fictional",
+          "page_number": 1,
+          "bounding_box": [
+            53.0,
+            356.52,
+            554.0,
+            368.53
+          ],
+          "raw_text": "Savings interest | Example Training Bank (fictional) | 4,000 | 4,000 [page 1]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "FD Gross Interest",
+          "page_number": 1,
+          "bounding_box": [
+            379.25,
+            218.52,
+            404.0,
+            230.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_Bank_Interest_Certificate.pdf"
+        },
+        {
+          "field_name": "Savings Interest Total",
+          "page_number": 1,
+          "bounding_box": [
+            533.75,
+            218.52,
+            554.0,
+            230.53
+          ],
+          "raw_text": "4,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_Bank_Interest_Certificate.pdf"
+        },
+        {
+          "field_name": "Total gross interest",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            398.52,
+            554.0,
+            410.53
+          ],
+          "raw_text": "64,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_Bank_Interest_Certificate.pdf"
+        },
+        {
+          "field_name": "Net interest credited",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            438.52,
+            554.0,
+            450.53
+          ],
+          "raw_text": "58,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "08_Bank_Interest_Certificate.pdf"
+        },
+        {
+          "field_name": "FY 2025-26 gross interest",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            268.52,
+            554.0,
+            280.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_Fixed_Deposit_Advice.pdf"
+        },
+        {
+          "field_name": "Net interest credit",
+          "page_number": 1,
+          "bounding_box": [
+            529.25,
+            308.52,
+            554.0,
+            320.53
+          ],
+          "raw_text": "54,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_Fixed_Deposit_Advice.pdf"
+        },
+        {
+          "field_name": "bank_interest_tds_deposited",
+          "page_number": 2,
+          "bounding_box": [
+            53.0,
+            340.52,
+            554.0,
+            352.53
+          ],
+          "raw_text": "Bank interest TDS deposited: 6,000 [page 2]",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "04_Form_26AS_Corrected.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "ais_original": 4000.0,
+        "interest_certificate": 4000.0,
+        "bank_statement_savings": 4000.0,
+        "form_16_original": null
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-ais-vs-tis",
+      "category": "AIS / TIS Cross-Check",
+      "field_label": "AIS Gross vs TIS Processed Income Total",
+      "source_a_label": "AIS Total Reported",
+      "source_b_label": "TIS Processed Total",
+      "source_a_value": 2064000.0,
+      "source_b_value": 2064000.0,
+      "form_16_value": null,
+      "form_26as_value": 2064000.0,
+      "ais_value": 2064000.0,
+      "variance": 0.0,
+      "signed_difference": 0.0,
+      "absolute_difference": 0.0,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "AIS-TIS Derived Processing Parity (Without SFT/TDS Double Counting)",
+      "explanation": "AIS reported income total (\u20b92,064,000.00) matches TIS processed summary (\u20b92,064,000.00).",
+      "simple_explanation": "AIS Gross vs TIS Processed Income Total matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "other_sources.savings_interest",
+      "recommended_action": "NO_ACTION",
+      "is_resolved": true,
+      "resolved_value": 2064000.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "AIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            360.0,
+            244.52,
+            396.0,
+            256.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "AIS Interest Income (TDS-194A)",
+          "page_number": 1,
+          "bounding_box": [
+            371.25,
+            288.52,
+            396.0,
+            300.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "AIS Savings Bank Interest (INT-SAV)",
+          "page_number": 1,
+          "bounding_box": [
+            353.75,
+            416.52,
+            374.0,
+            428.53
+          ],
+          "raw_text": "4,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "document_subtype",
+          "page_number": 1,
+          "bounding_box": [
+            425.76,
+            47.34,
+            450.77,
+            68.11
+          ],
+          "raw_text": "document_subtype: AIS",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "source_type",
+          "page_number": 1,
+          "bounding_box": [
+            425.76,
+            47.34,
+            450.77,
+            68.11
+          ],
+          "raw_text": "source_type: AIS",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "05_AIS.pdf"
+        },
+        {
+          "field_name": "TIS Salary (TDS-192)",
+          "page_number": 1,
+          "bounding_box": [
+            365.0,
+            192.52,
+            401.0,
+            204.53
+          ],
+          "raw_text": "2,000,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "TIS Term Deposit Interest (INT-TD)",
+          "page_number": 1,
+          "bounding_box": [
+            376.25,
+            212.52,
+            401.0,
+            224.53
+          ],
+          "raw_text": "60,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "TIS Savings Bank Interest (INT-SAV)",
+          "page_number": 1,
+          "bounding_box": [
+            380.75,
+            232.52,
+            401.0,
+            244.53
+          ],
+          "raw_text": "4,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "document_subtype",
+          "page_number": 1,
+          "bounding_box": [
+            428.66,
+            47.34,
+            452.84,
+            68.11
+          ],
+          "raw_text": "document_subtype: TIS",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        },
+        {
+          "field_name": "source_type",
+          "page_number": 1,
+          "bounding_box": [
+            428.66,
+            47.34,
+            452.84,
+            68.11
+          ],
+          "raw_text": "source_type: TIS",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "06_TIS.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "ais_total": 2064000.0,
+        "tis_total": 2064000.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": null,
+      "followup_doc_name": null,
+      "classification_label": null,
+      "discrepancy_category": "Matched / Verified",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    },
+    {
+      "id": "row-nonincome-fd-principal",
+      "category": "Non-Income Transactions",
+      "field_label": "Fixed Deposit Principal Transfer (Excluded from Income)",
+      "source_a_label": "Bank Statement Transfer",
+      "source_b_label": "Fixed Deposit Advice",
+      "source_a_value": 800000.0,
+      "source_b_value": 800000.0,
+      "form_16_value": 800000.0,
+      "form_26as_value": 800000.0,
+      "ais_value": null,
+      "variance": 0.0,
+      "signed_difference": null,
+      "absolute_difference": null,
+      "match_status": "MATCHED",
+      "notice_risk": "LOW",
+      "statutory_rule": "Capital / Own-Funds Fixed Deposit Transfer (Not Taxable Income u/s 56)",
+      "explanation": "Own-funds FD principal transfer \u20b9800,000.00 verified by Fixed Deposit Advice and excluded from taxable income (taxable income impact = \u20b90).",
+      "simple_explanation": "Fixed Deposit Principal Transfer (Excluded from Income) matches across available government and client records. No client clarification is needed.",
+      "suggested_clarification_prompt": null,
+      "suggested_field_path": "other_sources.savings_interest",
+      "recommended_action": "EXCLUDE_NON_INCOME",
+      "is_resolved": true,
+      "resolved_value": 0.0,
+      "ca_notes": null,
+      "source_citations": [
+        {
+          "field_name": "Deposit reference",
+          "page_number": 1,
+          "bounding_box": [
+            248.0,
+            128.52,
+            300.5,
+            140.53
+          ],
+          "raw_text": "TEST-FD-001",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_Fixed_Deposit_Advice.pdf"
+        },
+        {
+          "field_name": "Principal amount",
+          "page_number": 1,
+          "bounding_box": [
+            524.75,
+            168.52,
+            554.0,
+            180.53
+          ],
+          "raw_text": "800,000",
+          "evidence_score": 1.0,
+          "evidence_status": "COORDINATE_VERIFIED",
+          "document_name": "09_Fixed_Deposit_Advice.pdf"
+        }
+      ],
+      "original_extracted_values": {
+        "bank_fd_principal": 800000.0,
+        "fd_advice_principal": 800000.0
+      },
+      "ca_corrections_applied": [],
+      "source_doc_ids": [
+        "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+        "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+        "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+        "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+        "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+        "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+        "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+        "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+        "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+        "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+        "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+        "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+        "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+        "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+        "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+        "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+        "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+        "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+        "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+        "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+        "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+        "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+        "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+        "doc-ZZZPK0000Z-form_26as-1796731254136-0295"
+      ],
+      "followup_evidence_value": null,
+      "followup_doc_id": "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+      "followup_doc_name": "09_Fixed_Deposit_Advice.pdf",
+      "classification_label": "NON_INCOME_FD_PRINCIPAL_TRANSFER",
+      "discrepancy_category": "Non-income transaction",
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_action": null
+    }
+  ],
+  "total_items": 8,
+  "total_discrepancies": 0,
+  "high_risk_count": 0,
+  "all_reconciled": true,
+  "reconciled_at": "2026-12-08T12:01:07.315143+00:00",
+  "ca_reviewer_name": "CA Rajesh Sharma (Partner) (CA_PARTNER)",
+  "data_source": "BACKEND_EXTRACTED_DOCS",
+  "source_documents": [
+    {
+      "id": "doc-ZZZPK0000Z-form_16-1796731249455-7a60",
+      "filename": "01_Form_16_Part_A.pdf",
+      "category": "FORM_16",
+      "raw_category": "FORM_16",
+      "document_subtype": "FORM_16_PART_A",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 0.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-form_16-1796731249853-3105",
+      "filename": "02_Form_16_Part_B.pdf",
+      "category": "FORM_16",
+      "raw_category": "FORM_16",
+      "document_subtype": "FORM_16_PART_B",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {
+        "financial_year": "2025-26",
+        "assessment_year": "2026-27"
+      },
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731250268-3492",
+      "filename": "03_Form_16A_Bank_Interest_Q4.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "FORM_16A",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-form_26as-1796731250505-b0d5",
+      "filename": "04_Form_26AS_Initial.pdf",
+      "category": "FORM_26AS",
+      "raw_category": "FORM_26AS",
+      "document_subtype": "FORM_26AS",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-ais-1796731250682-6fbf",
+      "filename": "05_AIS.pdf",
+      "category": "AIS_TIS",
+      "raw_category": "AIS",
+      "document_subtype": "AIS",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {
+        "financial_year": "2025-26",
+        "assessment_year": "2026-27"
+      },
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-tis-1796731250819-4e8f",
+      "filename": "06_TIS.pdf",
+      "category": "AIS_TIS",
+      "raw_category": "TIS",
+      "document_subtype": "TIS",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {
+        "financial_year": "2025-26",
+        "assessment_year": "2026-27"
+      },
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-bank_statement-1796731251093-9eaa",
+      "filename": "07_Bank_Statement_Full_Year.pdf",
+      "category": "BANK_STATEMENT",
+      "raw_category": "BANK_STATEMENT",
+      "document_subtype": "BANK_STATEMENT",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-investment_proof-1796731251271-149d",
+      "filename": "08_Bank_Interest_Certificate.pdf",
+      "category": "INVESTMENT_PROOF",
+      "raw_category": "INVESTMENT_PROOF",
+      "document_subtype": "BANK_INTEREST_CERTIFICATE",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-investment_proof-1796731251427-1735",
+      "filename": "09_Fixed_Deposit_Advice.pdf",
+      "category": "INVESTMENT_PROOF",
+      "raw_category": "INVESTMENT_PROOF",
+      "document_subtype": "FIXED_DEPOSIT_ADVICE",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731251571-df3d",
+      "filename": "10_GPF_Contribution_Statement.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "GPF_STATEMENT",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731251763-4a66",
+      "filename": "01_PaySlip_2025-04.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731251912-a704",
+      "filename": "02_PaySlip_2025-05.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252076-5196",
+      "filename": "03_PaySlip_2025-06.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252229-62ef",
+      "filename": "04_PaySlip_2025-07.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252381-a25c",
+      "filename": "05_PaySlip_2025-08.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252534-0744",
+      "filename": "06_PaySlip_2025-09.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252705-5dc4",
+      "filename": "07_PaySlip_2025-10.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731252861-eba8",
+      "filename": "08_PaySlip_2025-11.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731253032-c691",
+      "filename": "09_PaySlip_2025-12.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731253187-63a7",
+      "filename": "10_PaySlip_2026-01.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731253338-6e1f",
+      "filename": "11_PaySlip_2026-02.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-other_proof-1796731253494-d0ba",
+      "filename": "12_PaySlip_2026-03.pdf",
+      "category": "OTHER_PROOF",
+      "raw_category": "OTHER_PROOF",
+      "document_subtype": "SALARY_SLIP",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-form_16-1796731253771-4833",
+      "filename": "01_Form_16_Part_A.pdf",
+      "category": "FORM_16",
+      "raw_category": "FORM_16",
+      "document_subtype": "FORM_16_PART_A",
+      "processing_status": "PARSED",
+      "ca_review_status": "PENDING_REVIEW",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 0.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": true,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    },
+    {
+      "id": "doc-ZZZPK0000Z-form_26as-1796731254136-0295",
+      "filename": "04_Form_26AS_Corrected.pdf",
+      "category": "FORM_26AS",
+      "raw_category": "FORM_26AS",
+      "document_subtype": "CORRECTED_FORM_26AS",
+      "processing_status": "PARSED",
+      "ca_review_status": "VERIFIED",
+      "extraction_engine": "DETERMINISTIC_PDF",
+      "evidence_score": 1.0,
+      "corrections_count": 0,
+      "has_extracted_data": true,
+      "is_duplicate_ledger": false,
+      "warnings": [],
+      "identity_metadata": {},
+      "has_negative_disallowed": false
+    }
+  ],
+  "validation_summary": {
+    "total_docs": 24,
+    "parsed_docs": 24,
+    "core_parsed_docs": 24,
+    "verified_docs": 23,
+    "pending_review_docs": 1,
+    "applied_corrections_count": 0,
+    "unverified_correction_fields": 0,
+    "has_validated_data": true,
+    "duplicate_count": 1
+  }
+}

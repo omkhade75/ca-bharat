@@ -113,6 +113,7 @@ export function AppProvider({ children }) {
   const [firmCases, setFirmCases] = useState([])
   const [operationsQueue, setOperationsQueue] = useState(null)
   const [isGuidedDemoOpen, setIsGuidedDemoOpen] = useState(false)
+  const [showArchivedClients, setShowArchivedClients] = useState(false)
   const [investorDemoMode, setInvestorDemoMode] = useState(() => {
     try {
       return sessionStorage.getItem('ca_bharat_investor_demo_v1') === '1'
@@ -670,8 +671,12 @@ export function AppProvider({ children }) {
     )
   }
 
-  const deleteClient = async (id) => {
+  const deleteClient = async (id, { confirmPermanentDelete = true, forcePurgeFiled = false } = {}) => {
     const target = clients.find((c) => c.id === id)
+    if (apiClient.getAccessToken()) {
+      await apiClient.deleteClient(id, { confirmPermanentDelete, forcePurgeFiled })
+      refreshOperationsQueue()
+    }
     setClients((prev) => prev.filter((c) => c.id !== id))
     setDocuments((prev) => prev.filter((d) => d.clientId !== id))
     setTaxCases((prev) => prev.filter((tc) => tc.clientId !== id))
@@ -680,11 +685,31 @@ export function AppProvider({ children }) {
       const remaining = clients.filter((c) => c.id !== id)
       setActiveClientId(remaining.length > 0 ? remaining[0].id : '')
     }
+    addAuditLog('CLIENT_PERMANENTLY_DELETED', `Permanently purged taxpayer profile ${target?.name || id} (${target?.pan || '—'}) and local vault data.`)
+  }
+
+  const archiveClient = async (id, reason = '') => {
+    const target = clients.find((c) => c.id === id)
     if (apiClient.getAccessToken()) {
-      await apiClient.deleteClient(id).catch(() => null)
+      await apiClient.archiveClient(id, reason)
+      await syncBackendWorkspace(authSession, { force: true, includeArchived: showArchivedClients })
       refreshOperationsQueue()
+    } else {
+      setClients((prev) => prev.map((c) => (c.id === id ? { ...c, isArchived: true, archiveReason: reason } : c)))
     }
-    addAuditLog('CLIENT_DELETED', `Deleted taxpayer profile ${target?.name || id} (${target?.pan || '—'}) from firm records.`)
+    addAuditLog('CLIENT_ARCHIVED', `Archived taxpayer ${target?.name || id} (${target?.pan || '—'}) cleanly while keeping all local files intact.`)
+  }
+
+  const restoreClient = async (id) => {
+    const target = clients.find((c) => c.id === id)
+    if (apiClient.getAccessToken()) {
+      await apiClient.restoreClient(id)
+      await syncBackendWorkspace(authSession, { force: true, includeArchived: showArchivedClients })
+      refreshOperationsQueue()
+    } else {
+      setClients((prev) => prev.map((c) => (c.id === id ? { ...c, isArchived: false, archiveReason: null } : c)))
+    }
+    addAuditLog('CLIENT_RESTORED', `Restored archived taxpayer ${target?.name || id} (${target?.pan || '—'}) to active firm directory.`)
   }
 
   const clearAllClients = async () => {
@@ -1481,9 +1506,10 @@ export function AppProvider({ children }) {
       setIsSyncingBackend(true)
       setAuthError(null)
       try {
+        const inclArch = options?.includeArchived ?? showArchivedClients
         const backendClients = useDemoMode
           ? await apiClient.getDemoClients()
-          : await apiClient.getClients()
+          : await apiClient.getClients(inclArch)
         if (!Array.isArray(backendClients)) return null
 
         // [P1] CAN-01 fix: never blend mock INITIAL_CLIENTS into authenticated backend directories
@@ -2502,6 +2528,10 @@ export function AppProvider({ children }) {
         addClient,
         updateClientIntake,
         deleteClient,
+        archiveClient,
+        restoreClient,
+        showArchivedClients,
+        setShowArchivedClients,
         clearAllClients,
         seedStatutoryTaxpayers,
         updateClient,

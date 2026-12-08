@@ -1,0 +1,257 @@
+{
+  "assessment_year": "2026-27",
+  "official_utility_binary_installed": false,
+  "comparison_basis": "CBDT AY 2026-27 ITR-1 Validation Rules V1.0 & Finance Act 2025 mathematical specification",
+  "scenarios": [
+    {
+      "scenario": "1_Govt_Emp_20L",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 2000000.0,
+        "deductions": 243000.0,
+        "taxable_income": 1757000.0,
+        "basic_tax": 151400.0,
+        "rebate_87a": 0.0,
+        "cess": 6056.0,
+        "total_liability": 157456.0,
+        "prepaid": 150000.0,
+        "interest_fee": 0.0,
+        "net_payable": 7460.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 2000000.0,
+        "deductions": 368000.0,
+        "taxable_income": 1632000.0,
+        "total_liability": 314184.0,
+        "net_payable": 164180.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "2_Private_Emp_18L",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1800000.0,
+        "deductions": 201000.0,
+        "taxable_income": 1599000.0,
+        "basic_tax": 119850.0,
+        "rebate_87a": 0.0,
+        "cess": 4794.0,
+        "total_liability": 124644.0,
+        "prepaid": 140000.0,
+        "interest_fee": 0.0,
+        "net_payable": 0.0,
+        "refund": 15360.0
+      },
+      "old_regime": {
+        "gti": 1800000.0,
+        "deductions": 315000.0,
+        "taxable_income": 1485000.0,
+        "total_liability": 268320.0,
+        "net_payable": 128320.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "3_Pensioner_9L",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 900000.0,
+        "deductions": 75000.0,
+        "taxable_income": 825000.0,
+        "basic_tax": 22500.0,
+        "rebate_87a": 22500.0,
+        "cess": 0.0,
+        "total_liability": 0.0,
+        "prepaid": 0.0,
+        "interest_fee": 0.0,
+        "net_payable": 0.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 900000.0,
+        "deductions": 50000.0,
+        "taxable_income": 850000.0,
+        "total_liability": 85800.0,
+        "net_payable": 85800.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "4_Senior_Citizen_10L",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1000000.0,
+        "deductions": 75000.0,
+        "taxable_income": 925000.0,
+        "basic_tax": 32500.0,
+        "rebate_87a": 32500.0,
+        "cess": 0.0,
+        "total_liability": 0.0,
+        "prepaid": 40000.0,
+        "interest_fee": 0.0,
+        "net_payable": 0.0,
+        "refund": 40000.0
+      },
+      "old_regime": {
+        "gti": 1000000.0,
+        "deductions": 300000.0,
+        "taxable_income": 700000.0,
+        "total_liability": 52000.0,
+        "net_payable": 12000.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "5_Salary_Plus_BankInt",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1584000.0,
+        "deductions": 75000.0,
+        "taxable_income": 1509000.0,
+        "basic_tax": 106350.0,
+        "rebate_87a": 0.0,
+        "cess": 4254.0,
+        "total_liability": 110604.0,
+        "prepaid": 110000.0,
+        "interest_fee": 0.0,
+        "net_payable": 600.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 1584000.0,
+        "deductions": 210000.0,
+        "taxable_income": 1374000.0,
+        "total_liability": 233688.0,
+        "net_payable": 123690.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "6_Eligible_HP_Loss_And_Rent",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1600000.0,
+        "deductions": 75000.0,
+        "taxable_income": 1525000.0,
+        "basic_tax": 108750.0,
+        "rebate_87a": 0.0,
+        "cess": 4350.0,
+        "total_liability": 113100.0,
+        "prepaid": 100000.0,
+        "interest_fee": 0.0,
+        "net_payable": 13100.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 1400000.0,
+        "deductions": 225000.0,
+        "taxable_income": 1175000.0,
+        "total_liability": 171600.0,
+        "net_payable": 71600.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "7_Employer_NPS_Split",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1900000.0,
+        "deductions": 215000.0,
+        "taxable_income": 1685000.0,
+        "basic_tax": 137000.0,
+        "rebate_87a": 0.0,
+        "cess": 5480.0,
+        "total_liability": 142480.0,
+        "prepaid": 130000.0,
+        "interest_fee": 0.0,
+        "net_payable": 12480.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 1900000.0,
+        "deductions": 300000.0,
+        "taxable_income": 1600000.0,
+        "total_liability": 304200.0,
+        "net_payable": 174200.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "8_Medical_80D_Combined",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1450000.0,
+        "deductions": 75000.0,
+        "taxable_income": 1375000.0,
+        "basic_tax": 86250.0,
+        "rebate_87a": 0.0,
+        "cess": 3450.0,
+        "total_liability": 89700.0,
+        "prepaid": 90000.0,
+        "interest_fee": 0.0,
+        "net_payable": 0.0,
+        "refund": 300.0
+      },
+      "old_regime": {
+        "gti": 1450000.0,
+        "deductions": 275000.0,
+        "taxable_income": 1175000.0,
+        "total_liability": 171600.0,
+        "net_payable": 81600.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "9_Rebate_87A_Boundary_12_10L",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1285000.0,
+        "deductions": 75000.0,
+        "taxable_income": 1210000.0,
+        "basic_tax": 61500.0,
+        "rebate_87a": 51500.0,
+        "cess": 400.0,
+        "total_liability": 10400.0,
+        "prepaid": 15000.0,
+        "interest_fee": 0.0,
+        "net_payable": 0.0,
+        "refund": 4600.0
+      },
+      "old_regime": {
+        "gti": 1285000.0,
+        "deductions": 50000.0,
+        "taxable_income": 1235000.0,
+        "total_liability": 190320.0,
+        "net_payable": 175320.0,
+        "refund": 0.0
+      }
+    },
+    {
+      "scenario": "10_Late_Filing_Payable_And_Refund",
+      "recommended_regime": "NEW_REGIME_115BAC",
+      "new_regime": {
+        "gti": 1775000.0,
+        "deductions": 75000.0,
+        "taxable_income": 1700000.0,
+        "basic_tax": 140000.0,
+        "rebate_87a": 0.0,
+        "cess": 5600.0,
+        "total_liability": 145600.0,
+        "prepaid": 100000.0,
+        "interest_fee": 12671.0,
+        "net_payable": 58270.0,
+        "refund": 0.0
+      },
+      "old_regime": {
+        "gti": 1775000.0,
+        "deductions": 50000.0,
+        "taxable_income": 1725000.0,
+        "total_liability": 343200.0,
+        "net_payable": 285610.0,
+        "refund": 0.0
+      }
+    }
+  ]
+}

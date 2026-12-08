@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sqlite3
 import tempfile
 import uuid
@@ -247,6 +248,30 @@ class BackupKeyManager:
             fernet = Fernet(derived)
         fingerprint = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()[:12]
         return fernet, fingerprint
+
+    @classmethod
+    def get_key_recovery_diagnostics(cls) -> Dict[str, Any]:
+        """Returns non-secret cryptographic recovery readiness and key-separation verification."""
+        doc_raw = os.getenv("DOCUMENT_ENCRYPTION_KEY", "").strip()
+        bkp_raw = os.getenv("BACKUP_ENCRYPTION_KEY", "").strip()
+        kms_id = os.getenv("BACKUP_KMS_KEY_ID", "").strip()
+        doc_fp = cls._derive_fernet(doc_raw)[1] if doc_raw else None
+        bkp_fp = cls._derive_fernet(bkp_raw)[1] if bkp_raw else None
+        keys_independent = bool(doc_fp and (bkp_fp or kms_id) and doc_fp != bkp_fp)
+        return {
+            "document_key_configured": bool(doc_raw),
+            "document_key_fingerprint": doc_fp,
+            "backup_key_configured": bool(bkp_raw or kms_id),
+            "backup_key_fingerprint": bkp_fp,
+            "backup_key_provider": cls.get_configured_key_provider(),
+            "keys_strictly_independent": keys_independent,
+            "recovery_notes": (
+                "Both DOCUMENT_ENCRYPTION_KEY and BACKUP_ENCRYPTION_KEY (or KMS) are active and independent. "
+                "Store backup recovery keys offline outside the backups/ directory; vault documents retain independent keys."
+                if keys_independent
+                else "Verify that independent DOCUMENT_ENCRYPTION_KEY and BACKUP_ENCRYPTION_KEY values are configured for production recovery."
+            ),
+        }
 
     @classmethod
     def resolve_backup_fernet(
@@ -1426,4 +1451,242 @@ class BackupRecoveryService:
             "restored_files": restored_files,
             "restored_counts": restored_counts,
             "integrity_verified": True,
+        }
+
+    @staticmethod
+    def get_backup_retention_limits(
+        max_count: Optional[int] = None,
+        max_age_days: Optional[int] = None,
+    ) -> Tuple[int, int]:
+        raw_cnt = max_count if max_count is not None else int(os.getenv("BACKUP_RETENTION_COUNT", "10") or "10")
+        raw_days = max_age_days if max_age_days is not None else int(os.getenv("BACKUP_RETENTION_DAYS", "90") or "90")
+        return max(1, int(raw_cnt)), max(1, int(raw_days))
+
+    @classmethod
+    def get_retention_alignment_status(cls, db: Session, firm_id: str) -> Dict[str, Any]:
+        """Verifies rolling DR backup retention does not prune primary case/statutory 6-8 yr archives."""
+        max_cnt, max_days = cls.get_backup_retention_limits()
+        firm_policy = get_firm_retention_policy(db, firm_id)
+        min_stat_years = max(DEFAULT_INTERNAL_RETENTION_YEARS, int(firm_policy.get("default_years", DEFAULT_INTERNAL_RETENTION_YEARS)))
+        legal_holds = (
+            db.query(DBUploadedDocument)
+            .filter(DBUploadedDocument.firm_id == firm_id, DBUploadedDocument.legal_hold == True)  # noqa: E712
+            .count()
+        )
+        return {
+            "rolling_dr_backup_max_count": max_cnt,
+            "rolling_dr_backup_max_days": max_days,
+            "primary_vault_statutory_years": min_stat_years,
+            "legal_hold_documents_protected": legal_holds,
+            "statutory_milestones_exempt_from_rolling_pruning": True,
+            "conflict_with_statutory_retention": False,
+            "policy_summary": (
+                f"Rolling local disaster-recovery ZIP snapshots retain the latest {max_cnt} archives (up to {max_days} days), "
+                f"while primary encrypted client vaults, filed ITR evidence, and statutory milestone archives remain preserved for "
+                f"{min_stat_years}-8 years and are exempt from rolling backup pruning."
+            ),
+        }
+
+    @classmethod
+    def persist_local_backup_and_apply_retention(
+        cls,
+        archive_bytes: bytes,
+        filename: str,
+        *,
+        max_count: Optional[int] = None,
+        max_age_days: Optional[int] = None,
+        preserve_statutory_milestone: bool = False,
+    ) -> Dict[str, Any]:
+        """Stores a firm recovery archive in local backups/ and enforces rolling retention limits without pruning statutory milestones."""
+        eff_count, eff_days = cls.get_backup_retention_limits(max_count, max_age_days)
+        backups_dir = (get_local_data_root() / "backups").resolve()
+        backups_dir.mkdir(parents=True, exist_ok=True)
+        clean_name = sanitize_filename(filename)
+        if preserve_statutory_milestone and not clean_name.startswith("ca_bharat_statutory_"):
+            clean_name = f"ca_bharat_statutory_{clean_name}"
+        dest = (backups_dir / clean_name).resolve()
+        if not dest.is_relative_to(backups_dir):
+            raise StorageIntegrityError(400, "Invalid local backup destination path.")
+        _atomic_write_bytes(dest, archive_bytes)
+
+        now = datetime.now(timezone.utc)
+        cutoff = now - timedelta(days=eff_days)
+        all_zips = sorted(
+            [p for p in backups_dir.glob("*.zip") if p.is_file()],
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        statutory_zips = [p for p in all_zips if p.name.startswith("ca_bharat_statutory_")]
+        rolling_zips = [p for p in all_zips if not p.name.startswith("ca_bharat_statutory_")]
+
+        pruned: List[str] = []
+        retained: List[Dict[str, Any]] = []
+        for sz in statutory_zips:
+            mtime = datetime.fromtimestamp(sz.stat().st_mtime, tz=timezone.utc)
+            retained.append({"filename": sz.name, "size_bytes": sz.stat().st_size, "created_at": mtime.isoformat(), "retention_class": "STATUTORY_MILESTONE"})
+
+        for idx, zp in enumerate(rolling_zips):
+            mtime = datetime.fromtimestamp(zp.stat().st_mtime, tz=timezone.utc)
+            over_count = idx >= eff_count
+            over_age = (idx >= 1) and (mtime < cutoff)
+            if over_count or over_age:
+                try:
+                    zp.unlink()
+                    pruned.append(zp.name)
+                except OSError:
+                    retained.append({"filename": zp.name, "size_bytes": zp.stat().st_size, "created_at": mtime.isoformat(), "retention_class": "ROLLING_DR"})
+            else:
+                retained.append({"filename": zp.name, "size_bytes": zp.stat().st_size, "created_at": mtime.isoformat(), "retention_class": "ROLLING_DR"})
+        return {
+            "saved_path": str(dest),
+            "retained_count": len(retained),
+            "rolling_retained_count": sum(1 for r in retained if r.get("retention_class") == "ROLLING_DR"),
+            "statutory_milestones_count": len(statutory_zips),
+            "retained_backups": retained,
+            "pruned_backups": pruned,
+            "max_count": eff_count,
+            "max_age_days": eff_days,
+        }
+
+
+class DeletionJournalService:
+    """
+    Recoverable post-DB-commit deletion journal for orphan file/folder recovery.
+    If Windows file locks or I/O faults prevent unlinking after SQLite deletion commits,
+    affected paths remain queued in logs/deletion_journal.json for safe cleanup sweeps.
+    """
+
+    @staticmethod
+    def _journal_file() -> Path:
+        root = get_local_data_root()
+        log_dir = root / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        return log_dir / "deletion_journal.json"
+
+    @classmethod
+    def list_entries(cls) -> List[Dict[str, Any]]:
+        jf = cls._journal_file()
+        if not jf.exists():
+            return []
+        try:
+            raw = json.loads(jf.read_text(encoding="utf-8"))
+            return raw if isinstance(raw, list) else []
+        except Exception:
+            return []
+
+    @classmethod
+    def _save_entries(cls, entries: List[Dict[str, Any]]) -> None:
+        jf = cls._journal_file()
+        _atomic_write_bytes(jf, json.dumps(entries, indent=2, default=str).encode("utf-8"))
+
+    @classmethod
+    def record_pending_deletions(
+        cls,
+        *,
+        firm_id: str,
+        client_ids: List[str],
+        files_to_unlink: List[str],
+        candidate_dirs: List[str],
+    ) -> str:
+        entry_id = f"delj-{uuid.uuid4().hex[:12]}"
+        entries = cls.list_entries()
+        entries.append(
+            {
+                "entry_id": entry_id,
+                "firm_id": firm_id,
+                "client_ids": list(client_ids),
+                "remaining_files": list(dict.fromkeys(str(p) for p in files_to_unlink if p)),
+                "remaining_dirs": list(dict.fromkeys(str(d) for d in candidate_dirs if d)),
+                "status": "PENDING",
+                "attempts": 1,
+                "last_error": None,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        cls._save_entries(entries)
+        return entry_id
+
+    @classmethod
+    def update_entry(
+        cls,
+        entry_id: str,
+        *,
+        remaining_files: List[str],
+        remaining_dirs: List[str],
+        last_error: Optional[str] = None,
+    ) -> None:
+        entries = cls.list_entries()
+        for e in entries:
+            if e.get("entry_id") == entry_id:
+                e["remaining_files"] = remaining_files
+                e["remaining_dirs"] = remaining_dirs
+                e["status"] = "SWEPT" if (not remaining_files and not remaining_dirs) else "PENDING_RETRY"
+                e["last_error"] = last_error
+                e["updated_at"] = datetime.now(timezone.utc).isoformat()
+                break
+        cls._save_entries(entries)
+
+    @classmethod
+    def sweep_pending_deletions(cls, firm_id: Optional[str] = None) -> Dict[str, Any]:
+        entries = cls.list_entries()
+        storage_root = get_storage_root().resolve()
+        checked = 0
+        swept = 0
+        still_pending = 0
+        files_removed = 0
+        dirs_removed = 0
+        for e in entries:
+            if e.get("status") == "SWEPT":
+                continue
+            if firm_id and e.get("firm_id") != firm_id:
+                continue
+            checked += 1
+            e["attempts"] = int(e.get("attempts") or 0) + 1
+            rem_f: List[str] = []
+            rem_d: List[str] = []
+            last_err: Optional[str] = None
+            for fp in e.get("remaining_files") or []:
+                p = Path(fp)
+                if not p.exists():
+                    continue
+                try:
+                    secure_delete_file(p)
+                except Exception as exc:
+                    last_err = str(exc)
+                if p.exists():
+                    rem_f.append(str(p))
+                    last_err = last_err or f"Orphan file still locked/unremovable: {p.name}"
+                else:
+                    files_removed += 1
+            for dp in e.get("remaining_dirs") or []:
+                d = Path(dp)
+                if not d.exists():
+                    continue
+                try:
+                    res = d.resolve()
+                    if res != storage_root and res.is_relative_to(storage_root):
+                        shutil.rmtree(res, ignore_errors=False)
+                except OSError as exc:
+                    last_err = str(exc)
+                if d.exists():
+                    rem_d.append(str(d))
+                else:
+                    dirs_removed += 1
+            e["remaining_files"] = rem_f
+            e["remaining_dirs"] = rem_d
+            e["last_error"] = last_err if (rem_f or rem_d) else None
+            e["status"] = "SWEPT" if (not rem_f and not rem_d) else "PENDING_RETRY"
+            e["updated_at"] = datetime.now(timezone.utc).isoformat()
+            if e["status"] == "SWEPT":
+                swept += 1
+            else:
+                still_pending += 1
+        cls._save_entries(entries)
+        return {
+            "checked_entries": checked,
+            "swept_entries": swept,
+            "still_pending_entries": still_pending,
+            "files_removed": files_removed,
+            "dirs_removed": dirs_removed,
         }

@@ -736,6 +736,19 @@ def _run_two_layer_extraction(
                         if sc.get("raw_text") not in existing_raws:
                             citations_dicts.append(sc)
 
+            if full_text and (
+                effective_cat in ("GST_RETURN", "BUSINESS_RECORD")
+                or (cls_info and cls_info.get("document_type") in ("GST_INVOICE", "BUSINESS_PROFESSIONAL_INVOICE"))
+            ):
+                gst_meta = GstBillClassifierExtractor.extract(full_text, filename=filename)
+                for gk, gv in gst_meta.items():
+                    if gv not in (None, "", [], 0.0) and gk not in merged_data:
+                        merged_data[gk] = gv
+                if gst_meta.get("bill_classification") in ("GST_CREDIT_NOTE", "GST_DEBIT_NOTE"):
+                    merged_data["bill_classification"] = gst_meta["bill_classification"]
+                    merged_data["document_subtype"] = gst_meta["bill_classification"]
+                    merged_data["transaction_type"] = gst_meta["bill_classification"]
+
             if cls_info:
                 merged_data.setdefault("classification", cls_info)
                 merged_data.setdefault("detected_classification", cls_info["document_type"])
@@ -997,6 +1010,11 @@ def get_classified_gst_bills_for_client(
         "GST_SALES_INVOICE",
         "GST_PURCHASE_BILL",
         "GST_EXPENSE_BILL",
+        "GST_INVOICE",
+        "GST_CREDIT_NOTE",
+        "GST_DEBIT_NOTE",
+        "SALES_INVOICE",
+        "PROFESSIONAL_FEE_INVOICE",
         "GSTR_1_OUTWARD",
         "GSTR_3B_SUMMARY",
         "GSTR_2B_ITC",
@@ -1018,6 +1036,17 @@ def get_classified_gst_bills_for_client(
         if not is_gst_cat:
             continue
 
+        dup_meta = ed.get("_phase8_duplicate_analysis") or {}
+        inv_dedup = dup_meta.get("invoice_deduplication") or {}
+        is_sup = str(d.processing_status or "").upper() == "SUPERSEDED" or not bool(getattr(d, "is_latest_version", True))
+        is_dup_row = bool(getattr(d, "is_duplicate", False)) or bool(dup_meta.get("is_duplicate_or_possible", False))
+        raw_taxable = float(ed.get("taxable_value") or ed.get("taxable_turnover") or ed.get("gross_turnover") or 0.0)
+        eff_taxable = raw_taxable
+        if is_dup_row or is_sup:
+            eff_taxable = 0.0
+        elif inv_dedup.get("duplicate_invoice_count", 0) > 0 and inv_dedup.get("unique_invoice_count", 0) >= 0:
+            eff_taxable = float(inv_dedup.get("deduplicated_taxable_amount") or 0.0)
+
         bill_row = {
             "doc_id": d.id,
             "filename": d.filename,
@@ -1030,19 +1059,28 @@ def get_classified_gst_bills_for_client(
             "supplier_gstin": ed.get("supplier_gstin") or ed.get("gstin") or "—",
             "buyer_gstin": ed.get("buyer_gstin") or "—",
             "hsn_sac_codes": ed.get("hsn_sac_codes") or [],
-            "taxable_value": float(ed.get("taxable_value") or ed.get("taxable_turnover") or ed.get("gross_turnover") or 0.0),
+            "taxable_value": raw_taxable,
+            "effective_taxable_value": round(eff_taxable, 2),
             "cgst_amount": float(ed.get("cgst_amount") or ed.get("cgst_paid") or 0.0),
             "sgst_amount": float(ed.get("sgst_amount") or ed.get("sgst_paid") or 0.0),
             "igst_amount": float(ed.get("igst_amount") or ed.get("igst_paid") or 0.0),
             "total_gst": float(ed.get("total_gst") or (float(ed.get("cgst_amount") or ed.get("cgst_paid") or 0.0) + float(ed.get("sgst_amount") or ed.get("sgst_paid") or 0.0) + float(ed.get("igst_amount") or ed.get("igst_paid") or 0.0))),
             "grand_total": float(ed.get("grand_total") or ed.get("taxable_value") or ed.get("taxable_turnover") or ed.get("gross_turnover") or 0.0),
             "itc_eligibility": ed.get("itc_eligibility") or "REVIEW_REQUIRED",
-            "itc_eligible_amount": float(ed.get("itc_eligible_amount") or ed.get("itc_claimed") or 0.0),
+            "itc_eligible_amount": 0.0 if (is_dup_row or is_sup) else float(ed.get("itc_eligible_amount") or ed.get("itc_claimed") or 0.0),
             "payment_mode": ed.get("payment_mode") or "UNSPECIFIED",
             "sec_44ad_rate_pct": ed.get("sec_44ad_rate_pct"),
             "sec_40a3_cash_violation": bool(ed.get("sec_40a3_cash_violation")),
             "digital_upi_receipts": float(ed.get("digital_upi_receipts") or 0.0),
             "cash_receipts": float(ed.get("cash_receipts") or 0.0),
+            "transaction_type": str(ed.get("transaction_type") or "").upper(),
+            "is_duplicate": is_dup_row,
+            "is_superseded": is_sup,
+            "duplicate_of_doc_id": getattr(d, "duplicate_of_doc_id", None) or dup_meta.get("primary_match_doc_id"),
+            "duplicate_level": dup_meta.get("duplicate_level"),
+            "duplicate_label": dup_meta.get("duplicate_label"),
+            "requires_ca_review": bool(dup_meta.get("requires_ca_review", False)),
+            "duplicate_matches": dup_meta.get("matches") or [],
             "evidence_score": d.evidence_score,
         }
         bills.append(bill_row)
@@ -1064,13 +1102,22 @@ def get_classified_gst_bills_for_client(
             ]).lower()
         ]
 
-    total_outward = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] in ("GST_SALES_INVOICE", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GST_SUMMARY")), 2)
-    total_purchases = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] == "GST_PURCHASE_BILL"), 2)
-    total_expenses = round(sum(b["taxable_value"] for b in bills if b["bill_classification"] == "GST_EXPENSE_BILL"), 2)
-    total_itc = round(sum(b["itc_eligible_amount"] for b in bills if b["itc_eligibility"] in ("ELIGIBLE_ITC", "RCM_APPLICABLE", "RETURN_SUMMARY")), 2)
-    cash_alerts = sum(1 for b in bills if b["sec_40a3_cash_violation"])
-    digital_sum = sum(b["digital_upi_receipts"] for b in bills) + sum(b["grand_total"] for b in bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "DIGITAL")
-    cash_sum = sum(b["cash_receipts"] for b in bills) + sum(b["grand_total"] for b in bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "CASH")
+    active_bills = [b for b in bills if not b["is_duplicate"] and not b["is_superseded"]]
+    total_outward = round(
+        sum(
+            b["effective_taxable_value"]
+            for b in active_bills
+            if b["bill_classification"] in ("GST_SALES_INVOICE", "SALES_INVOICE", "PROFESSIONAL_FEE_INVOICE", "GSTR_1_OUTWARD", "GSTR_3B_SUMMARY", "GST_SUMMARY", "SALES_REGISTER", "INVOICE_REGISTER")
+            or (b["bill_classification"] == "GST_INVOICE" and (b["itc_eligibility"] == "OUTWARD_SUPPLY" or b["transaction_type"] == "SALES"))
+        ),
+        2,
+    )
+    total_purchases = round(sum(b["effective_taxable_value"] for b in active_bills if b["bill_classification"] == "GST_PURCHASE_BILL"), 2)
+    total_expenses = round(sum(b["effective_taxable_value"] for b in active_bills if b["bill_classification"] == "GST_EXPENSE_BILL"), 2)
+    total_itc = round(sum(b["itc_eligible_amount"] for b in active_bills if b["itc_eligibility"] in ("ELIGIBLE_ITC", "RCM_APPLICABLE", "RETURN_SUMMARY")), 2)
+    cash_alerts = sum(1 for b in active_bills if b["sec_40a3_cash_violation"])
+    digital_sum = sum(b["digital_upi_receipts"] for b in active_bills) + sum(b["grand_total"] for b in active_bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "DIGITAL")
+    cash_sum = sum(b["cash_receipts"] for b in active_bills) + sum(b["grand_total"] for b in active_bills if b["bill_classification"] == "GST_SALES_INVOICE" and b["payment_mode"] == "CASH")
     split_total = digital_sum + cash_sum
     digital_pct = round((digital_sum / split_total) * 100.0, 1) if split_total > 0 else 0.0
 
@@ -1406,11 +1453,16 @@ def persist_document_with_versioning(
         parent_doc_id = existing_dup.parent_document_id
         is_latest_version = False
     else:
-        prev_doc = repo.get_latest_category_document(
-            firm_id=firm_id,
-            client_id=client_id,
-            category=matched_cat,
-            case_id=case_id,
+        _SINGLE_STATEMENT_VERSIONED_CATS = {"FORM_16", "FORM_26AS", "AIS", "TIS", "AIS_TIS"}
+        prev_doc = (
+            repo.get_latest_category_document(
+                firm_id=firm_id,
+                client_id=client_id,
+                category=matched_cat,
+                case_id=case_id,
+            )
+            if matched_cat in _SINGLE_STATEMENT_VERSIONED_CATS
+            else None
         )
         version_number = (prev_doc.version_number + 1) if prev_doc else 1
         parent_doc_id = prev_doc.id if prev_doc else None
@@ -1478,7 +1530,7 @@ def persist_document_with_versioning(
                 )
         if dup_eval.get("supersedes_doc_id") and not parent_doc_id:
             parent_doc_id = dup_eval["supersedes_doc_id"]
-        if id_check.get("pan_mismatch"):
+        if id_check.get("pan_mismatch") or dup_eval.get("requires_ca_review"):
             extracted_data["document_state"] = DocumentProcessingStatusEnum.REVIEW_REQUIRED.value
 
     db_doc = repo.save_document(

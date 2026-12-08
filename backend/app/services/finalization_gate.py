@@ -114,14 +114,50 @@ def evaluate_finalization_gate(
     )
 
     # 7. Missing Mandatory Filing Fields & Official Schema Validation
-    val_rep_raw = json.loads(getattr(canon, "validation_report_json", None) or "{}") if getattr(canon, "validation_report_json", None) else {}
-    schema_ok = bool(val_rep_raw.get("is_valid", False))
-    err_cnt = int(val_rep_raw.get("error_count", 0) or 0)
+    raw_val_str = getattr(canon, "last_validation_report_json", None) or getattr(canon, "validation_report_json", None)
+    val_rep_raw = json.loads(raw_val_str or "{}") if raw_val_str else {}
+    schema_ok = bool(
+        val_rep_raw.get("passed", val_rep_raw.get("is_valid", False))
+        or getattr(canon, "last_validation_passed", False)
+    )
+    err_cnt = int(
+        (val_rep_raw.get("schema_errors_count", 0) or 0)
+        + (val_rep_raw.get("statutory_errors_count", 0) or 0)
+        + (val_rep_raw.get("arithmetic_errors_count", 0) or 0)
+        or (val_rep_raw.get("error_count", 0) or 0)
+    )
+    wb_missing_mandatory: List[str] = []
+    wb_val_errors: List[str] = []
+    try:
+        wb_view = CanonicalTaxCaseService.get_workbench_view(
+            db=db,
+            firm_id=firm_id,
+            client_id=client_id,
+            case_id=eff_case_id,
+            force_refresh_sources=False,
+        )
+        for sched in wb_view.schedules:
+            for fld in sched.fields:
+                if fld.requirement == "MANDATORY" and fld.preparation_state in ("MISSING", "MANUAL_INPUT_REQUIRED"):
+                    wb_missing_mandatory.append(fld.field_path)
+        wb_val_errors = list(wb_view.validation_errors or [])
+    except Exception:
+        pass
+
+    mandatory_ok = (len(wb_missing_mandatory) == 0) and (len(wb_val_errors) == 0)
     _add(
         "MANDATORY_AND_SCHEMA_VALIDATION",
         "No Missing Mandatory Fields & Official CBDT Schema Passed",
-        schema_ok and err_cnt == 0,
-        f"Schema valid={schema_ok}, errors={err_cnt}. Run /validate to inspect remaining mandatory fields.",
+        schema_ok and err_cnt == 0 and mandatory_ok,
+        (
+            f"Missing applicable mandatory field(s): {', '.join(wb_missing_mandatory[:5])}. Schema valid={schema_ok}, errors={err_cnt}."
+            if wb_missing_mandatory
+            else (
+                f"Workbench validation error(s): {wb_val_errors[0]}. Schema valid={schema_ok}, errors={err_cnt}."
+                if wb_val_errors
+                else f"Schema valid={schema_ok}, errors={err_cnt}. Run /validate to inspect remaining mandatory fields."
+            )
+        ),
     )
 
     # 8. CA Partner Approval Recorded

@@ -1,9 +1,9 @@
-# CA Bharat AI — Production Readiness & Release Assessment Report (Phase 08)
+# CA Bharat AI — Production Readiness & Release Assessment Report (Phase 09 / 09B)
 
-**Assessment Date:** 7 December 2026  
-**Final Readiness Classification:** **`CONTROLLED CA PILOT READY` (Restricted to Verified ITR-1 Scope) — `NOT READY` for Unrestricted Multi-Form Production**
+**Assessment Date:** 8 December 2026  
+**Final Readiness Classification:** **`ITR-1 (Sahaj) Limited-Practice Beta / Controlled Real CA Local Desktop Release` (Mandatory CA Partner Review Required; Cross-Check Against Official ITD Offline Utility v1.2.5 Before Portal Submission) — `NOT READY` for Unrestricted Multi-Form (`ITR-2..7`) or `Tax Year 2026-27` (2025 Act) Production**
 
-> Per strict release governance, passing automated tests alone does NOT authorize unrestricted production rollout. Live comparison against the Income Tax Department offline Java/JSON utility and an independent double-blind pilot with a practicing Chartered Accountant on authorized anonymized taxpayer cases remain external prerequisites before expanding beyond the controlled pilot.
+> Per strict release governance, automated test passes validate internal statutory math, local storage confinement, duplicate protection, and Draft-04 schema conformance, but do NOT authorize unattended filing or multi-form rollout. Live comparison using the official Income Tax Department Common Offline Utility v1.2.5 on Windows and clean second-PC installer validation remain external prerequisites before expanding beyond a controlled single-workstation CA pilot.
 
 ---
 
@@ -40,10 +40,10 @@ Tested across synthetic fixtures (`Government_Employee_20L`, `CA_Bharat_AI_Docum
 
 ## 4. Statutory Rule Coverage & ITR-1..ITR-7 Support Matrix
 - **AY Isolation (`backend/app/registry/statutory_versions.py`):** Dedicated rulesets for `AY 2024-25`, `AY 2025-26`, and `AY 2026-27` (Income-tax Act, 1961); `Tax Year 2026-27` (Income-tax Act, 2025) remains explicitly unsupported/fail-closed.
-- **Tax Engine Enhancements (`backend/app/engine/tax_calculator.py`):** Verified AY-versioned slabs, New vs Old Regime Standard Deduction (`₹75,000` / `₹50,000`), Sec 87A rebate excluding special-rate CG, Sec 111A (`20%`/`15%`) & Sec 112A (`12.5%` over `₹1.25L`), Surcharge (`10%–25%` New / `10%–37%` Old) **with Statutory Marginal Relief verified at ₹50,50,000 (`surcharge = ₹35,000.00`)**, 4% Cess, and Sec 288B rounding. Sec 234A/234B/234C/234F remain explicitly `UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS` unless verified filing dates/challans exist.
+- **Tax Engine Enhancements (`backend/app/engine/tax_calculator.py`):** Verified AY-versioned slabs (`AY 2024-25`, `2025-26`, `2026-27`), New vs Old Regime Standard Deduction (`₹75,000` / `₹50,000`), Sec `80CCD(2)` employer-category ceilings (`CGOV`/`SGOV` 14% Old & New; `OTH`/`PSU` 10% Old / 14% New; `PE` blocked; `Basic+DA` salary base), independent Sec `80D` Self vs Parents buckets + cash preventive checkup (`<= ₹5,000`) + senior medical expenditure + anti-spillover guard, Sec `57(iia)` Family Pension `min(1/3, ₹25k New / ₹15k Old)`, Sec `80U` (₹75k/₹1.25L Old + `Form 10-IA`/UDID tracking), Sec `89(1)` relief applied post-Cess with Form 10E provenance warning, Dividend & CG 15% Surcharge Cap above ₹2 Cr, Sec 87A rebate + marginal relief, 4% Cess, and Sec 288A/288B rounding. Sec 234A/234B/234C/234F remain explicitly `UNRESOLVED_PENDING_FILING_DATE_AND_CHALLANS` unless verified filing dates/challans exist.
 - **ITR-1..ITR-7 Matrix (`GET /api/filing/itr-support-matrix`):**
-  - **`ITR-1 (Sahaj)`:** **`SUPPORTED_FOR_LOCAL_PREP_WITH_CA_REVIEW`** (`542` schema nodes mapped, Draft-04 validation, local `ITR_1_Prepared.pdf` + `ITR_1_Filing_Worksheet.xlsx`). Edge schedules (`Schedule 80U`, Sec 89 relief Form 10E) explicitly marked `UNSUPPORTED`.
-  - **`ITR-2`, `ITR-3`, `ITR-4`:** **`ELIGIBILITY_AND_CALCULATION_PARTIAL`** (Rule 12 routing & income/tax calculations active; full official CBDT filing JSON builders/exports unsupported).
+  - **`ITR-1 (Sahaj)`:** **`SUPPORTED_FOR_LOCAL_PREP_WITH_CA_REVIEW`** (`542` schema nodes mapped, AY 2024-25..2026-27 Draft-04 validation, Part A `EmployerCategory`, Sec `80CCD(2)`, `Schedule 80D`, `Schedule 80U`, `Section 89`, local `ITR_1_Prepared.pdf` + `ITR_1_Filing_Worksheet.xlsx`). Edge schedules (`Schedule 80DD / 80G / 80GGA / 80GGC / 80EE / 80EEA / 80EEB`) and manual Form 10E / Form 10-IA PDF attachments remain explicitly tracked as unsupported.
+  - **`ITR-2`, `ITR-3`, `ITR-4`:** **`ELIGIBILITY_AND_PARTIAL_PREVIEW_ONLY`** (Rule 12 routing & income/tax calculations active; full official CBDT filing JSON builders/exports unsupported).
   - **`ITR-5`, `ITR-6`, `ITR-7`:** **`UNSUPPORTED` / `UNSUPPORTED_PREVIEW_ONLY`** (`ITR-6` corporate P&L/BS preview explicitly blocks individual slabs & finalization).
 
 ---
@@ -55,8 +55,8 @@ Verified by `backend/tests/test_phase8_failure_recovery_and_security.py` and `te
   - `LEVEL_1_EXACT_HASH`: Renamed identical bytes flagged `"Already uploaded"`.
   - `LEVEL_2_NORMALIZED_CONTENT`: Rescanned/re-exported PDF with different SHA-256 metadata flagged `"Possible duplicate"`.
   - `LEVEL_3_DOCUMENT_IDENTITY`: Revised Form 26AS (`80,000 -> 95,000`) flagged `"Revised document"` with field-level diff; `POST /api/documents/{doc_id}/resolve-revision` marks prior version `SUPERSEDED` (`is_latest_version=False`), prevents summing old+new TDS, and invalidates stale downstream CA approvals.
-  - `LEVEL_4_FINANCIAL_EVENT`: Corroborates matching statutory events across complementary docs while preserving distinct Q1–Q4 transactions of equal amounts (`₹8,000`).
-- **Chaos & Recovery Tested:** Simulated Disk Full (`ENOSPC`) rolled back cleanly with `0` partial SQLite rows; `12`-page large PDF extracted; corrupt/truncated PDF flagged `PARSING_FAILED`; isolated backup/restore recovered missing vault files cleanly; Finalization Gate (`GET /api/filing/client/{id}/finalization-gate`) blocked corporate/synthetic/unreviewed returns across all 11 prerequisites.
+  - `LEVEL_4_FINANCIAL_EVENT`: Corroborates matching statutory events across complementary docs, detects overlapping `BANK_STATEMENT` transaction windows, and detects **cross-format invoice duplicates (`PDF <-> XLSX <-> CSV`)** & partial register row overlaps via normalized identity tuples (`supplier_gstin`, `invoice_number_norm` with leading-zero normalization, `invoice_date`/FY, `taxable_amount`, `cgst`/`sgst`/`igst`, `transaction_type` preserving `CREDIT_NOTE` vs `DEBIT_NOTE`) while ensuring superseded/duplicate documents or duplicate rows never inflate consolidated revenue, expenditure, GST, or tax credits (`pdf_excel_invoice_duplicate_caught: true`).
+- **Chaos, Deletion Journal & Recovery Tested:** Simulated Disk Full (`ENOSPC`) rolled back cleanly with `0` partial SQLite rows; `12`-page large PDF extracted; corrupt/truncated PDF flagged `PARSING_FAILED`; isolated encrypted backup/restore with configurable retention (`BACKUP_RETENTION_COUNT=10`, `BACKUP_RETENTION_DAYS=90`) recovered missing vault files cleanly; `DeletionJournalService` (`logs/deletion_journal.json` + startup/manual sweep) safely tracks and sweeps post-commit filesystem orphans; Finalization Gate (`GET /api/filing/client/{id}/finalization-gate`) blocked corporate/synthetic/unreviewed returns across all 11 prerequisites.
 
 ---
 
@@ -66,15 +66,17 @@ Verified by `backend/tests/test_phase8_failure_recovery_and_security.py` and `te
 
 ---
 
-## 7. Regression & Browser Test Summary (Executed After Final Edits)
-- **Complete Backend Pytest (`python -m pytest backend/tests -v`):** **`139 passed`**, `0` failed, `0` skipped (`324.59s`).
-- **Frontend Vitest (`npm test -- --run`):** **`15 files / 50 tests passed`**, `0` failed (`17.08s`).
-- **Production Vite Build (`npm run build`):** **`609` modules built** in `744ms` (`exit code 0`).
-- **Live Browser Verification (`http://127.0.0.1:5173`):** Landing Page (Light & Dark themes), CA Sign-In, Dashboard, Customer Directory, Firm Settings, Document Intelligence, Tax Reconciliation, ITR Workbench, and Insights & Delivery rendered with **`0` console errors** and **`0` HTTP 500 responses**.
+## 7. Regression & Browser Test Summary (Executed After Final Edits — Phase 09B)
+- **Complete Backend Pytest (`python -m pytest backend/tests -q`, `PYTHONPATH=backend`):** **`159 passed`**, `0` failed, `0` skipped (`471.83s`).
+- **Frontend Vitest (`npm test -- --run`):** **`15 files / 51 tests passed`**, `0` failed (`27.60s`).
+- **Production Vite Build (`npm run build`):** **`609` modules built** in `1.04s` (`exit code 0`).
+- **Full Windows Installer Run (Without `-SkipPipInstall`):** Verified `installer\Setup_CA_Bharat_AI.ps1` end-to-end (`exit 0`), generating two independent Fernet keys (`DOCUMENT_ENCRYPTION_KEY`, `BACKUP_ENCRYPTION_KEY`), hydrating `backend/.env` in `config.py`, registering first-time CA Partner (`200`), verifying SQLite WAL (23 tables, 13 migrations), restart retention, and `STRICT_PRODUCTION_SECURITY=true` demo block (`403`). **Clean second Windows OS verification remains `PENDING`**.
+- **Live Browser Verification (`http://127.0.0.1:5173`):** Verified Archived pill badge + `Restore Taxpayer`, end-to-end `GOVEP9911K` government-employee lifecycle (`12/12` PDFs + duplicate rejection + initial->corrected Form 26AS resolution + `₹7,310` payable New Regime + ITR-1 prep `42/51` + CA Sign-Off + PDF/Excel downloads + `12/12` original & `173` artifact files on disk + insights HTTP 200 after `insights_agent.py` list-coercion fix + backend restart persistence + Partner hard-delete `186` files / `0` orphans) with **`0` console errors** and **`0` HTTP >= 400 errors**.
 
 ---
 
 ## 8. Official Utility Verification, Pilot Status & Remaining External Blockers
-1. **External Income Tax Department Utility Comparison (`NOT RUN — EXTERNAL DEPENDENCY`):** Live ITD Java/offline desktop utility is not installed on this workstation, and official e-Filing Gazette PDF Notification `45/2026` URLs return `HTTP 403 Access Denied` on programmatic download. JSON payloads are locally validated against bundled CBDT AY 2024-25..2026-27 Draft-04 JSON schemas (`POST /api/filing/statutory-resources/verify-local`), which does NOT guarantee live ITD portal acceptance until compared against the official utility.
-2. **Controlled Real CA Pilot (`PRE-PILOT — EXTERNAL CA & ANONYMIZED REAL FILES REQUIRED`):** All synthetic benchmarks pass, and `docs\CONTROLLED_CA_PILOT_PROTOCOL.md` is ready; actual independent sign-off by a practicing CA on >= 5 anonymized real taxpayer `ITR-1` cases remains pending external CA participation.
-3. **Unimplemented Scope Remains Blocked:** Full `ITR-2` (Schedule CG/FA), `ITR-3` (full BP/BS/Depreciation XML/JSON), `ITR-4`, `ITR-5`, `ITR-6`, `ITR-7`, Tax Audit `3CD`, and `Tax Year 2026-27` (2025 Act) remain explicitly non-finalizable.
+1. **External Income Tax Department Offline Utility Comparison (`BLOCKED BY EXTERNAL DOWNLOAD RESET — NOT FABRICATED`):** Inspected `https://www.incometax.gov.in/iec/foportal/downloads/income-tax-returns` (`200 OK`) and identified the official AY 2026-27 Common Offline Utility (`ITR-1..ITR-4`): `ITDe-Filing-2026-Setup-1.2.5.zip` (`45.7 MB` / `47,963,254` bytes, v1.2.5 released `16-Oct-2026`, Windows `.exe` installer with no separate Java runtime requirement). Automated download dropped mid-transfer at `23,855,104` bytes (`ReadTimeout` / `curl (35) Recv failure: Connection was reset` / `curl (28)`). Live utility execution will resume immediately once the owner completes the manual browser download; JSON payloads currently validate against bundled CBDT AY 2024-25..2026-27 Draft-04 JSON schemas (`ITR-1_2026_Main_V1.1.json`).
+2. **Clean Second Windows Machine Test (`PENDING`):** Verified on primary Windows development workstation (`WINDOWS_MEDIA_OCR` active; Tesseract binary not installed); clean second Windows PC acceptance remains pending.
+3. **Controlled Real CA Pilot (`PRE-PILOT — EXTERNAL CA & ANONYMIZED REAL FILES REQUIRED`):** All synthetic benchmarks pass, and `docs\CONTROLLED_CA_PILOT_PROTOCOL.md` is ready; actual independent sign-off by a practicing CA on >= 5 anonymized real taxpayer `ITR-1` cases remains pending external CA participation.
+4. **Unimplemented Scope Remains Blocked:** Full `ITR-2` (Schedule CG/FA), `ITR-3` (full BP/BS/Depreciation XML/JSON), `ITR-4`, `ITR-5`, `ITR-6`, `ITR-7`, Tax Audit `3CD`, and `Tax Year 2026-27` (2025 Act) remain explicitly non-finalizable.

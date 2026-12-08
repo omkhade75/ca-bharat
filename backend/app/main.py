@@ -37,6 +37,8 @@ from .api import (
 async def lifespan(app: FastAPI):
     try:
         init_db()
+        from .services.storage_service import DeletionJournalService
+        DeletionJournalService.sweep_pending_deletions()
     except Exception as e:
         print(f"Warning during DB initialization: {e}")
     yield

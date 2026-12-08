@@ -1,0 +1,24 @@
+{
+  "ocr_engine_active": {
+    "available": true,
+    "active_engine": "WINDOWS_MEDIA_OCR",
+    "tesseract_installed": false,
+    "tesseract_path": null,
+    "windows_ocr_available": true,
+    "windows_ocr_languages": [
+      "en-GB",
+      "en-US"
+    ]
+  },
+  "level1_renamed_duplicate_caught": true,
+  "level2_reexport_duplicate_caught": true,
+  "level3_revised_form16_caught": true,
+  "level4_overlapping_bank_statement_caught": true,
+  "pdf_excel_invoice_duplicate_caught": true,
+  "cross_pan_guard_caught": true,
+  "wrong_ay_guard_caught": true,
+  "password_pdf_locked_then_unlocked": true,
+  "image_scan_ocr_status": "PARSED",
+  "rotated_90_scan_ocr_status": "PARSED",
+  "corrupt_pdf_safe_status": 200
+}

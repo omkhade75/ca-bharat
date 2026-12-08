@@ -119,6 +119,10 @@ class ClientProfile(BaseModel):
     docs_uploaded: int = 0
     is_synthetic_demo: bool = False
     synthetic_case_key: Optional[str] = None
+    is_archived: bool = False
+    archived_at: Optional[str] = None
+    archived_by: Optional[str] = None
+    archive_reason: Optional[str] = None
     created_at: str = "2026-06-01T10:00:00Z"
 
     @field_validator("pan")
@@ -160,4 +164,8 @@ class DemoClientProfileView(BaseModel):
     docs_uploaded: int = 0
     is_synthetic_demo: bool = True
     synthetic_case_key: Optional[str] = None
+    is_archived: bool = False
+    archived_at: Optional[str] = None
+    archived_by: Optional[str] = None
+    archive_reason: Optional[str] = None
     created_at: str = "2026-06-01T10:00:00Z"

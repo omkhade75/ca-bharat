@@ -316,6 +316,22 @@ def _build_portal_case_summary(db: Session, tax_case: DBTaxCase) -> ClientPortal
 
     tax_summary = None
     if comp:
+        portal_ready_states = {
+            "READY_FOR_FILING",
+            "EXPORTED_FOR_OFFLINE_UTILITY",
+            "EXTERNALLY_SUBMITTED",
+            "AWAITING_VERIFICATION",
+            "VERIFIED_ON_TIME",
+            "VERIFIED_LATE",
+            "CONDONATION_PENDING",
+        }
+        is_canon_ready = bool(
+            canon
+            and (
+                canon.filing_status in portal_ready_states
+                or (canon.filing_status == "CA_APPROVED" and bool(canon.last_validation_passed))
+            )
+        )
         tax_summary = ClientPortalTaxSummary(
             recommended_itr_form=comp.selected_itr_form or tax_case.selected_itr_form or "ITR-1",
             recommended_regime=comp.recommended_regime or "New Regime",
@@ -325,7 +341,7 @@ def _build_portal_case_summary(db: Session, tax_case: DBTaxCase) -> ClientPortal
             tds_credits=float(comp.tds_credits or 0.0),
             refund_due=float(comp.refund_due or 0.0),
             balance_payable=float(comp.balance_payable or 0.0),
-            filing_ready=bool(comp.is_ca_approved),
+            filing_ready=bool(comp.is_ca_approved and (is_canon_ready if canon else False)),
         )
     elif canon and canon.canonical_payload_json:
         try:

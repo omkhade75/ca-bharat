@@ -11,6 +11,27 @@ from typing import Dict, Any, List
 
 _BACKEND_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
+
+def _load_backend_dotenv_into_os_environ() -> None:
+    """Hydrates process env from backend/.env without overriding explicit test/runtime env vars."""
+    if not _BACKEND_ENV_PATH.exists():
+        return
+    try:
+        for raw_line in _BACKEND_ENV_PATH.read_text(encoding="utf-8-sig").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            key = k.strip()
+            val = v.strip().strip('"').strip("'")
+            if key:
+                os.environ.setdefault(key, val)
+    except Exception:
+        pass
+
+
+_load_backend_dotenv_into_os_environ()
+
 class TaxSlab(BaseSettings):
     min_amount: float
     max_amount: float

@@ -15,6 +15,8 @@ class TaxRegimeEnum(str, Enum):
 class IncomeHeadDetails(BaseModel):
     # Head 1: Salaries (Sec 15-17)
     income_salaries: float = 0.0
+    salary_basic_plus_da: Optional[float] = None
+    employer_category: Optional[str] = None  # CGOV | SGOV | PSU | PE | PESG | PEPS | PEO | OTH | NA
 
     # Head 2: House Property (Sec 22-27)
     income_house_property: float = 0.0  # Can be negative for interest u/s 24(b)
@@ -36,6 +38,7 @@ class IncomeHeadDetails(BaseModel):
     savings_interest: float = 0.0
     fd_interest: float = 0.0
     dividend_income: float = 0.0
+    family_pension_income: float = 0.0
     other_sources_misc: float = 0.0
     total_other_sources: float = 0.0
 
@@ -48,10 +51,31 @@ class DeductionsDetail(BaseModel):
     sec_80c: float = 0.0
     sec_80ccd_1b_nps: float = 0.0
     sec_80ccd_2_employer_nps: float = 0.0
+    employer_category: Optional[str] = None
     sec_80d_health: float = 0.0
+    sec_80d_self_family: Optional[float] = None
+    sec_80d_parents: Optional[float] = None
+    sec_80d_preventive_checkup: float = 0.0
+    sec_80d_preventive_checkup_parents: Optional[float] = None
+    sec_80d_preventive_paid_in_cash: bool = False
+    sec_80d_medical_exp_senior_self: float = 0.0
+    sec_80d_medical_exp_senior_parents: float = 0.0
+    self_or_spouse_senior_citizen: bool = False
+    parents_senior_citizen: bool = False
+    sec_80d_self_has_insurance: bool = True
+    sec_80d_parents_has_insurance: bool = True
+    sec_80d_paid_in_cash: bool = False
     sec_80e_education_loan: float = 0.0
     sec_80g_donations: float = 0.0
     sec_80tta_ttb_interest: float = 0.0
+    sec_80u_disability: float = 0.0
+    sec_80u_severe: bool = False
+    sec_80u_certificate_ref: Optional[str] = None
+    sec_80u_udid_number: Optional[str] = None
+    relief_us_89: float = 0.0
+    relief_us_89_source: Optional[str] = None  # CA_MANUAL_VERIFIED | UNVERIFIED_MANUAL
+    form_10e_filed: bool = False
+    form_10e_ack_number: Optional[str] = None
     total_chapter_via_deductions: float = 0.0
 
 class TaxComputationResult(BaseModel):
@@ -81,6 +105,15 @@ class TaxComputationResult(BaseModel):
     statutory_version_id: Optional[str] = None
     taxpayer_age_used: Optional[int] = None
     age_bracket_label: Optional[str] = None
+    family_pension_deduction: float = 0.0
+    deduction_80ccd_2: float = 0.0
+    deduction_80d_eligible: float = 0.0
+    deduction_80u_eligible: float = 0.0
+    relief_us_89: float = 0.0
+    relief_us_89_source: Optional[str] = None
+    form_10e_warning: Optional[str] = None
+    sec_80u_certificate_warning: Optional[str] = None
+    tax_after_relief_89: Optional[float] = None
     interest_234a: float = 0.0
     interest_234b: float = 0.0
     interest_234c: float = 0.0

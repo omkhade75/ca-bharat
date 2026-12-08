@@ -539,8 +539,11 @@ class CanonicalTaxCaseService:
             # Deductions VI-A
             ("deductions", "deductions.sec_80c", "Section 80C Investments", "currency", ded.sec_80c, inv_cit, "AUTO_POPULATED" if (f16 or inv_cit[0]) else "AUTO_POPULATED"),
             ("deductions", "deductions.sec_80ccd_1b_nps", "Section 80CCD(1B) NPS", "currency", ded.sec_80ccd_1b_nps, inv_cit, "AUTO_POPULATED"),
+            ("deductions", "deductions.sec_80ccd_2_employer_nps", "Section 80CCD(2) Employer NPS", "currency", getattr(ded, "sec_80ccd_2_employer_nps", 0.0), f16_cit if f16 else inv_cit, "AUTO_POPULATED"),
             ("deductions", "deductions.sec_80d_health", "Section 80D Health Insurance", "currency", ded.sec_80d_health, inv_cit, "AUTO_POPULATED"),
             ("deductions", "deductions.sec_80tta_ttb", "Section 80TTA / 80TTB Deduction", "currency", ded.sec_80tta_ttb_interest, ais_cit, "AUTO_POPULATED"),
+            ("deductions", "deductions.sec_80u_disability", "Section 80U Disability Deduction", "currency", getattr(ded, "sec_80u_disability", 0.0), (None, "Manual CA / Form 10-IA", None, None), "AUTO_POPULATED"),
+            ("deductions", "deductions.relief_us_89", "Section 89(1) Salary Arrears Relief", "currency", getattr(ded, "relief_us_89", 0.0), (None, "Form 10E / Form 16", None, None), "AUTO_POPULATED"),
             # Taxes Paid
             ("taxes_paid", "taxes_paid.tds_salary_192", "TDS on Salary (Sec 192)", "currency", tds_sal, f26as_cit if f26as else f16_cit, "REQUIRES_REVIEW" if tds_mismatch else ("CA_CORRECTED" if tds_doc_corrected else ("AUTO_POPULATED" if has_docs else "MISSING"))),
             ("taxes_paid", "taxes_paid.tds_non_salary", "TDS Non-Salary (194A/194J)", "currency", tds_non_sal, f26as_cit, "AUTO_POPULATED" if has_docs else "AUTO_POPULATED"),
@@ -793,8 +796,11 @@ class CanonicalTaxCaseService:
         # 6. Deductions & Taxes Paid
         sec_80c = float(val("deductions.sec_80c", 0.0) or 0.0)
         sec_80ccd = float(val("deductions.sec_80ccd_1b_nps", 0.0) or 0.0)
+        sec_80ccd2 = float(val("deductions.sec_80ccd_2_employer_nps", 0.0) or 0.0)
         sec_80d = float(val("deductions.sec_80d_health", 0.0) or 0.0)
         sec_80tta = float(val("deductions.sec_80tta_ttb", 0.0) or 0.0)
+        sec_80u = float(val("deductions.sec_80u_disability", 0.0) or 0.0)
+        relief_89 = float(val("deductions.relief_us_89", 0.0) or 0.0)
 
         tds_sal = float(val("taxes_paid.tds_salary_192", 0.0) or 0.0)
         tds_non_sal = float(val("taxes_paid.tds_non_salary", 0.0) or 0.0)
@@ -830,8 +836,12 @@ class CanonicalTaxCaseService:
             professional_tax=prof_tax,
             sec_80c=sec_80c,
             sec_80ccd_1b_nps=sec_80ccd,
+            sec_80ccd_2_employer_nps=sec_80ccd2,
             sec_80d_health=sec_80d,
             sec_80tta_ttb_interest=sec_80tta,
+            sec_80u_disability=sec_80u,
+            sec_80u_severe=(sec_80u >= 125000.0),
+            relief_us_89=relief_89,
         )
 
         is_company = bool(client and str(client.legal_type or "").upper() == "COMPANY")
@@ -860,6 +870,7 @@ class CanonicalTaxCaseService:
                 prepaid_tax=tds_sal + tds_non_sal + tcs_val,
                 advance_tax=adv_tax + self_tax,
                 assessment_year=norm_ay,
+                dob_or_doi=getattr(client, "dob_or_doi", None) if client else None,
             )
 
             chosen_reg_enum = comp_res.recommended_regime

@@ -505,6 +505,25 @@ def _migration_012_phase3_artifact_versions(engine: Engine) -> None:
                 print(f"[Migration] Note updating generated_artifacts columns: {exc}")
 
 
+def _migration_013_phase9_client_archive(engine: Engine) -> None:
+    """Adds reversible customer archive/deactivate metadata on taxpayer_profiles."""
+    _add_missing_columns(
+        engine,
+        "taxpayer_profiles",
+        [
+            ("is_archived", "BOOLEAN DEFAULT 0"),
+            ("archived_at", "DATETIME"),
+            ("archived_by", "VARCHAR(128)"),
+            ("archive_reason", "TEXT"),
+        ],
+    )
+    with engine.begin() as conn:
+        try:
+            conn.execute(text("UPDATE taxpayer_profiles SET is_archived = 0 WHERE is_archived IS NULL"))
+        except Exception as exc:
+            print(f"[Migration] Note backfilling is_archived: {exc}")
+
+
 MIGRATIONS = [
     ("001_part1_baseline_schema", "Part I schema columns and document provenance backfill", _migration_001_part1_columns),
     ("002_phase1_multi_firm_tenancy", "Multi-firm tenancy, users, tax_cases, case_assignments & invites", _migration_002_phase1_multi_firm_tenancy),
@@ -518,6 +537,7 @@ MIGRATIONS = [
     ("010_fix_sqlite_taxpayer_pan_index", "Replace legacy global PAN unique index with firm-scoped unique index (firm_id, pan)", _migration_010_fix_sqlite_taxpayer_pan_index),
     ("011_phase1_local_storage_and_versions", "Phase 01 local storage folder links, document versions, extraction jobs, and artifacts", _migration_011_phase1_local_storage_and_versions),
     ("012_phase3_artifact_versions", "Phase 03 generated artifact version history, review lock & snapshot provenance", _migration_012_phase3_artifact_versions),
+    ("013_phase9_client_archive", "Phase 09 safe reversible customer archive/restore columns", _migration_013_phase9_client_archive),
 ]
 
 
