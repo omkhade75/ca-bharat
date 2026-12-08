@@ -53,6 +53,8 @@ class UpdateFirmUserRequest(BaseModel):
     is_active: Optional[bool] = None
     role: Optional[str] = None
     full_name: Optional[str] = None
+    icai_membership_no: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class CreateTaxCaseRequest(BaseModel):
@@ -208,20 +210,79 @@ def update_firm_user(
     if payload.is_active is not None:
         target.is_active = payload.is_active
     if payload.role and payload.role.strip().upper() in ("CA_STAFF", "CA_PARTNER"):
+        if target.id == actor.actor_id and payload.role.strip().upper() != "CA_PARTNER":
+            raise HTTPException(status_code=400, detail="Partner cannot downgrade their own active role.")
         target.role = payload.role.strip().upper()
     if payload.full_name and payload.full_name.strip():
         target.full_name = payload.full_name.strip()
+    if payload.icai_membership_no is not None:
+        target.icai_membership_no = payload.icai_membership_no.strip() or None
+    if payload.phone is not None:
+        target.phone = payload.phone.strip() or None
 
     db.commit()
     db.refresh(target)
+    TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="FIRM_STAFF_UPDATED",
+        details=f"Updated firm member {target.full_name} ({target.email}) -> role={target.role}, active={target.is_active}.",
+        category="Firm Administration",
+    )
     return {
         "id": target.id,
         "firm_id": target.firm_id,
         "email": target.email,
         "full_name": target.full_name,
         "role": target.role,
+        "icai_membership_no": target.icai_membership_no,
+        "phone": target.phone,
         "is_active": target.is_active,
     }
+
+
+@router.delete("/users/{user_id}")
+def delete_firm_user(
+    user_id: str,
+    actor: ActorContext = Depends(require_authenticated_actor),
+    db: Session = Depends(get_db),
+):
+    """CA Partner deletes a staff/co-partner user from the firm cleanly while safeguarding firm continuity."""
+    assert_client_case_access(actor, target_client_id=None, require_ca_role=True, require_partner_role=True)
+    target = db.query(DBUser).filter(DBUser.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Firm user not found.")
+    if target.firm_id != actor.firm_id:
+        raise HTTPException(status_code=403, detail="Access denied: cross-firm user deletion blocked.")
+    if target.id == actor.actor_id:
+        raise HTTPException(status_code=400, detail="Partner cannot delete their own currently active session user.")
+    if target.role == "CA_PARTNER":
+        other_active_partners = (
+            db.query(DBUser)
+            .filter(
+                DBUser.firm_id == actor.firm_id,
+                DBUser.role == "CA_PARTNER",
+                DBUser.is_active == True,  # noqa: E712
+                DBUser.id != target.id,
+            )
+            .count()
+        )
+        if other_active_partners == 0:
+            raise HTTPException(status_code=400, detail="Firm must retain at least one active CA Partner.")
+
+    target_name, target_email, target_role = target.full_name, target.email, target.role
+    db.query(DBCaseAssignment).filter(DBCaseAssignment.user_id == target.id).delete(synchronize_session=False)
+    db.delete(target)
+    db.commit()
+
+    TaxpayerRepository(db).add_audit_log(
+        firm_id=actor.firm_id,
+        actor=f"{actor.actor_name} ({actor.role})",
+        action="FIRM_STAFF_DELETED",
+        details=f"Removed firm member {target_name} ({target_email}, {target_role}) and cleared case assignments.",
+        category="Firm Administration",
+    )
+    return {"status": "DELETED", "user_id": user_id}
 
 
 @router.get("/cases")

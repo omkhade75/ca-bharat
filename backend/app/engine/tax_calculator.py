@@ -91,15 +91,18 @@ class TaxCalculator:
                 active_slab = s_slab
         if not active_slab:
             return 0.0
-        raw_surcharge = round(tax_after_rebate * active_slab["rate"], 2)
+        raw_slab_tax = max(0.0, tax_after_rebate - special_cg_tax)
+        eff_cg_rate = min(active_slab["rate"], 0.15)
+        eff_prev_cg_rate = min(prev_rate, 0.15)
+        raw_surcharge = round(raw_slab_tax * active_slab["rate"] + special_cg_tax * eff_cg_rate, 2)
         threshold = float(active_slab["min"])
         if slab_tax_income is None:
-            tax_at_t, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(threshold, slabs)
+            t_slab, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(threshold, slabs)
+            total_at_t = round(t_slab * (1.0 + prev_rate) + special_cg_tax * (1.0 + eff_prev_cg_rate), 2)
         else:
             adj = max(0.0, slab_tax_income - (taxable_income - threshold))
             t_slab, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(adj, slabs)
-            tax_at_t = round(t_slab + special_cg_tax, 2)
-        total_at_t = round(tax_at_t * (1.0 + prev_rate), 2)
+            total_at_t = round(t_slab * (1.0 + prev_rate) + special_cg_tax * (1.0 + eff_prev_cg_rate), 2)
         max_allowed_tax_plus_sur = total_at_t + (taxable_income - threshold)
         if tax_after_rebate + raw_surcharge > max_allowed_tax_plus_sur:
             return round(max(0.0, max_allowed_tax_plus_sur - tax_after_rebate), 2)
@@ -241,11 +244,14 @@ class TaxCalculator:
         due_date: Optional[str] = None,
         advance_tax_installments: Optional[Dict[str, float]] = None,
         self_assessment_tax: float = 0.0,
+        deductions: Optional[DeductionsDetail] = None,
     ) -> TaxComputationResult:
         """Computes tax under Section 115BAC New Tax Regime (AY 2024-25 / 2025-26 / 2026-27)."""
+        # Sec 115BAC(2): House Property loss cannot be set off against Salary/other heads under New Regime
+        effective_hp = max(0.0, income.income_house_property)
         gross_income = (
             income.income_salaries
-            + income.income_house_property
+            + effective_hp
             + income.income_pgbp
             + income.total_capital_gains
             + income.total_other_sources
@@ -254,13 +260,20 @@ class TaxCalculator:
         law = assert_statutory_period_supported(assessment_year)
         norm_ay = law.assessment_year
 
-        # Standard deduction for salaried taxpayers under New Regime (versioned by AY/Tax Year)
+        # Standard deduction + Employer NPS u/s 80CCD(2) allowable u/s 115BAC(2)
         std_ded = 0.0
         if income.income_salaries > 0:
             std_ded = min(income.income_salaries, law.new_regime_standard_deduction)
+        emp_nps_80ccd2 = float(getattr(deductions, "sec_80ccd_2_employer_nps", 0.0) or 0.0) if deductions else 0.0
+        if emp_nps_80ccd2 > 0 and income.income_salaries > 0:
+            # Up to 14% of salary allowed in New Regime from AY 2025-26 (10% in AY 2024-25)
+            nps_pct = 0.14 if norm_ay in ("2025-26", "2026-27") else 0.10
+            emp_nps_80ccd2 = min(emp_nps_80ccd2, round(income.income_salaries * nps_pct, 2))
+        else:
+            emp_nps_80ccd2 = 0.0
 
-        # In New Regime, most Chapter VI-A deductions (80C, 80D) are disallowable u/s 115BAC(2)
-        total_deductions = std_ded
+        # Most Chapter VI-A deductions (80C, 80D, 80TTA) are disallowable u/s 115BAC(2)
+        total_deductions = std_ded + emp_nps_80ccd2
         taxable_income = max(0.0, gross_income - total_deductions)
         # Round to nearest 10 as per Section 288A
         taxable_income = round(taxable_income / 10.0) * 10
@@ -393,9 +406,11 @@ class TaxCalculator:
         resolved_age = taxpayer_age if taxpayer_age is not None else resolve_taxpayer_age(dob_or_doi, norm_ay)
         slabs, age_bracket = get_old_regime_slabs_for_age(resolved_age)
 
+        # Sec 71(3A): Inter-head House Property loss set-off capped at ₹2,00,000 in Old Regime
+        effective_hp_old = max(-200000.0, income.income_house_property)
         gross_income = (
             income.income_salaries
-            + income.income_house_property
+            + effective_hp_old
             + income.income_pgbp
             + income.total_capital_gains
             + income.total_other_sources
@@ -404,17 +419,35 @@ class TaxCalculator:
         # Standard deduction (₹50,000 for salaried in Old Regime)
         std_ded = min(income.income_salaries, law.old_regime_standard_deduction) if income.income_salaries > 0 else 0.0
 
-        # Chapter VI-A allowable limits (80TTB ₹50k for seniors >= 60 on savings+FD; 80TTA ₹10k otherwise)
+        # Chapter VI-A allowable limits (80TTB ₹50k & 80D up to ₹1L for seniors >= 60; 80TTA ₹10k & 80D ₹75k otherwise)
         c_80c = min(deductions.sec_80c, settings.MAX_80C_LIMIT)
         c_80ccd = min(deductions.sec_80ccd_1b_nps, settings.MAX_80CCD_1B_NPS_LIMIT)
-        c_80d = min(deductions.sec_80d_health, settings.MAX_80D_SELF_LIMIT + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
+        c_80ccd2 = (
+            min(float(getattr(deductions, "sec_80ccd_2_employer_nps", 0.0) or 0.0), round(income.income_salaries * 0.10, 2))
+            if income.income_salaries > 0
+            else 0.0
+        )
+        max_80d = (
+            (50000.0 + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
+            if (resolved_age is not None and resolved_age >= 60)
+            else (settings.MAX_80D_SELF_LIMIT + settings.MAX_80D_PARENTS_SENIOR_LIMIT)
+        )
+        c_80d = min(deductions.sec_80d_health, max_80d)
         if resolved_age is not None and resolved_age >= 60:
             senior_int_base = max(income.savings_interest + income.fd_interest, deductions.sec_80tta_ttb_interest)
             c_80tta_ttb = min(senior_int_base, settings.MAX_80TTB_SENIOR_INTEREST_LIMIT)
         else:
             c_80tta_ttb = min(income.savings_interest, settings.MAX_80TTA_SAVINGS_LIMIT)
 
-        total_via = c_80c + c_80ccd + c_80d + c_80tta_ttb + deductions.sec_80e_education_loan + deductions.sec_80g_donations
+        total_via = (
+            c_80c
+            + c_80ccd
+            + c_80ccd2
+            + c_80d
+            + c_80tta_ttb
+            + deductions.sec_80e_education_loan
+            + deductions.sec_80g_donations
+        )
         total_deductions = std_ded + deductions.professional_tax + total_via
 
         taxable_income = max(0.0, gross_income - total_deductions)
@@ -549,6 +582,7 @@ class TaxCalculator:
             due_date=due_date,
             advance_tax_installments=advance_tax_installments,
             self_assessment_tax=self_assessment_tax,
+            deductions=deductions,
         )
 
         old_res = cls.compute_old_regime(

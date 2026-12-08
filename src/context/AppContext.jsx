@@ -1697,6 +1697,18 @@ export function AppProvider({ children }) {
     return created
   }
 
+  const updateFirmStaffMember = async (userId, payload) => {
+    const updated = await apiClient.updateFirmUser(userId, payload)
+    await refreshFirmState()
+    return updated
+  }
+
+  const removeFirmStaffMember = async (userId) => {
+    const res = await apiClient.deleteFirmUser(userId)
+    await refreshFirmState()
+    return res
+  }
+
   const assignStaffToTaxCase = async (caseId, staffUserId) => {
     const res = await apiClient.assignCaseStaff(caseId, staffUserId)
     await refreshFirmState()
@@ -2444,6 +2456,8 @@ export function AppProvider({ children }) {
         acceptClientInvite,
         refreshFirmState,
         addFirmStaffMember,
+        updateFirmStaffMember,
+        removeFirmStaffMember,
         assignStaffToTaxCase,
         inviteClientPortal,
         connectWithBearerToken,

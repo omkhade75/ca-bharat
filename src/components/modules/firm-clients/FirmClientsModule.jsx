@@ -72,6 +72,8 @@ export default function FirmClientsModule() {
     firmUsers,
     firmCases,
     addFirmStaffMember,
+    updateFirmStaffMember,
+    removeFirmStaffMember,
     assignStaffToTaxCase,
     inviteClientPortal,
     investorDemoMode,
@@ -112,6 +114,12 @@ export default function FirmClientsModule() {
   })
   const [staffFormError, setStaffFormError] = useState(null)
   const [isCreatingStaff, setIsCreatingStaff] = useState(false)
+  const [editingStaffMember, setEditingStaffMember] = useState(null)
+  const [editStaffForm, setEditStaffForm] = useState({ full_name: '', role: 'CA_STAFF', is_active: true, phone: '', icai_membership_no: '' })
+  const [editStaffError, setEditStaffError] = useState(null)
+  const [isUpdatingStaff, setIsUpdatingStaff] = useState(false)
+  const [staffActionBusyId, setStaffActionBusyId] = useState(null)
+  const [staffRosterFeedback, setStaffRosterFeedback] = useState(null)
   const [assigningCaseId, setAssigningCaseId] = useState(null)
   const [assignmentFeedback, setAssignmentFeedback] = useState(null)
 
@@ -914,56 +922,155 @@ export default function FirmClientsModule() {
 
           {authSession?.access_token ? (
             <>
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-700">
-                {isPartner
-                  ? 'CA Partner Controls Active: Add CA Staff associates, assign client tax cases cleanly, and oversee statutory sign-offs.'
-                  : 'CA Staff View: You have preparer access strictly scoped to your assigned tax cases below. Only a CA Partner can modify team seats or grant final return sign-off.'}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {isPartner
+                    ? 'CA Partner Controls Active: Add, edit, deactivate, or remove CA Staff associates, assign client tax cases cleanly, and oversee statutory sign-offs.'
+                    : 'CA Staff View: You have preparer access strictly scoped to your assigned tax cases below. Only a CA Partner can modify team seats or grant final return sign-off.'}
+                </span>
+                {staffRosterFeedback && (
+                  <span className="text-[11px] font-medium px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {staffRosterFeedback}
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(firmUsers || []).map((member) => (
-                  <div
-                    key={member.id}
-                    className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span
-                          className={`text-xs font-bold px-2 py-0.5 rounded border ${
-                            member.role === 'CA_PARTNER'
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-slate-100 text-slate-800 border-slate-200'
-                          }`}
-                        >
-                          {member.role === 'CA_PARTNER' ? 'CA Partner (Sign-Off)' : 'CA Staff (Preparer)'}
-                        </span>
-                        <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                {(firmUsers || []).map((member) => {
+                  const isSelf = authSession?.actor_id && member.id === authSession.actor_id
+                  const isBusy = staffActionBusyId === member.id
+                  return (
+                    <div
+                      key={member.id}
+                      className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              member.is_active !== false ? 'bg-emerald-500' : 'bg-slate-400'
+                            className={`text-xs font-bold px-2 py-0.5 rounded border ${
+                              member.role === 'CA_PARTNER'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : 'bg-slate-100 text-slate-800 border-slate-200'
                             }`}
-                          />
-                          {member.is_active !== false ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
+                          >
+                            {member.role === 'CA_PARTNER' ? 'CA Partner (Sign-Off)' : 'CA Staff (Preparer)'}
+                          </span>
+                          <span
+                            className={`text-[11px] font-semibold flex items-center gap-1 ${
+                              member.is_active !== false ? 'text-emerald-600' : 'text-slate-500'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                member.is_active !== false ? 'bg-emerald-500' : 'bg-slate-400'
+                              }`}
+                            />
+                            {member.is_active !== false ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
 
-                      <h4 className="font-bold text-slate-900 text-sm">{member.full_name}</h4>
-                      <div className="mt-2 space-y-1 text-xs text-slate-600">
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="truncate">{member.email}</span>
+                        <h4 className="font-bold text-slate-900 text-sm">
+                          {member.full_name}
+                          {isSelf && <span className="ml-1.5 text-[10px] font-semibold text-blue-600">(You)</span>}
+                        </h4>
+                        <div className="mt-2 space-y-1 text-xs text-slate-600">
+                          <div className="flex items-center gap-2">
+                            <Mail className="w-3.5 h-3.5 text-slate-400" />
+                            <span className="truncate">{member.email}</span>
+                          </div>
+                          {member.phone && (
+                            <div className="flex items-center gap-2">
+                              <Phone className="w-3.5 h-3.5 text-slate-400" />
+                              <span className="truncate">{member.phone}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-                      <span>Authority</span>
-                      <span className="font-semibold text-slate-800">
-                        {member.role === 'CA_PARTNER' ? 'Partner Sign-Off & Team' : 'Assigned Case Prep'}
-                      </span>
+                      <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5 text-[11px]">
+                        <div className="text-slate-500 flex items-center justify-between">
+                          <span>Authority</span>
+                          <span className="font-semibold text-slate-800">
+                            {member.role === 'CA_PARTNER' ? 'Partner Sign-Off & Team' : 'Assigned Case Prep'}
+                          </span>
+                        </div>
+                        {isPartner && !isSelf && (
+                          <div className="flex items-center justify-end gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              data-testid={`btn-edit-staff-${member.id}`}
+                              onClick={() => {
+                                setEditingStaffMember(member)
+                                setEditStaffForm({
+                                  full_name: member.full_name || '',
+                                  role: member.role || 'CA_STAFF',
+                                  is_active: member.is_active !== false,
+                                  phone: member.phone || '',
+                                  icai_membership_no: member.icai_membership_no || '',
+                                })
+                                setEditStaffError(null)
+                              }}
+                              className="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                            >
+                              <Edit2 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              data-testid={`btn-toggle-staff-${member.id}`}
+                              onClick={async () => {
+                                if (!updateFirmStaffMember) return
+                                setStaffActionBusyId(member.id)
+                                setStaffRosterFeedback(null)
+                                try {
+                                  const nextActive = member.is_active === false
+                                  await updateFirmStaffMember(member.id, { is_active: nextActive })
+                                  setStaffRosterFeedback(
+                                    `${member.full_name} marked ${nextActive ? 'Active' : 'Inactive'}.`
+                                  )
+                                } catch (err) {
+                                  setStaffRosterFeedback(err?.message || 'Unable to update staff status.')
+                                } finally {
+                                  setStaffActionBusyId(null)
+                                }
+                              }}
+                              className="px-2 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium cursor-pointer disabled:opacity-50"
+                            >
+                              {member.is_active !== false ? 'Deactivate' : 'Activate'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              data-testid={`btn-delete-staff-${member.id}`}
+                              onClick={async () => {
+                                if (!removeFirmStaffMember) return
+                                if (!window.confirm(`Remove user ${member.full_name} (${member.email}) from firm roster? Their case assignments will be cleared cleanly.`)) {
+                                  return
+                                }
+                                setStaffActionBusyId(member.id)
+                                setStaffRosterFeedback(null)
+                                try {
+                                  await removeFirmStaffMember(member.id)
+                                  setStaffRosterFeedback(`Removed ${member.full_name} from firm roster.`)
+                                } catch (err) {
+                                  setStaffRosterFeedback(err?.message || 'Unable to remove firm user.')
+                                } finally {
+                                  setStaffActionBusyId(null)
+                                }
+                              }}
+                              className="px-2 py-1 rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
               {/* Tax Case Assignment Table */}
@@ -2133,7 +2240,7 @@ export default function FirmClientsModule() {
             setIsCreatingStaff(true)
             try {
               await addFirmStaffMember({
-                full_name: staffForm.full_name.trim(),
+                fullName: staffForm.full_name.trim(),
                 email: staffForm.email.trim(),
                 password: staffForm.password,
                 role: staffForm.role,
@@ -2196,20 +2303,132 @@ export default function FirmClientsModule() {
               <option value="CA_PARTNER">CA Partner (Full Firm & Sign-Off Authority)</option>
             </select>
           </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setIsAddTeamMemberOpen(false)}
+                className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isCreatingStaff}
+                className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer active:scale-98 transition-all disabled:opacity-50"
+              >
+                {isCreatingStaff ? 'Creating...' : 'Create Staff Account'}
+              </button>
+            </div>
+        </form>
+      </Modal>
+
+      {/* MODAL: EDIT TEAM MEMBER */}
+      <Modal
+        isOpen={Boolean(editingStaffMember)}
+        onClose={() => setEditingStaffMember(null)}
+        title="Update CA Firm Team Member"
+        subtitle={editingStaffMember ? `Modify role, profile, or access for ${editingStaffMember.email}` : ''}
+        maxWidth="max-w-md"
+      >
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!editingStaffMember || !updateFirmStaffMember) return
+            setEditStaffError(null)
+            if (!editStaffForm.full_name.trim()) {
+              setEditStaffError('Full name is required.')
+              return
+            }
+            setIsUpdatingStaff(true)
+            try {
+              await updateFirmStaffMember(editingStaffMember.id, {
+                full_name: editStaffForm.full_name.trim(),
+                role: editStaffForm.role,
+                is_active: editStaffForm.is_active,
+                phone: editStaffForm.phone.trim(),
+                icai_membership_no: editStaffForm.icai_membership_no.trim(),
+              })
+              setStaffRosterFeedback(`Updated team member ${editStaffForm.full_name.trim()}.`)
+              setEditingStaffMember(null)
+            } catch (err) {
+              setEditStaffError(err?.message || 'Unable to update team account.')
+            } finally {
+              setIsUpdatingStaff(false)
+            }
+          }}
+          className="space-y-3 text-xs"
+        >
+          {editStaffError && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+              {editStaffError}
+            </div>
+          )}
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
+            <input
+              type="text"
+              required
+              value={editStaffForm.full_name}
+              onChange={(e) => setEditStaffForm((p) => ({ ...p, full_name: e.target.value }))}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Phone</label>
+              <input
+                type="text"
+                value={editStaffForm.phone}
+                onChange={(e) => setEditStaffForm((p) => ({ ...p, phone: e.target.value }))}
+                placeholder="Optional"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">ICAI Membership No</label>
+              <input
+                type="text"
+                value={editStaffForm.icai_membership_no}
+                onChange={(e) => setEditStaffForm((p) => ({ ...p, icai_membership_no: e.target.value }))}
+                placeholder="Optional"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Role &amp; Authority</label>
+            <select
+              value={editStaffForm.role}
+              onChange={(e) => setEditStaffForm((p) => ({ ...p, role: e.target.value }))}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-hidden cursor-pointer"
+            >
+              <option value="CA_STAFF">CA Staff (Preparer — Scoped to Assigned Cases)</option>
+              <option value="CA_PARTNER">CA Partner (Full Firm &amp; Sign-Off Authority)</option>
+            </select>
+          </div>
+          <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={editStaffForm.is_active}
+              onChange={(e) => setEditStaffForm((p) => ({ ...p, is_active: e.target.checked }))}
+              className="rounded border-slate-300"
+            />
+            <span className="font-medium text-slate-700">Account Active (can sign in to firm workspace)</span>
+          </label>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button
               type="button"
-              onClick={() => setIsAddTeamMemberOpen(false)}
+              onClick={() => setEditingStaffMember(null)}
               className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isCreatingStaff}
+              disabled={isUpdatingStaff}
               className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer active:scale-98 transition-all disabled:opacity-50"
             >
-              {isCreatingStaff ? 'Creating...' : 'Create Staff Account'}
+              {isUpdatingStaff ? 'Saving...' : 'Save User Changes'}
             </button>
           </div>
         </form>

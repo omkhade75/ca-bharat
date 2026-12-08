@@ -353,3 +353,156 @@ def test_mixed_digital_and_scanned_multipage_pdf_runs_ocr_on_scanned_page(tmp_pa
     finally:
         ctx["doc"].close()
 
+
+def test_tax_engine_real_world_rules_hp_loss_nps_senior_80d_and_surcharge_cap():
+    from app.engine.tax_calculator import TaxCalculator
+    from app.models.tax_models import DeductionsDetail, IncomeHeadDetails
+
+    # 1. House Property loss: disallowed u/s 115BAC New Regime, capped at Rs 2L u/s 71(3A) in Old Regime
+    # + Sec 80CCD(2) employer NPS allowed in New Regime (14% of salary) + Senior >=60 Sec 80D ceiling Rs 1L
+    inc = IncomeHeadDetails(
+        income_salaries=1500000.0,
+        income_house_property=-350000.0,
+    )
+    ded = DeductionsDetail(
+        sec_80c=150000.0,
+        sec_80ccd_2_employer_nps=120000.0,
+        sec_80d_health=95000.0,
+    )
+    comp = TaxCalculator.compare_and_optimize(
+        client_pan="SENRT1234A",
+        client_name="Senior Homeowner",
+        income=inc,
+        deductions=ded,
+        assessment_year="2026-27",
+        dob_or_doi="1960-05-10",
+    )
+    # New Regime: GTI ignores -3.5L HP loss -> 15,00,000; deductions = 75,000 std ded + 1,20,000 NPS = 1,95,000 -> TI = 13,05,000
+    assert comp.new_regime.gross_total_income == 1500000.0
+    assert comp.new_regime.total_deductions == 195000.0
+    assert comp.new_regime.total_taxable_income == 1305000.0
+
+    # Old Regime: HP loss capped at -2,00,000 -> GTI = 13,00,000; ded = 50k + 1.5L(80C) + 1.2L(80CCD2) + 95k(senior 80D <= 1L) = 4,15,000
+    assert comp.old_regime.gross_total_income == 1300000.0
+    assert comp.old_regime.total_deductions == 415000.0
+    assert comp.old_regime.total_taxable_income == 885000.0
+
+    # 2. High-income surcharge cap: above Rs 2 Cr, normal slab tax gets 25% surcharge while Sec 112A LTCG stays capped at 15%
+    hi_inc = IncomeHeadDetails(
+        income_salaries=22075000.0,  # After 75k std ded = 2,20,00,000 slab
+        ltcg_112a=5125000.0,        # Taxable 112A after 1.25L exempt = 50,00,000 (@ 12.5% = 6,25,000)
+        total_capital_gains=5125000.0,
+    )
+    hi_res = TaxCalculator.compute_new_regime(hi_inc, assessment_year="2026-27")
+    cg_tax = round(5000000.0 * 0.125, 2)
+    slab_tax = round(hi_res.tax_after_rebate - cg_tax, 2)
+    expected_capped_surcharge = round(slab_tax * 0.25 + cg_tax * 0.15, 2)
+    assert hi_res.surcharge == expected_capped_surcharge
+
+
+def test_delete_single_customer_purges_all_db_records_and_local_disk_folder(tmp_path):
+    from pathlib import Path
+    from app.db.models import DBGeneratedArtifact, DBUploadedDocument
+    from app.db.session import SessionLocal
+
+    client = TestClient(app)
+    hdr = authenticate_test_client(client)
+
+    pan = "PURGE8811K"
+    create_res = client.post(
+        "/api/clients",
+        headers=hdr,
+        json={
+            "name": "Purge Test Customer",
+            "pan": pan,
+            "legal_type": "INDIVIDUAL",
+            "occupation_profile": "SALARIED",
+            "assessment_year": "2026-27",
+        },
+    )
+    assert create_res.status_code == 200, create_res.text
+    cid = create_res.json()["id"]
+    case_id = create_res.json()["active_case_id"]
+
+    pdf_path = tmp_path / "purge_f16.pdf"
+    _make_pdf_from_lines(
+        pdf_path,
+        [
+            "FORM NO. 16",
+            "PART B",
+            f"Employee PAN : {pan}",
+            "Gross Salary : Rs. 10,00,000.00",
+        ],
+    )
+    up_res = client.post(
+        "/api/documents/upload",
+        headers=hdr,
+        data={"client_id": cid, "case_id": case_id, "category": "FORM_16", "auto_extract": "true"},
+        files={"file": ("purge_f16.pdf", pdf_path.read_bytes(), "application/pdf")},
+    )
+    assert up_res.status_code == 200, up_res.text
+
+    wp_res = client.get(f"/api/export/workpaper/{pan}", headers=hdr)
+    assert wp_res.status_code == 200
+
+    bn_res = client.get("/api/clients/by-name/Purge%20Test%20Customer/documents", headers=hdr)
+    assert bn_res.status_code == 200
+    folder_path = Path(bn_res.json()["customers"][0]["storage_folder_path"])
+    assert folder_path.exists()
+
+    del_res = client.delete(f"/api/clients/{cid}", headers=hdr)
+    assert del_res.status_code == 200, del_res.text
+
+    assert client.get(f"/api/clients/{pan}", headers=hdr).status_code == 404
+    assert not folder_path.exists()
+
+    db = SessionLocal()
+    try:
+        assert db.query(DBUploadedDocument).filter(DBUploadedDocument.client_id == cid).count() == 0
+        assert db.query(DBGeneratedArtifact).filter(DBGeneratedArtifact.client_id == cid).count() == 0
+    finally:
+        db.close()
+
+
+def test_firm_user_add_update_and_delete_single_staff_user():
+    client = TestClient(app)
+    hdr = authenticate_test_client(client)
+
+    me_res = client.get("/api/auth/me", headers=hdr)
+    assert me_res.status_code == 200
+    my_id = me_res.json()["actor_id"]
+
+    # Add 1 staff user
+    add_res = client.post(
+        "/api/firm/users",
+        headers=hdr,
+        json={
+            "full_name": "Riya Demo Staff",
+            "email": "riya.staff.crud@cabharat.demo",
+            "password": "StrongPassword!99",
+            "role": "CA_STAFF",
+        },
+    )
+    assert add_res.status_code == 200, add_res.text
+    staff_id = add_res.json()["id"]
+
+    # Update name, phone & deactivate
+    upd_res = client.patch(
+        f"/api/firm/users/{staff_id}",
+        headers=hdr,
+        json={"full_name": "Riya Senior Staff", "phone": "9876500001", "is_active": False},
+    )
+    assert upd_res.status_code == 200, upd_res.text
+    assert upd_res.json()["full_name"] == "Riya Senior Staff"
+    assert upd_res.json()["is_active"] is False
+
+    # Block self-deletion cleanly
+    assert client.delete(f"/api/firm/users/{my_id}", headers=hdr).status_code == 400
+
+    # Delete 1 staff user cleanly
+    del_res = client.delete(f"/api/firm/users/{staff_id}", headers=hdr)
+    assert del_res.status_code == 200, del_res.text
+    roster_ids = [u["id"] for u in client.get("/api/firm/users", headers=hdr).json()]
+    assert staff_id not in roster_ids
+
+

@@ -81,9 +81,9 @@ A realistic, mathematically reconciled 6-document test pack (using **strictly fi
 
 Executed cleanly against the current commit:
 
-- **Backend Pytest Suite (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 322.92s`** (`0` failed, `0` skipped)
+- **Backend Pytest Suite (`python -m pytest backend/tests -q`):** **`148 passed, 1 warning in 326.18s (0:05:26)`** (`0` failed, `0` skipped)
 - **Frontend Vitest Suite (`npm test -- --run`):** **`15` test files passed, `51` tests passed** (`0` failed)
-- **Frontend Production Build (`npm run build`):** **`609` modules transformed in `747ms`**
+- **Frontend Production Build (`npm run build`):** **`609` modules transformed in `828ms`**
 - **Live Browser E2E Verification (`http://127.0.0.1:5173`):** Verified full workflow on `sample_data/realistic_ca_client_ay2026_27/` (`Prakash Narayan Kulkarni`, `ABCPK7842L`) across onboarding, search-by-name, 6-document extraction & verification, reconciliation (`6 Total / 1 Open`, intentional `DIV-001` `₹18,500` mismatch), tax computation (`GTI ₹18,16,900`, Recommended New Regime Tax `₹1,54,315`, Prepaid `₹1,62,200`, Refund `₹7,890`), ITR-1 Studio, CA Reports, and Financial Intelligence with `0` console errors and `0` HTTP `>= 400` responses.
 
 ---

@@ -2408,11 +2408,14 @@ def get_document_preview_metadata(
     render_mode = "UNKNOWN"
     if ext == ".pdf" and doc.storage_path:
         import fitz as _fitz
-        file_bytes = PrivateStorageService.read_private_file(
-            storage_path=doc.storage_path,
-            expected_sha256=doc.file_hash_sha256,
-            is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
-        )
+        try:
+            file_bytes = PrivateStorageService.read_private_file(
+                storage_path=doc.storage_path,
+                expected_sha256=doc.file_hash_sha256,
+                is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+            )
+        except StorageIntegrityError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
         pdf = _fitz.open(stream=file_bytes, filetype="pdf")
         try:
             for idx in range(len(pdf)):
@@ -2476,11 +2479,14 @@ def render_document_page_image(
     )
     if not doc.storage_path:
         raise HTTPException(status_code=404, detail="Stored document bytes unavailable.")
-    file_bytes = PrivateStorageService.read_private_file(
-        storage_path=doc.storage_path,
-        expected_sha256=doc.file_hash_sha256,
-        is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
-    )
+    try:
+        file_bytes = PrivateStorageService.read_private_file(
+            storage_path=doc.storage_path,
+            expected_sha256=doc.file_hash_sha256,
+            is_encrypted=bool(getattr(doc, "storage_encrypted", False)),
+        )
+    except StorageIntegrityError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
     _, ext = os.path.splitext((doc.filename or "").lower())
     if ext in (".png", ".jpg", ".jpeg"):
         media = "image/png" if ext == ".png" else "image/jpeg"

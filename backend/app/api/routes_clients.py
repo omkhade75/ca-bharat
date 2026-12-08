@@ -5,8 +5,10 @@ Persists all client records cleanly to DB via TaxpayerRepository + creates TaxCa
 """
 
 import json
+import shutil
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from fastapi import APIRouter, HTTPException, Depends, Query
 from typing import List, Optional
 from sqlalchemy.orm import Session
@@ -36,7 +38,7 @@ from ..db.models import (
 from ..db.repository import TaxpayerRepository
 from ..models.client_models import ClientProfile, DPDPConsentRecord
 from ..services.case_manager import case_manager
-from ..services.storage_service import secure_delete_file
+from ..services.storage_service import get_storage_root, secure_delete_file
 from ..services.tenant_resolver import (
     db_client_to_profile,
     resolve_authorized_client,
@@ -452,7 +454,15 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
         .filter(DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids))
         .all()
     ]
-    # Clear linked user pointers safely before deleting taxpayer rows
+    # Remove linked CLIENT portal users completely, and safely clear any stray links
+    portal_client_users = (
+        db.query(DBUser)
+        .filter(DBUser.linked_client_id.in_(client_ids), DBUser.role == "CLIENT")
+        .all()
+    )
+    portal_user_ids = [u.id for u in portal_client_users]
+    if portal_user_ids:
+        db.query(DBUser).filter(DBUser.id.in_(portal_user_ids)).delete(synchronize_session=False)
     db.query(DBUser).filter(DBUser.linked_client_id.in_(client_ids)).update(
         {"linked_client_id": None}, synchronize_session=False
     )
@@ -465,6 +475,32 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
             secure_delete_file(d.storage_path)
         if getattr(d, "extracted_json_path", None):
             secure_delete_file(d.extracted_json_path)
+
+    # Also unlink all generated artifacts (Excel workbooks, prepared ITRs, reports), versions & acks from local disk
+    artifacts_to_purge = db.query(DBGeneratedArtifact).filter(
+        (DBGeneratedArtifact.client_id.in_(client_ids))
+        | (DBGeneratedArtifact.source_document_id.in_(doc_ids) if doc_ids else False)
+    ).all()
+    for art in artifacts_to_purge:
+        if getattr(art, "storage_path", None):
+            secure_delete_file(art.storage_path)
+
+    versions_to_purge = db.query(DBDocumentVersion).filter(
+        (DBDocumentVersion.client_id.in_(client_ids))
+        | (DBDocumentVersion.document_id.in_(doc_ids) if doc_ids else False)
+    ).all()
+    for ver in versions_to_purge:
+        if getattr(ver, "storage_path", None):
+            secure_delete_file(ver.storage_path)
+
+    acks_to_purge = db.query(DBFilingAcknowledgement).filter(
+        (DBFilingAcknowledgement.client_id.in_(client_ids))
+        | (DBFilingAcknowledgement.case_id.in_(case_ids) if case_ids else False)
+    ).all()
+    for ack in acks_to_purge:
+        if getattr(ack, "ack_pdf_path", None):
+            secure_delete_file(ack.ack_pdf_path)
+
     if doc_ids:
         db.query(DBExtractionJob).filter(DBExtractionJob.document_id.in_(doc_ids)).delete(synchronize_session=False)
         db.query(DBDocumentVersion).filter(DBDocumentVersion.document_id.in_(doc_ids)).delete(synchronize_session=False)
@@ -504,10 +540,33 @@ def _purge_clients_and_records(db: Session, firm_id: str, client_rows: List[DBCl
     db.query(DBDPDPConsent).filter(DBDPDPConsent.client_id.in_(client_ids)).delete(synchronize_session=False)
     db.query(DBTaxCase).filter(DBTaxCase.firm_id == firm_id, DBTaxCase.client_id.in_(client_ids)).delete(synchronize_session=False)
     db.flush()
+
+    # Collect local customer directories confined inside get_storage_root() before removing rows
+    storage_root = get_storage_root()
+    candidate_dirs = set()
+    for c in client_rows:
+        slug = getattr(c, "storage_folder_slug", None)
+        explicit_dir = getattr(c, "storage_folder_path", None)
+        if explicit_dir:
+            candidate_dirs.add(Path(explicit_dir))
+        if slug:
+            candidate_dirs.add(storage_root / firm_id / slug)
+        if c.id:
+            candidate_dirs.add(storage_root / firm_id / c.id)
+
     db.query(DBClientProfile).filter(
         DBClientProfile.firm_id == firm_id, DBClientProfile.id.in_(client_ids)
     ).delete(synchronize_session=False)
     db.commit()
+
+    # Remove the local customer directories strictly inside storage_root
+    for folder in candidate_dirs:
+        try:
+            resolved = folder.resolve()
+            if resolved != storage_root and resolved != (storage_root / firm_id).resolve() and resolved.is_relative_to(storage_root) and resolved.exists():
+                shutil.rmtree(resolved, ignore_errors=True)
+        except OSError:
+            pass
 
     if firm_id == DEFAULT_FIRM_ID:
         for pan in client_pans:

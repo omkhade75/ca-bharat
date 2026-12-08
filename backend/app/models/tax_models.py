@@ -47,6 +47,7 @@ class DeductionsDetail(BaseModel):
     professional_tax: float = 0.0
     sec_80c: float = 0.0
     sec_80ccd_1b_nps: float = 0.0
+    sec_80ccd_2_employer_nps: float = 0.0
     sec_80d_health: float = 0.0
     sec_80e_education_loan: float = 0.0
     sec_80g_donations: float = 0.0

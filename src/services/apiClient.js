@@ -791,11 +791,11 @@ class ApiClient {
     return this._request('/api/firm/users')
   }
 
-  async createFirmUser({ fullName, email, password, role = 'CA_STAFF', icaiMembershipNo = null, phone = null }) {
+  async createFirmUser({ fullName, full_name, email, password, role = 'CA_STAFF', icaiMembershipNo = null, phone = null }) {
     return this._request('/api/firm/users', {
       method: 'POST',
       body: {
-        full_name: fullName,
+        full_name: fullName || full_name,
         email,
         password,
         role,
@@ -809,6 +809,12 @@ class ApiClient {
     return this._request(`/api/firm/users/${encodeURIComponent(userId)}`, {
       method: 'PATCH',
       body: payload,
+    })
+  }
+
+  async deleteFirmUser(userId) {
+    return this._request(`/api/firm/users/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
     })
   }
 

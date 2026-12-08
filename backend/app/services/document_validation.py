@@ -1182,6 +1182,7 @@ def derive_validated_tax_inputs_from_db(
     gpf_sub = _to_float((gpf_entry["effective"].get("total_subscription") if gpf_entry else None))
     sec_80c = max(_to_float(part_b.get("deductions_80c")), _to_float(inv_doc.get("sec_80c_amount")), _to_float(prop_doc.get("principal_repaid_80c")), gpf_sub)
     sec_80ccd = max(_to_float(part_b.get("deductions_80ccd_1b")), _to_float(inv_doc.get("sec_80ccd_1b_nps")))
+    sec_80ccd_2 = max(_to_float(part_b.get("deductions_80ccd_2")), _to_float(inv_doc.get("sec_80ccd_2_employer_nps")))
     sec_80d = max(_to_float(part_b.get("deductions_80d")), _to_float(inv_doc.get("sec_80d_amount")))
     sec_80tta = min(savings_interest, 10000.0) if savings_interest > 0 else 0.0
     for ch in part_b.get("chapter_via_deductions") or []:
@@ -1189,6 +1190,8 @@ def derive_validated_tax_inputs_from_db(
         amt = _to_float(ch.get("deductible_amount", ch.get("gross_amount")))
         if sec == "80C":
             sec_80c = max(sec_80c, amt)
+        elif "80CCD(2)" in sec or "80CCD_2" in sec:
+            sec_80ccd_2 = max(sec_80ccd_2, amt)
         elif "80CCD" in sec:
             sec_80ccd = max(sec_80ccd, amt)
         elif sec == "80D":
@@ -1289,6 +1292,7 @@ def derive_validated_tax_inputs_from_db(
         professional_tax=prof_tax,
         sec_80c=sec_80c,
         sec_80ccd_1b_nps=sec_80ccd,
+        sec_80ccd_2_employer_nps=sec_80ccd_2,
         sec_80d_health=sec_80d,
         sec_80tta_ttb_interest=sec_80tta,
     )

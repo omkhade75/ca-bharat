@@ -68,19 +68,35 @@ Added synthetic 6-document near-to-real schema client pack ([`generate_realistic
 - [`documentMapper.js`](src/utils/documentMapper.js) & [`TaxReconciliationModule.jsx`](src/components/modules/tax-reconciliation/TaxReconciliationModule.jsx): Used `old_regime_steps.standard_deduction` (`₹50,000`) under Old Regime instead of `ded.standard_deduction`, and rendered `taxComparison.totalPrepaidTax ?? taxComparison.tdsPaid` (`₹1,62,200`) across the regime table and chart.
 - **Verified Live Browser Flow (`http://127.0.0.1:5173`):** Client onboarding, search-by-name (`Prakash`), 6-document upload & CA verification, 3-way reconciliation (`6 Total / 1 Open`, Salary TDS `₹1,42,000` auto-matched, intentional `DIV-001` `₹18,500` flagged), Tax Computation (`GTI ₹18,16,900`, `Other Sources ₹1,21,900`, Old Std Ded `-₹50,000` + `80C ₹1,50,000` + `80D ₹25,000` + `80TTA ₹10,000`, New Regime recommended Tax `₹1,54,315`, Prepaid `₹1,62,200`, Refund `₹7,890`), ITR-1 Studio, CA Reports, and Financial Intelligence rendered with `0` console errors and `0` HTTP `>= 400` responses.
 
+### F. User CRUD, Complete Single-Customer Local Purge & Statutory Tax Hardening
+- **Complete 1-Customer Deletion (`_purge_clients_and_records` in [`routes_clients.py`](backend/app/api/routes_clients.py)):** Deleting a customer (`DELETE /api/clients/{client_id}`) now also unlinks all `DBGeneratedArtifact`, `DBDocumentVersion`, and `DBFilingAcknowledgement` files from local disk, deletes linked `CLIENT` portal user credentials, and removes the confined customer directory under `get_storage_root()` (`CA_BHARAT_DATA_ROOT/firms/<firm_id>/<folder_slug>`).
+- **Firm Staff User Add / Edit / Deactivate / Delete ([`routes_firm.py`](backend/app/api/routes_firm.py), [`FirmClientsModule.jsx`](src/components/modules/firm-clients/FirmClientsModule.jsx), [`apiClient.js`](src/services/apiClient.js), [`AppContext.jsx`](src/context/AppContext.jsx)):** Fixed `Add Staff / Partner` field mapping (`fullName`), added `DELETE /api/firm/users/{user_id}` with self-delete and last-active-Partner protections, extended `PATCH /api/firm/users/{user_id}`, and wired Edit / Activate-Deactivate / Delete controls directly into the Team & Roles cards.
+- **Document Preview & Page Integrity Guard ([`routes_documents.py`](backend/app/api/routes_documents.py)):** Caught `StorageIntegrityError` on `/preview` and `/page/{page_num}` so missing/tampered local files return clean HTTP status responses rather than 500s.
+- **Additional Statutory Direct Tax Rules ([`tax_calculator.py`](backend/app/engine/tax_calculator.py), [`tax_models.py`](backend/app/models/tax_models.py), [`document_validation.py`](backend/app/services/document_validation.py)):**
+  - Enforced Section `115BAC(2)` disallowance of negative House Property loss set-off under New Regime and Section `71(3A)` `₹2,00,000` cap under Old Regime.
+  - Added Section `80CCD(2)` employer NPS support across both Old (`10%`) and New (`14%` AY `2025-26+`) Regimes.
+  - Enforced Senior Citizen (`>= 60`) Section `80D` `₹1,00,000` ceiling (`50k` self + `50k` senior parents).
+  - Enforced statutory `15%` surcharge cap on special-rate Capital Gains (`Sec 111A`/`112A`/`112`) when taxable income exceeds `₹2 Cr` (`25%`/`37%` surcharge slabs).
+
 ---
 
 ## 3. Verified Test & Build Evidence (Executed After Final Code Edits)
 
-- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`145 passed, 1 warning in 322.92s (0:05:22)`** (`0` failed, `0` skipped), including [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
+- **Complete Backend Pytest (`python -m pytest backend/tests -q`):** **`148 passed, 1 warning in 326.18s (0:05:26)`** (`0` failed, `0` skipped), including all 8 tests in [`backend/tests/test_real_ca_daily_readiness.py`](backend/tests/test_real_ca_daily_readiness.py).
 - **Frontend Vitest (`npm test -- --run`):** **`15` test files passed, `51` tests passed** (`0` failed).
-- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `747ms`**.
-- **Live Browser E2E Verification (`http://127.0.0.1:5173`):** Executed full workflow on `sample_data/realistic_ca_client_ay2026_27/` (`Prakash Narayan Kulkarni`, `ABCPK7842L`) with `0` console errors and `0` HTTP `>= 400` responses.
+- **Frontend Production Build (`npm run build`):** **`609` modules transformed cleanly in `828ms`**.
+- **Live Browser E2E Verification (`http://127.0.0.1:5173`, executed on prior parser/UI commit):** Verified full workflow on `sample_data/realistic_ca_client_ay2026_27/` (`Prakash Narayan Kulkarni`, `ABCPK7842L`) with `0` console errors and `0` HTTP `>= 400` responses.
 
 ---
 
-## 4. Known Boundaries Still Requiring Human / External Steps
+## 4. Known Boundaries & Project Completion Assessment
 
-1. **ITR-2 through ITR-7 Portal Filing:** `evaluate_finalization_gate` (`backend/app/services/finalization_gate.py`) permits e-filing finalization only for `ITR-1`. Full portal XML/JSON builders & compliance checks for `ITR-2` (Schedule FA/AL/scrip-wise 112A), `ITR-3` (full BS/P&L/Sec 32 depreciation JSON), `ITR-4` verification, `ITR-5/6/7`, `Form 3CA/3CB/3CD`, and `Tax Year 2026-27` (Income-tax Act, 2025) are outside unrestricted production finalization.
+### Overall Completion Snapshot (Grounded in Code & `ITR_SUPPORT_MATRIX`)
+- **Salaried / Pension / Interest (`ITR-1`) Local CA Prep Workbench:** **~90–95% Complete (Ready for daily CA prep & workpapers with mandatory CA sign-off)** — only final live registration (`CBDT_REGISTERED_SOFTWARE_ID`) & external ITD Offline Utility acceptance testing remain outside local code (`portal_acceptance_verified=False`). Schedule `80U` and Section `89(1)` / Form 10E are outside the bundled ITR-1 prep subset.
+- **Full CA Platform Vision (`ITR-1` through `ITR-7`, Sec `44AD`/`44ADA`, Tax Audit, FY 2026-27 Income-tax Act 2025):** **~65–70% Complete Overall**:
+  - **Completed:** Local-only installer & SQLite/vault architecture, RBAC (CA Partner / CA Staff / Client Portal / Upload Link), full Customer & Staff CRUD + complete disk/DB purge, real-world parsers + local OCR + 4-level duplicate/revision tracking, 3-way reconciliation, statutory `ITR-1`..`ITR-4` tax math engine (`AY 2024-25`..`2026-27`), Canonical Workbench + 11-state governance + Excel/JSON/PDF deliverable exports.
+  - **Partial / Pending ([`itr_support_matrix.py`](backend/app/registry/itr_support_matrix.py)):** Official CBDT Draft-04 JSON builders & full e-filing packages for `ITR-2` (scrip-wise `112A`, Schedule `FA`/`FSI`/`AL`), `ITR-3` (`Schedule BP`/`BS`/`P&L`, Sec `32` depreciation, Form `3CD`), and `ITR-4` (`44AE` / e-filing JSON); `ITR-5/6/7` return prep (explicitly blocked); `Tax Year 2026-27` under Income-tax Act, 2025 (intentionally fail-closed until notified schemas exist).
+
+1. **ITR-2 through ITR-7 Portal Filing:** `evaluate_finalization_gate` (`backend/app/services/finalization_gate.py`) permits e-filing finalization only for `ITR-1`.
 2. **Official ITD Utility & Software ID Verification:** Local validation checks Draft-04 CBDT schemas on disk (`portal_acceptance_verified=False`, `SWCreatedBy="UNREGISTERED_CA_BHARAT_LOCAL"`). Cross-validation inside the official Income Tax Department Offline Utility on anonymized real filings and registration of `CBDT_REGISTERED_SOFTWARE_ID` are external prerequisites before unattended live submission.
 3. **Host Environment Constraint:** Scanned/image OCR uses `Windows.Media.Ocr` (active on Windows) or local `tesseract` binary (absent on default Linux Render containers). Handwritten or `<120 DPI` scans still require manual verification inside Document Intelligence.
