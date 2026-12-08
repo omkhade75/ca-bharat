@@ -510,16 +510,6 @@ export default function DocumentIntelligenceModule() {
     }
   }
 
-  const handleDownloadDocExtractedJson = async (doc) => {
-    setUploadError(null)
-    try {
-      const res = await apiClient.downloadDocumentExtractedJson(doc.id)
-      triggerBlobDownload(res.blob, res.filename || `${doc.name}.extracted.json`)
-    } catch (err) {
-      setUploadError(err?.message || `Extracted JSON unavailable for ${doc.name}. Run extraction first.`)
-    }
-  }
-
   const handleDownloadDocExtractedExcel = async (doc) => {
     setUploadError(null)
     try {
@@ -1731,7 +1721,6 @@ export default function DocumentIntelligenceModule() {
           onInspectCitation={(doc, citation, correction) =>
             setSelectedCitationForInspection({ doc, citation, correction })
           }
-          onDownloadExtractedJson={handleDownloadDocExtractedJson}
           onDownloadExtractedExcel={handleDownloadDocExtractedExcel}
           onDownloadOriginal={handleDownloadOriginalDoc}
           onPreviewDoc={(doc) => setSelectedDocForPreview(doc)}
@@ -2301,13 +2290,6 @@ export default function DocumentIntelligenceModule() {
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Original</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadDocExtractedJson(selectedDocForPreview)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold cursor-pointer"
-                    >
-                      Extracted JSON
                     </button>
                     <button
                       type="button"

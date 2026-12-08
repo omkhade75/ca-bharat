@@ -95,7 +95,6 @@ export default function ExtractedDataReviewPanel({
   onOpenCorrection,
   onVerifyField,
   onInspectCitation,
-  onDownloadExtractedJson = null,
   onDownloadExtractedExcel = null,
   onDownloadOriginal = null,
   onPreviewDoc = null,
@@ -307,17 +306,6 @@ export default function ExtractedDataReviewPanel({
                       ? 'Retry Extraction'
                       : 'Run Extraction'}
                   </button>
-                  {onDownloadExtractedJson && doc.isBackendSynced && (
-                    <button
-                      type="button"
-                      data-testid={`download-doc-json-${doc.id}`}
-                      onClick={() => onDownloadExtractedJson(doc)}
-                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <FileCode2 className="w-3 h-3 text-blue-600" />
-                      <span>JSON</span>
-                    </button>
-                  )}
                   {onDownloadExtractedExcel && doc.isBackendSynced && (
                     <button
                       type="button"
@@ -421,7 +409,7 @@ export default function ExtractedDataReviewPanel({
                       Automated extraction unavailable for &ldquo;{doc.name || doc.category}&rdquo;
                     </p>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Automated Layer 1 + Layer 2 parsing requires a readable text PDF/JSON. No fabricated fields are generated; retain this file in private vault for manual CA review.
+                      Automated reading requires a readable text PDF or spreadsheet/statement file. No fabricated fields are generated; retain this file in private vault for manual CA review.
                     </p>
                   </div>
                 </div>
@@ -686,7 +674,7 @@ export default function ExtractedDataReviewPanel({
                             </table>
                             {objRows.length > 50 && (
                               <div className="px-3 py-1.5 text-[10px] text-slate-500 bg-slate-50 border-t border-slate-200">
-                                Showing first 50 of {objRows.length} rows — download Excel or JSON for the full table.
+                                Showing first 50 of {objRows.length} rows — download Excel for the full table.
                               </div>
                             )}
                           </div>

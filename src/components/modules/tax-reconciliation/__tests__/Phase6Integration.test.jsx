@@ -72,15 +72,16 @@ describe('Phase 06 Full Frontend-Backend Integration Suite', () => {
     expect(approvedSummary.stages.every((s) => s.state === 'DONE')).toBe(true)
   })
 
-  it('TaxReconciliationModule exposes 12-item local Download Center calling real backend artifact endpoints', async () => {
+  it('TaxReconciliationModule exposes CA-friendly PDF, Excel, and Original local deliverables with zero raw JSON downloads', async () => {
     const user = userEvent.setup()
     apiClient.setSession({ access_token: 'tok-partner', role: 'CA_PARTNER', actor_name: 'CA Partner' })
 
+    const origSpy = vi.spyOn(apiClient, 'downloadVaultDocument').mockResolvedValue({ blob: new Blob(['%PDF']), filename: '01_Form_16_Part_A.pdf' })
+    const docXlsxSpy = vi.spyOn(apiClient, 'downloadDocumentExtractedExcel').mockResolvedValue({ blob: new Blob(['XLSX']), filename: '01_Form_16.xlsx' })
+    const wpSpy = vi.spyOn(apiClient, 'downloadExcelWorkpaperBundle').mockResolvedValue({ blob: new Blob(['XLSX']), filename: 'CA_Audit_Workpaper.xlsx' })
     const pdfSpy = vi.spyOn(apiClient, 'downloadItr1PreparedPdf').mockResolvedValue({ blob: new Blob(['%PDF']), filename: 'ITR_1_Prepared.pdf' })
-    const valSpy = vi.spyOn(apiClient, 'downloadValidationReport').mockResolvedValue({ blob: new Blob(['{}']), filename: 'validation.json' })
-    const recSpy = vi.spyOn(apiClient, 'downloadReconciliationReport').mockResolvedValue({ blob: new Blob(['{}']), filename: 'reconciliation.json' })
-    const taxSpy = vi.spyOn(apiClient, 'downloadTaxComputationReport').mockResolvedValue({ blob: new Blob(['{}']), filename: 'tax.json' })
-    const consSpy = vi.spyOn(apiClient, 'downloadConsolidatedCustomerJson').mockResolvedValue({ blob: new Blob(['{}']), filename: 'consolidated.json' })
+    const wsPdfSpy = vi.spyOn(apiClient, 'downloadFilingWorksheetPdf').mockResolvedValue({ blob: new Blob(['%PDF']), filename: 'Filing_Worksheet.pdf' })
+    const wsXlsxSpy = vi.spyOn(apiClient, 'downloadItr1WorksheetExcel').mockResolvedValue({ blob: new Blob(['XLSX']), filename: 'ITR_1_Filing_Worksheet.xlsx' })
     const insPdfSpy = vi.spyOn(apiClient, 'downloadInsightsPdf').mockResolvedValue({ blob: new Blob(['%PDF']), filename: 'Annual_Insights.pdf' })
 
     const ctx = {
@@ -117,19 +118,25 @@ describe('Phase 06 Full Frontend-Backend Integration Suite', () => {
     )
 
     expect(screen.getByTestId('filing-download-center')).toBeInTheDocument()
+    expect(screen.queryByTestId('dl-center-doc-json')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('dl-center-consolidated-json')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('dl-center-itr1-prep-json')).not.toBeInTheDocument()
+
+    await user.click(screen.getByTestId('dl-center-orig-doc'))
+    await user.click(screen.getByTestId('dl-center-doc-excel'))
+    await user.click(screen.getByTestId('dl-center-excel-workpaper'))
     await user.click(screen.getByTestId('dl-center-itr1-prepared-pdf'))
-    await user.click(screen.getByTestId('dl-center-validation-report'))
-    await user.click(screen.getByTestId('dl-center-reconciliation-report'))
-    await user.click(screen.getByTestId('dl-center-tax-comp-report'))
-    await user.click(screen.getByTestId('dl-center-consolidated-json'))
+    await user.click(screen.getByTestId('dl-center-filing-worksheet-pdf'))
+    await user.click(screen.getByTestId('dl-center-itr1-worksheet'))
     await user.click(screen.getByTestId('dl-center-annual-insights-pdf'))
 
     await waitFor(() => {
+      expect(origSpy).toHaveBeenCalledWith('doc-1')
+      expect(docXlsxSpy).toHaveBeenCalledWith('doc-1')
+      expect(wpSpy).toHaveBeenCalledWith('ZZZPK0000Z', 'case-gov')
       expect(pdfSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
-      expect(valSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
-      expect(recSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
-      expect(taxSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
-      expect(consSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
+      expect(wsPdfSpy).toHaveBeenCalledWith('case-gov')
+      expect(wsXlsxSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
       expect(insPdfSpy).toHaveBeenCalledWith('c-gov', 'case-gov')
     })
   })

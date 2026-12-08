@@ -1299,16 +1299,6 @@ export default function InsightsDeliveryModule() {
               Powered by CA Bharat AI • Certified by CA Rajesh Sharma (Demo Partner • FCA #DEMO049281)
             </span>
             <div className="flex items-center gap-2">
-              {authSession?.access_token && (
-                <button
-                  type="button"
-                  data-testid="insights-download-json-btn"
-                  onClick={handleDownloadRealInsightsJson}
-                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
-                  Download JSON
-                </button>
-              )}
               <button
                 type="button"
                 data-testid="insights-download-pdf-btn"

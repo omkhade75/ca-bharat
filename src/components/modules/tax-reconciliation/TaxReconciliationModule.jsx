@@ -2177,10 +2177,10 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-[#10243E] font-display">
-                      Local Vault &amp; Statutory Reports Download Center
+                      Local Vault &amp; CA Deliverable Downloads (PDF &amp; Excel Only)
                     </h3>
                     <p className="text-[11px] text-[#64748B]">
-                      All 12 files stream directly from generated local artifacts on disk (no browser placeholder downloads).
+                      All CA-ready PDF reports, Excel workpapers, and original files stream directly from your local vault.
                     </p>
                   </div>
                   {activeClientDocs.length > 0 && (
@@ -2204,7 +2204,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                   {[
                     {
                       key: 'orig-doc',
-                      label: '1. Original Document',
+                      label: '1. Original Customer Document',
                       disabled: activeClientDocs.length === 0,
                       onClick: () =>
                         runCenterDownload('orig-doc', () =>
@@ -2212,17 +2212,8 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                         ),
                     },
                     {
-                      key: 'doc-json',
-                      label: '2. Individual Extraction JSON',
-                      disabled: activeClientDocs.length === 0,
-                      onClick: () =>
-                        runCenterDownload('doc-json', () =>
-                          apiClient.downloadDocumentExtractedJson(selectedDownloadDocId || activeClientDocs[0]?.id)
-                        ),
-                    },
-                    {
                       key: 'doc-excel',
-                      label: '3. Individual Extraction Excel',
+                      label: '2. Individual Extraction Excel (.xlsx)',
                       disabled: activeClientDocs.length === 0,
                       onClick: () =>
                         runCenterDownload('doc-excel', () =>
@@ -2230,64 +2221,33 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                         ),
                     },
                     {
-                      key: 'consolidated-json',
-                      label: '4. Consolidated Customer JSON',
-                      onClick: () =>
-                        runCenterDownload('consolidated-json', () =>
-                          apiClient.downloadConsolidatedCustomerJson(activeClient.id, resolvedCaseId)
-                        ),
-                    },
-                    {
                       key: 'excel-workpaper',
-                      label: '5. Financial Excel Workpaper',
+                      label: '3. Complete Financial Excel Workpaper (.xlsx)',
                       onClick: () =>
                         runCenterDownload('excel-workpaper', () =>
                           apiClient.downloadExcelWorkpaperBundle(activeClient.pan, resolvedCaseId)
                         ),
                     },
                     {
-                      key: 'validation-report',
-                      label: '6. Financial Validation Report',
-                      onClick: () =>
-                        runCenterDownload('validation-report', () =>
-                          apiClient.downloadValidationReport(activeClient.id, resolvedCaseId)
-                        ),
-                    },
-                    {
-                      key: 'reconciliation-report',
-                      label: '7. 3-Way Reconciliation Report',
-                      onClick: () =>
-                        runCenterDownload('reconciliation-report', () =>
-                          apiClient.downloadReconciliationReport(activeClient.id, resolvedCaseId)
-                        ),
-                    },
-                    {
-                      key: 'tax-comp-report',
-                      label: '8. Tax Computation Report',
-                      onClick: () =>
-                        runCenterDownload('tax-comp-report', () =>
-                          apiClient.downloadTaxComputationReport(activeClient.id, resolvedCaseId)
-                        ),
-                    },
-                    {
                       key: 'itr1-prepared-pdf',
-                      label: '9. Filled ITR Preparation PDF',
+                      label: '4. Filled ITR Preparation PDF',
                       onClick: () =>
                         runCenterDownload('itr1-prepared-pdf', () =>
                           apiClient.downloadItr1PreparedPdf(activeClient.id, resolvedCaseId)
                         ),
                     },
                     {
-                      key: 'itr1-prep-json',
-                      label: '10. ITR Preparation JSON',
+                      key: 'filing-worksheet-pdf',
+                      label: '5. Official Filing Worksheet PDF',
+                      disabled: !resolvedCaseId,
                       onClick: () =>
-                        runCenterDownload('itr1-prep-json', () =>
-                          apiClient.downloadItr1PreparationJson(activeClient.id, resolvedCaseId)
+                        runCenterDownload('filing-worksheet-pdf', () =>
+                          apiClient.downloadFilingWorksheetPdf(resolvedCaseId)
                         ),
                     },
                     {
                       key: 'itr1-worksheet',
-                      label: '11. Filing Worksheet (.xlsx)',
+                      label: '6. ITR Filing Worksheet (.xlsx)',
                       onClick: () =>
                         runCenterDownload('itr1-worksheet', () =>
                           apiClient.downloadItr1WorksheetExcel(activeClient.id, resolvedCaseId)
@@ -2295,7 +2255,7 @@ export default function TaxReconciliationModule({ initialTab = 'RECONCILIATION' 
                     },
                     {
                       key: 'annual-insights-pdf',
-                      label: '12. Annual Financial Insights PDF',
+                      label: '7. Annual Financial Insights PDF',
                       onClick: () =>
                         runCenterDownload('annual-insights-pdf', () =>
                           apiClient.downloadInsightsPdf(activeClient.id, resolvedCaseId)

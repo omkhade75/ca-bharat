@@ -445,21 +445,10 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
       const pkg = await apiClient.getFilingPackage(workbench.client_id, workbench.case_id)
       setDraftPreview(pkg)
     } catch (err) {
-      setError(err?.message || 'Unable to compile draft filing JSON from canonical snapshot.')
+      setError(err?.message || 'Unable to compile return summary preview from saved records.')
     } finally {
       setPreviewLoading(false)
     }
-  }
-
-  const handleDownloadJsonFile = () => {
-    if (!draftPreview) return
-    const blob = new Blob([JSON.stringify(draftPreview, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${workbench?.client_pan || 'client'}_${normalizeFormCode(workbench?.selected_itr_form)}_canonical_draft.json`
-    link.click()
-    URL.revokeObjectURL(url)
   }
 
   const handleDownloadExcel = async () => {
@@ -683,10 +672,10 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
       const gov = await apiClient.getFilingLifecycle(workbench.case_id)
       setGovernance(gov)
       setBannerMessage(
-        `Official CBDT JSON downloaded (${res.filename}). Lifecycle moved to EXPORTED_FOR_OFFLINE_UTILITY — upload on incometax.gov.in and record Acknowledgement Number.`
+        `Income Tax Portal return file downloaded (${res.filename}). Lifecycle moved to EXPORTED_FOR_OFFLINE_UTILITY — upload on incometax.gov.in and record Acknowledgement Number.`
       )
     } catch (err) {
-      setError(err?.message || 'Official offline JSON export failed.')
+      setError(err?.message || 'Income Tax Portal return export failed.')
     } finally {
       setLifecycleLoading(false)
     }
@@ -1818,17 +1807,6 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                   </button>
                   <button
                     type="button"
-                    data-testid="studio-dl-itr1-json"
-                    onClick={async () => {
-                      const res = await apiClient.downloadItr1PreparationJson(workbench.client_id, workbench.case_id)
-                      triggerBlobDownload(res.blob, res.filename)
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <FileCode2 className="w-3 h-3" /> ITR-1 Prep JSON
-                  </button>
-                  <button
-                    type="button"
                     data-testid="studio-dl-itr1-xlsx"
                     onClick={async () => {
                       const res = await apiClient.downloadItr1WorksheetExcel(workbench.client_id, workbench.case_id)
@@ -1837,17 +1815,6 @@ export default function ITRWorkbenchPanel({ clientId, caseId = null, onSynced = 
                     className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <FileSpreadsheet className="w-3 h-3 text-emerald-700" /> ITR-1 Worksheet (.xlsx)
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="studio-dl-itr1-val"
-                    onClick={async () => {
-                      const res = await apiClient.downloadItr1ValidationReport(workbench.client_id, workbench.case_id)
-                      triggerBlobDownload(res.blob, res.filename)
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <ShieldCheck className="w-3 h-3 text-blue-700" /> ITR-1 Validation Report
                   </button>
                 </div>
               </div>
