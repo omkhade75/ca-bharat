@@ -377,24 +377,39 @@ def _evaluate_entry(spec: Dict[str, Any]) -> OfficialSchemaMetadata:
     )
 
 
-_PUBLISHED_UNSUPPORTED_FORM_CATALOG: Dict[str, Dict[str, str]] = {
+_PUBLISHED_UNSUPPORTED_FORM_CATALOG: Dict[str, Dict[str, Any]] = {
     "ITR-5": {
         "official_schema_version": "ITR-5_2026_Main_V1.1",
         "official_source_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/ITR-5_2026_Main_V1.1.json",
         "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/CBDT_e-Filing_ITR-5_Validation%20Rules_V1.0_AY%2026-27.pdf",
         "utility_info": "Common Offline Utility ITR-5 v1.0.4 (Windows/Mac) & Excel Utility V1.6 published on incometax.gov.in",
+        "ay_2026_27_relative_path": "ay_2026_27/ITR-5_2026_Main_V1.1.json",
+        "ay_2026_27_expected_sha256": "3bb5f158f63556c3b91706de2901dba7e4c71039e12ec7a181c4dfc96fead6a9",
+        "ay_2026_27_expected_bytes": 1027777,
+        "ay_2026_27_rules_relative_path": "ay_2026_27/CBDT_e-Filing_ITR-5_Validation_Rules_V1.0_AY_26-27.pdf",
+        "ay_2026_27_rules_sha256": "172353a9614c03fe787fbec95f5fb83b9cdc26ed6b60d0cdefde119f03a7f9d9",
     },
     "ITR-6": {
         "official_schema_version": "ITR-6_2026_Main_V1.0",
         "official_source_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/ITR-6_2026_Main_V1.0.json",
         "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/CBDT__e-Filing_ITR-6_Validation%20Rules_Version%201.0_AY%202026-27.pdf",
         "utility_info": "Common Offline Utility ITR-6 v1.0.2 (Windows/Mac) & Excel Utility V1.2 published on incometax.gov.in",
+        "ay_2026_27_relative_path": "ay_2026_27/ITR-6_2026_Main_V1.0.json",
+        "ay_2026_27_expected_sha256": "15fb24266820944b0ca69b16f35459eea75bdb21f653e5e07e3400d16ed83e6a",
+        "ay_2026_27_expected_bytes": 1260124,
+        "ay_2026_27_rules_relative_path": "ay_2026_27/CBDT_e-Filing_ITR-6_Validation_Rules_V1.0_AY_26-27.pdf",
+        "ay_2026_27_rules_sha256": "e48fd81e61b238437d1856e8d342fb49f3b17f3708b2aabf70620cdd268a406d",
     },
     "ITR-7": {
         "official_schema_version": "ITR-7_2026_Main_V0.1",
         "official_source_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/ITR-7_2026_Main_V0.1.json",
         "validation_rules_url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-07/CBDT_e-Filing_ITR-7_Validation%2BRules_V%201.0_AY26-27.pdf",
         "utility_info": "Common Offline Utility ITR-7 v1.0.1 (Windows/Mac) & Excel Utility V1.3 published on incometax.gov.in",
+        "ay_2026_27_relative_path": "ay_2026_27/ITR-7_2026_Main_V0.1.json",
+        "ay_2026_27_expected_sha256": "481460087c828ab0e25e3cbcd1ecc8f6b265814177abcc2921609a4128dc2881",
+        "ay_2026_27_expected_bytes": 424421,
+        "ay_2026_27_rules_relative_path": "ay_2026_27/CBDT_e-Filing_ITR-7_Validation_Rules_V1.0_AY_26-27.pdf",
+        "ay_2026_27_rules_sha256": "f6824a56714b050739274f3b5e2813e1dc5d9d463b7fe155d0bb7f0eb5bd27b6",
     },
 }
 
@@ -455,24 +470,50 @@ class OfficialSchemaRegistry:
         pub_ver = pub["official_schema_version"] if pub else f"{form_code}_AY{ay}_UNSUPPORTED"
         pub_url = pub["official_source_url"] if pub else "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-returns"
         pub_rules = pub["validation_rules_url"] if pub else None
+        rel_ref = pub.get("ay_2026_27_relative_path") if (pub and ay == "2026-27") else None
+        exp_sha = pub.get("ay_2026_27_expected_sha256") if (pub and ay == "2026-27") else None
+        exp_bytes = pub.get("ay_2026_27_expected_bytes") if (pub and ay == "2026-27") else None
+        ref_present, ref_sha, ref_ok = False, None, False
+        if rel_ref and (_SCHEMAS_BASE_DIR / rel_ref).is_file():
+            ref_present = True
+            ref_sha = hashlib.sha256((_SCHEMAS_BASE_DIR / rel_ref).read_bytes()).hexdigest()
+            ref_ok = bool(exp_sha and ref_sha == exp_sha)
+
+        vr_rel = pub.get("ay_2026_27_rules_relative_path") if (pub and ay == "2026-27") else None
+        vr_exp = pub.get("ay_2026_27_rules_sha256") if (pub and ay == "2026-27") else None
+        vr_p, vr_sha, vr_len, vr_ok = None, None, None, False
+        if vr_rel and (_SCHEMAS_BASE_DIR / vr_rel).is_file():
+            vr_bytes = (_SCHEMAS_BASE_DIR / vr_rel).read_bytes()
+            vr_p = str(_SCHEMAS_BASE_DIR / vr_rel)
+            vr_sha = hashlib.sha256(vr_bytes).hexdigest()
+            vr_len = len(vr_bytes)
+            vr_ok = bool(vr_exp and vr_sha == vr_exp)
+
         return OfficialSchemaMetadata(
             schema_id=f"UNSUPPORTED-{form_code}-AY{ay}",
             itr_form=form_code,
             assessment_year=ay,
             statutory_version_id=law.statutory_version_id,
             official_schema_version=pub_ver,
-            release_label="Published on incometax.gov.in; not integrated/supported in CA Bharat AI",
+            release_label="Published on incometax.gov.in; official reference downloaded locally; portal JSON builder not yet integrated",
             official_source_url=pub_url,
             validation_rules_url=pub_rules,
             effective_period=f"AY {ay}",
-            schema_file_present=False,
-            checksum_verified=False,
+            expected_sha256=exp_sha,
+            expected_bytes=exp_bytes,
+            relative_path=rel_ref,
+            schema_file_present=ref_present,
+            actual_sha256=ref_sha,
+            checksum_verified=ref_ok,
             supported_for_validation=False,
+            validation_rules_local_path=vr_p,
+            validation_rules_sha256=vr_sha,
+            validation_rules_bytes=vr_len,
+            validation_rules_checksum_verified=vr_ok,
             status_note=(
                 f"Official CBDT artifacts (schemas, validation rules, and utilities) ARE published on "
-                f"incometax.gov.in for {form_code} (AY {ay}); however, {form_code} remains UNSUPPORTED by "
-                "CA Bharat AI until its schemas, validation rules, schedules, and generated packages are "
-                "integrated and tested."
+                f"incometax.gov.in for {form_code} (AY {ay}) and verified locally for reference; however, {form_code} "
+                "remains UNSUPPORTED for automated portal JSON export until full Draft-04 schedule node mapping is completed."
             ),
         )
 

@@ -1,0 +1,173 @@
+{
+  "ITR": {
+    "ITR1": {
+      "CreationInfo": {
+        "SWVersionNo": "V1.0",
+        "SWCreatedBy": "UNREGISTERED_CA_BHARAT_LOCAL",
+        "JSONCreatedBy": "UNREGISTERED_CA_BHARAT_LOCAL",
+        "JSONCreationDate": "2026-12-09",
+        "IntermediaryCity": "India",
+        "Digest": "-"
+      },
+      "Form_ITR1": {
+        "FormName": "ITR-1",
+        "Description": "For Individuals being a Resident having Income from Salaries/HP/Other",
+        "AssessmentYear": "2026",
+        "SchemaVer": "Ver1.0",
+        "FormVer": "Ver1.0"
+      },
+      "PersonalInfo": {
+        "AssesseeName": {
+          "SurNameOrOrgName": "Kulkarni",
+          "FirstName": "Vikram"
+        },
+        "PAN": "ABCPK1234F",
+        "Address": {
+          "ResidenceNo": "12",
+          "LocalityOrArea": "MG Road",
+          "CityOrTownOrDistrict": "Pune",
+          "StateCode": "27",
+          "CountryCode": "91",
+          "CountryCodeMobile": 91,
+          "MobileNo": 9876543210,
+          "EmailAddress": "vikram.test@example.com",
+          "PinCode": 411001
+        },
+        "DOB": "1985-05-10",
+        "EmployerCategory": "OTH",
+        "SecondaryAdd": "N"
+      },
+      "FilingStatus": {
+        "ReturnFileSec": 11,
+        "OptOutNewTaxRegime": "N",
+        "ItrFilingDueDate": "2026-07-31",
+        "AsseseeRepFlg": "N"
+      },
+      "ITR1_IncomeDeductions": {
+        "GrossSalary": 950000,
+        "NetSalary": 950000,
+        "DeductionUs16": 75000,
+        "IncomeFromSal": 875000,
+        "IncomeOthSrc": 63000,
+        "GrossTotIncome": 938000,
+        "GrossTotIncomeIncLTCG112A": 938000,
+        "UsrDeductUndChapVIA": {
+          "Section80C": 0,
+          "Section80CCC": 0,
+          "Section80CCDEmployeeOrSE": 0,
+          "Section80CCD1B": 0,
+          "Section80CCDEmployer": 0,
+          "Section80D": 0,
+          "Section80DD": 0,
+          "Section80DDB": 0,
+          "Section80E": 0,
+          "Section80EE": 0,
+          "Section80G": 0,
+          "Section80GG": 0,
+          "Section80GGA": 0,
+          "Section80GGC": 0,
+          "Section80U": 0,
+          "Section80TTA": 0,
+          "Section80TTB": 0,
+          "AnyOthSec80CCH": 0,
+          "TotalChapVIADeductions": 0
+        },
+        "DeductUndChapVIA": {
+          "Section80C": 0,
+          "Section80CCC": 0,
+          "Section80CCDEmployeeOrSE": 0,
+          "Section80CCD1B": 0,
+          "Section80CCDEmployer": 0,
+          "Section80D": 0,
+          "Section80DD": 0,
+          "Section80DDB": 0,
+          "Section80E": 0,
+          "Section80EE": 0,
+          "Section80EEA": 0,
+          "Section80EEB": 0,
+          "Section80G": 0,
+          "Section80GG": 0,
+          "Section80GGA": 0,
+          "Section80GGC": 0,
+          "Section80U": 0,
+          "Section80TTA": 0,
+          "Section80TTB": 0,
+          "AnyOthSec80CCH": 0,
+          "TotalChapVIADeductions": 0
+        },
+        "TotalIncome": 938000,
+        "Salary": 950000,
+        "PerquisitesValue": 0,
+        "AllwncExemptUs10": {
+          "TotalAllwncExemptUs10": 0
+        },
+        "DeductionUs16ia": 75000,
+        "EntertainmentAlw16ii": 0,
+        "ProfessionalTaxUs16iii": 0,
+        "TotalIncomeChargeableUnHP": 0,
+        "OthersInc": {
+          "OthersIncDtlsOthSrc": [
+            {
+              "OthSrcNatureDesc": "SAV",
+              "OthSrcOthAmount": 18000
+            },
+            {
+              "OthSrcNatureDesc": "IFD",
+              "OthSrcOthAmount": 45000
+            }
+          ]
+        }
+      },
+      "ITR1_TaxComputation": {
+        "TotalTaxPayable": 33800,
+        "Rebate87A": 33800,
+        "TaxPayableOnRebate": 0,
+        "EducationCess": 0,
+        "GrossTaxLiability": 0,
+        "Section89": 0,
+        "NetTaxLiability": 0,
+        "TotalIntrstPay": 0,
+        "IntrstPay": {
+          "IntrstPayUs234A": 0,
+          "IntrstPayUs234B": 0,
+          "IntrstPayUs234C": 0,
+          "LateFilingFee234F": 0
+        },
+        "TotTaxPlusIntrstPay": 0
+      },
+      "TaxPaid": {
+        "TaxesPaid": {
+          "AdvanceTax": 0,
+          "TDS": 50000,
+          "TCS": 0,
+          "SelfAssessmentTax": 0,
+          "TotalTaxesPaid": 50000
+        },
+        "BalTaxPayable": 0
+      },
+      "Refund": {
+        "RefundDue": 50000,
+        "BankAccountDtls": {
+          "AddtnlBankDetails": [
+            {
+              "IFSCCode": "SBIN0000001",
+              "BankName": "State Bank of India",
+              "BankAccountNo": "123456789012",
+              "AccountType": "SB",
+              "UseForRefund": "true"
+            }
+          ]
+        }
+      },
+      "Verification": {
+        "Declaration": {
+          "AssesseeVerName": "Vikram Kulkarni",
+          "FatherName": "Ramesh Kulkarni",
+          "AssesseeVerPAN": "ABCPK1234F"
+        },
+        "Capacity": "S",
+        "Place": "India"
+      }
+    }
+  }
+}

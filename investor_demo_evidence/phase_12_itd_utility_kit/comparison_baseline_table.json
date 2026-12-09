@@ -1,0 +1,46 @@
+[
+  {
+    "case": "case_01_gov_salaried_20L_itr1",
+    "form": "ITR-1",
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "gti": 2064000.0,
+    "taxable_income": 1849000.0,
+    "total_tax_liability": 176592.0,
+    "tds": 310000.0,
+    "net_payable_or_refund": -133410.0,
+    "local_draft04_valid": true
+  },
+  {
+    "case": "case_02_senior_pensioner_itr1",
+    "form": "ITR-1",
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "gti": 1013000.0,
+    "taxable_income": 938000.0,
+    "total_tax_liability": 0.0,
+    "tds": 50000.0,
+    "net_payable_or_refund": -50000.0,
+    "local_draft04_valid": true
+  },
+  {
+    "case": "case_03_shopkeeper_44ad_itr4",
+    "form": "ITR-4",
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "gti": 550000.0,
+    "taxable_income": 550000.0,
+    "total_tax_liability": 0.0,
+    "tds": 0.0,
+    "net_payable_or_refund": 0.0,
+    "local_draft04_valid": true
+  },
+  {
+    "case": "case_04_investor_112a_vda_itr2",
+    "form": "ITR-2",
+    "recommended_regime": "NEW_REGIME_115BAC",
+    "gti": 1590000.0,
+    "taxable_income": 1515000.0,
+    "total_tax_liability": 122850.0,
+    "tds": 150000.0,
+    "net_payable_or_refund": -27150.0,
+    "local_draft04_valid": true
+  }
+]

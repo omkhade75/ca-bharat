@@ -1,0 +1,186 @@
+{
+  "ITR": {
+    "ITR4": {
+      "CreationInfo": {
+        "SWVersionNo": "V1.0",
+        "SWCreatedBy": "UNREGISTERED_CA_BHARAT_LOCAL",
+        "JSONCreatedBy": "UNREGISTERED_CA_BHARAT_LOCAL",
+        "JSONCreationDate": "2026-12-09",
+        "IntermediaryCity": "India",
+        "Digest": "-"
+      },
+      "Form_ITR4": {
+        "FormName": "ITR-4",
+        "Description": "For Individuals, HUFs and Firms u/s 44AD/44ADA/44AE",
+        "AssessmentYear": "2026",
+        "SchemaVer": "Ver1.0",
+        "FormVer": "Ver1.0"
+      },
+      "PersonalInfo": {
+        "AssesseeName": {
+          "SurNameOrOrgName": "Kulkarni",
+          "FirstName": "Vikram"
+        },
+        "PAN": "ABCPK1234F",
+        "Address": {
+          "ResidenceNo": "12",
+          "LocalityOrArea": "MG Road",
+          "CityOrTownOrDistrict": "Pune",
+          "StateCode": "27",
+          "CountryCode": "91",
+          "CountryCodeMobile": 91,
+          "MobileNo": 9876543210,
+          "EmailAddress": "vikram.test@example.com",
+          "PinCode": 411001
+        },
+        "DOB": "1985-05-10",
+        "EmployerCategory": "NA",
+        "Status": "I",
+        "SecondaryAdd": "N"
+      },
+      "FilingStatus": {
+        "ReturnFileSec": 11,
+        "AsseseeRepFlg": "N",
+        "ItrFilingDueDate": "2026-08-31",
+        "Form10IEAEarlierAYOldRegime": "N"
+      },
+      "IncomeDeductions": {
+        "IncomeFromBusinessProf": 550000,
+        "GrossSalary": 0,
+        "NetSalary": 0,
+        "DeductionUs16": 0,
+        "IncomeFromSal": 0,
+        "IncomeOthSrc": 0,
+        "TotalIncomeChargeableUnHP": 0,
+        "GrossTotIncome": 550000,
+        "GrossTotIncomeIncLTCG112A": 550000,
+        "UsrDeductUndChapVIA": {
+          "Section80C": 0,
+          "Section80CCC": 0,
+          "Section80CCDEmployeeOrSE": 0,
+          "Section80CCD1B": 0,
+          "Section80CCDEmployer": 0,
+          "Section80D": 0,
+          "Section80DD": 0,
+          "Section80DDB": 0,
+          "Section80E": 0,
+          "Section80G": 0,
+          "Section80GG": 0,
+          "Section80GGC": 0,
+          "Section80U": 0,
+          "Section80TTA": 0,
+          "Section80TTB": 0,
+          "AnyOthSec80CCH": 0,
+          "TotalChapVIADeductions": 0
+        },
+        "DeductUndChapVIA": {
+          "Section80C": 0,
+          "Section80CCC": 0,
+          "Section80CCDEmployeeOrSE": 0,
+          "Section80CCD1B": 0,
+          "Section80CCDEmployer": 0,
+          "Section80D": 0,
+          "Section80DD": 0,
+          "Section80DDB": 0,
+          "Section80E": 0,
+          "Section80G": 0,
+          "Section80GG": 0,
+          "Section80GGC": 0,
+          "Section80U": 0,
+          "Section80TTA": 0,
+          "Section80TTB": 0,
+          "AnyOthSec80CCH": 0,
+          "TotalChapVIADeductions": 0
+        },
+        "TotalIncome": 550000,
+        "Salary": 0,
+        "PerquisitesValue": 0,
+        "DeductionUs16ia": 0,
+        "ProfessionalTaxUs16iii": 0
+      },
+      "TaxComputation": {
+        "TotalTaxPayable": 7500,
+        "Rebate87A": 7500,
+        "TaxPayableOnRebate": 0,
+        "EducationCess": 0,
+        "GrossTaxLiability": 0,
+        "Section89": 0,
+        "NetTaxLiability": 0,
+        "IntrstPay": {
+          "IntrstPayUs234A": 0,
+          "IntrstPayUs234B": 0,
+          "IntrstPayUs234C": 0,
+          "LateFilingFee234F": 0
+        },
+        "TotTaxPlusIntrstPay": 0
+      },
+      "TaxPaid": {
+        "TaxesPaid": {
+          "AdvanceTax": 0,
+          "TDS": 0,
+          "TCS": 0,
+          "SelfAssessmentTax": 0,
+          "TotalTaxesPaid": 0
+        },
+        "BalTaxPayable": 0
+      },
+      "Refund": {
+        "RefundDue": 0,
+        "BankAccountDtls": {
+          "AddtnlBankDetails": [
+            {
+              "IFSCCode": "SBIN0000001",
+              "BankName": "State Bank of India",
+              "BankAccountNo": "123456789012",
+              "AccountType": "SB",
+              "UseForRefund": "true"
+            }
+          ]
+        }
+      },
+      "Verification": {
+        "Declaration": {
+          "AssesseeVerName": "Vikram Kulkarni",
+          "FatherName": "Ramesh Kulkarni",
+          "AssesseeVerPAN": "ABCPK1234F"
+        },
+        "Capacity": "S",
+        "Place": "India"
+      },
+      "ScheduleBP": {
+        "NatOfBus44AD": [
+          {
+            "NameOfBusiness": "Vikram Kulkarni",
+            "CodeAD": "09021"
+          }
+        ],
+        "PersumptiveInc44AD": {
+          "TotPersumptiveInc44AD": 550000,
+          "GrsTotalTrnOver": 8500000,
+          "GrsTrnOverBank": 6500000,
+          "GrsTotalTrnOverInCash": 2000000,
+          "GrsTrnOverAnyOthMode": 0,
+          "PersumptiveInc44AD6Per": 390000,
+          "PersumptiveInc44AD8Per": 160000
+        },
+        "FinanclPartclrOfBusiness": {
+          "PartnerMemberOwnCapital": 0,
+          "SecuredLoans": 0,
+          "UnSecuredLoans": 0,
+          "Advances": 0,
+          "SundryCreditors": 0,
+          "OthrCurrLiab": 0,
+          "TotCapLiabilities": 0,
+          "FixedAssets": 0,
+          "Inventories": 0,
+          "SundryDebtors": 0,
+          "BalWithBanks": 0,
+          "CashInHand": 0,
+          "LoansAndAdvances": 0,
+          "OtherAssets": 0,
+          "TotalAssets": 0
+        }
+      }
+    }
+  }
+}
