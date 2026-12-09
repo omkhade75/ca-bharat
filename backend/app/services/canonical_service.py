@@ -1220,6 +1220,10 @@ class CanonicalTaxCaseService:
                 "ineligible_forms": [i.model_dump() for i in itr_eval.ineligible_forms],
                 "ca_review_flags": itr_eval.ca_review_flags,
             },
+            "entity_inputs": prev_canon_payload.get("entity_inputs") or {},
+            "vda_transactions": prev_canon_payload.get("vda_transactions") or [],
+            "sec_115ad_details": prev_canon_payload.get("sec_115ad_details") or {},
+            "manufacturing_account": prev_canon_payload.get("manufacturing_account") or {},
         }
 
         old_hash = canonical_case.snapshot_hash

@@ -39,7 +39,7 @@ class IncomeHeadDetails(BaseModel):
     tax_audit_44ab: Dict[str, Any] = Field(default_factory=dict)
     gst_reconciliation: List[Dict[str, Any]] = Field(default_factory=list)
 
-    # Head 4: Capital Gains (Sec 45-55)
+    # Head 4: Capital Gains (Sec 45-55), VDA (Sec 115BBH) & FII/FPI (Sec 115AD)
     stcg_111a: float = 0.0
     stcg_slab: float = 0.0
     ltcg_112a: float = 0.0
@@ -49,6 +49,11 @@ class IncomeHeadDetails(BaseModel):
     brought_forward_losses: Dict[str, Any] = Field(default_factory=dict)
     foreign_assets: Dict[str, Any] = Field(default_factory=dict)
     assets_and_liabilities: Dict[str, Any] = Field(default_factory=dict)
+    vda_transactions: List[Dict[str, Any]] = Field(default_factory=list)
+    vda_gross_income: float = 0.0
+    sec_115ad_details: Dict[str, Any] = Field(default_factory=dict)
+    manufacturing_account: Dict[str, Any] = Field(default_factory=dict)
+    entity_inputs: Dict[str, Any] = Field(default_factory=dict)
 
     # Head 5: Other Sources (Sec 56-59)
     savings_interest: float = 0.0
@@ -82,7 +87,20 @@ class DeductionsDetail(BaseModel):
     sec_80d_parents_has_insurance: bool = True
     sec_80d_paid_in_cash: bool = False
     sec_80e_education_loan: float = 0.0
+    sec_80dd_claim: bool = False
+    sec_80dd_severe: bool = False
+    sec_80dd_nature_of_disability: Optional[str] = None
+    sec_80dd_type_of_disability: str = "2"
+    sec_80dd_dependent_type: Optional[str] = None
+    sec_80dd_dependent_pan: Optional[str] = None
+    sec_80dd_dependent_aadhaar: Optional[str] = None
+    sec_80dd_form_10ia_date: Optional[str] = None
+    sec_80dd_form_10ia_ack: Optional[str] = None
+    sec_80dd_udid: Optional[str] = None
     sec_80g_donations: float = 0.0
+    sec_80g_entries: List[Dict[str, Any]] = Field(default_factory=list)
+    sec_80gga_donations: float = 0.0
+    sec_80gga_entries: List[Dict[str, Any]] = Field(default_factory=list)
     sec_80tta_ttb_interest: float = 0.0
     sec_80u_disability: float = 0.0
     sec_80u_severe: bool = False
@@ -124,7 +142,18 @@ class TaxComputationResult(BaseModel):
     family_pension_deduction: float = 0.0
     deduction_80ccd_2: float = 0.0
     deduction_80d_eligible: float = 0.0
+    deduction_80dd_eligible: float = 0.0
+    deduction_80g_eligible: float = 0.0
+    deduction_80gga_eligible: float = 0.0
     deduction_80u_eligible: float = 0.0
+    vda_taxable_income: float = 0.0
+    vda_tax_115bbh: float = 0.0
+    vda_disallowed_loss: float = 0.0
+    sec_115ad_tax: float = 0.0
+    amt_115jc_tax: float = 0.0
+    amt_115jc_applicable: bool = False
+    amt_credit_carried_forward_115jd: float = 0.0
+    entity_tax_details: Dict[str, Any] = Field(default_factory=dict)
     relief_us_89: float = 0.0
     relief_us_89_source: Optional[str] = None
     form_10e_warning: Optional[str] = None

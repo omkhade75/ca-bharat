@@ -46,6 +46,14 @@ from ..parsers.real_world_parsers import (
     parse_challan_280_pdf,
     parse_portal_ais_json,
 )
+from ..parsers.phase11_entity_parsers import (
+    detect_phase11_document_subtype,
+    parse_vda_crypto_file,
+    parse_donation_80g_receipt,
+    parse_partnership_deed_or_remuneration,
+    parse_corporate_mat_29b,
+    parse_trust_10b_10bb_or_receipt,
+)
 from ..parsers.structured_doc_extractor import StructuredDocumentExtractor, sanitize_excel_formula_injection
 from ..services.tenant_resolver import resolve_authorized_client
 from ..services.storage_service import (
@@ -365,6 +373,24 @@ def _run_two_layer_extraction(
         except Exception:
             pass
 
+    if ext in (".csv", ".xlsx"):
+        try:
+            with open(target_path, "r", encoding="utf-8-sig", errors="ignore") as _f:
+                _probe_hdr = _f.read(4096) if ext == ".csv" else ""
+            if ext == ".csv" and detect_phase11_document_subtype(_probe_hdr, filename=filename) == "VDA_STATEMENT":
+                vda_res = parse_vda_crypto_file(target_path, filename, ext)
+                if vda_res.get("extraction_supported") and not vda_res.get("manual_review_required"):
+                    return {
+                        "extracted_data": vda_res["extracted_data"],
+                        "citations": vda_res["citations"],
+                        "extraction_engine": vda_res["extraction_engine"],
+                        "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                        "evidence_score": vda_res["evidence_score"],
+                        "page_count": 1,
+                    }
+        except Exception:
+            pass
+
     if ext == ".csv":
         if cat_upper == DocumentCategoryEnum.CAPITAL_GAINS_STATEMENT.value:
             try:
@@ -559,6 +585,36 @@ def _run_two_layer_extraction(
                     }
             except Exception:
                 pass
+        p11_sub = (
+            detect_phase11_document_subtype(probe_text, filename=filename)
+            if doc_t not in ("FORM_16_PART_A", "FORM_16_PART_B", "COMBINED_FORM_16", "FORM_16A", "FORM_16B", "FORM_26AS", "AIS", "TIS", "SALARY_SLIP", "BANK_STATEMENT", "CHALLAN_280")
+            else None
+        )
+        if p11_sub:
+            _p11_fn = {
+                "VDA_STATEMENT": parse_vda_crypto_file,
+                "DONATION_RECEIPT_80G": parse_donation_80g_receipt,
+                "PARTNERSHIP_REMUNERATION_DEED": parse_partnership_deed_or_remuneration,
+                "CORPORATE_MAT_29B": parse_corporate_mat_29b,
+                "TRUST_AUDIT_FORM_10B": parse_trust_10b_10bb_or_receipt,
+            }.get(p11_sub)
+            if _p11_fn:
+                try:
+                    p11_res = _p11_fn(target_path, filename, ext, passwords=unlock_passwords)
+                    if p11_res.get("extraction_supported"):
+                        ed_p11 = dict(p11_res["extracted_data"])
+                        ed_p11["classification"] = cls_info
+                        ed_p11["detected_classification"] = p11_sub
+                        return {
+                            "extracted_data": ed_p11,
+                            "citations": p11_res["citations"],
+                            "extraction_engine": p11_res["extraction_engine"],
+                            "processing_status": DocumentProcessingStatusEnum.PARSED.value,
+                            "evidence_score": p11_res["evidence_score"],
+                            "page_count": p11_res.get("page_count") or default_page_count,
+                        }
+                except Exception:
+                    pass
 
         if manual_document_type:
             effective_cat = cls_info["category"]

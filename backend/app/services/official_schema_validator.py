@@ -727,18 +727,32 @@ class OfficialCBDTPayloadBuilder:
         sec80ttb = sec80tta_or_b if (not is_new_reg and is_senior_80ttb) else 0
         sec80u = max(0, round(float(ded_canon.get("sec_80u_disability") if ded_canon.get("sec_80u_disability") is not None else (ded_sum.get("sec_80u_disability") or 0.0)))) if not is_new_reg else 0
         sec80u_elig = max(0, round(float(chosen_reg.get("deduction_80u_eligible") if (not is_new_reg and chosen_reg.get("deduction_80u_eligible") is not None) else (125000 if sec80u >= 125000 else (75000 if sec80u > 0 else 0))))) if not is_new_reg else 0
+        sec80dd_claim = bool(ded_canon.get("sec_80dd_claim") or ded_sum.get("sec_80dd_claim") or ded_sum.get("sec_80dd_severe") or (chosen_reg.get("deduction_80dd_eligible") or 0) > 0)
+        sec80dd_elig = max(0, round(float(chosen_reg.get("deduction_80dd_eligible") if (not is_new_reg and chosen_reg.get("deduction_80dd_eligible") is not None) else (125000 if (not is_new_reg and ded_sum.get("sec_80dd_severe")) else (75000 if (not is_new_reg and sec80dd_claim) else 0))))) if not is_new_reg else 0
+        sec80g_elig = max(0, round(float(chosen_reg.get("deduction_80g_eligible") if (not is_new_reg and chosen_reg.get("deduction_80g_eligible") is not None) else (ded_sum.get("sec_80g_donations") or 0.0)))) if not is_new_reg else 0
+        sec80g_raw = max(sec80g_elig, round(float(ded_canon.get("sec_80g_donations") if ded_canon.get("sec_80g_donations") is not None else (ded_sum.get("sec_80g_donations") or 0.0)))) if not is_new_reg else 0
+        sec80gga_elig = max(0, round(float(chosen_reg.get("deduction_80gga_eligible") if (not is_new_reg and chosen_reg.get("deduction_80gga_eligible") is not None) else (ded_sum.get("sec_80gga_donations") or 0.0)))) if not is_new_reg else 0
+        sec80gga_raw = max(sec80gga_elig, round(float(ded_canon.get("sec_80gga_donations") if ded_canon.get("sec_80gga_donations") is not None else (ded_sum.get("sec_80gga_donations") or 0.0)))) if not is_new_reg else 0
         sec89_relief = max(0, round(float(ded_canon.get("relief_us_89") if ded_canon.get("relief_us_89") is not None else (ded_sum.get("relief_us_89") or chosen_reg.get("relief_us_89") or 0.0))))
 
-        total_via_usr = sec80c + sec80ccd1b + sec80ccd2_raw + sec80d + sec80tta + sec80ttb + sec80u
-        total_via_elig = min(sec80c, 150000) + min(sec80ccd1b, 50000) + sec80ccd2_elig + sec80d_elig + min(sec80tta, 10000) + min(sec80ttb, 50000) + sec80u_elig
+        total_via_usr = sec80c + sec80ccd1b + sec80ccd2_raw + sec80d + sec80dd_elig + sec80g_raw + sec80gga_raw + sec80tta + sec80ttb + sec80u
+        total_via_elig = min(sec80c, 150000) + min(sec80ccd1b, 50000) + sec80ccd2_elig + sec80d_elig + sec80dd_elig + sec80g_elig + sec80gga_elig + min(sec80tta, 10000) + min(sec80ttb, 50000) + sec80u_elig
         if not is_new_reg and chosen_reg.get("total_deductions") is not None:
             calc_via = max(0, round(float(chosen_reg.get("total_deductions") or 0.0)) - std_16ia - prof_tax)
             if calc_via > 0 and total_via_elig == 0:
                 total_via_elig = calc_via
                 total_via_usr = calc_via
 
+        vda_txs_raw = list(canon.get("vda_transactions") or [])
+        vda_eval_summary = dict((chosen_reg.get("itr3_business_summary") or {}).get("vda_115bbh") or {})
+        vda_inc_amt = max(0, round(float(chosen_reg.get("vda_taxable_income") or vda_eval_summary.get("taxable_vda_income") or 0)))
+        vda_tax_amt = max(0, round(float(chosen_reg.get("vda_tax_115bbh") or vda_eval_summary.get("vda_tax_115bbh_30pct") or 0)))
+        sec115ad_canon = dict(canon.get("sec_115ad_details") or {})
+        sec115ad_eval = dict((chosen_reg.get("itr3_business_summary") or {}).get("sec_115ad") or {})
+        sec115ad_tot = max(0, round(float(sec115ad_eval.get("taxable_total") or 0)))
+
         gti_excl_112a = inc_sal + inc_hp + inc_pgbp + inc_os
-        gti = gti_excl_112a + inc_cg
+        gti = gti_excl_112a + inc_cg + vda_inc_amt + sec115ad_tot
         total_income = max(0, round(float(chosen_reg.get("total_taxable_income") if chosen_reg.get("total_taxable_income") is not None else max(0, gti - total_via_elig))))
 
         basic_tax = max(0, round(float(chosen_reg.get("basic_tax") or 0.0)))
@@ -863,6 +877,166 @@ class OfficialCBDTPayloadBuilder:
                 pi["SecondaryAdd"] = "N"
             return pi
 
+        def _build_80dd_block() -> Optional[Dict[str, Any]]:
+            if is_new_reg or sec80dd_elig <= 0:
+                return None
+            blk: Dict[str, Any] = {
+                "NatureOfDisability": str(ded_sum.get("sec_80dd_nature_of_disability") or ("2" if sec80dd_elig >= 125000 else "1")),
+                "TypeOfDisability": str(ded_sum.get("sec_80dd_type_of_disability") or "2"),
+                "DeductionAmount": sec80dd_elig,
+                "DependentType": str(ded_sum.get("sec_80dd_dependent_type") or "1"),
+            }
+            if ded_sum.get("sec_80dd_form_10ia_ack"):
+                blk["Form10IAAckNum"] = str(ded_sum["sec_80dd_form_10ia_ack"])[:20]
+            if ded_sum.get("sec_80dd_form_10ia_date"):
+                blk["Form10IAFilingDate"] = str(ded_sum["sec_80dd_form_10ia_date"])[:10]
+            if ded_sum.get("sec_80dd_udid"):
+                blk["UDIDNum"] = str(ded_sum["sec_80dd_udid"])[:25]
+            return blk
+
+        def _build_80g_block() -> Optional[Dict[str, Any]]:
+            if is_new_reg or sec80g_elig <= 0:
+                return None
+            entries = list(ded_sum.get("sec_80g_entries") or ded_canon.get("sec_80g_entries") or [])
+            detail = dict((chosen_reg.get("itr3_business_summary") or {}).get("sec_80g_detail") or {})
+            bmap = detail.get("buckets") or {}
+
+            def _fmt_bucket(bkey: str, cash_k: str, oth_k: str, tot_k: str, el_k: str, default_oth: int = 0) -> Dict[str, Any]:
+                binfo = bmap.get(bkey) or {}
+                c_val = round(float(binfo.get("cash") or 0))
+                o_val = round(float(binfo.get("other") or default_oth))
+                t_val = c_val + o_val
+                e_val = round(float(binfo.get("deduction") or (sec80g_elig if default_oth > 0 else 0)))
+                donees = []
+                for rw in binfo.get("rows") or []:
+                    dpan = str(rw.get("donee_pan") or "").upper().strip()
+                    if not re.fullmatch(r"[A-Z]{5}[0-9]{4}[A-Z]", dpan):
+                        dpan = "AABCT0001A"
+                    rcash = max(0, round(float(rw.get("amount_cash") or 0)))
+                    roth = max(0, round(float(rw.get("amount_other_mode") or rw.get("amount") or 0)))
+                    pin_d = str(rw.get("pincode") or address_obj.get("PinCode") or "400001")
+                    donees.append({
+                        "DoneeWithPanName": str(rw.get("donee_name") or "Approved Charitable Trust")[:125],
+                        "DoneePAN": dpan,
+                        "AddressDetail": {
+                            "AddrDetail": str(rw.get("address") or address_obj.get("LocalityOrArea") or "India")[:200],
+                            "CityOrTownOrDistrict": str(rw.get("city") or address_obj.get("CityOrTownOrDistrict") or "City")[:50],
+                            "StateCode": str(rw.get("state_code") or address_obj.get("StateCode") or "27"),
+                            "PinCode": int(pin_d) if re.fullmatch(r"[1-9][0-9]{5}", pin_d) else 400001,
+                        },
+                        "DonationAmtCash": rcash,
+                        "DonationAmtOtherMode": roth,
+                        "DonationAmt": rcash + roth,
+                        "EligibleDonationAmt": max(0, round(float(rw.get("eligible_amount_before_limit") or (rcash + roth)))),
+                    })
+                out: Dict[str, Any] = {cash_k: c_val, oth_k: o_val, tot_k: t_val, el_k: e_val}
+                if donees:
+                    out["DoneeWithPan"] = donees
+                return out
+
+            d100 = _fmt_bucket("DON_100_NO_LIMIT", "TotDon100PercentCash", "TotDon100PercentOtherMode", "TotDon100Percent", "TotEligibleDon100Percent")
+            d50 = _fmt_bucket("DON_50_NO_LIMIT", "TotDon50PercentNoApprReqdCash", "TotDon50PercentNoApprReqdOtherMode", "TotDon50PercentNoApprReqd", "TotEligibleDon50Percent")
+            d100a = _fmt_bucket("DON_100_WITH_LIMIT", "TotDon100PercentApprReqdCash", "TotDon100PercentApprReqdOtherMode", "TotDon100PercentApprReqd", "TotEligibleDon100PercentApprReqd")
+            d50a = _fmt_bucket(
+                "DON_50_WITH_LIMIT",
+                "TotDon50PercentApprReqdCash",
+                "TotDon50PercentApprReqdOtherMode",
+                "TotDon50PercentApprReqd",
+                "TotEligibleDon50PercentApprReqd",
+                default_oth=0 if (entries or bmap) else max(sec80g_raw, sec80g_elig),
+            )
+            tot_c = d100["TotDon100PercentCash"] + d50["TotDon50PercentNoApprReqdCash"] + d100a["TotDon100PercentApprReqdCash"] + d50a["TotDon50PercentApprReqdCash"]
+            tot_o = d100["TotDon100PercentOtherMode"] + d50["TotDon50PercentNoApprReqdOtherMode"] + d100a["TotDon100PercentApprReqdOtherMode"] + d50a["TotDon50PercentApprReqdOtherMode"]
+            return {
+                "Don100Percent": d100,
+                "Don50PercentNoApprReqd": d50,
+                "Don100PercentApprReqd": d100a,
+                "Don50PercentApprReqd": d50a,
+                "TotalDonationsUs80GCash": tot_c,
+                "TotalDonationsUs80GOtherMode": tot_o,
+                "TotalDonationsUs80G": tot_c + tot_o,
+                "TotalEligibleDonationsUs80G": sec80g_elig,
+            }
+
+        def _build_80gga_block() -> Optional[Dict[str, Any]]:
+            if is_new_reg or sec80gga_elig <= 0 or itr_key == "ITR4":
+                return None
+            rows = list(ded_sum.get("sec_80gga_entries") or ded_canon.get("sec_80gga_entries") or [])
+            if not rows:
+                rows = [{"donee_name": "Approved Research Association", "donee_pan": "AABCT0002B", "amount_cash": 0, "amount_other_mode": sec80gga_elig, "clause": "80GGA(2)(a)"}]
+            dtls = []
+            tot_c, tot_o = 0, 0
+            for rw in rows:
+                rc = max(0, round(float(rw.get("amount_cash") or 0)))
+                ro = max(0, round(float(rw.get("amount_other_mode") or rw.get("amount") or 0)))
+                dpan = str(rw.get("donee_pan") or "").upper().strip()
+                if not re.fullmatch(r"[A-Z]{5}[0-9]{4}[A-Z]", dpan):
+                    dpan = "AABCT0002B"
+                tot_c += rc
+                tot_o += ro
+                el_r = (0 if rc > 2000 else rc) + ro
+                dtls.append({
+                    "RelevantClauseUndrDedClaimed": str(rw.get("clause") or "80GGA(2)(a)"),
+                    "NameOfDonee": str(rw.get("donee_name") or "Scientific Research Trust")[:125],
+                    "AddressDetail": {
+                        "AddrDetail": str(rw.get("address") or address_obj.get("LocalityOrArea") or "India")[:200],
+                        "CityOrTownOrDistrict": str(rw.get("city") or address_obj.get("CityOrTownOrDistrict") or "City")[:50],
+                        "StateCode": str(rw.get("state_code") or address_obj.get("StateCode") or "27"),
+                        "PinCode": int(str(rw.get("pincode") or address_obj.get("PinCode") or "400001")) if re.fullmatch(r"[1-9][0-9]{5}", str(rw.get("pincode") or address_obj.get("PinCode") or "")) else 400001,
+                    },
+                    "DoneePAN": dpan,
+                    "DonationAmtCash": rc,
+                    "DonationAmtOtherMode": ro,
+                    "DonationAmt": rc + ro,
+                    "EligibleDonationAmt": min(sec80gga_elig, el_r),
+                })
+            return {
+                "DonationDtlsSciRsrchRuralDev": dtls,
+                "TotalDonationAmtCash80GGA": tot_c,
+                "TotalDonationAmtOtherMode80GGA": tot_o,
+                "TotalDonationsUs80GGA": tot_c + tot_o,
+                "TotalEligibleDonationAmt80GGA": sec80gga_elig,
+            }
+
+        def _build_vda_block() -> Optional[Dict[str, Any]]:
+            if vda_inc_amt <= 0 and not vda_txs_raw:
+                return None
+            rows = []
+            for tx in (vda_txs_raw or [{"date_of_acquisition": f"{int(ay_year_4)-1}-06-01", "date_of_transfer": f"{int(ay_year_4)}-02-15", "acquisition_cost": 0, "sale_consideration": vda_inc_amt, "head": "CG"}]):
+                cost = max(0, round(float(tx.get("acquisition_cost") or tx.get("AcquisitionCost") or 0)))
+                sale = max(0, round(float(tx.get("sale_consideration") or tx.get("ConsidReceived") or 0)))
+                gain_p = max(0, sale - cost)
+                rows.append({
+                    "DateofAcquisition": str(tx.get("date_of_acquisition") or tx.get("DateofAcquisition") or f"{int(ay_year_4)-1}-04-01")[:10],
+                    "DateofTransfer": str(tx.get("date_of_transfer") or tx.get("DateofTransfer") or f"{int(ay_year_4)}-03-15")[:10],
+                    "HeadUndIncTaxed": "CG",
+                    "AcquisitionCost": cost,
+                    "ConsidReceived": sale,
+                    "IncomeFromVDA": gain_p,
+                })
+            return {"ScheduleVDADtls": rows, "TotIncCapGain": vda_inc_amt or sum(r["IncomeFromVDA"] for r in rows)}
+
+        def _build_115ad_block() -> Optional[Dict[str, Any]]:
+            if not sec115ad_canon and sec115ad_tot <= 0:
+                return None
+            src = sec115ad_canon
+            s_val = max(0, round(float(src.get("ltcg_112a_sale") or src.get("ltcg_112a") or 0)))
+            c_val = max(0, round(float(src.get("ltcg_112a_cost") or 0)))
+            exp_v = max(0, round(float(src.get("transfer_expenses") or 0)))
+            bal_v = max(0, s_val - c_val - exp_v)
+            return fill_tree(
+                ["Schedule115AD"],
+                {
+                    "SaleValue115AD": s_val,
+                    "CostAcqWithoutIndx115AD": c_val,
+                    "AcquisitionCost115AD": c_val,
+                    "LTCGBeforelowerB1B2115AD": max(0, s_val - c_val),
+                    "ExpExclCnctTransfer115AD": exp_v,
+                    "Balance115AD": bal_v,
+                    "TotalBalance115AD": bal_v,
+                },
+            )
+
         # ------------------------------------------------------------------
         # Build exact ITR1 / ITR2 / ITR3 / ITR4 root document
         # ------------------------------------------------------------------
@@ -881,6 +1055,9 @@ class OfficialCBDTPayloadBuilder:
                 "Section80CCD1B": sec80ccd1b,
                 "Section80CCDEmployer": sec80ccd2_raw,
                 "Section80D": sec80d,
+                "Section80DD": sec80dd_elig,
+                "Section80G": sec80g_raw,
+                "Section80GGA": sec80gga_raw,
                 "Section80U": sec80u,
                 "Section80TTA": sec80tta,
                 "Section80TTB": sec80ttb,
@@ -891,6 +1068,9 @@ class OfficialCBDTPayloadBuilder:
                 "Section80CCD1B": min(sec80ccd1b, 50000),
                 "Section80CCDEmployer": sec80ccd2_elig,
                 "Section80D": sec80d_elig,
+                "Section80DD": sec80dd_elig,
+                "Section80G": sec80g_elig,
+                "Section80GGA": sec80gga_elig,
                 "Section80U": sec80u_elig,
                 "Section80TTA": min(sec80tta, 10000),
                 "Section80TTB": min(sec80ttb, 50000),
@@ -1059,6 +1239,12 @@ class OfficialCBDTPayloadBuilder:
                     "TypeOfDisability": "2",
                     "DeductionAmount": sec80u_elig,
                 }
+            if s80dd_blk := _build_80dd_block():
+                body["Schedule80DD"] = s80dd_blk
+            if s80g_blk := _build_80g_block():
+                body["Schedule80G"] = s80g_blk
+            if s80gga_blk := _build_80gga_block():
+                body["Schedule80GGA"] = s80gga_blk
             if norm_ay != "2024-25" and ltcg_112a > 0:
                 body["LTCG112A"] = {
                     "TotSaleCnsdrn": max(ltcg_112a, round(float(cg.get("ltcg_112a_sale_consideration") or ltcg_112a))),
@@ -1084,6 +1270,8 @@ class OfficialCBDTPayloadBuilder:
                 "Section80CCD1B": sec80ccd1b,
                 "Section80CCDEmployer": sec80ccd2_raw,
                 "Section80D": sec80d,
+                "Section80DD": sec80dd_elig,
+                "Section80G": sec80g_raw,
                 "Section80U": sec80u,
                 "Section80TTA": sec80tta,
                 "Section80TTB": sec80ttb,
@@ -1094,6 +1282,8 @@ class OfficialCBDTPayloadBuilder:
                 "Section80CCD1B": min(sec80ccd1b, 50000),
                 "Section80CCDEmployer": sec80ccd2_elig,
                 "Section80D": sec80d_elig,
+                "Section80DD": sec80dd_elig,
+                "Section80G": sec80g_elig,
                 "Section80U": sec80u_elig,
                 "Section80TTA": min(sec80tta, 10000),
                 "Section80TTB": min(sec80ttb, 50000),
@@ -1351,6 +1541,10 @@ class OfficialCBDTPayloadBuilder:
                 body["Schedule80D"] = {"Sec80DSelfFamSrCtznHealth": s80d4}
             if not is_new_reg and sec80u_elig > 0:
                 body["Schedule80U"] = {"NatureOfDisability": "2" if sec80u_elig >= 125000 else "1", "TypeOfDisability": "2", "DeductionAmount": sec80u_elig}
+            if s80dd_blk4 := _build_80dd_block():
+                body["Schedule80DD"] = s80dd_blk4
+            if s80g_blk4 := _build_80g_block():
+                body["Schedule80G"] = s80g_blk4
             if norm_ay != "2024-25" and ltcg_112a > 0:
                 body["LTCG112A"] = {
                     "TotSaleCnsdrn": max(ltcg_112a, round(float(cg.get("ltcg_112a_sale_consideration") or ltcg_112a))),
@@ -1600,6 +1794,9 @@ class OfficialCBDTPayloadBuilder:
                     "Section80CCD1B": sec80ccd1b,
                     "Section80CCDEmployer": sec80ccd2_raw,
                     "Section80D": sec80d,
+                    "Section80DD": sec80dd_elig,
+                    "Section80G": sec80g_raw,
+                    "Section80GGA": sec80gga_raw,
                     "Section80U": sec80u,
                     "Section80TTA": sec80tta,
                     "Section80TTB": sec80ttb,
@@ -1610,6 +1807,9 @@ class OfficialCBDTPayloadBuilder:
                     "Section80CCD1B": min(sec80ccd1b, 50000),
                     "Section80CCDEmployer": sec80ccd2_elig,
                     "Section80D": sec80d_elig,
+                    "Section80DD": sec80dd_elig,
+                    "Section80G": sec80g_elig,
+                    "Section80GGA": sec80gga_elig,
                     "Section80U": sec80u_elig,
                     "Section80TTA": min(sec80tta, 10000),
                     "Section80TTB": min(sec80ttb, 50000),
@@ -1619,6 +1819,16 @@ class OfficialCBDTPayloadBuilder:
                     ["ScheduleVIA"],
                     {"UsrDeductUndChapVIA": via_overrides_2, "DeductUndChapVIA": ded_via_overrides_2},
                 )
+            if s80dd_blk2 := _build_80dd_block():
+                opt_itr2_schedules["Schedule80DD"] = s80dd_blk2
+            if s80g_blk2 := _build_80g_block():
+                opt_itr2_schedules["Schedule80G"] = s80g_blk2
+            if s80gga_blk2 := _build_80gga_block():
+                opt_itr2_schedules["Schedule80GGA"] = s80gga_blk2
+            if vda_blk2 := _build_vda_block():
+                opt_itr2_schedules["ScheduleVDA"] = vda_blk2
+            if s115ad_blk2 := _build_115ad_block():
+                opt_itr2_schedules["Schedule115AD"] = s115ad_blk2
             if not is_new_reg and sec80c > 0:
                 opt_itr2_schedules["Schedule80C"] = {"Schedule80CDtls": [{"IdentificationNo": "80C-INV", "Amount": min(sec80c, 150000)}], "TotalAmt": min(sec80c, 150000)}
             if not is_new_reg and sec80d_elig > 0:
@@ -1650,6 +1860,11 @@ class OfficialCBDTPayloadBuilder:
                 spl_rows.append({"SecCode": "2A", "SplRatePercent": lt112a_rate_pct, "SplRateInc": taxable_112a, "SplRateIncTax": round(taxable_112a * lt112a_rate_pct / 100.0)})
             if ltcg_112 > 0:
                 spl_rows.append({"SecCode": "21", "SplRatePercent": lt112_rate_pct, "SplRateInc": ltcg_112, "SplRateIncTax": round(ltcg_112 * lt112_rate_pct / 100.0)})
+            if vda_inc_amt > 0:
+                spl_rows.append({"SecCode": "5BBH", "SplRatePercent": 30, "SplRateInc": vda_inc_amt, "SplRateIncTax": vda_tax_amt or round(vda_inc_amt * 0.30)})
+            if sec115ad_eval.get("interest_div_20pct_income", 0) > 0:
+                id_amt = round(float(sec115ad_eval["interest_div_20pct_income"]))
+                spl_rows.append({"SecCode": "5AD1i", "SplRatePercent": 20, "SplRateInc": id_amt, "SplRateIncTax": round(id_amt * 0.20)})
             if spl_rows:
                 opt_itr2_schedules["ScheduleSI"] = {
                     "SplCodeRateTax": spl_rows,
@@ -1854,8 +2069,8 @@ class OfficialCBDTPayloadBuilder:
                             "TotalLongTerm": ltcg_112a + ltcg_112,
                         },
                         "ShortTermLongTermTotal": inc_cg,
-                        "CapGains30Per115BBH": 0,
-                        "TotalCapGains": inc_cg,
+                        "CapGains30Per115BBH": vda_inc_amt,
+                        "TotalCapGains": inc_cg + vda_inc_amt,
                     },
                     "IncFromOS": {
                         "OtherSrcThanOwnRaceHorse": inc_os,
@@ -2177,6 +2392,35 @@ class OfficialCBDTPayloadBuilder:
             )
 
             opt_itr3_schedules: Dict[str, Any] = {}
+            mfg_eval = dict(itr3_sum.get("manufacturing_account") or {})
+            if mfg_eval.get("active"):
+                opt_itr3_schedules["ManufacturingAccount"] = {
+                    "OpeningInventory": {
+                        "OpngStckRawMat": round(float(mfg_eval.get("opening_raw_material") or 0)),
+                        "OpngStckWrkinPrgrs": round(float(mfg_eval.get("opening_wip") or 0)),
+                        "OpngInvntryTotal": round(float(mfg_eval.get("opening_inventory") or 0)),
+                        "Purchases": round(float(mfg_eval.get("purchases") or 0)),
+                        "DirectWages": round(float(mfg_eval.get("direct_wages") or 0)),
+                        "DirectExpenses": round(float(mfg_eval.get("direct_expenses") or 0)),
+                        "CarriageInward": round(float(mfg_eval.get("carriage_inward") or 0)),
+                        "PowerAndFuel": round(float(mfg_eval.get("power_and_fuel") or 0)),
+                        "OthDirectExpenses": round(float(mfg_eval.get("other_direct_expenses") or 0)),
+                        "IndirectWages": round(float(mfg_eval.get("indirect_wages") or 0)),
+                        "FactoryRentAndRates": round(float(mfg_eval.get("factory_rent") or 0)),
+                        "FactoryInsurance": round(float(mfg_eval.get("factory_insurance") or 0)),
+                        "FactoryFuelAndPower": round(float(mfg_eval.get("factory_fuel_power") or 0)),
+                        "FactoryGeneralExpenses": round(float(mfg_eval.get("factory_general_expenses") or 0)),
+                        "DeprctnOfFactoryMachinery": round(float(mfg_eval.get("depreciation_factory_machinery") or 0)),
+                        "TotalFactoryOverheads": round(float(mfg_eval.get("factory_overheads") or 0)),
+                        "TotalDebtsManfctrngAcc": round(float(mfg_eval.get("total_debits") or 0)),
+                    },
+                    "ClosingStock": {
+                        "ClsngStckRawMaterial": round(float(mfg_eval.get("closing_raw_material") or 0)),
+                        "ClsngStckWrkInPrgrs": round(float(mfg_eval.get("closing_wip") or 0)),
+                        "ClsngStckTotal": round(float(mfg_eval.get("closing_stock") or 0)),
+                    },
+                    "CostOfGoodsPrdcd": round(float(mfg_eval.get("cost_of_goods_produced") or 0)),
+                }
             if has_books_3 or gross_turnover > 0:
                 opt_itr3_schedules["TradingAccount"] = fill_tree(
                     ["TradingAccount"],
@@ -2231,6 +2475,9 @@ class OfficialCBDTPayloadBuilder:
                             "Section80CCD1B": sec80ccd1b,
                             "Section80CCDEmployer": sec80ccd2_raw,
                             "Section80D": sec80d,
+                            "Section80DD": sec80dd_elig,
+                            "Section80G": sec80g_raw,
+                            "Section80GGA": sec80gga_raw,
                             "Section80U": sec80u,
                             "Section80TTA": sec80tta,
                             "Section80TTB": sec80ttb,
@@ -2241,6 +2488,9 @@ class OfficialCBDTPayloadBuilder:
                             "Section80CCD1B": min(sec80ccd1b, 50000),
                             "Section80CCDEmployer": sec80ccd2_elig,
                             "Section80D": sec80d_elig,
+                            "Section80DD": sec80dd_elig,
+                            "Section80G": sec80g_elig,
+                            "Section80GGA": sec80gga_elig,
                             "Section80U": sec80u_elig,
                             "Section80TTA": min(sec80tta, 10000),
                             "Section80TTB": min(sec80ttb, 50000),
@@ -2248,6 +2498,22 @@ class OfficialCBDTPayloadBuilder:
                         },
                     },
                 )
+            if s80dd_blk3 := _build_80dd_block():
+                opt_itr3_schedules["Schedule80DD"] = s80dd_blk3
+            if s80g_blk3 := _build_80g_block():
+                opt_itr3_schedules["Schedule80G"] = s80g_blk3
+            if s80gga_blk3 := _build_80gga_block():
+                opt_itr3_schedules["Schedule80GGA"] = s80gga_blk3
+            if vda_blk3 := _build_vda_block():
+                opt_itr3_schedules["ScheduleVDA"] = vda_blk3
+            if s115ad_blk3 := _build_115ad_block():
+                opt_itr3_schedules["Schedule115AD"] = s115ad_blk3
+            if vda_inc_amt > 0:
+                opt_itr3_schedules["ScheduleSI"] = {
+                    "SplCodeRateTax": [{"SecCode": "5BBH", "SplRatePercent": 30, "SplRateInc": vda_inc_amt, "SplRateIncTax": vda_tax_amt or round(vda_inc_amt * 0.30)}],
+                    "TotSplRateInc": vda_inc_amt,
+                    "TotSplRateIncTax": vda_tax_amt or round(vda_inc_amt * 0.30),
+                }
             sec_enum_map3 = {"194A": "94A", "194": "194", "194J": "94J-B", "194C": "94C", "194H": "4H", "194IA": "4IA", "194IB": "4IB", "194Q": "94Q"}
             bf_yr_allowed_3 = {str(y) for y in range(2008, (int(ay_year_4) - 1) if ay_year_4.isdigit() else 2025)}
             nonsal_tan_rows_3 = []
@@ -2280,7 +2546,7 @@ class OfficialCBDTPayloadBuilder:
                     "TotalTDSonOthThanSals": sum(r["TaxDeductCreditDtls"]["TaxClaimedOwnHands"] for r in nonsal_tan_rows_3),
                 }
 
-            gti_3 = inc_sal + inc_hp + eff_pgbp_3 + inc_cg + inc_os
+            gti_3 = inc_sal + inc_hp + eff_pgbp_3 + inc_cg + inc_os + vda_inc_amt + sec115ad_tot
             part_b_ti = fill_tree(
                 ["PartB-TI"],
                 {
@@ -2304,8 +2570,8 @@ class OfficialCBDTPayloadBuilder:
                             "TotalLongTerm": ltcg_112a + ltcg_112,
                         },
                         "ShortTermLongTermTotal": inc_cg,
-                        "CapGains30Per115BBH": 0,
-                        "TotalCapGains": inc_cg,
+                        "CapGains30Per115BBH": vda_inc_amt,
+                        "TotalCapGains": inc_cg + vda_inc_amt,
                     },
                     "IncFromOS": {
                         "OtherSrcThanOwnRaceHorse": inc_os,

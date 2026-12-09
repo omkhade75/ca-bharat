@@ -650,7 +650,19 @@ class ITRPreparationService:
         )
         eff_form = normalize_itr_form_code(target_form or eligibility.form_code)
         if eff_form in ("ITR-5", "ITR-6", "ITR-7"):
-            raise ValueError(f"Preparation for '{eff_form}' is explicitly unsupported in CA Bharat AI.")
+            from .entity_itr_preparation import prepare_entity_itr_deliverables
+            return prepare_entity_itr_deliverables(
+                db=db,
+                client_row=client_row,
+                case_obj=tc,
+                canon_payload=canon_payload,
+                eff_form=eff_form,
+                norm_ay=norm_ay,
+                firm_id=firm_id,
+                actor_label=f"{actor_name} ({actor_role})",
+                snap_ver=snap_ver,
+                snap_hash=snap_hash,
+            )
         if target_form and target_form == "ITR-1" and eligibility.form_code != "ITR-1":
             raise ValueError(
                 f"Taxpayer '{client_row.name}' is not eligible for ITR-1 (Recommended form: {eligibility.recommended_form})."

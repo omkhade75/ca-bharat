@@ -397,6 +397,297 @@ class TaxCalculator:
         return round(min(fixed, max(0.0, available_gti)), 2)
 
     @staticmethod
+    def _compute_80dd_eligible(deductions: DeductionsDetail, available_gti: float) -> Dict[str, Any]:
+        """Section 80DD (Old Regime only): Flat Rs 75,000 (40%-79%) or Rs 1,25,000 (>=80% severe) for disabled dependent."""
+        claim = bool(getattr(deductions, "sec_80dd_claim", False))
+        severe = bool(getattr(deductions, "sec_80dd_severe", False))
+        nat = str(getattr(deductions, "sec_80dd_nature_of_disability", "") or "").strip()
+        if not claim and not severe and nat not in ("1", "2"):
+            return {"eligible": 0.0, "active": False, "warning": None}
+        is_severe = severe or nat == "2"
+        fixed = 125000.0 if is_severe else 75000.0
+        eligible = round(min(fixed, max(0.0, available_gti)), 2)
+        has_form = bool(getattr(deductions, "sec_80dd_form_10ia_ack", None) or getattr(deductions, "sec_80dd_udid", None))
+        warn = (
+            f"Section 80DD deduction (₹{eligible:,.0f}) requires dependent Form 10-IA / UDID details."
+            if (eligible > 0 and not has_form)
+            else None
+        )
+        return {
+            "eligible": eligible,
+            "active": True,
+            "nature_of_disability": "2" if is_severe else "1",
+            "type_of_disability": str(getattr(deductions, "sec_80dd_type_of_disability", "2") or "2"),
+            "dependent_type": str(getattr(deductions, "sec_80dd_dependent_type", "1") or "1"),
+            "warning": warn,
+        }
+
+    @staticmethod
+    def _compute_80g_eligible(deductions: DeductionsDetail, adjusted_gti: float) -> Dict[str, Any]:
+        """
+        Section 80G (Old Regime only):
+        - Cash donations exceeding Rs 2,000 per entry disallowed u/s 80G(5D).
+        - 4 buckets: 100% No Limit, 50% No Limit, 100% With Limit (10% AGTI), 50% With Limit (10% AGTI).
+        - Qualifying limit (10% of Adjusted GTI) is allocated to 100% bucket before 50% bucket.
+        """
+        agti = max(0.0, round(float(adjusted_gti or 0.0), 2))
+        qualifying_limit = round(agti * 0.10, 2)
+        entries = list(getattr(deductions, "sec_80g_entries", None) or [])
+        scalar_80g = max(0.0, float(getattr(deductions, "sec_80g_donations", 0.0) or 0.0))
+
+        buckets = {
+            "DON_100_NO_LIMIT": {"cash": 0.0, "other": 0.0, "eligible_don": 0.0, "deduction": 0.0, "rows": []},
+            "DON_50_NO_LIMIT": {"cash": 0.0, "other": 0.0, "eligible_don": 0.0, "deduction": 0.0, "rows": []},
+            "DON_100_WITH_LIMIT": {"cash": 0.0, "other": 0.0, "eligible_don": 0.0, "deduction": 0.0, "rows": []},
+            "DON_50_WITH_LIMIT": {"cash": 0.0, "other": 0.0, "eligible_don": 0.0, "deduction": 0.0, "rows": []},
+        }
+        disallowed_cash = 0.0
+
+        if entries:
+            for row in entries:
+                bkey = str(row.get("bucket") or "DON_50_WITH_LIMIT").strip().upper()
+                if bkey not in buckets:
+                    bkey = "DON_50_WITH_LIMIT"
+                cash = max(0.0, float(row.get("amount_cash") or 0.0))
+                other = max(0.0, float(row.get("amount_other_mode") or row.get("amount") or 0.0))
+                if cash > 2000.0:
+                    disallowed_cash += cash
+                    el_cash = 0.0
+                else:
+                    el_cash = cash
+                el_row = round(el_cash + other, 2)
+                buckets[bkey]["cash"] += cash
+                buckets[bkey]["other"] += other
+                buckets[bkey]["eligible_don"] += el_row
+                buckets[bkey]["rows"].append({**row, "eligible_amount_before_limit": el_row, "cash_disallowed": cash > 2000.0})
+        elif scalar_80g > 0:
+            # Uncategorized scalar donation defaults conservatively to 50% with 10% AGTI qualifying limit
+            buckets["DON_50_WITH_LIMIT"]["other"] = scalar_80g
+            buckets["DON_50_WITH_LIMIT"]["eligible_don"] = scalar_80g
+
+        b100_no = round(buckets["DON_100_NO_LIMIT"]["eligible_don"], 2)
+        b50_no = round(buckets["DON_50_NO_LIMIT"]["eligible_don"], 2)
+        b100_w = round(buckets["DON_100_WITH_LIMIT"]["eligible_don"], 2)
+        b50_w = round(buckets["DON_50_WITH_LIMIT"]["eligible_don"], 2)
+
+        ded_100_no = b100_no
+        ded_50_no = round(b50_no * 0.50, 2)
+        used_ql_100 = min(b100_w, qualifying_limit)
+        rem_ql = max(0.0, round(qualifying_limit - used_ql_100, 2))
+        used_ql_50 = min(b50_w, rem_ql)
+        ded_50_w = round(used_ql_50 * 0.50, 2)
+
+        buckets["DON_100_NO_LIMIT"]["deduction"] = ded_100_no
+        buckets["DON_50_NO_LIMIT"]["deduction"] = ded_50_no
+        buckets["DON_100_WITH_LIMIT"]["deduction"] = used_ql_100
+        buckets["DON_50_WITH_LIMIT"]["deduction"] = ded_50_w
+
+        total_eligible = round(min(agti, ded_100_no + ded_50_no + used_ql_100 + ded_50_w), 2)
+        return {
+            "eligible": total_eligible,
+            "adjusted_gti": agti,
+            "qualifying_limit_10pct": qualifying_limit,
+            "disallowed_cash_80g_5d": round(disallowed_cash, 2),
+            "buckets": buckets,
+        }
+
+    @staticmethod
+    def _compute_80gga_eligible(
+        deductions: DeductionsDetail,
+        available_gti: float,
+        has_pgbp_income: bool,
+    ) -> Dict[str, Any]:
+        """Section 80GGA (Old Regime only): Disallowed if assessee has PGBP income (Sec 80GGA(1)); cash > Rs 2,000 disallowed (Sec 80GGA(2A))."""
+        entries = list(getattr(deductions, "sec_80gga_entries", None) or [])
+        scalar = max(0.0, float(getattr(deductions, "sec_80gga_donations", 0.0) or 0.0))
+        if not entries and scalar <= 0:
+            return {"eligible": 0.0, "disallowed_pgbp": False, "disallowed_cash": 0.0, "rows": []}
+        if has_pgbp_income:
+            return {
+                "eligible": 0.0,
+                "disallowed_pgbp": True,
+                "disallowed_cash": 0.0,
+                "rows": entries,
+                "warning": "Section 80GGA is not allowable for taxpayers having income under Profits and Gains of Business or Profession.",
+            }
+        tot_cash = 0.0
+        tot_other = 0.0
+        dis_cash = 0.0
+        el_sum = 0.0
+        norm_rows = []
+        if entries:
+            for row in entries:
+                cash = max(0.0, float(row.get("amount_cash") or 0.0))
+                other = max(0.0, float(row.get("amount_other_mode") or row.get("amount") or 0.0))
+                if cash > 2000.0:
+                    dis_cash += cash
+                    el_row = other
+                else:
+                    el_row = cash + other
+                tot_cash += cash
+                tot_other += other
+                el_sum += el_row
+                norm_rows.append({**row, "eligible_amount": round(el_row, 2), "cash_disallowed": cash > 2000.0})
+        else:
+            tot_other = scalar
+            el_sum = scalar
+        eligible = round(min(max(0.0, available_gti), el_sum), 2)
+        return {
+            "eligible": eligible,
+            "disallowed_pgbp": False,
+            "disallowed_cash": round(dis_cash, 2),
+            "total_cash": round(tot_cash, 2),
+            "total_other": round(tot_other, 2),
+            "rows": norm_rows,
+        }
+
+    @staticmethod
+    def evaluate_vda_115bbh(income: IncomeHeadDetails) -> Dict[str, Any]:
+        """
+        Section 115BBH Virtual Digital Assets (VDA):
+        - Flat 30% tax on positive gain (Consideration - Cost of Acquisition) per transfer.
+        - NO deduction for other expenses/brokerage/mining fees (Sec 115BBH(2)(a)).
+        - NO set-off of VDA loss against another VDA gain or any other income head, and NO carry-forward (Sec 115BBH(2)(b)).
+        """
+        txs = list(getattr(income, "vda_transactions", None) or [])
+        taxable_gain = 0.0
+        disallowed_loss = 0.0
+        total_consideration = 0.0
+        total_cost = 0.0
+        total_tds_194s = 0.0
+        normalized: List[Dict[str, Any]] = []
+        for idx, tx in enumerate(txs, start=1):
+            sale = max(0.0, float(tx.get("sale_consideration") or tx.get("ConsidReceived") or 0.0))
+            cost = max(0.0, float(tx.get("acquisition_cost") or tx.get("AcquisitionCost") or 0.0))
+            gain_raw = round(sale - cost, 2)
+            net_vda = gain_raw if gain_raw > 0 else 0.0
+            if gain_raw > 0:
+                taxable_gain += gain_raw
+            elif gain_raw < 0:
+                disallowed_loss += abs(gain_raw)
+            total_consideration += sale
+            total_cost += cost
+            total_tds_194s += max(0.0, float(tx.get("tds_194s") or 0.0))
+            normalized.append({
+                "row": idx,
+                "asset_name": str(tx.get("asset_name") or tx.get("symbol") or f"VDA-{idx}"),
+                "date_of_acquisition": str(tx.get("date_of_acquisition") or tx.get("DateofAcquisition") or ""),
+                "date_of_transfer": str(tx.get("date_of_transfer") or tx.get("DateofTransfer") or ""),
+                "head": str(tx.get("head") or tx.get("HeadUndIncTaxed") or "CG"),
+                "acquisition_cost": round(cost, 2),
+                "sale_consideration": round(sale, 2),
+                "raw_gain_or_loss": gain_raw,
+                "taxable_vda_income": round(net_vda, 2),
+                "disallowed_loss": round(abs(gain_raw) if gain_raw < 0 else 0.0, 2),
+            })
+        if not txs and float(getattr(income, "vda_gross_income", 0.0) or 0.0) > 0:
+            taxable_gain = round(float(income.vda_gross_income), 2)
+        taxable_gain = round(taxable_gain, 2)
+        vda_tax = round(taxable_gain * 0.30, 2)
+        return {
+            "active": taxable_gain > 0 or disallowed_loss > 0 or len(txs) > 0,
+            "taxable_vda_income": taxable_gain,
+            "vda_tax_115bbh_30pct": vda_tax,
+            "disallowed_loss": round(disallowed_loss, 2),
+            "total_consideration": round(total_consideration, 2),
+            "total_cost": round(total_cost, 2),
+            "tds_194s": round(total_tds_194s, 2),
+            "transactions": normalized,
+        }
+
+    @staticmethod
+    def evaluate_sec_115ad(income: IncomeHeadDetails, norm_ay: str) -> Dict[str, Any]:
+        """Section 115AD FII/FPI Income on Securities & Capital Gains."""
+        d = dict(getattr(income, "sec_115ad_details", None) or {})
+        if not d:
+            return {"active": False, "taxable_total": 0.0, "cg_taxable_total": 0.0, "interest_div_20pct_income": 0.0, "total_tax": 0.0, "cg_part_tax": 0.0}
+        int_div = max(0.0, float(d.get("interest_dividend_income") or 0.0))
+        stcg_111a = max(0.0, float(d.get("stcg_111a") or 0.0))
+        stcg_other = max(0.0, float(d.get("stcg_other") or 0.0))
+        ltcg_112a = max(0.0, float(d.get("ltcg_112a") or 0.0))
+        ltcg_112 = max(0.0, float(d.get("ltcg_112") or 0.0))
+        stcg_111a_rate = 0.20 if norm_ay in ("2025-26", "2026-27") else 0.15
+        ltcg_112a_exempt = 125000.0 if norm_ay in ("2025-26", "2026-27") else 100000.0
+        ltcg_112a_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
+        ltcg_112_rate = 0.125 if norm_ay in ("2025-26", "2026-27") else 0.10
+        tax_int_div = round(int_div * 0.20, 2)
+        tax_stcg_111a = round(stcg_111a * stcg_111a_rate, 2)
+        tax_stcg_other = round(stcg_other * 0.30, 2)
+        tax_ltcg_112a = round(max(0.0, ltcg_112a - ltcg_112a_exempt) * ltcg_112a_rate, 2)
+        tax_ltcg_112 = round(ltcg_112 * ltcg_112_rate, 2)
+        cg_tot = round(stcg_111a + stcg_other + ltcg_112a + ltcg_112, 2)
+        tot_inc = round(int_div + cg_tot, 2)
+        cg_tax = round(tax_stcg_111a + tax_stcg_other + tax_ltcg_112a + tax_ltcg_112, 2)
+        return {
+            "active": tot_inc > 0 or bool(d.get("rows")),
+            "taxable_total": tot_inc,
+            "cg_taxable_total": cg_tot,
+            "interest_div_20pct_income": round(int_div, 2),
+            "cg_part_tax": cg_tax,
+            "total_tax": round(tax_int_div + cg_tax, 2),
+            "breakdown": {
+                "interest_div_tax_20pct": tax_int_div,
+                "stcg_111a_tax": tax_stcg_111a,
+                "stcg_other_tax_30pct": tax_stcg_other,
+                "ltcg_112a_tax": tax_ltcg_112a,
+                "ltcg_112_tax": tax_ltcg_112,
+            },
+            "rows": list(d.get("rows") or []),
+        }
+
+    @staticmethod
+    def evaluate_manufacturing_account(income: IncomeHeadDetails) -> Dict[str, Any]:
+        """ITR-3 / ITR-5 / ITR-6 Manufacturing Account cost-of-goods-produced deterministic calculation."""
+        m = dict(getattr(income, "manufacturing_account", None) or {})
+        if not m:
+            return {"active": False, "opening_inventory": 0.0, "direct_expenses": 0.0, "factory_overheads": 0.0, "closing_stock": 0.0, "cost_of_goods_produced": 0.0}
+        op_rm = max(0.0, float(m.get("opening_raw_material") or 0.0))
+        op_wip = max(0.0, float(m.get("opening_wip") or 0.0))
+        op_tot = round(op_rm + op_wip, 2)
+        purchases = max(0.0, float(m.get("purchases") or 0.0))
+        d_wages = max(0.0, float(m.get("direct_wages") or 0.0))
+        carriage = max(0.0, float(m.get("carriage_inward") or 0.0))
+        pwr_fuel = max(0.0, float(m.get("power_and_fuel") or 0.0))
+        oth_dir = max(0.0, float(m.get("other_direct_expenses") or 0.0))
+        direct_tot = round(d_wages + carriage + pwr_fuel + oth_dir, 2)
+        ind_wages = max(0.0, float(m.get("indirect_wages") or 0.0))
+        f_rent = max(0.0, float(m.get("factory_rent") or 0.0))
+        f_ins = max(0.0, float(m.get("factory_insurance") or 0.0))
+        f_pwr = max(0.0, float(m.get("factory_fuel_power") or 0.0))
+        f_gen = max(0.0, float(m.get("factory_general_expenses") or 0.0))
+        f_dep = max(0.0, float(m.get("depreciation_factory_machinery") or 0.0))
+        ovh_tot = round(ind_wages + f_rent + f_ins + f_pwr + f_gen + f_dep, 2)
+        tot_debits = round(op_tot + purchases + direct_tot + ovh_tot, 2)
+        cl_rm = max(0.0, float(m.get("closing_raw_material") or 0.0))
+        cl_wip = max(0.0, float(m.get("closing_wip") or 0.0))
+        cl_tot = round(cl_rm + cl_wip, 2)
+        cogp = round(max(0.0, tot_debits - cl_tot), 2)
+        return {
+            "active": True,
+            "opening_raw_material": op_rm,
+            "opening_wip": op_wip,
+            "opening_inventory": op_tot,
+            "purchases": purchases,
+            "direct_wages": d_wages,
+            "carriage_inward": carriage,
+            "power_and_fuel": pwr_fuel,
+            "other_direct_expenses": oth_dir,
+            "direct_expenses": direct_tot,
+            "indirect_wages": ind_wages,
+            "factory_rent": f_rent,
+            "factory_insurance": f_ins,
+            "factory_fuel_power": f_pwr,
+            "factory_general_expenses": f_gen,
+            "depreciation_factory_machinery": f_dep,
+            "factory_overheads": ovh_tot,
+            "total_debits": tot_debits,
+            "closing_raw_material": cl_rm,
+            "closing_wip": cl_wip,
+            "closing_stock": cl_tot,
+            "cost_of_goods_produced": cogp,
+        }
+
+    @staticmethod
     def calculate_basic_tax_slabs(income: float, slabs: list) -> float:
         """Calculates slab-based tax for a given taxable income."""
         tax, _ = TaxCalculator.calculate_basic_tax_slabs_with_trace(income, slabs)
@@ -916,12 +1207,16 @@ class TaxCalculator:
         effective_other_sources = max(0.0, round(other_src_gross - fp_ded, 2))
         itr3_res_new = cls.evaluate_itr3_business_and_depreciation(income, is_new_regime=True, assessment_year=norm_ay)
         effective_pgbp = itr3_res_new["adjusted_pgbp_profit"] if (income.depreciation_blocks or income.business_adjustments_oi) else income.income_pgbp
+        vda_res = cls.evaluate_vda_115bbh(income)
+        sec115ad_res = cls.evaluate_sec_115ad(income, norm_ay)
         gross_income = (
             income.income_salaries
             + effective_hp
             + effective_pgbp
             + eff_total_cg
             + effective_other_sources
+            + vda_res["taxable_vda_income"]
+            + sec115ad_res["taxable_total"]
         )
 
         # Standard deduction + Employer NPS u/s 80CCD(2) allowable u/s 115BAC(2)
@@ -930,11 +1225,12 @@ class TaxCalculator:
             std_ded = min(income.income_salaries, law.new_regime_standard_deduction)
         emp_nps_80ccd2 = cls._compute_80ccd2_eligible(income, deductions, norm_ay, is_new_regime=True)
 
-        # Most Chapter VI-A deductions (80C, 80D, 80TTA, 80U) are disallowable u/s 115BAC(2)
-        total_deductions = std_ded + emp_nps_80ccd2
+        # Chapter VI-A deductions cannot reduce VDA u/s 115BBH or special-rate CG/115AD
+        non_vda_gross = max(0.0, gross_income - vda_res["taxable_vda_income"])
+        total_deductions = min(non_vda_gross, std_ded + emp_nps_80ccd2)
         taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
 
-        # Separate normal slab-rate taxable income from special-rate capital gains (Sec 111A / 112A / 112)
+        # Separate normal slab-rate taxable income from special-rate CG (111A/112A/112), VDA (115BBH) & FII (115AD)
         special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(
             income,
             norm_ay,
@@ -944,15 +1240,17 @@ class TaxCalculator:
                 "ltcg_112": loss_res_new["post_setoff_ltcg_112"],
             },
         )
-        slab_taxable_income = max(0.0, taxable_income - special_cg_total)
+        special_all_total = round(special_cg_total + vda_res["taxable_vda_income"] + sec115ad_res["taxable_total"], 2)
+        special_all_tax = round(special_rate_cg_tax + vda_res["vda_tax_115bbh_30pct"] + sec115ad_res["total_tax"], 2)
+        slab_taxable_income = max(0.0, taxable_income - special_all_total)
 
         # Compute basic slab tax using AY-versioned slabs
         slabs = law.new_regime_slabs
-        eff_slab_inc = slab_taxable_income if special_cg_total > 0 else taxable_income
+        eff_slab_inc = slab_taxable_income if special_all_total > 0 else taxable_income
         slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(eff_slab_inc, slabs)
-        basic_tax = round(slab_tax + special_rate_cg_tax, 2)
+        basic_tax = round(slab_tax + special_all_tax, 2)
 
-        # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A excluded),
+        # Rebate under Section 87A applies strictly to normal slab-rate tax (special-rate 111A/112A/115BBH/115AD excluded),
         # with statutory marginal relief under proviso to Section 87A(1A).
         rebate_87a = 0.0
         threshold = law.rebate_87a_new_threshold
@@ -963,7 +1261,7 @@ class TaxCalculator:
             if slab_tax > diff:
                 rebate_87a = round(max(0.0, slab_tax - diff), 2)
 
-        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
+        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_all_tax, 2)
         div_capped_tax = cls._compute_dividend_capped_tax(eff_slab_inc, max(0.0, slab_tax - rebate_87a), income.dividend_income, slabs)
 
         # Surcharge with Marginal Relief (Capped at 25% under New Regime, 15% on CG & Dividends)
@@ -972,8 +1270,8 @@ class TaxCalculator:
             tax_after_rebate=tax_after_rebate,
             slabs=slabs,
             surcharge_slabs=settings.SURCHARGE_SLABS_NEW_REGIME,
-            special_cg_tax=special_rate_cg_tax,
-            slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
+            special_cg_tax=round(special_rate_cg_tax + sec115ad_res["cg_part_tax"], 2),
+            slab_tax_income=slab_taxable_income if special_all_total > 0 else None,
             capped_15pct_slab_tax=div_capped_tax,
         )
 
@@ -1072,8 +1370,12 @@ class TaxCalculator:
             total_interest_and_fee=fee_res["total_interest_and_fee"],
             presumptive_summary=cls.evaluate_presumptive_income(income, assessment_year),
             loss_setoff_summary=loss_res_new,
-            itr3_business_summary=itr3_res_new,
-            special_rate_income_tax=special_rate_cg_tax,
+            itr3_business_summary={**itr3_res_new, "manufacturing_account": cls.evaluate_manufacturing_account(income), "sec_115ad": sec115ad_res, "vda_115bbh": vda_res},
+            special_rate_income_tax=special_all_tax,
+            vda_taxable_income=vda_res["taxable_vda_income"],
+            vda_tax_115bbh=vda_res["vda_tax_115bbh_30pct"],
+            vda_disallowed_loss=vda_res["disallowed_loss"],
+            sec_115ad_tax=sec115ad_res["total_tax"],
             interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
@@ -1111,18 +1413,36 @@ class TaxCalculator:
         effective_other_sources_old = max(0.0, round(other_src_gross_old - fp_ded_old, 2))
         itr3_res_old = cls.evaluate_itr3_business_and_depreciation(income, is_new_regime=False, assessment_year=norm_ay)
         effective_pgbp_old = itr3_res_old["adjusted_pgbp_profit"] if (income.depreciation_blocks or income.business_adjustments_oi) else income.income_pgbp
+        vda_res_old = cls.evaluate_vda_115bbh(income)
+        sec115ad_res_old = cls.evaluate_sec_115ad(income, norm_ay)
         gross_income = (
             income.income_salaries
             + effective_hp_old
             + effective_pgbp_old
             + eff_total_cg_old
             + effective_other_sources_old
+            + vda_res_old["taxable_vda_income"]
+            + sec115ad_res_old["taxable_total"]
         )
 
         # Standard deduction (₹50,000 for salaried in Old Regime)
         std_ded = min(income.income_salaries, law.old_regime_standard_deduction) if income.income_salaries > 0 else 0.0
 
-        # Chapter VI-A allowable limits (80CCD(2) govt/other split; separate Self/Parents 80D; 80TTB/80TTA; 80U)
+        # Separate special-rate Capital Gains (111A / 112A / 112) upfront so Chapter VI-A never offsets CG/VDA/115AD
+        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(
+            income,
+            norm_ay,
+            cg_override={
+                "stcg_111a": loss_res_old["post_setoff_stcg_111a"],
+                "ltcg_112a": loss_res_old["post_setoff_ltcg_112a"],
+                "ltcg_112": loss_res_old["post_setoff_ltcg_112"],
+            },
+        )
+        special_all_total_old = round(special_cg_total + vda_res_old["taxable_vda_income"] + sec115ad_res_old["taxable_total"], 2)
+        special_all_tax_old = round(special_rate_cg_tax + vda_res_old["vda_tax_115bbh_30pct"] + sec115ad_res_old["total_tax"], 2)
+
+        # Chapter VI-A allowable limits (80CCD(2), 80D, 80DD, 80G, 80GGA, 80TTB/80TTA, 80U) — never against special-rate incomes
+        normal_gti_old = max(0.0, gross_income - special_all_total_old)
         c_80c = min(deductions.sec_80c, settings.MAX_80C_LIMIT)
         c_80ccd = min(deductions.sec_80ccd_1b_nps, settings.MAX_80CCD_1B_NPS_LIMIT)
         c_80ccd2 = cls._compute_80ccd2_eligible(income, deductions, norm_ay, is_new_regime=False)
@@ -1133,42 +1453,46 @@ class TaxCalculator:
         else:
             c_80tta_ttb = min(income.savings_interest, settings.MAX_80TTA_SAVINGS_LIMIT)
 
-        via_before_80u = (
+        rem_before_dd_u_g = max(0.0, normal_gti_old - std_ded - deductions.professional_tax - (c_80c + c_80ccd + c_80ccd2 + c_80d + c_80tta_ttb + deductions.sec_80e_education_loan))
+        res_80dd = cls._compute_80dd_eligible(deductions, rem_before_dd_u_g)
+        c_80dd = res_80dd["eligible"]
+        c_80u = cls._compute_80u_eligible(deductions, max(0.0, rem_before_dd_u_g - c_80dd))
+        res_80gga = cls._compute_80gga_eligible(
+            deductions,
+            max(0.0, rem_before_dd_u_g - c_80dd - c_80u),
+            has_pgbp_income=effective_pgbp_old > 0,
+        )
+        c_80gga = res_80gga["eligible"]
+        agti_for_80g = max(0.0, rem_before_dd_u_g - c_80dd - c_80u - c_80gga)
+        res_80g = cls._compute_80g_eligible(deductions, agti_for_80g)
+        c_80g = res_80g["eligible"]
+
+        total_via = (
             c_80c
             + c_80ccd
             + c_80ccd2
             + c_80d
+            + c_80dd
+            + c_80u
             + c_80tta_ttb
             + deductions.sec_80e_education_loan
-            + deductions.sec_80g_donations
+            + c_80gga
+            + c_80g
         )
-        c_80u = cls._compute_80u_eligible(deductions, max(0.0, gross_income - std_ded - deductions.professional_tax - via_before_80u))
-        total_via = via_before_80u + c_80u
-        total_deductions = std_ded + deductions.professional_tax + total_via
+        total_deductions = min(normal_gti_old, std_ded + deductions.professional_tax + total_via)
 
         taxable_income = cls._round_sec_288b(max(0.0, gross_income - total_deductions))
-
-        # Separate special-rate Capital Gains (111A / 112A / 112) from slab income
-        special_cg_total, special_rate_cg_tax = cls._compute_special_cg_tax(
-            income,
-            norm_ay,
-            cg_override={
-                "stcg_111a": loss_res_old["post_setoff_stcg_111a"],
-                "ltcg_112a": loss_res_old["post_setoff_ltcg_112a"],
-                "ltcg_112": loss_res_old["post_setoff_ltcg_112"],
-            },
-        )
-        slab_taxable_income = max(0.0, taxable_income - special_cg_total)
-        eff_slab_inc_old = slab_taxable_income if special_cg_total > 0 else taxable_income
+        slab_taxable_income = max(0.0, taxable_income - special_all_total_old)
+        eff_slab_inc_old = slab_taxable_income if special_all_total_old > 0 else taxable_income
         slab_tax, slab_trace = cls.calculate_basic_tax_slabs_with_trace(eff_slab_inc_old, slabs)
-        basic_tax = round(slab_tax + special_rate_cg_tax, 2)
+        basic_tax = round(slab_tax + special_all_tax_old, 2)
 
-        # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500; special-rate 112A excluded)
+        # Rebate 87A (Old Regime threshold: ₹5,00,000; Max rebate: ₹12,500; special-rate 112A/115BBH/115AD excluded)
         rebate_87a = 0.0
         if taxable_income <= law.rebate_87a_old_threshold:
             rebate_87a = min(slab_tax, law.rebate_87a_old_max)
 
-        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_rate_cg_tax, 2)
+        tax_after_rebate = round(max(0.0, slab_tax - rebate_87a) + special_all_tax_old, 2)
         div_capped_tax_old = cls._compute_dividend_capped_tax(eff_slab_inc_old, max(0.0, slab_tax - rebate_87a), income.dividend_income, slabs)
 
         # Surcharge with Marginal Relief (Up to 37% in Old Regime for >5 Cr, capped at 15% on CG & Dividends)
@@ -1177,8 +1501,8 @@ class TaxCalculator:
             tax_after_rebate=tax_after_rebate,
             slabs=slabs,
             surcharge_slabs=settings.SURCHARGE_SLABS_OLD_REGIME,
-            special_cg_tax=special_rate_cg_tax,
-            slab_tax_income=slab_taxable_income if special_cg_total > 0 else None,
+            special_cg_tax=round(special_rate_cg_tax + sec115ad_res_old["cg_part_tax"], 2),
+            slab_tax_income=slab_taxable_income if special_all_total_old > 0 else None,
             capped_15pct_slab_tax=div_capped_tax_old,
         )
 
@@ -1257,7 +1581,14 @@ class TaxCalculator:
             family_pension_deduction=fp_ded_old,
             deduction_80ccd_2=c_80ccd2,
             deduction_80d_eligible=c_80d,
+            deduction_80dd_eligible=c_80dd,
+            deduction_80g_eligible=c_80g,
+            deduction_80gga_eligible=c_80gga,
             deduction_80u_eligible=c_80u,
+            vda_taxable_income=vda_res_old["taxable_vda_income"],
+            vda_tax_115bbh=vda_res_old["vda_tax_115bbh_30pct"],
+            vda_disallowed_loss=vda_res_old["disallowed_loss"],
+            sec_115ad_tax=sec115ad_res_old["total_tax"],
             relief_us_89=relief_89_old,
             relief_us_89_source=relief_89_source_old,
             form_10e_warning=form_10e_warn_old,
@@ -1286,8 +1617,8 @@ class TaxCalculator:
             total_interest_and_fee=fee_res["total_interest_and_fee"],
             presumptive_summary=cls.evaluate_presumptive_income(income, assessment_year),
             loss_setoff_summary=loss_res_old,
-            itr3_business_summary=itr3_res_old,
-            special_rate_income_tax=special_rate_cg_tax,
+            itr3_business_summary={**itr3_res_old, "manufacturing_account": cls.evaluate_manufacturing_account(income), "sec_115ad": sec115ad_res_old, "vda_115bbh": vda_res_old, "sec_80g_detail": res_80g, "sec_80gga_detail": res_80gga, "sec_80dd_detail": res_80dd},
+            special_rate_income_tax=special_all_tax_old,
             interest_fee_status=fee_res["interest_fee_status"],
             unresolved_adjustments_note=interest_note,
         )
@@ -1451,4 +1782,84 @@ class TaxCalculator:
             regime_comparison_reason=reason,
             missing_information_flags=missing_flags,
             calculation_breakdown=breakdown,
+        )
+
+    @classmethod
+    def compute_firm_llp_tax(
+        cls,
+        *,
+        entity_type: str = "PARTNERSHIP_FIRM",
+        income: IncomeHeadDetails,
+        assessment_year: str = "2026-27",
+        prepaid_tax: float = 0.0,
+        advance_tax: float = 0.0,
+        self_assessment_tax: float = 0.0,
+        deductions_vi_a_profit_linked: float = 0.0,
+        deduction_35ad: float = 0.0,
+        deduction_10aa: float = 0.0,
+        amt_credit_bf_115jd: float = 0.0,
+    ) -> TaxComputationResult:
+        """ITR-5 Statutory Computation (Partnership Firms, LLPs, AOPs, BOIs)."""
+        from .entity_tax_engines import compute_itr5_firm_llp_aop_tax
+        return compute_itr5_firm_llp_aop_tax(
+            entity_type=entity_type,
+            income=income,
+            assessment_year=assessment_year,
+            prepaid_tax=prepaid_tax,
+            advance_tax=advance_tax,
+            self_assessment_tax=self_assessment_tax,
+            deductions_vi_a_profit_linked=deductions_vi_a_profit_linked,
+            deduction_35ad=deduction_35ad,
+            deduction_10aa=deduction_10aa,
+            amt_credit_bf_115jd=amt_credit_bf_115jd,
+        )
+
+    @classmethod
+    def compute_corporate_tax(
+        cls,
+        *,
+        income: IncomeHeadDetails,
+        assessment_year: str = "2026-27",
+        corporate_regime: str = "115BAA",
+        gross_turnover_prior_2yr: float = 0.0,
+        book_profit_115jb: Optional[float] = None,
+        mat_credit_bf_115jaa: float = 0.0,
+        prepaid_tax: float = 0.0,
+        advance_tax: float = 0.0,
+        self_assessment_tax: float = 0.0,
+        deduction_80jjiaa_or_80m: float = 0.0,
+    ) -> TaxComputationResult:
+        """ITR-6 Statutory Corporate Tax Computation (115BAA, 115BAB, Normal Domestic, Foreign, MAT 115JB)."""
+        from .entity_tax_engines import compute_itr6_corporate_tax
+        return compute_itr6_corporate_tax(
+            income=income,
+            assessment_year=assessment_year,
+            corporate_regime=corporate_regime,
+            gross_turnover_prior_2yr=gross_turnover_prior_2yr,
+            book_profit_115jb=book_profit_115jb,
+            mat_credit_bf_115jaa=mat_credit_bf_115jaa,
+            prepaid_tax=prepaid_tax,
+            advance_tax=advance_tax,
+            self_assessment_tax=self_assessment_tax,
+            deduction_80jjiaa_or_80m=deduction_80jjiaa_or_80m,
+        )
+
+    @classmethod
+    def compute_trust_itr7_tax(
+        cls,
+        *,
+        trust_inputs: Dict[str, Any],
+        assessment_year: str = "2026-27",
+        prepaid_tax: float = 0.0,
+        advance_tax: float = 0.0,
+        self_assessment_tax: float = 0.0,
+    ) -> TaxComputationResult:
+        """ITR-7 Statutory Trust / Charitable Institution Tax Computation (11, 12, 12AB, 115BBC, Form 10/9A/10B)."""
+        from .entity_tax_engines import compute_itr7_trust_tax
+        return compute_itr7_trust_tax(
+            trust_inputs=trust_inputs,
+            assessment_year=assessment_year,
+            prepaid_tax=prepaid_tax,
+            advance_tax=advance_tax,
+            self_assessment_tax=self_assessment_tax,
         )
